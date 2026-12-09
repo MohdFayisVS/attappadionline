@@ -1,4 +1,5 @@
 import { getInternationalDay } from "./utils/internationalDays";
+import { isNewsOnDay, newsDay, NEWS_TIME_ZONE } from "./utils/newsDay";
 import React, { useState, useEffect } from "react";
 import { 
   Globe, Languages, Eye, Calendar as CalendarIcon, MapPin, Menu, 
@@ -115,6 +116,10 @@ export default function App() {
   
   // Storage & API states
   const [news, setNews] = useState<NewsPost[]>([]);
+  const todayNewsDay = newsDay(currentTime);
+  const todaysUpdates = activeSection === "latest-updates"
+    ? news.filter(post => post.category === "updates" && isNewsOnDay(post.publishedAt, todayNewsDay))
+    : [];
   const [breakingPosts, setBreakingPosts] = useState<NewsPost[]>([]);
   const [sliderPosts, setSliderPosts] = useState<NewsPost[]>([]);
   const [announcements, setAnnouncements] = useState<NoticeItem[]>([]);
@@ -1242,46 +1247,42 @@ export default function App() {
               <div className="border-b border-[#052962] pb-2 flex justify-between items-center bg-slate-50 p-2.5 rounded border border-gray-100">
                 <h3 className="font-serif-guardian font-black text-[#052962] text-lg uppercase tracking-tight flex items-center gap-2">
                   <span className="w-2 h-2 rounded-full bg-emerald-600 animate-pulse"></span>
-                  {lang === "en" ? "Real-time Valley Broadcasts" : "തത്സമയ വാർത്തകൾ"}
+                  {lang === "en" ? "Today’s News" : lang === "ta" ? "இன்றைய செய்திகள்" : "ഇന്നത്തെ വാർത്തകൾ"}
                 </h3>
+                <button
+                  type="button"
+                  onClick={() => { setActiveSection("news"); setActiveRegion("all"); setSearchQuery(""); }}
+                  className="text-xs font-bold text-[#052962] underline"
+                >
+                  {lang === "en" ? "Browse all news" : lang === "ta" ? "அனைத்துச் செய்திகளும்" : "എല്ലാ വാർത്തകളും"}
+                </button>
               </div>
               
-              <div className="bg-[#052962] text-white px-4 py-2 text-xs font-bold rounded flex items-center gap-2 overflow-hidden select-none">
-                <span className="bg-red-600 text-white px-1.5 py-0.5 text-[8px] text-[8px] rounded uppercase font-black shrink-0 animate-bounce">LIVE</span>
-                <div className="relative flex-1 w-full overflow-hidden whitespace-nowrap">
-                  <div className="inline-block animate-marquee pl-[100%] hover:pause">
-                    {news.filter(n => n.category === "updates").length > 0 ? (
-                      news.filter(n => n.category === "updates").map((up) => (
+              {todaysUpdates.length > 0 && (
+                <div className="bg-[#052962] text-white px-4 py-2 text-xs font-bold rounded flex items-center gap-2 overflow-hidden select-none">
+                  <span className="bg-red-600 text-white px-1.5 py-0.5 text-[8px] rounded uppercase font-black shrink-0 animate-bounce">LIVE</span>
+                  <div className="relative flex-1 w-full overflow-hidden whitespace-nowrap">
+                    <div className="inline-block animate-marquee pl-[100%] hover:pause">
+                      {todaysUpdates.map((up) => (
                         <button
                           key={up.id}
                           onClick={() => handleArticleClick(up)}
                           className="mr-10 hover:underline hover:text-yellow-200 transition text-left inline-block"
                         >
                           <span className="text-[#ffe500] mr-1.5 font-bold inline-flex items-center gap-1">
-                            <Zap className="w-3.5 h-3.5 fill-[#ffe500] text-[#ffe500]" /> {lang === "ml" ? up.titleMl : up.titleEn}
+                            <Zap className="w-3.5 h-3.5 fill-[#ffe500] text-[#ffe500]" /> {lang === "ta" ? up.titleTa || up.titleEn : lang === "ml" ? up.titleMl || up.titleEn : up.titleEn}
                           </span>
-                          {lang === "ml" && up.titleEn && (
-                            <span className="text-slate-300 text-[10px] font-sans">({up.titleEn})</span>
-                          )}
-                          {lang === "en" && up.titleMl && (
-                            <span className="text-slate-300 text-[10px] font-anek-malayalam">({up.titleMl})</span>
-                          )}
                         </button>
-                      ))
-                    ) : (
-                      <span className="inline-flex items-center gap-1.5">
-                        <Zap className="w-3.5 h-3.5 fill-[#ffe500] text-[#ffe500]" />
-                        {lang === "en" 
-                          ? "SPECIALTY TRIBAL HEALTH CAMP AT PUDUR CLINIC REGISTRATION OPEN • MONSOON ECO-GUIDELINES ISSUED • "
-                          : "പുതൂർ ക്ലിനിക്കിൽ സ്പെഷ്യാലിറ്റി മെഡിക്കൽ ക്യാമ്പ് രജിസ്ട്രേഷൻ തുടരുന്നു • മഴക്കാല സുരക്ഷാ മുന്നറിയിപ്പുകൾ • "}
-                      </span>
-                    )}
+                      ))}
+                    </div>
                   </div>
                 </div>
-              </div>
+              )}
 
               <LatestNews 
                 news={news}
+                today={todayNewsDay}
+                todayOnly
                 lang={lang}
                 activeRegion={activeRegion}
                 onRegionChange={(reg) => {
@@ -1438,6 +1439,7 @@ export default function App() {
               ) : (
                 <LatestNews 
                   news={news.filter(n => bookmarks.includes(n.id))}
+                  today={todayNewsDay}
                   lang={lang}
                   activeRegion={"all"}
                   onRegionChange={() => {}}
@@ -1464,6 +1466,7 @@ export default function App() {
 
               <LatestNews 
                 news={news}
+                today={todayNewsDay}
                 lang={lang}
                 activeRegion={activeRegion}
                 onRegionChange={(reg) => {
@@ -1658,7 +1661,7 @@ export default function App() {
                       <div className="flex gap-4 text-gray-200 mt-1">
                         <span className="flex items-center gap-1">
                           <CalendarIcon className="w-3.5 h-3.5" />
-                          <span>{new Date(selectedArticle.publishedAt).toLocaleDateString()}</span>
+                          <span>{new Date(selectedArticle.publishedAt).toLocaleDateString(undefined, { timeZone: NEWS_TIME_ZONE })}</span>
                         </span>
                         <span>•</span>
                         <span>{selectedArticle.views || 1} views total</span>

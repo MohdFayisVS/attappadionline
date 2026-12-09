@@ -1,9 +1,12 @@
 import React, { useState } from "react";
 import { Eye, Calendar, MapPin, Tag, ArrowUpRight, Search, Globe, ChevronRight, Bookmark, Sparkles, IdCard } from "lucide-react";
 import { NewsPost } from "../types";
+import { matchesNewsSection, NEWS_TIME_ZONE } from "../utils/newsDay";
 
 interface LatestNewsProps {
   news: NewsPost[];
+  today: string;
+  todayOnly?: boolean;
   lang: "en" | "ml" | "ta";
   activeRegion: string;
   onRegionChange: (region: string) => void;
@@ -14,7 +17,9 @@ interface LatestNewsProps {
 }
 
 export default function LatestNews({ 
-  news, 
+  news,
+  today,
+  todayOnly = false,
   lang, 
   activeRegion, 
   onRegionChange, 
@@ -44,7 +49,7 @@ export default function LatestNews({
   // Filter posts based on region dropdown, searching input, and category tabs
   const filteredPosts = news.filter((post) => {
     // 1. Category Filter
-    if (activeCategoryTab !== "all" && post.category !== activeCategoryTab) {
+    if (!matchesNewsSection(post, activeCategoryTab, today, todayOnly)) {
       return false;
     }
 
@@ -64,6 +69,11 @@ export default function LatestNews({
 
     return true;
   });
+
+  const showingToday = todayOnly || activeCategoryTab === "latest";
+  const emptyMessage = showingToday
+    ? { en: "No matching stories published today (Kerala time).", ml: "കേരള സമയപ്രകാരം ഇന്ന് പ്രസിദ്ധീകരിച്ച വാർത്തകളിൽ പൊരുത്തപ്പെടുന്നവയില്ല.", ta: "கேரள நேரப்படி இன்று வெளியான செய்திகளில் பொருந்தும் செய்திகள் இல்லை." }[lang]
+    : { en: "No articles matched your search or filters.", ml: "തിരച്ചിലിനോ ഫിൽട്ടറുകൾക്കോ പൊരുത്തപ്പെടുന്ന വാർത്തകളില്ല.", ta: "தேடலுக்கோ வடிகட்டிகளுக்கோ பொருந்தும் செய்திகள் இல்லை." }[lang];
 
   return (
     <div lang={lang} className="ao-localized-content space-y-6 text-gray-800 dark:text-slate-200">
@@ -141,7 +151,7 @@ export default function LatestNews({
           <div className="col-span-full text-center bg-white dark:bg-slate-900 border dark:border-slate-800 rounded-lg py-12 px-4 shadow-sm text-gray-400">
             <Globe className="w-12 h-12 mx-auto text-gray-300 mb-3 animate-spin duration-3000" />
             <p lang={lang} className="ao-localized-content text-sm">
-              {lang === "ml" ? "അന്വേഷിച്ച മേഖലയിലുള്ള വാർത്തകൾ ലഭ്യമല്ല." : lang === "ta" ? "இந்தத் தேடலுக்குப் பொருந்தும் செய்திகள் இல்லை." : "No articles matched for this search context right now."}
+              {emptyMessage}
             </p>
           </div>
         ) : (
@@ -193,7 +203,7 @@ export default function LatestNews({
                   <div className="flex flex-wrap items-center gap-x-3 gap-y-1 text-[11px] text-gray-400">
                     <span className="flex items-center gap-1">
                       <Calendar className="w-3.5 h-3.5" />
-                      <span>{new Date(post.publishedAt).toLocaleDateString(lang === "ta" ? "ta-IN" : lang === "ml" ? "ml-IN" : "en-US")}</span>
+                      <span>{new Date(post.publishedAt).toLocaleDateString(lang === "ta" ? "ta-IN" : lang === "ml" ? "ml-IN" : "en-US", { timeZone: NEWS_TIME_ZONE })}</span>
                     </span>
                     <span className="flex items-center gap-1">
                       <Eye className="w-3.5 h-3.5" />

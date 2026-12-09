@@ -1134,7 +1134,6 @@ export default function AdminDashboard({ onBack }: { onBack: () => void }) {
       locationEn: item.locationEn,
       locationMl: item.locationMl,
       locationTa: item.locationTa || "",
-      locationTa: item.locationTa || "",
       descriptionEn: item.descriptionEn || "",
       descriptionMl: item.descriptionMl || "",
       descriptionTa: item.descriptionTa || ""
@@ -2490,7 +2489,7 @@ export default function AdminDashboard({ onBack }: { onBack: () => void }) {
                         <h4 className="text-sm font-extrabold text-[#092b58]">{group.heading}</h4>
                         <div className="grid grid-cols-1 gap-3 lg:grid-cols-3">
                           {([{suffix:"Ml",lang:"ml",label:"Malayalam",font:"font-anek-malayalam"},{suffix:"En",lang:"en",label:"English",font:"font-anek-latin"},{suffix:"Ta",lang:"ta",label:"Tamil",font:"font-anek-tamil"}] as const).map(item => {
-                            const key = `${group.prefix}${item.suffix}` as keyof typeof quickNoticeForm;
+                            const key = `${group.prefix}${item.suffix}` as const;
                             return <label key={item.lang} className="block min-w-0 text-xs font-bold text-slate-600">{item.label}
                               {group.multiline ? <textarea lang={item.lang} rows={4} value={String(quickNoticeForm[key] || "")} onChange={e => { const value=e.target.value; setQuickNoticeForm(prev=>({...prev,[key]:value})); autoTranslateField(value,key,key,setQuickNoticeForm,item.lang); }} placeholder={`Enter details in ${item.label}`} className={`mt-1 block w-full min-w-0 resize-y rounded-lg border border-slate-300 bg-white p-3 text-sm focus:border-emerald-500 focus:outline-none ${item.font}`} /> : <input lang={item.lang} value={String(quickNoticeForm[key] || "")} onChange={e => { const value=e.target.value; setQuickNoticeForm(prev=>({...prev,[key]:value})); autoTranslateField(value,key,key,setQuickNoticeForm,item.lang); }} placeholder={`Enter headline in ${item.label}`} className={`mt-1 block h-11 w-full min-w-0 rounded-lg border border-slate-300 bg-white px-3 text-sm focus:border-emerald-500 focus:outline-none ${item.font}`} />}
                             </label>;
@@ -4404,7 +4403,18 @@ export default function AdminDashboard({ onBack }: { onBack: () => void }) {
                   </p>
                 </div>
                 <div className="p-1 border border-slate-200 rounded-xl overflow-hidden shadow-xs bg-slate-50">
-                  <ExploreAttappadi key={busMapRevision} lang="ml" initialTab="busTimings" isAdmin={true} adminMapOnly={true} onEditBusRoute={(id) => {const route=busRoutesList.find(item=>item.id===id);if(route)handleStartEditBusRoute(route);}} onDeleteBusRoute={(id) => handleDeleteBusRoute(id)} />
+                  {React.createElement(ExploreAttappadi, {
+                    key: busMapRevision,
+                    lang: "ml",
+                    initialTab: "busTimings",
+                    isAdmin: true,
+                    adminMapOnly: true,
+                    onEditBusRoute: (id: string) => {
+                      const route = busRoutesList.find(item => item.id === id);
+                      if (route) handleStartEditBusRoute(route);
+                    },
+                    onDeleteBusRoute: (id: string) => handleDeleteBusRoute(id),
+                  })}
                 </div>
               </div>
 
