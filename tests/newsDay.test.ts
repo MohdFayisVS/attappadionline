@@ -35,3 +35,17 @@ test("Daily Updates covers every category, but never includes a past day", () =>
     assert.equal(matchesNewsSection({...yesterday, category}, "updates", evaluationDay), false);
   }
 });
+
+test("Firestore date bounds preserve Kerala midnight with either ISO precision", async () => {
+  const { newsDayBounds } = await import("../src/utils/newsDay.ts");
+  const now = new Date("2026-12-09T18:30:00.001Z");
+  const { from, until } = newsDayBounds(now);
+  assert.equal(from, "2026-12-09T18:30:00");
+  assert.equal(until, "2026-12-10T18:30:00");
+  const inside = (time: string) => time >= from && time < until;
+  assert.equal(inside("2026-12-09T18:29:59.999Z"), false);
+  assert.equal(inside("2026-12-09T18:30:00Z"), true);
+  assert.equal(inside("2026-12-09T18:30:00.000Z"), true);
+  assert.equal(inside("2026-12-10T18:30:00Z"), false);
+  assert.equal(inside("2026-12-10T18:30:00.000Z"), false);
+});

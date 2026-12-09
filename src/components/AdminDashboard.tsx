@@ -57,7 +57,7 @@ export default function AdminDashboard({ onBack }: { onBack: () => void }) {
   const [registeredStops, setRegisteredStops] = useState<{ id: string; nameEn: string; nameMl: string; nameTa?: string }[]>([]);
   const [registeredStopsError, setRegisteredStopsError] = useState("");
   useEffect(() => {
-    if (!isAuthenticated) return;
+    if (!isAuthenticated || activeTab !== "buses") return;
     let cancelled = false;
     const load = async () => {
       try {
@@ -77,7 +77,7 @@ export default function AdminDashboard({ onBack }: { onBack: () => void }) {
     };
     void load();
     return () => { cancelled = true; };
-  }, [isAuthenticated, busAdminView]);
+  }, [isAuthenticated, activeTab, busAdminView]);
   const [noticesList, setNoticesList] = useState<NoticeItem[]>([]);
   const [lpgList, setLpgList] = useState<LpgDelivery[]>([]);
 
@@ -248,7 +248,6 @@ export default function AdminDashboard({ onBack }: { onBack: () => void }) {
   const refreshBusInfo = async () => {
     try { const response = await adminFetch("/api/admin/bus-information"); if (response.ok) setBusInfoItems(await response.json()); } catch (error) { console.error(error); }
   };
-  useEffect(() => { refreshBusInfo(); }, []);
   const translateBusInfo = async (source: "ml" | "en" | "ta") => {
     const sourceText = busInfoForm["content" + source[0].toUpperCase() + source.slice(1) as "contentMl" | "contentEn" | "contentTa"].trim();
     if (!sourceText) { alert("Enter text in the selected source language first."); return; }
@@ -529,7 +528,7 @@ export default function AdminDashboard({ onBack }: { onBack: () => void }) {
     const unsubscribe = onAuthStateChanged(adminAuth, async user => {
       if (!user) { setIsAuthenticated(false); return; }
       try {
-        const response = await adminFetch("/api/admin/db-diagnostic");
+        const response = await adminFetch("/api/admin/session");
         setIsAuthenticated(response.ok);
         if (response.status === 403) setLoginError("This account is not authorized as an administrator.");
       } catch { setIsAuthenticated(false); }
@@ -538,29 +537,31 @@ export default function AdminDashboard({ onBack }: { onBack: () => void }) {
   }, []);
 
   useEffect(() => {
-    if (isAuthenticated) {
-      refreshAllLists();
-    }
-  }, [isAuthenticated]);
+    if (isAuthenticated) refreshPanel();
+  }, [isAuthenticated, activeTab, exploreSubTab]);
 
-  const refreshAllLists = () => {
-    fetchNews();
-    fetchOpinions();
-    fetchEvents();
-    fetchDirectory();
-    fetchEmergency();
-    fetchExploreDestinations();
-    fetchExploreCultures();
-    fetchExploreStays();
-    fetchExploreTravelogues();
-    fetchExplorePhotos();
-    fetchBusRoutes();
-    fetchRoutes();
-    fetchNotices();
-    fetchLpg();
-    fetchLostFound();
-    fetchAdConfig();
-    fetchDbDiagnostic();
+  const refreshPanel = () => {
+    switch (activeTab) {
+      case "news": fetchNews(); fetchDbDiagnostic(); break;
+      case "tickers": fetchNews(); fetchNotices(); fetchQuickBreaking(); break;
+      case "opinions": fetchOpinions(); break;
+      case "events": fetchEvents(); break;
+      case "directory": fetchDirectory(); break;
+      case "emergency": fetchEmergency(); break;
+      case "explore":
+        if (exploreSubTab === "destinations") fetchExploreDestinations();
+        if (exploreSubTab === "cultures") fetchExploreCultures();
+        if (exploreSubTab === "stays") fetchExploreStays();
+        if (exploreSubTab === "travelogues") fetchExploreTravelogues();
+        if (exploreSubTab === "photos") fetchExplorePhotos();
+        break;
+      case "buses": fetchBusRoutes(); fetchRoutes(); refreshBusInfo(); fetchExploreDestinations(); break;
+      case "notices": fetchNotices(); break;
+      case "lpg": fetchLpg(); break;
+      case "lostfound": fetchLostFound(); break;
+      case "ads": fetchAdConfig(); break;
+      case "card-generator": fetchNews(); fetchNotices(); fetchEvents(); fetchLpg(); break;
+    }
   };
 
   const fetchDbDiagnostic = async () => {
@@ -599,7 +600,7 @@ export default function AdminDashboard({ onBack }: { onBack: () => void }) {
     try {
       await signInWithEmailAndPassword(adminAuth, username.trim(), password);
       // The API independently checks whether this Firebase UID is an administrator.
-      const check = await adminFetch("/api/admin/db-diagnostic");
+      const check = await adminFetch("/api/admin/session");
       if (!check.ok) {
         await signOut(adminAuth);
         setLoginError(check.status === 403 ? "This account is not authorized as an administrator." : "Administrator verification failed.");
@@ -618,7 +619,7 @@ export default function AdminDashboard({ onBack }: { onBack: () => void }) {
   };
 
   // Fetches
-  const fetchNews = () => adminFetch("/api/news").then(r => r.json()).then(setNewsList).catch(console.error);
+  const fetchNews = () => adminFetch("/api/admin/news").then(async r => { if (r.ok) setNewsList(await r.json()); }).catch(console.error);
   const fetchOpinions = () => adminFetch("/api/opinions").then(r => r.json()).then(setOpinionsList).catch(console.error);
   const fetchEvents = () => adminFetch("/api/events").then(r => r.json()).then(setEventsList).catch(console.error);
   const fetchDirectory = () => adminFetch("/api/directory").then(r => r.json()).then(setDirList).catch(console.error);
@@ -1927,7 +1928,6 @@ export default function AdminDashboard({ onBack }: { onBack: () => void }) {
   };
 
   // ==================== CUSTOM TICKER CONTROL HANDLERS ====================
-  useEffect(() => { fetchQuickBreaking(); }, []);
   const handleQuickCreateBreaking = async (e: React.FormEvent) => {
     e.preventDefault();
     const translated = await performAutoTranslationForForm(quickBreakingForm, setQuickBreakingForm, [
@@ -2297,7 +2297,7 @@ export default function AdminDashboard({ onBack }: { onBack: () => void }) {
               <div><p className="mb-1 text-xs font-bold uppercase tracking-[0.16em] text-[#005689]">Admin Studio / Workspace</p><h2 className="text-2xl font-extrabold tracking-tight text-[#101d34] sm:text-3xl font-anek-english">{({news:"Newsroom",tickers:"Breaking & Live Tickers",opinions:"Opinions & Columns",events:"Events Calendar",explore:"Explore Attappadi",buses:"Bus Timetable",directory:"Phone Directory",emergency:"Emergency Numbers",notices:"Notices & Alerts",lpg:"LPG Delivery",lostfound:"Lost & Found",shops:"Local Shopping",ads:"Advertising", "card-generator":"Social Card Maker"} as Record<typeof activeTab,string>)[activeTab]}</h2><p className="mt-2 text-sm text-slate-500">Manage and publish content to Attappadi Online.</p></div>
             </div>
             <div className="flex flex-wrap items-center gap-2">
-              <button type="button" onClick={refreshAllLists} className="inline-flex items-center gap-2 rounded-xl border border-slate-200 bg-white px-4 py-2.5 text-xs font-bold text-slate-700 hover:bg-slate-50"><RefreshCw size={15}/> Refresh data</button>
+              <button type="button" onClick={refreshPanel} className="inline-flex items-center gap-2 rounded-xl border border-slate-200 bg-white px-4 py-2.5 text-xs font-bold text-slate-700 hover:bg-slate-50"><RefreshCw size={15}/> Refresh data</button>
               <button type="button" onClick={onBack} className="inline-flex items-center gap-2 rounded-xl bg-[#101d34] px-4 py-2.5 text-xs font-bold text-white hover:bg-[#005689]"><Globe size={15}/> View site <ArrowUpRight size={14}/></button>
             </div>
           </div>
