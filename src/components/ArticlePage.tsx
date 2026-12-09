@@ -1,0 +1,93 @@
+import type { MouseEvent } from "react";
+import { ArrowLeft, ArrowUpRight, Bookmark, IdCard } from "lucide-react";
+import type { NewsPost } from "../types";
+import { articleShareUrl, type ArticleLanguage } from "../utils/articleLinks";
+import { articleContent, articleDate, articleLanguages, languageLabel, storyLabels } from "../utils/articleContent";
+import ShareButtons from "./ShareButtons";
+
+type Props = {
+  story: NewsPost | null;
+  lang: ArticleLanguage;
+  origin: string;
+  loading: boolean;
+  failed: boolean;
+  related: NewsPost[];
+  bookmarked: boolean;
+  onBack: (event: MouseEvent<HTMLAnchorElement>) => void;
+  onLanguage: (lang: ArticleLanguage) => void;
+  onRead: (story: NewsPost) => void;
+  onBookmark: () => void;
+  onCard: () => void;
+};
+
+export function followArticleLink(event: MouseEvent<HTMLAnchorElement>, action: () => void) {
+  if (event.button !== 0 || event.metaKey || event.ctrlKey || event.shiftKey || event.altKey) return;
+  event.preventDefault();
+  action();
+}
+
+export default function ArticlePage({ story, lang, origin, loading, failed, related, bookmarked, onBack, onLanguage, onRead, onBookmark, onCard }: Props) {
+  const labels = storyLabels[lang];
+  const font = lang === "ml" ? "font-anek-malayalam" : lang === "ta" ? "font-anek-tamil" : "font-anek-english";
+  const link = (id: string, language = lang) => articleShareUrl(origin, id, language);
+  const content = story ? articleContent(story, lang) : null;
+  return (
+    <div className={`min-h-screen bg-[#fcfcfb] text-slate-900 ${font}`} lang={lang}>
+      <header className="border-b-4 border-[#94d900] bg-[#052962] text-white">
+        <div className="mx-auto flex max-w-6xl flex-wrap items-center justify-between gap-4 px-4 py-3 sm:px-7">
+          <a href="/" className="flex min-h-11 items-center gap-2" onClick={onBack} lang="en">
+            <img src="/attappadi-mark.svg" alt="" className="size-10 rounded-full bg-white p-1" />
+            <span className="ao-brand-wordmark font-anek-english text-xl font-extrabold sm:text-2xl">attappadi <span className="text-[#b4ed23]">online</span></span>
+          </a>
+          {story && <nav aria-label="Article language" className="flex flex-wrap gap-1">
+            {articleLanguages.map(language => <a key={language} href={link(story.id, language)} lang={language}
+              aria-current={language === lang ? "page" : undefined}
+              onClick={event => followArticleLink(event, () => onLanguage(language))}
+              className={`inline-flex min-h-11 items-center rounded-lg px-3 text-sm font-semibold ${language === lang ? "bg-[#ffe500] text-[#052962]" : "text-white hover:bg-white/15"}`}>
+              {languageLabel[language]}
+            </a>)}
+          </nav>}
+        </div>
+      </header>
+
+      <main className="mx-auto w-full max-w-[52rem] px-4 pb-12 pt-5 sm:px-8 sm:pt-8">
+        <a href="/" onClick={onBack} className="mb-6 inline-flex min-h-11 items-center gap-2 text-sm font-bold text-[#005689] hover:underline"><ArrowLeft className="size-4" />{labels.back}</a>
+        {story && content ? <>
+          <article aria-labelledby="article-heading" className="min-w-0">
+            <p className="mb-2 text-sm font-bold text-[#b51820]">{labels.news}</p>
+            <h1 id="article-heading" tabIndex={-1} className="break-words text-3xl font-extrabold leading-tight text-[#052962] focus:outline-none sm:text-5xl">{content.title}</h1>
+            <div className="mt-3 flex flex-wrap items-center gap-x-3 gap-y-1 text-sm text-slate-600">
+              <span lang="en" className="font-semibold">Attappadi Online</span>
+              <time dateTime={story.publishedAt}>{articleDate(story.publishedAt, lang)}</time>
+            </div>
+            {story.image && <img src={story.image} alt={content.title} width="1000" height="562" fetchPriority="high"
+              referrerPolicy="no-referrer" className="mt-5 block h-auto max-h-[34rem] w-full rounded-lg bg-slate-100 object-contain" />}
+            <div className="my-5 flex flex-wrap items-center justify-between gap-3 border-y border-slate-200 py-3">
+              <ShareButtons lang={lang} title={content.title} url={link(story.id)} showCopyLink layout="row" />
+              <div className="flex flex-wrap gap-2">
+                <button type="button" onClick={onCard} className="inline-flex min-h-10 items-center gap-1.5 rounded border border-slate-200 px-3 text-sm font-bold text-[#052962] hover:bg-slate-100"><IdCard className="size-4" />{labels.card}</button>
+                <button type="button" onClick={onBookmark} aria-pressed={bookmarked} className="inline-flex min-h-10 items-center gap-1.5 rounded border border-slate-200 px-3 text-sm font-bold text-[#052962] hover:bg-slate-100"><Bookmark className={`size-4 ${bookmarked ? "fill-current" : ""}`} />{bookmarked ? labels.saved : labels.save}</button>
+              </div>
+            </div>
+            <div className="max-w-[68ch] space-y-4 break-words text-[1.1rem] leading-[1.8] sm:text-xl">
+              {content.body.split(/\r?\n\s*\r?\n/).map((paragraph, i) => <p key={i} className="whitespace-pre-line">{paragraph}</p>)}
+            </div>
+          </article>
+          {related.length > 0 && <section aria-labelledby="more-stories" className="mt-10 border-t border-slate-200 pt-5">
+            <h2 id="more-stories" className="mb-4 text-xl font-extrabold text-[#052962]">{labels.related}</h2>
+            <ul className="grid gap-3 sm:grid-cols-2">
+              {related.map(other => <li key={other.id}>
+                <a href={link(other.id)} onClick={event => followArticleLink(event, () => onRead(other))}
+                  className="flex h-full items-center gap-3 rounded-lg border border-slate-200 bg-white p-3 font-bold leading-snug text-[#052962] hover:border-[#005689] hover:underline">
+                  {other.image && <img src={other.image} alt="" className="aspect-video w-20 shrink-0 rounded object-cover" loading="lazy" />}
+                  <span className="flex-1 break-words">{articleContent(other, lang).title}</span><ArrowUpRight className="size-4 shrink-0" />
+                </a>
+              </li>)}
+            </ul>
+          </section>}
+        </> : <h1 id="article-heading" tabIndex={-1} className="text-2xl font-bold text-[#052962]">{loading ? labels.loading : failed ? labels.unavailable : labels.missing}</h1>}
+      </main>
+      <footer lang="en" className="border-t border-slate-200 px-4 py-6 text-center text-sm text-slate-600">Attappadi Online · Local news and community</footer>
+    </div>
+  );
+}

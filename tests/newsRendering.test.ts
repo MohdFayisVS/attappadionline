@@ -37,8 +37,8 @@ test("Daily Updates is a clickable, localized bullet list of today's stories onl
   }));
   assert.match(markup, /<ul[^>]+இன்றைய செய்தித் தலைப்புகள்/);
   assert.equal((markup.match(/<li\b/g) ?? []).length, 2);
-  assert.match(markup, /<button[^>]*>பிந்தைய செய்தி<\/button>/);
-  assert(markup.indexOf("பிந்தைய செய்தி") < markup.indexOf("இன்றைய செய்தி</button>"));
+  assert.match(markup, /<a href="\/news\/ta\/later"[^>]*>பிந்தைய செய்தி<\/a>/);
+  assert(markup.indexOf("பிந்தைய செய்தி") < markup.indexOf("இன்றைய செய்தி</a>"));
   assert(!markup.includes(past.titleTa!));
   assert(!markup.includes("<article"));
 });

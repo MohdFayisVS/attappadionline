@@ -1,3 +1,5 @@
+import { articlePath } from "../utils/articleLinks";
+import { followArticleLink } from "./ArticlePage";
 import React, { useState } from "react";
 import { Eye, Calendar, MapPin, Tag, ArrowUpRight, Search, Globe, ChevronRight, Bookmark, Sparkles, IdCard } from "lucide-react";
 import { NewsPost } from "../types";
@@ -77,6 +79,8 @@ export default function LatestNews({
   const emptyMessage = showingToday
     ? { en: "No matching stories published today (Kerala time).", ml: "കേരള സമയപ്രകാരം ഇന്ന് പ്രസിദ്ധീകരിച്ച വാർത്തകളിൽ പൊരുത്തപ്പെടുന്നവയില്ല.", ta: "கேரள நேரப்படி இன்று வெளியான செய்திகளில் பொருந்தும் செய்திகள் இல்லை." }[lang]
     : { en: "No articles matched your search or filters.", ml: "തിരച്ചിലിനോ ഫിൽട്ടറുകൾക്കോ പൊരുത്തപ്പെടുന്ന വാർത്തകളില്ല.", ta: "தேடலுக்கோ வடிகட்டிகளுக்கோ பொருந்தும் செய்திகள் இல்லை." }[lang];
+
+  const storyUrl = (id: string) => articlePath(id, lang);
 
   return (
     <div lang={lang} className="ao-localized-content space-y-6 text-gray-800 dark:text-slate-200">
@@ -160,9 +164,9 @@ export default function LatestNews({
         <ul aria-label={lang === "ml" ? "ഇന്നത്തെ വാർത്താ തലക്കെട്ടുകൾ" : lang === "ta" ? "இன்றைய செய்தித் தலைப்புகள்" : "Today’s headlines"} className="list-disc space-y-3 rounded-lg border border-gray-100 bg-white py-5 pl-9 pr-5 shadow-sm marker:text-[#005689] dark:border-slate-800 dark:bg-slate-900 dark:marker:text-sky-400">
           {[...filteredPosts].sort((a, b) => Date.parse(b.publishedAt) - Date.parse(a.publishedAt)).map(post => (
             <li key={post.id} className="pl-1">
-              <button type="button" onClick={() => onPostSelect(post)} className="cursor-pointer rounded-sm text-left font-semibold leading-snug text-[#052962] hover:underline focus-visible:outline focus-visible:outline-2 dark:text-sky-200">
+              <a href={storyUrl(post.id)} onClick={event => followArticleLink(event, () => onPostSelect(post))} className="cursor-pointer rounded-sm text-left font-semibold leading-snug text-[#052962] hover:underline focus-visible:outline focus-visible:outline-2 dark:text-sky-200">
                 {newsTitle(post)}
-              </button>
+              </a>
             </li>
           ))}
         </ul>
@@ -270,9 +274,11 @@ export default function LatestNews({
                       <IdCard className="w-3 h-3 text-amber-500 shrink-0" /> Card
                     </button>
                   )}
-                  <span className="text-xs font-bold text-[#052962] group-hover:translate-x-1.5 transition duration-300 flex items-center gap-0.5">
+                  <a href={storyUrl(post.id)}
+                    onClick={event => { event.stopPropagation(); followArticleLink(event, () => onPostSelect(post)); }}
+                    className="text-xs font-bold text-[#052962] hover:underline flex items-center gap-0.5">
                     Read article <ChevronRight className="w-3.5 h-3.5" />
-                  </span>
+                  </a>
                 </div>
               </div>
 
