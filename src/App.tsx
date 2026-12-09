@@ -1,3 +1,4 @@
+import { articleHash, articleIdFromHash, findLinkedArticle } from "./utils/articleLinks";
 import { getInternationalDay } from "./utils/internationalDays";
 import { isNewsOnDay, newsDay, NEWS_TIME_ZONE } from "./utils/newsDay";
 import React, { useState, useEffect } from "react";
@@ -224,6 +225,15 @@ export default function App() {
 
   // Read News Article modal and sliding transition states
   const [selectedArticle, setSelectedArticle] = useState<NewsPost | null>(null);
+  const [linkedArticleId, setLinkedArticleId] = useState<string | null>(null);
+
+  const closeArticle = () => {
+    if (linkedArticleId) {
+      window.history.replaceState(window.history.state, "", window.location.pathname + window.location.search);
+      setLinkedArticleId(null);
+    }
+    setSelectedArticle(null);
+  };
   const [shareCardTarget, setShareCardTarget] = useState<any | null>(null);
   const [slideDirection, setSlideDirection] = useState<"next" | "prev">("next");
 
@@ -234,6 +244,9 @@ export default function App() {
   useEffect(() => {
     const handleHashChange = () => {
       const hash = window.location.hash;
+      const id = articleIdFromHash(hash);
+      setLinkedArticleId(id);
+      if (!id) setSelectedArticle(null);
       if (hash === "#admin-portal-attappadi") {
         setViewMode("admin");
       } else {
@@ -247,6 +260,11 @@ export default function App() {
     window.addEventListener("hashchange", handleHashChange);
     return () => window.removeEventListener("hashchange", handleHashChange);
   }, []);
+
+  // A shared URL can point to an older story that the Latest view does not display.
+  useEffect(() => {
+    if (linkedArticleId) setSelectedArticle(findLinkedArticle(news, linkedArticleId));
+  }, [linkedArticleId, news]);
 
   // Fetch all news
   const fetchNewsFeed = async () => {
@@ -317,6 +335,10 @@ export default function App() {
   }, [sliderPosts]);
 
   const handleArticleClick = async (article: NewsPost) => {
+    if (linkedArticleId && linkedArticleId !== article.id) {
+      window.history.replaceState(window.history.state, "", articleHash(article.id));
+      setLinkedArticleId(article.id);
+    }
     setSelectedArticle(article);
     // increment article views
     try {
@@ -1630,7 +1652,7 @@ export default function App() {
               {/* Stable stationary close button on the absolute top-right of the modal box */}
               <button
                 type="button"
-                onClick={() => setSelectedArticle(null)}
+                onClick={closeArticle}
                 className="absolute top-4 right-4 p-2 bg-slate-950/80 text-white rounded-full hover:bg-red-700 transition cursor-pointer z-50 shadow-md flex items-center justify-center"
                 title="Close"
               >
@@ -1752,7 +1774,7 @@ export default function App() {
                       </div>
                       <ShareButtons 
                         title={tamilMode ? (selectedArticle.titleTa || selectedArticle.titleEn) : lang === "ml" ? selectedArticle.titleMl : lang === "ta" ? (selectedArticle.titleTa || selectedArticle.titleEn) : selectedArticle.titleEn}
-                        url={`${window.location.origin}/#article-${selectedArticle.id}`}
+                        url={`${window.location.origin}/${articleHash(selectedArticle.id)}`}
                         layout="row"
                       />
                     </div>
@@ -1923,7 +1945,7 @@ export default function App() {
                   <div className="p-4 bg-gray-50 border-t border-gray-100 flex justify-end shrink-0">
                     <button
                       type="button"
-                      onClick={() => setSelectedArticle(null)}
+                      onClick={closeArticle}
                       className="px-6 py-2 bg-[#052962] hover:bg-slate-900 text-white font-bold text-xs rounded transition uppercase tracking-wide cursor-pointer"
                     >
                       Close article
