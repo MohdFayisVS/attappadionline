@@ -1978,7 +1978,6 @@ export default function App() {
       {/* 6. SHARE GRAPHIC CARD GENERATOR MODAL */}
       {shareCardTarget && (
         <ShareCardModal
-          key={shareCardTarget.id}
           isOpen
           onClose={() => setShareCardTarget(null)}
           data={shareCardTarget}
