@@ -1,11 +1,11 @@
 import { articleLocation, articleShareUrl, findLinkedArticle, withoutArticleLink, type ArticleLanguage } from "./utils/articleLinks";
 import { getInternationalDay } from "./utils/internationalDays";
 import { isNewsOnDay, newsDay, NEWS_TIME_ZONE } from "./utils/newsDay";
-import React, { useState, useEffect } from "react";
+import React, { useState, useEffect, useRef, useLayoutEffect } from "react";
 import { 
   Globe, Languages, Eye, Calendar as CalendarIcon, MapPin, Menu, 
-  Settings, ChevronLeft, ChevronRight, X, AlertTriangle, CloudSun, Phone, BookOpen, Clock, Search, Share2,
-  Bookmark, Sun, Moon, Megaphone, Newspaper, Zap, Sparkles, IdCard, Bus, Car, ShoppingBag, Utensils
+  Settings, ChevronLeft, ChevronRight, X, AlertTriangle, CloudSun, Phone, Clock, Search, Share2,
+  Bookmark, Sun, Moon, Megaphone, Newspaper, Zap, IdCard, Bus, Car, ShoppingBag, Utensils
 } from "lucide-react";
 import { motion, AnimatePresence } from "motion/react";
 import { NewsPost, EventItem, DirectoryItem, EmergencyContact, NoticeItem } from "./types";
@@ -20,21 +20,16 @@ import AdminDashboard from "./components/AdminDashboard";
 import ShareButtons from "./components/ShareButtons";
 import ExploreAttappadi from "./components/ExploreAttappadi";
 import ShareCardModal from "./components/ShareCardModal";
+import ArticlePage, { followArticleLink } from "./components/ArticlePage";
+import { articleContent } from "./utils/articleContent";
 
-const slideVariants = {
-  enter: (dir: "next" | "prev") => ({
-    x: dir === "next" ? 180 : -180,
-    opacity: 0
-  }),
-  center: {
-    x: 0,
-    opacity: 1
-  },
-  exit: (dir: "next" | "prev") => ({
-    x: dir === "next" ? -180 : 180,
-    opacity: 0
-  })
-};
+function initialStory(): NewsPost | null {
+  try {
+    return JSON.parse(document.getElementById("article-bootstrap")?.textContent || "null");
+  } catch {
+    return null;
+  }
+}
 
 export default function App() {
   const [mobileHeaderExpanded, setMobileHeaderExpanded] = useState(false);
@@ -126,6 +121,7 @@ export default function App() {
   
   // Storage & API states
   const [news, setNews] = useState<NewsPost[]>([]);
+  const [newsFailed, setNewsFailed] = useState(false);
   const todayNewsDay = newsDay(currentTime);
   const todaysUpdates = activeSection === "latest-updates"
     ? news.filter(post => post.category === "updates" && isNewsOnDay(post.publishedAt, todayNewsDay))
@@ -231,61 +227,94 @@ export default function App() {
     }, 80);
   };
 
-  // Read News Article modal and sliding transition states
-  const [selectedArticle, setSelectedArticle] = useState<NewsPost | null>(null);
-  const [linkedArticleId, setLinkedArticleId] = useState<string | null>(null);
-
-  const closeArticle = () => {
-    if (linkedArticleId) {
-      window.history.replaceState(window.history.state, "", withoutArticleLink(window.location.href));
-      setLinkedArticleId(null);
-    }
-    setSelectedArticle(null);
-  };
+  const [storySeed] = useState(initialStory);
+  const [linkedArticleId, setLinkedArticleId] = useState<string | null>(() => articleLocation(window.location)?.id ?? null);
   const [shareCardTarget, setShareCardTarget] = useState<any | null>(null);
-  const [slideDirection, setSlideDirection] = useState<"next" | "prev">("next");
-
-  // Home slider active item pointer
   const [currSliderIdx, setCurrSliderIdx] = useState(0);
+  const [homeMounted, setHomeMounted] = useState(!linkedArticleId);
+  const homeScroll = useRef({ y: 0, focus: null as HTMLElement | null });
+  const wasReading = useRef(false);
+  const viewedStory = useRef<string | null>(null);
 
-  // Resolve shared URLs on load and on browser navigation.
+  const selectedArticle = linkedArticleId
+    ? findLinkedArticle(news, linkedArticleId) ?? (storySeed?.id === linkedArticleId ? storySeed : null)
+    : null;
+
   useEffect(() => {
-    const handleHashChange = () => {
+    const initialMode = window.history.scrollRestoration;
+    window.history.scrollRestoration = "manual";
+    const syncLocation = () => {
       const hash = window.location.hash;
       const linkedStory = articleLocation(window.location);
       setLinkedArticleId(linkedStory?.id ?? null);
+      setViewMode(hash === "#admin-portal-attappadi" ? "admin" : "news");
       if (linkedStory?.language) setLang(linkedStory.language);
-      if (!linkedStory) setSelectedArticle(null);
-      if (hash === "#admin-portal-attappadi") {
-        setViewMode("admin");
-      } else {
-        setViewMode("news");
-      }
+      if (!linkedStory) setHomeMounted(true);
     };
-
-    // check hash on load
-    handleHashChange();
-
-    window.addEventListener("hashchange", handleHashChange);
-    window.addEventListener("popstate", handleHashChange);
+    syncLocation();
+    window.addEventListener("hashchange", syncLocation);
+    window.addEventListener("popstate", syncLocation);
     return () => {
-      window.removeEventListener("hashchange", handleHashChange);
-      window.removeEventListener("popstate", handleHashChange);
+      window.removeEventListener("hashchange", syncLocation);
+      window.removeEventListener("popstate", syncLocation);
+      window.history.scrollRestoration = initialMode;
     };
   }, []);
 
-  // A shared URL can point to an older story that the Latest view does not display.
+  useLayoutEffect(() => {
+    if (linkedArticleId) {
+      wasReading.current = true;
+      window.scrollTo(0, 0);
+    } else if (wasReading.current) {
+      wasReading.current = false;
+      homeScroll.current.focus?.focus({ preventScroll: true });
+      window.scrollTo(0, homeScroll.current.y);
+    }
+  }, [linkedArticleId]);
+
   useEffect(() => {
-    if (linkedArticleId) setSelectedArticle(findLinkedArticle(news, linkedArticleId));
-  }, [linkedArticleId, news]);
+    document.title = selectedArticle ? `${articleContent(selectedArticle, lang).title} | Attappadi Online` : "Attappadi Online";
+    if (selectedArticle && !window.location.pathname.startsWith("/news/")) {
+      window.history.replaceState(window.history.state, "", articleShareUrl(window.location.origin, selectedArticle.id, lang));
+    }
+  }, [selectedArticle, lang]);
+
+  useEffect(() => {
+    if (!selectedArticle) {
+      viewedStory.current = null;
+      return;
+    }
+    const id = selectedArticle.id;
+    if (viewedStory.current === id) return;
+    viewedStory.current = id;
+    document.getElementById("article-heading")?.focus({ preventScroll: true });
+    // Story views remain best effort and do not block reading.
+    void fetch(`/api/news/${encodeURIComponent(id)}/view`, { method: "POST" }).catch(() => {});
+  }, [selectedArticle?.id]);
+
+  const backToNews = (event: React.MouseEvent<HTMLAnchorElement>) => {
+    followArticleLink(event, () => {
+      const depth = window.history.state?.attappadiStoryDepth;
+      if (Number.isInteger(depth) && depth > 0) {
+        window.history.go(-depth);
+      } else {
+        window.history.replaceState(null, "", withoutArticleLink(window.location.href));
+        setHomeMounted(true);
+        setLinkedArticleId(null);
+      }
+    });
+  };
 
   // Fetch all news
   const fetchNewsFeed = async () => {
     try {
       setLoading(true);
       const res = await fetch("/api/news");
+      if (!res.ok) throw new Error("News feed unavailable");
       const data: NewsPost[] = await res.json();
+      if (!Array.isArray(data)) throw new Error("Invalid news feed");
       setNews(data);
+      setNewsFailed(false);
 
       // breaking news entries
       const breaking = data.filter(n => n.category === "breaking");
@@ -299,6 +328,7 @@ export default function App() {
       fetchAuxiliarySearchIndices();
       fetchAnnouncementsList();
     } catch (err) {
+      setNewsFailed(true);
       console.error("Failed to render news feed", err);
     } finally {
       setLoading(false);
@@ -347,98 +377,23 @@ export default function App() {
     return () => clearInterval(interval);
   }, [sliderPosts]);
 
-  const handleArticleClick = async (article: NewsPost) => {
-    if (linkedArticleId && linkedArticleId !== article.id) {
-      window.history.replaceState(window.history.state, "", articleShareUrl(window.location.origin, article.id, lang));
-      setLinkedArticleId(article.id);
+  const handleArticleClick = (article: NewsPost) => {
+    if (article.id === linkedArticleId) return;
+    if (!linkedArticleId) {
+      homeScroll.current = { y: window.scrollY, focus: document.activeElement as HTMLElement | null };
     }
-    setSelectedArticle(article);
-    // increment article views
-    try {
-      await fetch(`/api/news/${article.id}/view`, { method: "POST" });
-      // update local list views count
-      setNews(prev => prev.map(n => n.id === article.id ? { ...n, views: (n.views || 0) + 1 } : n));
-    } catch (_) {}
+    const depth = linkedArticleId ? window.history.state?.attappadiStoryDepth : 0;
+    window.history.pushState(Number.isInteger(depth) ? { attappadiStoryDepth: depth + 1 } : null, "", articleShareUrl(window.location.origin, article.id, lang));
+    setLinkedArticleId(article.id);
   };
 
-  // Article reading sliding and listing logic
-  const getPrevNextArticles = () => {
-    if (!selectedArticle || !news || news.length === 0) return { prev: null, next: null };
-    const currentIndex = news.findIndex(n => n.id === selectedArticle.id);
-    const prev = currentIndex > 0 ? news[currentIndex - 1] : null;
-    const next = currentIndex < news.length - 1 ? news[currentIndex + 1] : null;
-    return { prev, next };
-  };
-
-  const handleNextArticle = () => {
-    const { next } = getPrevNextArticles();
-    if (next) {
-      setSlideDirection("next");
-      handleArticleClick(next);
-    }
-  };
-
-  const handlePrevArticle = () => {
-    const { prev } = getPrevNextArticles();
-    if (prev) {
-      setSlideDirection("prev");
-      handleArticleClick(prev);
-    }
-  };
-
-  const { prev: prevArticle, next: nextArticle } = getPrevNextArticles();
-
-  // Touch Swipe Gesture State & Handlers
-  const [touchStartX, setTouchStartX] = useState<number | null>(null);
-  const [touchStartY, setTouchStartY] = useState<number | null>(null);
-
-  const handleTouchStart = (e: React.TouchEvent) => {
-    setTouchStartX(e.targetTouches[0].clientX);
-    setTouchStartY(e.targetTouches[0].clientY);
-  };
-
-  const handleTouchEnd = (e: React.TouchEvent) => {
-    if (touchStartX === null || touchStartY === null) return;
-    const touchEndX = e.changedTouches[0].clientX;
-    const touchEndY = e.changedTouches[0].clientY;
-
-    const diffX = touchStartX - touchEndX;
-    const diffY = touchStartY - touchEndY;
-
-    if (Math.abs(diffX) > Math.abs(diffY)) {
-      if (diffX > 50) {
-        handleNextArticle();
-      } else if (diffX < -50) {
-        handlePrevArticle();
-      }
-    }
-    setTouchStartX(null);
-    setTouchStartY(null);
-  };
-
-  // Keyboard navigation event wrapper (key arrows)
-  useEffect(() => {
-    const handleKeyDown = (e: KeyboardEvent) => {
-      if (!selectedArticle) return;
-      if (e.key === "ArrowRight") {
-        handleNextArticle();
-      } else if (e.key === "ArrowLeft") {
-        handlePrevArticle();
-      }
-    };
-    window.addEventListener("keydown", handleKeyDown);
-    return () => window.removeEventListener("keydown", handleKeyDown);
-  }, [selectedArticle, news]);
-
-  // Scroll to head of the view whenever article reader gets a change
-  useEffect(() => {
-    if (selectedArticle) {
-      const modalEl = document.getElementById("news-read-modal");
-      if (modalEl) {
-        modalEl.scrollTo({ top: 0, behavior: "instant" as any });
-      }
-    }
-  }, [selectedArticle?.id]);
+  const relatedArticles = selectedArticle ? [...news]
+    .filter(item => item.id !== selectedArticle.id)
+    .sort((a, b) => {
+      const relevance = (item: NewsPost) => Number(item.category === selectedArticle.category)
+        + Number((item.regions || []).some(region => selectedArticle.regions?.includes(region)));
+      return relevance(b) - relevance(a) || Date.parse(b.publishedAt) - Date.parse(a.publishedAt);
+    }).slice(0, 4) : [];
 
   // Real-time search query matching logic
   const getFilteredSearchResults = () => {
@@ -655,6 +610,14 @@ export default function App() {
   }
 
   return (
+    <>
+    {linkedArticleId && <ArticlePage
+      story={selectedArticle} lang={lang} origin={window.location.origin} related={relatedArticles}
+      loading={loading} failed={newsFailed} bookmarked={bookmarks.includes(linkedArticleId)}
+      onBack={backToNews} onLanguage={selectLanguage} onRead={handleArticleClick}
+      onBookmark={() => toggleBookmark(linkedArticleId)} onCard={() => setShareCardTarget(selectedArticle)}
+    />}
+    {homeMounted && <div hidden={Boolean(linkedArticleId)}>
     <div lang="en" className="min-h-screen bg-[#fcfcfb] dark:bg-[#090d16] text-gray-900 dark:text-slate-150 transition-colors duration-300 font-anek-english">
       
       {/* 2. CHIEF BRAND BANNER */}
@@ -1623,368 +1586,6 @@ export default function App() {
         </section>
       )}
 
-      {/* ARTICLE READER MODAL (Dynamic Overlay Drawer) */}
-      <AnimatePresence>
-        {selectedArticle && (
-          <div className="fixed inset-0 bg-slate-900/60 backdrop-blur-xs flex items-center justify-center p-4 z-50 overflow-y-auto">
-            
-            {/* Desktop Left Float Arrow (Previous Story) */}
-            {prevArticle && (
-              <button
-                type="button"
-                onClick={handlePrevArticle}
-                className="hidden md:flex fixed left-6 top-1/2 -translate-y-1/2 p-3 bg-white/95 hover:bg-[#ffe500] text-[#052962] hover:scale-110 rounded-full shadow-2xl transition duration-200 cursor-pointer border border-gray-200/80 hover:border-amber-300 z-50 group items-center justify-center"
-                title={lang === "en" ? "Previous article" : "മുൻപത്തെ വാർത്ത"}
-              >
-                <ChevronLeft className="w-6 h-6 stroke-[3]" />
-              </button>
-            )}
-
-            {/* Desktop Right Float Arrow (Next Story) */}
-            {nextArticle && (
-              <button
-                type="button"
-                onClick={handleNextArticle}
-                className="hidden md:flex fixed right-6 top-1/2 -translate-y-1/2 p-3 bg-white/95 hover:bg-[#ffe500] text-[#052962] hover:scale-110 rounded-full shadow-2xl transition duration-200 cursor-pointer border border-gray-200/80 hover:border-amber-300 z-50 group items-center justify-center"
-                title={lang === "en" ? "Next article" : "അടുത്ത വാർത്ത"}
-              >
-                <ChevronRight className="w-6 h-6 stroke-[3]" />
-              </button>
-            )}
-
-            <motion.div 
-              id="news-read-modal" lang={lang}
-              initial={{ scale: 0.95, opacity: 0 }}
-              animate={{ scale: 1, opacity: 1 }}
-              exit={{ scale: 0.95, opacity: 0 }}
-              onTouchStart={handleTouchStart}
-              onTouchEnd={handleTouchEnd}
-              className="relative bg-[#fcfcfb] border-t-8 border-[#052962] rounded-lg shadow-2xl max-w-3xl w-full max-h-[90vh] overflow-y-auto flex flex-col justify-between"
-            >
-              
-              {/* Stable stationary close button on the absolute top-right of the modal box */}
-              <button
-                type="button"
-                onClick={closeArticle}
-                className="absolute top-4 right-4 p-2 bg-slate-950/80 text-white rounded-full hover:bg-red-700 transition cursor-pointer z-50 shadow-md flex items-center justify-center"
-                title="Close"
-              >
-                <X className="w-5 h-5 font-bold" />
-              </button>
-
-              <AnimatePresence mode="wait" initial={false}>
-                <motion.div
-                  key={selectedArticle.id}
-                  custom={slideDirection}
-                  variants={slideVariants}
-                  initial="enter"
-                  animate="center"
-                  exit="exit"
-                  transition={{ type: "tween", ease: "easeInOut", duration: 0.25 }}
-                  className="flex flex-col flex-1"
-                >
-                  
-                  {/* Modal header with image detail representation */}
-                  <div className="relative aspect-video w-full bg-slate-100 shrink-0">
-                    <img 
-                      src={selectedArticle.image} 
-                      alt={selectedArticle.titleEn} 
-                      className="w-full h-full object-cover"
-                      referrerPolicy="no-referrer"
-                    />
-                    <div className="absolute inset-0 bg-gradient-to-t from-slate-950/80 to-transparent"></div>
-
-                    {/* Overlaid titles info */}
-                    <div className="absolute bottom-4 left-6 right-6 text-white text-xs">
-                      <span className="bg-[#ffe500] text-slate-950 font-extrabold px-2.5 py-1 uppercase rounded-sm inline-block tracking-wider mb-2">
-                        {selectedArticle.category}
-                      </span>
-                      <div className="flex gap-4 text-gray-200 mt-1">
-                        <span className="flex items-center gap-1">
-                          <CalendarIcon className="w-3.5 h-3.5" />
-                          <span>{new Date(selectedArticle.publishedAt).toLocaleDateString(undefined, { timeZone: NEWS_TIME_ZONE })}</span>
-                        </span>
-                        <span>•</span>
-                        <span>{selectedArticle.views || 1} views total</span>
-                      </div>
-                    </div>
-
-                  </div>
-
-                  {/* Editorial contents */}
-                  <div className="p-6 md:p-8 space-y-6">
-                    
-                    {/* Headlines and visual toggles */}
-                    <div className="space-y-4 border-b pb-4 flex flex-col sm:flex-row sm:items-start sm:justify-between gap-4">
-                      <div className="space-y-1">
-                        <h3 className={`font-serif-guardian leading-tight text-xl md:text-2xl ${lang === "ml" ? "font-anek-malayalam text-[#c70000] font-black" : "text-[#052962] font-black"}`}>
-                          {tamilMode ? (selectedArticle.titleTa || selectedArticle.titleEn) : lang === "ml" ? selectedArticle.titleMl : lang === "ta" ? (selectedArticle.titleTa || selectedArticle.titleEn) : selectedArticle.titleEn}
-                        </h3>
-                        {lang === "ml" && !tamilMode && selectedArticle.titleEn && (
-                          <p className="text-[11px] text-gray-400 font-medium font-sans">English: {selectedArticle.titleEn}</p>
-                        )}
-                        {lang === "en" && !tamilMode && selectedArticle.titleMl && (
-                          <p className="text-[11px] text-gray-400 font-medium font-anek-malayalam">മലയാളം: {selectedArticle.titleMl}</p>
-                        )}
-                        {/* Swipe indicator badge hint */}
-                        <div className="md:hidden pt-1 flex items-center gap-1 text-[9px] text-[#005689] font-bold select-none font-sans shrink-0 uppercase tracking-widest">
-                          <span className="p-0.5 px-1.5 bg-sky-50 border border-sky-100 rounded inline-flex items-center gap-1">
-                            <Sparkles className="w-3.5 h-3.5 text-sky-500 animate-pulse" />
-                            Swipe ← or → to browse stories
-                          </span>
-                        </div>
-                      </div>
-                      
-                      {/* Inline Language Selector for Reader Choice */}
-                      <div className="flex bg-slate-100 border border-slate-200/50 p-1 rounded-md text-xs font-bold items-center shrink-0 self-start sm:self-auto select-none">
-                        <button
-                          type="button"
-                          onClick={() => selectLanguage("ml")}
-                          className={`px-3 py-1 rounded transition cursor-pointer ${lang === "ml" ? "bg-[#052962] text-white shadow-xs" : "text-gray-600 hover:text-[#052962]"}`}
-                        >
-                          മലയാളം
-                        </button>
-                        <button
-                          type="button"
-                          onClick={() => selectLanguage("en")}
-                          className={`px-3 py-1 rounded transition cursor-pointer ${lang === "en" ? "bg-[#052962] text-white shadow-xs" : "text-gray-600 hover:text-[#052962]"}`}
-                        >
-                          English
-                        </button>
-                      </div>
-                    </div>
-
-                    {/* Social Media sharing horizontal block */}
-                    <div className="bg-slate-50 border border-gray-100 rounded-lg p-3 px-4 flex flex-col sm:flex-row justify-between items-center gap-3">
-                      <div className="flex items-center gap-2 flex-wrap">
-                        <span className="text-[11px] font-bold text-[#052962] uppercase tracking-wider flex items-center gap-1.5 shrink-0">
-                          <Megaphone className="w-3.5 h-3.5 text-[#052962]" />
-                          {lang === "en" ? "Share Article:" : "വാർത്ത ഷെയർ ചെയ്യാം:"}
-                        </span>
-                        
-                        <button
-                          type="button"
-                          onClick={() => setShareCardTarget(selectedArticle)}
-                          className="px-3 py-1 bg-[#ffe500] hover:bg-[#ffe500]/90 text-[#052962] font-black text-[10px] uppercase tracking-wider rounded border border-amber-300 transition-all flex items-center gap-1.5 cursor-pointer shadow-xs"
-                          title={lang === "en" ? "Download as beautiful card graphic" : "മനോഹരമായ വാർത്താ കാർഡ് രൂപത്തിൽ ഡൗൺലോഡ് ചെയ്യാം"}
-                        >
-                          <IdCard className="w-3.5 h-3.5 text-[#052962]" /> {lang === "en" ? "Download Card" : "വാർത്താ കാർഡ്"}
-                        </button>
-
-                        <button
-                          type="button"
-                          onClick={(e) => toggleBookmark(selectedArticle.id, e)}
-                          className={`px-3 py-1 font-black text-[10px] uppercase tracking-wider rounded border transition-all flex items-center gap-1.5 cursor-pointer shadow-xs ${
-                            bookmarks.includes(selectedArticle.id) 
-                              ? "bg-amber-500 text-white border-amber-600 hover:bg-amber-600" 
-                              : "bg-white text-slate-700 border-gray-300 hover:bg-gray-100"
-                          }`}
-                          title={bookmarks.includes(selectedArticle.id) ? (lang === "en" ? "Remove Bookmark" : "ബുക്ക്‌മാർക്ക് ഒഴിവാക്കുക") : (lang === "en" ? "Bookmark Article" : "ബുക്ക്‌മാർക്ക് ചെയ്യുക")}
-                        >
-                          <Bookmark className={`w-3.5 h-3.5 ${bookmarks.includes(selectedArticle.id) ? "fill-white text-white animate-pulse" : "text-slate-600"}`} />
-                          <span>{bookmarks.includes(selectedArticle.id) ? (lang === "en" ? "Bookmarked" : "സേവ് ചെയ്തവ") : (lang === "en" ? "Bookmark" : "സേവ് ചെയ്യാം")}</span>
-                        </button>
-                      </div>
-                      <ShareButtons 
-                        title={tamilMode ? (selectedArticle.titleTa || selectedArticle.titleEn) : lang === "ml" ? selectedArticle.titleMl : lang === "ta" ? (selectedArticle.titleTa || selectedArticle.titleEn) : selectedArticle.titleEn}
-                        url={articleShareUrl(window.location.origin, selectedArticle.id, lang)}
-                        lang={lang}
-                        showCopyLink
-                        layout="row"
-                      />
-                    </div>
-
-                    {/* Single narrative text depending on language selection */}
-                    <div className="text-sm text-gray-800 leading-relaxed text-justify min-h-[160px]">
-                      {tamilMode ? (
-                        <div className="space-y-4 font-anek-tamil animate-fade-in">
-                          <p className="whitespace-pre-line text-sm text-gray-800 leading-relaxed">{selectedArticle.contentTa || selectedArticle.contentEn}</p>
-                        </div>
-                      ) : lang === "en" ? (
-                        <div className="space-y-4 animate-fade-in">
-                          <span className="inline-block text-[10px] font-black text-[#052962] bg-blue-50 px-2 py-0.5 rounded uppercase tracking-wider border border-blue-100/50 font-sans">
-                            English Dispatch
-                          </span>
-                          <p className="whitespace-pre-line text-sm text-gray-800 font-anek-english tracking-wide leading-relaxed">{selectedArticle.contentEn}</p>
-                        </div>
-                      ) : (
-                        <div className="space-y-4 font-anek-malayalam animate-fade-in">
-                          <span className="inline-block text-[10px] font-black text-emerald-700 bg-emerald-50 px-2 py-0.5 rounded uppercase tracking-wider border border-emerald-100/50">
-                            മലയാളം ലേഖനം
-                          </span>
-                          <p className="whitespace-pre-line text-sm text-gray-800 leading-relaxed">{selectedArticle.contentMl}</p>
-                        </div>
-                      )}
-                    </div>
-
-                    {/* Nodal regions tags footer */}
-                    <div className="flex flex-wrap items-center gap-2 pt-4 border-t border-gray-100">
-                      <span className="text-[10px] font-bold text-gray-400 uppercase tracking-widest mr-1">Region Tags:</span>
-                      {(selectedArticle.regions || []).map(r => (
-                        <span key={r} className="text-xs bg-gray-100 border text-slate-800 font-bold px-3 py-1 rounded capitalize flex items-center gap-0.5">
-                          <MapPin className="w-3.5 h-3.5 text-red-600" /> {r}
-                        </span>
-                      ))}
-                    </div>
-
-                    {/* STORY SWIPING TRANSITION FLOW SECTION - Sliding next/prev cards */}
-                    <div className="border-t border-b py-6 my-4 space-y-4">
-                      <h4 className="text-xs font-bold text-[#052962] uppercase tracking-wider flex items-center gap-2">
-                        <BookOpen className="w-4 h-4 text-[#005689]" /> RELATED & NEXT DISPATCHES
-                      </h4>
-                      <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
-                        
-                        {/* Option Left: Previous */}
-                        {prevArticle ? (
-                          <button
-                            type="button"
-                            onClick={handlePrevArticle}
-                            className="group text-left p-3.5 bg-slate-50 hover:bg-slate-100/85 border border-slate-200/60 rounded-lg transition duration-200 flex items-center gap-3 w-full cursor-pointer"
-                          >
-                            <div className="p-1.5 bg-white border rounded group-hover:bg-[#ffe500]/10 group-hover:border-[#ffe500] transition shrink-0">
-                              <ChevronLeft className="w-4 h-4 text-[#052962]" />
-                            </div>
-                            <div className="min-w-0 flex-1 leading-snug">
-                              <span className="text-[9px] font-black text-slate-400 uppercase tracking-widest block mb-0.5">« PREVIOUS DISPATCH</span>
-                              <span className="text-xs font-bold text-gray-800 line-clamp-1 group-hover:text-[#c70000] transition">
-                                {lang === "ml" ? prevArticle.titleMl : lang === "ta" ? (prevArticle.titleTa || prevArticle.titleEn) : prevArticle.titleEn}
-                              </span>
-                            </div>
-                          </button>
-                        ) : (
-                          <div className="p-3.5 bg-slate-50/50 border border-slate-200/30 rounded-lg text-slate-400 text-xs italic flex items-center justify-center opacity-60">
-                            No earlier articles
-                          </div>
-                        )}
-
-                        {/* Option Right: Next */}
-                        {nextArticle ? (
-                          <button
-                            type="button"
-                            onClick={handleNextArticle}
-                            className="group text-left p-3.5 bg-[#052962]/5 hover:bg-[#052962]/10 border border-[#052962]/20 rounded-lg transition duration-200 flex items-center gap-3 w-full cursor-pointer"
-                          >
-                            <div className="min-w-0 flex-1 leading-snug text-right">
-                              <span className="text-[9px] font-black text-[#052962] uppercase tracking-widest block mb-0.5">NEXT DISPATCH »</span>
-                              <span className="text-xs font-bold text-[#052962] line-clamp-1 group-hover:text-amber-600 transition">
-                                {lang === "ml" ? nextArticle.titleMl : lang === "ta" ? (nextArticle.titleTa || nextArticle.titleEn) : nextArticle.titleEn}
-                              </span>
-                            </div>
-                            <div className="p-1.5 bg-white border rounded group-hover:bg-[#ffe500] group-hover:border-[#ffe500] transition shrink-0">
-                              <ChevronRight className="w-4 h-4 text-[#052962]" />
-                            </div>
-                          </button>
-                        ) : (
-                          <div className="p-3.5 bg-slate-50/50 border border-slate-200/30 rounded-lg text-slate-400 text-xs italic flex items-center justify-center opacity-60">
-                            You are at the latest item
-                          </div>
-                        )}
-
-                      </div>
-
-                      {/* Related recommendations based on category and tags */}
-                      {(() => {
-                        const relatedArticles = news
-                          .filter(n => n.id !== selectedArticle.id && (n.category === selectedArticle.category || (n.regions || []).some(r => (selectedArticle.regions || []).includes(r))))
-                          .slice(0, 2);
-                        if (relatedArticles.length === 0) return null;
-                        return (
-                          <div className="pt-2">
-                            <p className="text-[10px] font-bold text-slate-400 uppercase tracking-widest mb-2">You may also find analytical interest in:</p>
-                            <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
-                              {relatedArticles.map(rel => (
-                                <div 
-                                  key={rel.id} 
-                                  onClick={() => { setSlideDirection("next"); handleArticleClick(rel); }}
-                                  className="p-2.5 bg-white hover:bg-amber-50/50 border hover:border-amber-200 rounded-lg flex items-center gap-2.5 cursor-pointer transition select-none"
-                                >
-                                  <img 
-                                    src={rel.image} 
-                                    alt={rel.titleEn} 
-                                    className="w-10 h-10 object-cover rounded border shrink-0 bg-slate-50"
-                                    referrerPolicy="no-referrer"
-                                  />
-                                  <div className="min-w-0 flex-1 leading-tight">
-                                    <span className="text-[8px] font-extrabold text-[#c70000] bg-red-50 px-1.5 py-0.5 rounded uppercase tracking-wider mb-0.5 inline-block font-sans">
-                                      {rel.category}
-                                    </span>
-                                    <p className="text-xs font-bold text-[#052962] truncate select-none">
-                                      {lang === "ml" ? rel.titleMl : lang === "ta" ? (rel.titleTa || rel.titleEn) : rel.titleEn}
-                                    </p>
-                                  </div>
-                                </div>
-                              ))}
-                            </div>
-                          </div>
-                        );
-                      })()}
-
-                    </div>
-
-                  </div>
-
-                  {/* Sticky Mobile Next/Prev Navigation bar at the bottom */}
-                  <div className="md:hidden sticky bottom-0 bg-white/95 backdrop-blur-md border-t border-gray-150 p-3 flex items-center justify-between gap-3 shadow-xl shrink-0 z-40">
-                    {prevArticle ? (
-                      <button
-                        type="button"
-                        onClick={handlePrevArticle}
-                        className="flex-1 py-2 px-3 bg-slate-100 hover:bg-slate-200 text-slate-800 rounded font-black text-[10px] flex items-center justify-center gap-1 cursor-pointer transition active:scale-95 border border-slate-200"
-                      >
-                        <ChevronLeft className="w-3.5 h-3.5 text-slate-700 stroke-[3]" />
-                        <span>{lang === "en" ? "Prev" : "മുൻപ്"}</span>
-                      </button>
-                    ) : (
-                      <div className="flex-1 shrink-0" />
-                    )}
-
-                    <div className="text-[10px] font-black text-gray-400 font-sans tracking-wide uppercase select-none shrink-0">
-                      {lang === "en" ? "Swipe Story" : "സ്വൈപ്പ്"}
-                    </div>
-
-                    {nextArticle ? (
-                      <button
-                        type="button"
-                        onClick={handleNextArticle}
-                        className="flex-1 py-2 px-3 bg-[#052962] text-white hover:bg-[#005689] rounded font-black text-[10px] flex items-center justify-center gap-1 cursor-pointer transition active:scale-95"
-                      >
-                        <span>{lang === "en" ? "Next" : "അടുത്തത്"}</span>
-                        <ChevronRight className="w-3.5 h-3.5 text-white stroke-[3]" />
-                      </button>
-                    ) : (
-                      <div className="flex-1 shrink-0" />
-                    )}
-                  </div>
-
-                  {/* Close footer button */}
-                  <div className="p-4 bg-gray-50 border-t border-gray-100 flex justify-end shrink-0">
-                    <button
-                      type="button"
-                      onClick={closeArticle}
-                      className="px-6 py-2 bg-[#052962] hover:bg-slate-900 text-white font-bold text-xs rounded transition uppercase tracking-wide cursor-pointer"
-                    >
-                      Close article
-                    </button>
-                  </div>
-
-                </motion.div>
-              </AnimatePresence>
-
-            </motion.div>
-          </div>
-        )}
-      </AnimatePresence>
-
-      {/* 6. SHARE GRAPHIC CARD GENERATOR MODAL */}
-      {shareCardTarget && (
-        <ShareCardModal
-          isOpen
-          onClose={() => setShareCardTarget(null)}
-          data={shareCardTarget}
-          lang={lang}
-        />
-      )}
-
       {/* 5. DYNAMIC SPONSORSHIP / AD DETAIL OVERLAY */}
       <AnimatePresence>
         {activeAdDetail && (
@@ -2197,5 +1798,8 @@ export default function App() {
       </footer>
 
     </div>
+    </div>}
+    {shareCardTarget && <ShareCardModal isOpen onClose={() => setShareCardTarget(null)} data={shareCardTarget} lang={lang} />}
+    </>
   );
 }

@@ -4,6 +4,9 @@ import fs from "fs";
 import dotenv from "dotenv";
 import { requireAdmin } from "./middleware/requireAdmin.js";
 import { requiresAdmin } from "./middleware/routePolicy.js";
+import { articleHtml, articleImageBytes, missingArticleHtml } from "./articleHtml.js";
+import { isArticleLanguage, validStoryId } from "../src/utils/articleLinks.js";
+import type { NewsPost } from "../src/types.js";
 const __dirname = process.cwd();
 
 // Firebase is imported dynamically inside database operations to optimize serverless cold starts
@@ -32,15 +35,22 @@ const PORT = 3000;
 app.use((req, res, next) => {
   res.setHeader("X-Content-Type-Options", "nosniff");
 
-  // Vercel edge router rewrites the request URL path to /api/index.ts.
-  // We restore the original path from the matched path header so Express can route correctly.
+  // Keep explicit public story rewrites separate from the existing API catch-all.
   const matchedPath = req.headers["x-matched-path"] || req.headers["x-vercel-matched-path"];
-  if (matchedPath && typeof matchedPath === "string") {
-    req.url = matchedPath;
-  }
-
-  if (process.env.VERCEL && req.url && !req.url.startsWith("/api")) {
-    req.url = "/api" + req.url;
+  const original = new URL(req.url, "http://localhost");
+  const publicPath = [original.pathname, matchedPath].find(candidate =>
+    typeof candidate === "string" && /^\/news\/(?:ml|en|ta|image)\/[\w-]{1,150}\/?$/.test(candidate)
+  );
+  const storyLang = original.searchParams.get("storyLang");
+  const storyId = original.searchParams.get("storyId");
+  const rewritten = process.env.VERCEL && ["/api/index", "/api/index.ts"].includes(original.pathname)
+    && (isArticleLanguage(storyLang) || storyLang === "image") && validStoryId(storyId);
+  if (typeof publicPath === "string" || rewritten) {
+    req.url = typeof publicPath === "string" ? publicPath : `/news/${storyLang}/${storyId}`;
+  } else {
+    // Preserve existing API routing behavior.
+    if (matchedPath && typeof matchedPath === "string") req.url = matchedPath;
+    if (process.env.VERCEL && req.url && !req.url.startsWith("/api")) req.url = "/api" + req.url;
   }
   next();
 });
@@ -688,6 +698,44 @@ app.delete("/api/quick-breaking/:id", async (req, res) => {
     res.json({ success: true });
   } catch {
     res.status(503).json({ error: "Unable to remove ticker alert." });
+  }
+});
+
+async function getPublicStory(id: string): Promise<NewsPost | null> {
+  if (!validStoryId(id)) return null;
+  if (firestoreDb) {
+    const { doc, getDoc } = await import("./serverFirestore.js");
+    const story = await getDoc(doc(firestoreDb, "news", id));
+    return story.exists ? { ...story.data(), id } as NewsPost : null;
+  }
+  if (process.env.VERCEL) throw new Error("Story database unavailable");
+  return (database.news || []).find((story: NewsPost) => story.id === id) ?? null;
+}
+
+let devArticleTemplate: ((pathname: string) => Promise<string>) | undefined;
+
+app.get("/news/image/:id", async (req, res) => {
+  const story = await getPublicStory(req.params.id);
+  const image = articleImageBytes(story?.image);
+  if (!image) return res.status(404).send("Image not found");
+  res.setHeader("Cache-Control", "public, max-age=300");
+  res.setHeader("Content-Type", image.mime);
+  res.send(image.data);
+});
+
+app.get("/news/:lang(ml|en|ta)/:id", async (req, res) => {
+  const { lang, id } = req.params;
+  if (!isArticleLanguage(lang)) return res.status(404).send("Article not found");
+  const template = devArticleTemplate ? await devArticleTemplate(req.path)
+    : await fs.promises.readFile(path.join(__dirname, "dist/index.html"), "utf-8");
+  res.type("html");
+  try {
+    const story = await getPublicStory(id);
+    if (!story) return res.status(404).send(missingArticleHtml(template, lang));
+    return res.send(articleHtml(template, story, lang));
+  } catch (error) {
+    console.error("Public article unavailable:", error);
+    return res.status(503).send(missingArticleHtml(template, lang, true));
   }
 });
 
@@ -2257,6 +2305,7 @@ async function startServer() {
         server: { middlewareMode: true },
         appType: "spa",
       });
+      devArticleTemplate = async (pathname) => vite.transformIndexHtml(pathname, await fs.promises.readFile(path.join(__dirname, "index.html"), "utf-8"));
       app.use(vite.middlewares);
     } else {
       // Serve production static build assets

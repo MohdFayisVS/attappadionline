@@ -24,7 +24,7 @@ test("new story links preserve the chosen reading language without a fragment", 
   const { articleShareUrl, articleLocation, withoutArticleLink } = await import("../src/utils/articleLinks.ts");
   for (const lang of ["ml", "en", "ta"] as const) {
     const href = articleShareUrl("https://www.attappadionline.in", "news_1796558592913", lang);
-    assert.equal(href, "https://www.attappadionline.in/?article=news_1796558592913&lang=" + lang);
+    assert.equal(href, "https://www.attappadionline.in/news/" + lang + "/news_1796558592913");
     assert.deepEqual(articleLocation(new URL(href)), {id:"news_1796558592913",language:lang});
     assert.equal(withoutArticleLink(href), "https://www.attappadionline.in/");
   }
@@ -40,4 +40,11 @@ test("older story links remain readable and invalid language codes are ignored",
   }
   assert.equal(articleLocation(new URL("/?lang=en", origin)), null);
   assert.equal(articleLocation(new URL("/?article=news_1796558592913#admin-portal-attappadi", origin)), null);
+});
+
+test("legacy language-specific links and story anchors keep their meaning", async () => {
+  const { articleLocation } = await import("../src/utils/articleLinks.ts");
+  const origin = "https://attappadionline.in";
+  assert.deepEqual(articleLocation(new URL("/?article=news_1796558592913&lang=ta", origin)), {id:"news_1796558592913",language:"ta"});
+  assert.deepEqual(articleLocation(new URL("/news/ml/news_1796558592913#article-heading", origin)), {id:"news_1796558592913",language:"ml"});
 });
