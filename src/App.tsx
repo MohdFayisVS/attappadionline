@@ -34,7 +34,7 @@ function initialStory(): NewsPost | null {
 export default function App() {
   const [mobileHeaderExpanded, setMobileHeaderExpanded] = useState(false);
   // Navigation & URL Routing state: news vs admin-dashboard
-  const [viewMode, setViewMode] = useState<"news" | "admin">("news");
+  const [viewMode, setViewMode] = useState<"news" | "admin">(() => window.location.hash === "#admin-portal-attappadi" ? "admin" : "news");
 
   // Live digital clock state
   const [currentTime, setCurrentTime] = useState(new Date());
@@ -126,13 +126,10 @@ export default function App() {
   const todaysUpdates = activeSection === "latest-updates"
     ? news.filter(post => post.category === "updates" && isNewsOnDay(post.publishedAt, todayNewsDay))
     : [];
-  const [breakingPosts, setBreakingPosts] = useState<NewsPost[]>([]);
-  const [sliderPosts, setSliderPosts] = useState<NewsPost[]>([]);
+  const breakingPosts = news.filter(post => post.category === "breaking");
+  const sliderPosts = news.filter(post => post.isSlide);
   const [announcements, setAnnouncements] = useState<NoticeItem[]>([]);
   const [quickBreakingItems, setQuickBreakingItems] = useState<Array<{id:string; titleEn:string; titleMl:string; titleTa:string; contentEn:string; contentMl:string; contentTa:string}>>([]);
-  useEffect(() => {
-    fetch("/api/quick-breaking").then(response => response.ok ? response.json() : []).then(items => setQuickBreakingItems(Array.isArray(items) ? items : [])).catch(console.error);
-  }, []);
   const tickerBreakingItems = tickerDemo ? [demoBreaking] : breakingPosts;
   const tickerNoticeItems = tickerDemo ? [demoNotice] : announcements;
   const tickerSlides = [
@@ -228,6 +225,7 @@ export default function App() {
   };
 
   const [storySeed] = useState(initialStory);
+  const [legacyStoryId] = useState(() => storySeed ? null : articleLocation(window.location)?.id ?? null);
   const [linkedArticleId, setLinkedArticleId] = useState<string | null>(() => articleLocation(window.location)?.id ?? null);
   const [shareCardTarget, setShareCardTarget] = useState<any | null>(null);
   const [currSliderIdx, setCurrSliderIdx] = useState(0);
@@ -305,35 +303,35 @@ export default function App() {
     });
   };
 
-  // Fetch all news
-  const fetchNewsFeed = async () => {
-    try {
-      setLoading(true);
-      const res = await fetch("/api/news");
-      if (!res.ok) throw new Error("News feed unavailable");
-      const data: NewsPost[] = await res.json();
-      if (!Array.isArray(data)) throw new Error("Invalid news feed");
-      setNews(data);
-      setNewsFailed(false);
-
-      // breaking news entries
-      const breaking = data.filter(n => n.category === "breaking");
-      setBreakingPosts(breaking);
-
-      // slider entries
-      const slides = data.filter(n => n.isSlide);
-      setSliderPosts(slides);
-
-      // Fetch other collections for global index mapping
-      fetchAuxiliarySearchIndices();
-      fetchAnnouncementsList();
-    } catch (err) {
-      setNewsFailed(true);
-      console.error("Failed to render news feed", err);
-    } finally {
-      setLoading(false);
-    }
-  };
+  // The landing page only queries today's posts. Fetch the archive on
+  // demand for browsing, search, bookmarks and old shared URLs.
+  const isSearching = searchQuery.trim().length > 0;
+  const fullFeed = activeSection === "news" || activeSection === "bookmarks" ||
+    isSearching || Boolean(linkedArticleId && linkedArticleId === legacyStoryId);
+  const newsEndpoint = fullFeed ? "/api/news" : linkedArticleId && !homeMounted
+    ? "/api/news/recent" : "/api/news/today";
+  const feedDay = newsEndpoint === "/api/news/today" ? todayNewsDay : "";
+  useEffect(() => {
+    if (viewMode !== "news") return;
+    const controller = new AbortController();
+    setLoading(true);
+    setNewsFailed(false);
+    fetch(newsEndpoint, { signal: controller.signal })
+      .then(async res => {
+        if (!res.ok) throw new Error("News feed unavailable");
+        const data = await res.json();
+        if (!Array.isArray(data)) throw new Error("Invalid news feed");
+        if (!controller.signal.aborted) setNews(data);
+      })
+      .catch(err => {
+        if (!controller.signal.aborted) {
+          setNewsFailed(true);
+          console.error("Failed to render news feed", err);
+        }
+      })
+      .finally(() => { if (!controller.signal.aborted) setLoading(false); });
+    return () => controller.abort();
+  }, [newsEndpoint, feedDay, viewMode]);
 
   const fetchAnnouncementsList = async () => {
     try {
@@ -364,9 +362,22 @@ export default function App() {
   };
 
   useEffect(() => {
-    fetchNewsFeed();
-    fetchAdConfig();
-  }, []);
+    if (viewMode === "news" && homeMounted) void fetchAdConfig();
+  }, [viewMode, homeMounted]);
+
+  // These requests don't help a reader on Latest or a direct article.
+  useEffect(() => {
+    if (viewMode !== "news" || activeSection !== "news") return;
+    void fetchAnnouncementsList();
+    void fetch("/api/quick-breaking")
+      .then(response => response.ok ? response.json() : [])
+      .then(items => setQuickBreakingItems(Array.isArray(items) ? items : []))
+      .catch(console.error);
+  }, [viewMode, activeSection]);
+
+  useEffect(() => {
+    if (viewMode === "news" && isSearching) void fetchAuxiliarySearchIndices();
+  }, [viewMode, isSearching]);
 
   // Auto scroll slider every 7.5 seconds
   useEffect(() => {
@@ -602,8 +613,6 @@ export default function App() {
         onBack={() => {
           window.location.hash = "";
           setViewMode("news");
-          fetchNewsFeed(); // trigger refresh
-          fetchAdConfig(); // reload ad configuration
         }} 
       />
     );
@@ -1282,6 +1291,9 @@ export default function App() {
                 </div>
               )}
 
+              {newsFailed && <p role="status" className="rounded border border-amber-200 bg-amber-50 p-3 text-sm text-slate-700">
+                {lang === "en" ? "News is temporarily unavailable. Please try again later." : lang === "ta" ? "செய்திகள் தற்காலிகமாகக் கிடைக்கவில்லை. பிறகு மீண்டும் முயலுங்கள்." : "വാർത്തകൾ താൽക്കാലികമായി ലഭ്യമല്ല. പിന്നീട് വീണ്ടും ശ്രമിക്കുക."}
+              </p>}
               <LatestNews 
                 news={news}
                 today={todayNewsDay}
@@ -1468,6 +1480,9 @@ export default function App() {
                 )}
               </div>
 
+              {newsFailed && <p role="status" className="rounded border border-amber-200 bg-amber-50 p-3 text-sm text-slate-700">
+                {lang === "en" ? "News is temporarily unavailable. Please try again later." : lang === "ta" ? "செய்திகள் தற்காலிகமாகக் கிடைக்கவில்லை. பிறகு மீண்டும் முயலுங்கள்." : "വാർത്തകൾ താൽക്കാലികമായി ലഭ്യമല്ല. പിന്നീട് വീണ്ടും ശ്രമിക്കുക."}
+              </p>}
               <LatestNews 
                 news={news}
                 today={todayNewsDay}

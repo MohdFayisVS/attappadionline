@@ -6,6 +6,7 @@ import { requireAdmin } from "./middleware/requireAdmin.js";
 import { requiresAdmin } from "./middleware/routePolicy.js";
 import { articleHtml, articleImageBytes, missingArticleHtml } from "./articleHtml.js";
 import { isArticleLanguage, validStoryId } from "../src/utils/articleLinks.js";
+import { isNewsOnDay, newsDay, newsDayBounds } from "../src/utils/newsDay.js";
 import type { NewsPost } from "../src/types.js";
 const __dirname = process.cwd();
 
@@ -55,41 +56,18 @@ app.use((req, res, next) => {
   next();
 });
 
-// Lazy Firestore database loader helper for Serverless Environments
-let isDbInitialized = false;
+// Initialize the Firebase client only. A request must not scan unrelated
+// collections or write seed data when a new server instance starts.
 let dbInitPromise: Promise<void> | null = null;
-
 async function ensureDbInitialized() {
-  if (isDbInitialized) return;
+  if (firestoreDb) return;
   if (!dbInitPromise) {
-    dbInitPromise = initFirestoreDatabase().then(() => {
-      isDbInitialized = true;
-    }).catch(err => {
-      dbInitPromise = null; // reset to retry on next request
-      throw err;
-    });
+    dbInitPromise = import("./serverFirestore.js").then(({ getServerFirestore }) => {
+      firestoreDb = getServerFirestore();
+    }).finally(() => { dbInitPromise = null; });
   }
   return dbInitPromise;
 }
-
-// On-demand database synchronization middleware
-app.use(async (req, res, next) => {
-  const isAuthOrDebugRoute = req.path === "/api/admin/login" || 
-                             req.path === "/admin/login" || 
-                             req.path === "/api/debug-route-details" ||
-                             req.path.includes("debug");
-  
-  if (isAuthOrDebugRoute) {
-    return next();
-  }
-
-  try {
-    await ensureDbInitialized();
-  } catch (err) {
-    console.error("❌ Lazy database synchronization failed:", err);
-  }
-  next();
-});
 
 app.use(express.json({ limit: "50mb" }));
 app.use(express.urlencoded({ limit: "50mb", extended: true }));
@@ -138,31 +116,13 @@ const defaultAdConfig = {
 
 // ==================== FIRESTORE INTEGRATION ====================
 const CONFIG_PATH = path.join(__dirname, "firebase-applet-config.json");
-let firestoreDb: any = null;
+let firestoreDb: FirebaseFirestore.Firestore | null = null;
 
 // Firestore will be initialized dynamically on first query inside initFirestoreDatabase()
 
 
 
-// Initial database structure
-let database: any = { 
-  news: [], 
-  events: [], 
-  directory: [], 
-  emergency: [], 
-  opinions: [], 
-  destinations: [], 
-  cultures: [], 
-  stays: [], 
-  travelogues: [], 
-  photos: [], 
-  busRoutes: [],
-  routes: [],
-  notices: [],
-  lpgDeliveries: [],
-  autos: [],
-  adConfig: defaultAdConfig
-};
+const database: any = loadDatabase();
 
 // Purely local fallback loader (for startup safety and offline configuration)
 function loadDatabase() {
@@ -231,109 +191,6 @@ function loadDatabase() {
 
 
 
-// Synchronizes and loads everything on server startup
-async function initFirestoreDatabase() {
-  const fallbackLocalDb = loadDatabase();
-
-  if (!firestoreDb) {
-    try {
-      const { getServerFirestore } = await import("./serverFirestore.js");
-      firestoreDb = getServerFirestore();
-      console.log("Firebase Admin Firestore initialized");
-    } catch (error) {
-      console.error("Firebase Admin Firestore initialization failed:", error);
-    }
-  }
-
-  if (!firestoreDb) {
-    console.warn("Firestore not initialized. Loading local data.");
-    database = fallbackLocalDb || loadDatabase();
-    return;
-  }
-
-  const { collection, getDocs, doc, setDoc, getDoc } = await import("./serverFirestore.js");
-
-  console.log("⚡ Fetching and synchronizing Firestore data...");
-  const collections = [
-    { col: "news", defaultSeed: [] },
-    { col: "opinions", defaultSeed: [] },
-    { col: "citizenReports", defaultSeed: [] },
-    { col: "events", defaultSeed: [] },
-    { col: "directory", defaultSeed: [] },
-    { col: "emergency", defaultSeed: [] },
-    { col: "notices", defaultSeed: [] },
-    { col: "lpgDeliveries", defaultSeed: [] },
-    { col: "autos", defaultSeed: [] },
-    { col: "destinations", defaultSeed: [] },
-    { col: "cultures", defaultSeed: [] },
-    { col: "stays", defaultSeed: [] },
-    { col: "travelogues", defaultSeed: [] },
-    { col: "photos", defaultSeed: [] },
-    { col: "busRoutes", defaultSeed: [] },
-    { col: "routes", defaultSeed: [] },
-    { col: "lostFound", defaultSeed: [] }
-  ];
-
-  await Promise.all(collections.map(async (entry) => {
-    const key = entry.col;
-    try {
-      const qSnap = await getDocs(collection(firestoreDb, entry.col));
-      const items: any[] = [];
-      qSnap.forEach((docSnap) => {
-        items.push({ id: docSnap.id, ...docSnap.data() });
-      });
-
-      if (items.length === 0 && entry.defaultSeed.length > 0) {
-        console.log(`🌱 Firestore collection [${entry.col}] is empty. Seeding ${entry.defaultSeed.length} defaults...`);
-        for (const seedItem of entry.defaultSeed) {
-          const docId = seedItem.id || `seed_${Date.now()}_${Math.random().toString(36).substr(2, 5)}`;
-          const cleanItem = { ...seedItem };
-          delete cleanItem.id;
-          await setDoc(doc(firestoreDb, entry.col, docId), cleanItem);
-          items.push({ id: docId, ...cleanItem });
-        }
-      }
-
-      database[key] = items;
-      console.log(`✅ Loaded ${items.length} items for [${key}]`);
-    } catch (e) {
-      console.error(`❌ Firestore boot/seed error for [${entry.col}], falling back to local file database:`, e);
-      if (fallbackLocalDb && Array.isArray(fallbackLocalDb[key]) && fallbackLocalDb[key].length > 0) {
-        database[key] = fallbackLocalDb[key];
-        console.log(`ℹ️ Recovered ${fallbackLocalDb[key].length} items from local backup for [${key}]`);
-      } else {
-        database[key] = entry.defaultSeed;
-      }
-    }
-  }));
-
-  // Load adConfig from metadata collection
-  try {
-    const configSnap = await getDoc(doc(firestoreDb, "metadata", "adConfig"));
-    if (configSnap.exists) {
-      database.adConfig = configSnap.data();
-      console.log("✅ Loaded adConfig from metadata/adConfig");
-    } else {
-      console.log("🌱 Firestore metadata/adConfig empty. Seeding default adConfig...");
-      await setDoc(doc(firestoreDb, "metadata", "adConfig"), defaultAdConfig);
-      database.adConfig = defaultAdConfig;
-    }
-  } catch (e) {
-    console.error("❌ Firestore load error for metadata/adConfig, falling back to local adConfig:", e);
-    database.adConfig = (fallbackLocalDb && fallbackLocalDb.adConfig) ? fallbackLocalDb.adConfig : defaultAdConfig;
-  }
-
-  // Keep a local backup of what was loaded
-  try {
-    fs.mkdirSync(path.dirname(DB_PATH), { recursive: true });
-    fs.writeFileSync(DB_PATH, JSON.stringify(database, null, 2), "utf-8");
-  } catch (err) {
-    console.error("Backup writing failed:", err);
-  }
-
-  // No destructive data cleanup is permitted during API initialization.
-}
-
 // Helper to save database safely
 function saveDatabase(data: any) {
   try {
@@ -345,29 +202,48 @@ function saveDatabase(data: any) {
   return true;
 }
 
-// Real-time Firestore helper: Fetch a collection directly from firestore, falling back to local database memory
+async function readCollection(colName: string) {
+  await ensureDbInitialized();
+  if (!firestoreDb) throw new Error("Firestore connection unavailable");
+  const snapshot = await firestoreDb.collection(colName).get();
+  const items = snapshot.docs.map(item => ({ id: item.id, ...item.data() }));
+  database[colName] = items;
+  return items;
+}
+
+// Existing non-news routes can still use their local fallback; fallback
+// responses must never enter a shared cache.
 async function getCollectionData(colName: string): Promise<any[]> {
-  if (!firestoreDb) {
-    return database[colName] || [];
-  }
-  const { collection, getDocs } = await import("./serverFirestore.js");
   try {
-    const qSnap = await getDocs(collection(firestoreDb, colName));
-    const items: any[] = [];
-    qSnap.forEach((docSnap) => {
-      items.push({ id: docSnap.id, ...docSnap.data() });
-    });
-    // Sync to local memory cache so local fallbacks are kept up to date
-    database[colName] = items;
-    return items;
+    return await readCollection(colName);
   } catch (err) {
     console.error(`❌ Firestore direct read failed for [${colName}]:`, err);
     return database[colName] || [];
   }
 }
 
+function publicCache(req: express.Request, res: express.Response, seconds = 30) {
+  res.set("Cache-Control", "private, no-store");
+  if (!req.headers.authorization && !req.headers.cookie && !Object.keys(req.query).length) {
+    res.set("Cache-Control", `public, max-age=0, s-maxage=${seconds}`);
+  }
+}
+
+async function collectionResponse(req: express.Request, res: express.Response, name: string) {
+  try {
+    const items = await readCollection(name);
+    publicCache(req, res);
+    return res.json(items);
+  } catch (error) {
+    console.error(`Public collection unavailable [${name}]:`, error);
+    res.set("Cache-Control", "private, no-store");
+    return res.json(database[name] || []);
+  }
+}
+
 // Real-time Firestore helper: Save or update a single document directly in firestore
 async function writeItemToFirestore(colName: string, id: string, item: any): Promise<void> {
+  await ensureDbInitialized();
   if (!firestoreDb) throw new Error("Firestore unavailable: refusing to acknowledge an unpersisted mutation.");
   const { doc, setDoc } = await import("./serverFirestore.js");
   try {
@@ -384,6 +260,7 @@ async function writeItemToFirestore(colName: string, id: string, item: any): Pro
 
 // Real-time Firestore helper: Delete a single document directly in firestore
 async function deleteItemFromFirestore(colName: string, id: string): Promise<void> {
+  await ensureDbInitialized();
   if (!firestoreDb) throw new Error("Firestore unavailable: refusing to acknowledge an unpersisted mutation.");
   const { doc, deleteDoc } = await import("./serverFirestore.js");
   try {
@@ -454,8 +331,13 @@ app.post("/api/admin/login", (_req, res) => {
 });
 
 // 1b. Database Diagnostic Endpoint
+app.get("/api/admin/session", (_req, res) => {
+  res.set("Cache-Control", "no-store, private").json({ authorized: true });
+});
+
 app.get("/api/admin/db-diagnostic", async (req, res) => {
-  const { collection, getDocs } = await import("./serverFirestore.js");
+  await ensureDbInitialized().catch(() => {});
+  const db = firestoreDb;
   let isUsingFirestore = !!firestoreDb;
   let status = "disconnected";
   let errorMessage = null;
@@ -471,9 +353,9 @@ app.get("/api/admin/db-diagnostic", async (req, res) => {
     
     // Check News
     try {
-      const qSnap = await getDocs(collection(firestoreDb, "news"));
-      collectionsInfo.news.firestoreCount = qSnap.size;
-      collectionsInfo.news.status = qSnap.size > 0 ? "healthy" : "warning_empty";
+      const { count } = (await db!.collection("news").count().get()).data();
+      collectionsInfo.news.firestoreCount = count;
+      collectionsInfo.news.status = count > 0 ? "healthy" : "warning_empty";
     } catch (err: any) {
       collectionsInfo.news.status = "error";
       collectionsInfo.news.error = err.message || String(err);
@@ -483,9 +365,9 @@ app.get("/api/admin/db-diagnostic", async (req, res) => {
 
     // Check Events
     try {
-      const qSnap = await getDocs(collection(firestoreDb, "events"));
-      collectionsInfo.events.firestoreCount = qSnap.size;
-      collectionsInfo.events.status = qSnap.size > 0 ? "healthy" : "warning_empty";
+      const { count } = (await db!.collection("events").count().get()).data();
+      collectionsInfo.events.firestoreCount = count;
+      collectionsInfo.events.status = count > 0 ? "healthy" : "warning_empty";
     } catch (err: any) {
       collectionsInfo.events.status = "error";
       collectionsInfo.events.error = err.message || String(err);
@@ -493,9 +375,9 @@ app.get("/api/admin/db-diagnostic", async (req, res) => {
 
     // Check Notices
     try {
-      const qSnap = await getDocs(collection(firestoreDb, "notices"));
-      collectionsInfo.notices.firestoreCount = qSnap.size;
-      collectionsInfo.notices.status = qSnap.size > 0 ? "healthy" : "warning_empty";
+      const { count } = (await db!.collection("notices").count().get()).data();
+      collectionsInfo.notices.firestoreCount = count;
+      collectionsInfo.notices.status = count > 0 ? "healthy" : "warning_empty";
     } catch (err: any) {
       collectionsInfo.notices.status = "error";
       collectionsInfo.notices.error = err.message || String(err);
@@ -703,13 +585,12 @@ app.delete("/api/quick-breaking/:id", async (req, res) => {
 
 async function getPublicStory(id: string): Promise<NewsPost | null> {
   if (!validStoryId(id)) return null;
-  if (firestoreDb) {
-    const { doc, getDoc } = await import("./serverFirestore.js");
-    const story = await getDoc(doc(firestoreDb, "news", id));
-    return story.exists ? { ...story.data(), id } as NewsPost : null;
+  if (!process.env.VERCEL && !process.env.FIREBASE_PROJECT_ID) {
+    return (database.news || []).find((story: NewsPost) => story.id === id) ?? null;
   }
-  if (process.env.VERCEL) throw new Error("Story database unavailable");
-  return (database.news || []).find((story: NewsPost) => story.id === id) ?? null;
+  await ensureDbInitialized();
+  const story = await firestoreDb!.collection("news").doc(id).get();
+  return story.exists ? { ...story.data(), id } as NewsPost : null;
 }
 
 let devArticleTemplate: ((pathname: string) => Promise<string>) | undefined;
@@ -718,7 +599,7 @@ app.get("/news/image/:id", async (req, res) => {
   const story = await getPublicStory(req.params.id);
   const image = articleImageBytes(story?.image);
   if (!image) return res.status(404).send("Image not found");
-  res.setHeader("Cache-Control", "public, max-age=300");
+  publicCache(req, res, 60);
   res.setHeader("Content-Type", image.mime);
   res.send(image.data);
 });
@@ -732,6 +613,7 @@ app.get("/news/:lang(ml|en|ta)/:id", async (req, res) => {
   try {
     const story = await getPublicStory(id);
     if (!story) return res.status(404).send(missingArticleHtml(template, lang));
+    publicCache(req, res);
     return res.send(articleHtml(template, story, lang));
   } catch (error) {
     console.error("Public article unavailable:", error);
@@ -739,9 +621,35 @@ app.get("/news/:lang(ml|en|ta)/:id", async (req, res) => {
   }
 });
 
-app.get("/api/news", async (req, res) => {
-  const data = await getCollectionData("news");
-  res.json(data);
+app.get(["/api/news", "/api/news/today", "/api/news/recent", "/api/admin/news"], async (req, res) => {
+  const scope = req.path === "/api/news/today" ? "today" : req.path === "/api/news/recent" ? "recent" : null;
+  try {
+    let items: any[];
+    const now = new Date();
+    if (!process.env.VERCEL && !process.env.FIREBASE_PROJECT_ID) {
+      const local: NewsPost[] = database.news || [];
+      items = scope === "today" ? local.filter(item => isNewsOnDay(item.publishedAt, newsDay(now)))
+        : scope === "recent" ? [...local].sort((a, b) => b.publishedAt.localeCompare(a.publishedAt)).slice(0, 10) : local;
+    } else if (scope) {
+      await ensureDbInitialized();
+      const ref = firestoreDb!.collection("news");
+      const { from, until } = newsDayBounds(now);
+      const snapshot = await (scope === "today"
+        ? ref.where("publishedAt", ">=", from).where("publishedAt", "<", until)
+        : ref.orderBy("publishedAt", "desc").limit(10)).get();
+      items = snapshot.docs.map(item => ({ id: item.id, ...item.data() }));
+    } else {
+      items = await readCollection("news");
+    }
+    const ttl = scope === "today"
+      ? Math.min(30, Math.max(0, Math.floor((Date.parse(newsDayBounds(now).until + "Z") - Date.now()) / 1000))) : 30;
+    if (req.path === "/api/admin/news") res.set("Cache-Control", "private, no-store");
+    else publicCache(req, res, ttl);
+    return res.json(items);
+  } catch (error) {
+    console.error("News feed unavailable:", error);
+    return res.set("Cache-Control", "private, no-store").status(503).json({ error: "News temporarily unavailable" });
+  }
 });
 
 // Tamil editorial translation is generated server-side; never expose the API key.
@@ -850,28 +758,29 @@ app.post("/api/news", async (req, res) => {
 app.put("/api/news/:id", async (req, res) => {
   const { id } = req.params;
   const { titleEn, titleMl, titleTa, contentEn, contentMl, contentTa, category, regions, image, isSlide, isCard } = req.body;
-  
-  const newsList = await getCollectionData("news");
-  const itemIndex = newsList.findIndex((item: any) => item.id === id);
 
-  if (itemIndex !== -1) {
+  const existing = await getPublicStory(id);
+  if (existing) {
     const updatedPost = {
-      ...newsList[itemIndex],
-      titleEn: titleEn !== undefined ? titleEn : newsList[itemIndex].titleEn,
-      titleMl: titleMl !== undefined ? titleMl : newsList[itemIndex].titleMl,
-      titleTa: titleTa !== undefined ? titleTa : (titleEn !== undefined ? await translateEditorialToTamil(titleEn) : newsList[itemIndex].titleTa),
-      contentEn: contentEn !== undefined ? contentEn : newsList[itemIndex].contentEn,
-      contentMl: contentMl !== undefined ? contentMl : newsList[itemIndex].contentMl,
-      contentTa: contentTa !== undefined ? contentTa : (contentEn !== undefined ? await translateEditorialToTamil(contentEn) : newsList[itemIndex].contentTa),
-      category: category !== undefined ? category : newsList[itemIndex].category,
-      regions: regions !== undefined ? regions : newsList[itemIndex].regions,
-      image: image !== undefined ? image : newsList[itemIndex].image,
-      isSlide: isSlide !== undefined ? !!isSlide : newsList[itemIndex].isSlide,
-      isCard: isCard !== undefined ? !!isCard : newsList[itemIndex].isCard
+      ...existing,
+      titleEn: titleEn !== undefined ? titleEn : existing.titleEn,
+      titleMl: titleMl !== undefined ? titleMl : existing.titleMl,
+      titleTa: titleTa !== undefined ? titleTa : (titleEn !== undefined ? await translateEditorialToTamil(titleEn) : existing.titleTa),
+      contentEn: contentEn !== undefined ? contentEn : existing.contentEn,
+      contentMl: contentMl !== undefined ? contentMl : existing.contentMl,
+      contentTa: contentTa !== undefined ? contentTa : (contentEn !== undefined ? await translateEditorialToTamil(contentEn) : existing.contentTa),
+      category: category !== undefined ? category : existing.category,
+      regions: regions !== undefined ? regions : existing.regions,
+      image: image !== undefined ? image : existing.image,
+      isSlide: isSlide !== undefined ? !!isSlide : existing.isSlide,
+      isCard: isCard !== undefined ? !!isCard : existing.isCard
     };
 
     try {
-      await writeItemToFirestore("news", id, updatedPost);
+      const { id: _id, views: _views, ...fields } = updatedPost;
+      await firestoreDb!.collection("news").doc(id).update(
+        Object.fromEntries(Object.entries(fields).filter(([, value]) => value !== undefined))
+      );
     } catch {
       return res.status(503).json({ error: "Unable to persist news update" });
     }
@@ -896,6 +805,7 @@ app.delete("/api/news/:id", async (req, res) => {
 });
 
 app.get("/api/adconfig", async (req, res) => {
+  await ensureDbInitialized().catch(() => {});
   if (!firestoreDb) {
     return res.json(database.adConfig || defaultAdConfig);
   }
@@ -904,6 +814,7 @@ app.get("/api/adconfig", async (req, res) => {
     const configSnap = await getDoc(doc(firestoreDb, "metadata", "adConfig"));
     if (configSnap.exists) {
       database.adConfig = configSnap.data();
+      publicCache(req, res);
       return res.json(database.adConfig);
     }
   } catch (err) {
@@ -964,6 +875,7 @@ app.put("/api/adconfig", async (req, res) => {
     }
   };
 
+  await ensureDbInitialized();
   if (firestoreDb) {
     const { doc, setDoc } = await import("./serverFirestore.js");
     try {
@@ -983,24 +895,15 @@ app.put("/api/adconfig", async (req, res) => {
 
 app.post("/api/news/:id/view", async (req, res) => {
   const { id } = req.params;
-  const newsList = await getCollectionData("news");
-  const itemIndex = newsList.findIndex((item: any) => item.id === id);
-  if (itemIndex !== -1) {
-    const updatedPost = {
-      ...newsList[itemIndex],
-      views: (newsList[itemIndex].views || 0) + 1
-    };
-    try {
-      await writeItemToFirestore("news", id, updatedPost);
-    } catch (error) {
-      console.error("Firestore mutation failed:", error);
-      return res.status(503).json({ error: "Database operation failed; no changes were saved." });
-    }
-    database.news = (database.news || []).map((item: any) => item.id === id ? updatedPost : item);
-    saveDatabase(database);
-    res.json({ success: true });
-  } else {
-    res.status(404).json({ error: "News not found" });
+  if (!validStoryId(id)) return res.status(404).json({ error: "News not found" });
+  await ensureDbInitialized();
+  const { increment } = await import("./serverFirestore.js");
+  try {
+    await firestoreDb!.collection("news").doc(id).update({ views: increment(1) });
+    return res.json({ success: true });
+  } catch (error) {
+    if ((error as { code?: number }).code === 5) return res.status(404).json({ error: "News not found" });
+    throw error;
   }
 });
 
@@ -1108,10 +1011,7 @@ app.post("/api/opinions/delete/:id", async (req, res) => {
 });
 
 // 4. Events Calendar
-app.get("/api/events", async (req, res) => {
-  const data = await getCollectionData("events");
-  res.json(data);
-});
+app.get("/api/events", (req, res) => collectionResponse(req, res, "events"));
 
 app.post("/api/events", async (req, res) => {
   const { titleEn, titleMl, date, time, locationEn, locationMl, descriptionEn, descriptionMl } = req.body;
@@ -1222,10 +1122,9 @@ app.delete("/api/shops/:id", async (req, res) => {
 
 // Shared station chart configuration. Reads are public; writes require Firebase admin auth.
 app.get("/api/station-chart", async (_req, res) => {
-  if (!firestoreDb) return res.status(503).json({ error: "Database unavailable" });
   try {
-    const entries = await getCollectionData("stationChart");
-    const saved = entries.find((entry: any) => entry.id === "current");
+    await ensureDbInitialized();
+    const saved = (await firestoreDb!.collection("stationChart").doc("current").get()).data();
     res.json(saved ? { nodes: saved.nodes, lines: saved.lines, updatedAt: saved.updatedAt } : { nodes: null, lines: null });
   } catch (error) { console.error(error); res.status(503).json({ error: "Unable to load station chart" }); }
 });
@@ -1247,10 +1146,7 @@ app.put("/api/station-chart", async (req, res) => {
 });
 
 // 5. Local Services Directory
-app.get("/api/directory", async (req, res) => {
-  const data = await getCollectionData("directory");
-  res.json(data);
-});
+app.get("/api/directory", (req, res) => collectionResponse(req, res, "directory"));
 
 app.post("/api/directory", async (req, res) => {
   const { nameEn, nameMl, category, contact, locationEn, locationMl } = req.body;
@@ -1428,10 +1324,7 @@ app.delete("/api/lostfound/:id", async (req, res) => {
 });
 
 // 6. Emergency Contacts CRUD
-app.get("/api/emergency", async (req, res) => {
-  const data = await getCollectionData("emergency");
-  res.json(data);
-});
+app.get("/api/emergency", (req, res) => collectionResponse(req, res, "emergency"));
 
 app.post("/api/emergency", async (req, res) => {
   const { nameEn, nameMl, number, type } = req.body;
@@ -1502,10 +1395,7 @@ app.delete("/api/emergency/:id", async (req, res) => {
 });
 
 // Notices CRUD Endpoints
-app.get("/api/notices", async (req, res) => {
-  const data = await getCollectionData("notices");
-  res.json(data);
-});
+app.get("/api/notices", (req, res) => collectionResponse(req, res, "notices"));
 
 app.post("/api/notices", async (req, res) => {
   const { titleEn, titleMl, titleTa, contentEn, contentMl, contentTa, type, severity, date, active, image } = req.body;
@@ -2285,18 +2175,12 @@ app.all("/api/debug-route-details", (req, res) => {
 // Centralized error handling for rejected async route operations.
 app.use((err: unknown, _req: express.Request, res: express.Response, _next: express.NextFunction) => {
   console.error("API request failed:", err);
-  if (!res.headersSent) res.status(503).json({ error: "The operation could not be completed. Please retry later." });
+  if (!res.headersSent) res.set("Cache-Control", "private, no-store").status(503).json({ error: "The operation could not be completed. Please retry later." });
 });
 
 // Setup dev server with Vite OR static server in production
 async function startServer() {
   if (!process.env.VERCEL) {
-    // For non-serverless server, synchronize immediately on start
-    try {
-      await initFirestoreDatabase();
-    } catch (err) {
-      console.error("❌ Critical error during Firestore initialization:", err);
-    }
     if (process.env.NODE_ENV !== "production") {
       // Dynamically import Vite only in development to prevent native dependency issues on Vercel
       const { createServer: createViteServer } = await import("vite");

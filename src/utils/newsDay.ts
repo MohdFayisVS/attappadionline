@@ -15,6 +15,18 @@ export function isNewsOnDay(publishedAt: string, day: string): boolean {
   return Boolean(day) && newsDay(new Date(publishedAt)) === day;
 }
 
+// Firestore stores publishedAt as a UTC ISO string. The second-prefix bounds
+// also include timestamps at the start with or without fractional seconds.
+export function newsDayBounds(now: Date): { from: string; until: string } {
+  const dayMs = 86_400_000;
+  const keralaOffsetMs = (5 * 60 + 30) * 60_000;
+  const start = Math.floor((now.getTime() + keralaOffsetMs) / dayMs) * dayMs - keralaOffsetMs;
+  return {
+    from: new Date(start).toISOString().slice(0, 19),
+    until: new Date(start + dayMs).toISOString().slice(0, 19),
+  };
+}
+
 export type NewsTab = "all" | "breaking" | "latest" | "updates";
 
 export function matchesNewsSection(
