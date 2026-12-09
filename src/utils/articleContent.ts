@@ -1,6 +1,6 @@
 import type { NewsPost } from "../types";
 import type { ArticleLanguage } from "./articleLinks";
-import { NEWS_TIME_ZONE } from "./newsDay";
+import { NEWS_TIME_ZONE } from "./newsDay.js";
 
 export const articleLanguages = ["ml", "en", "ta"] as const;
 export const languageLabel = { ml: "മലയാളം", en: "English", ta: "தமிழ்" };
