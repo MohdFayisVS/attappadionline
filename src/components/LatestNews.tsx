@@ -1,12 +1,13 @@
 import React, { useState } from "react";
 import { Eye, Calendar, MapPin, Tag, ArrowUpRight, Search, Globe, ChevronRight, Bookmark, Sparkles, IdCard } from "lucide-react";
 import { NewsPost } from "../types";
-import { matchesNewsSection, NEWS_TIME_ZONE } from "../utils/newsDay";
+import { matchesNewsSection, NEWS_TIME_ZONE, type NewsTab } from "../utils/newsDay";
 
 interface LatestNewsProps {
   news: NewsPost[];
   today: string;
   todayOnly?: boolean;
+  initialTab?: NewsTab;
   lang: "en" | "ml" | "ta";
   activeRegion: string;
   onRegionChange: (region: string) => void;
@@ -20,6 +21,7 @@ export default function LatestNews({
   news,
   today,
   todayOnly = false,
+  initialTab = "all",
   lang, 
   activeRegion, 
   onRegionChange, 
@@ -31,7 +33,7 @@ export default function LatestNews({
   const [newsSearch, setNewsSearch] = useState("");
   const newsTitle = (post: NewsPost) => (lang === "ta" ? [post.titleTa, post.titleEn, post.titleMl] : lang === "ml" ? [post.titleMl, post.titleEn, post.titleTa] : [post.titleEn, post.titleMl, post.titleTa]).find(value => typeof value === "string" && value.trim()) || "";
   const newsBody = (post: NewsPost) => (lang === "ta" ? [post.contentTa, post.contentEn, post.contentMl] : lang === "ml" ? [post.contentMl, post.contentEn, post.contentTa] : [post.contentEn, post.contentMl, post.contentTa]).find(value => typeof value === "string" && value.trim()) || "";
-  const [activeCategoryTab, setActiveCategoryTab] = useState<"all" | "breaking" | "latest" | "updates">("all");
+  const [activeCategoryTab, setActiveCategoryTab] = useState<NewsTab>(initialTab);
 
   const regionNames: { [key: string]: { en: string; ml: string; ta: string } } = {
     all: { en: "All Regions", ml: "എല്ലാ മേഖലകളും", ta: "அனைத்து பகுதிகளும்" },
@@ -70,7 +72,8 @@ export default function LatestNews({
     return true;
   });
 
-  const showingToday = todayOnly || activeCategoryTab === "latest";
+  const dailyUpdates = activeCategoryTab === "updates";
+  const showingToday = todayOnly || activeCategoryTab === "latest" || dailyUpdates;
   const emptyMessage = showingToday
     ? { en: "No matching stories published today (Kerala time).", ml: "കേരള സമയപ്രകാരം ഇന്ന് പ്രസിദ്ധീകരിച്ച വാർത്തകളിൽ പൊരുത്തപ്പെടുന്നവയില്ല.", ta: "கேரள நேரப்படி இன்று வெளியான செய்திகளில் பொருந்தும் செய்திகள் இல்லை." }[lang]
     : { en: "No articles matched your search or filters.", ml: "തിരച്ചിലിനോ ഫിൽട്ടറുകൾക്കോ പൊരുത്തപ്പെടുന്ന വാർത്തകളില്ല.", ta: "தேடலுக்கோ வடிகட்டிகளுக்கோ பொருந்தும் செய்திகள் இல்லை." }[lang];
@@ -85,24 +88,32 @@ export default function LatestNews({
           {/* Category Tabs */}
           <div lang="en" className="ao-news-tabs ao-fixed-ui grid grid-cols-2 sm:grid-cols-4 bg-slate-50 dark:bg-slate-950 border dark:border-slate-800 rounded-lg p-1 text-xs font-bold uppercase w-full min-w-0 overflow-visible">
             <button
+              type="button"
+              aria-pressed={activeCategoryTab === "all"}
               onClick={() => setActiveCategoryTab("all")}
               className={`min-w-0 px-2 sm:px-3 py-2 rounded-md transition cursor-pointer ${activeCategoryTab === "all" ? "bg-[#052962] dark:bg-blue-600 text-white shadow-xs" : "text-gray-600 dark:text-slate-300 hover:bg-white dark:hover:bg-slate-850"}`}
             >
               All Sections
             </button>
             <button
+              type="button"
+              aria-pressed={activeCategoryTab === "breaking"}
               onClick={() => setActiveCategoryTab("breaking")}
               className={`min-w-0 px-2 sm:px-3 py-2 rounded-md transition cursor-pointer ${activeCategoryTab === "breaking" ? "bg-[#c70000] text-white shadow-xs" : "text-gray-600 dark:text-slate-300 hover:bg-white dark:hover:bg-slate-850"}`}
             >
               Breaking
             </button>
             <button
+              type="button"
+              aria-pressed={activeCategoryTab === "latest"}
               onClick={() => setActiveCategoryTab("latest")}
               className={`min-w-0 px-2 sm:px-3 py-2 rounded-md transition cursor-pointer ${activeCategoryTab === "latest" ? "bg-[#052962]/90 dark:bg-blue-500/90 text-white shadow-xs" : "text-gray-600 dark:text-slate-300 hover:bg-white dark:hover:bg-slate-850"}`}
             >
               Latest News
             </button>
             <button
+              type="button"
+              aria-pressed={activeCategoryTab === "updates"}
               onClick={() => setActiveCategoryTab("updates")}
               className={`min-w-0 px-2 sm:px-3 py-2 rounded-md transition cursor-pointer ${activeCategoryTab === "updates" ? "bg-amber-600 text-white shadow-xs" : "text-gray-600 dark:text-slate-300 hover:bg-white dark:hover:bg-slate-850"}`}
             >
@@ -145,7 +156,17 @@ export default function LatestNews({
 
       </div>
 
-      {/* Main Grid display feed */}
+      {dailyUpdates && filteredPosts.length > 0 ? (
+        <ul aria-label={lang === "ml" ? "ഇന്നത്തെ വാർത്താ തലക്കെട്ടുകൾ" : lang === "ta" ? "இன்றைய செய்தித் தலைப்புகள்" : "Today’s headlines"} className="list-disc space-y-3 rounded-lg border border-gray-100 bg-white py-5 pl-9 pr-5 shadow-sm marker:text-[#005689] dark:border-slate-800 dark:bg-slate-900 dark:marker:text-sky-400">
+          {[...filteredPosts].sort((a, b) => Date.parse(b.publishedAt) - Date.parse(a.publishedAt)).map(post => (
+            <li key={post.id} className="pl-1">
+              <button type="button" onClick={() => onPostSelect(post)} className="cursor-pointer rounded-sm text-left font-semibold leading-snug text-[#052962] hover:underline focus-visible:outline focus-visible:outline-2 dark:text-sky-200">
+                {newsTitle(post)}
+              </button>
+            </li>
+          ))}
+        </ul>
+      ) : (
       <div className="grid grid-cols-1 sm:grid-cols-2 gap-4 lg:gap-6">
         {filteredPosts.length === 0 ? (
           <div className="col-span-full text-center bg-white dark:bg-slate-900 border dark:border-slate-800 rounded-lg py-12 px-4 shadow-sm text-gray-400">
@@ -259,6 +280,7 @@ export default function LatestNews({
           ))
         )}
       </div>
+      )}
 
     </div>
   );

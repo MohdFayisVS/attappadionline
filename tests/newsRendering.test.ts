@@ -28,3 +28,17 @@ test("all three language views show today's story and retain older stories in th
     assert(!markup([past], true).includes("<article"));
   }
 });
+
+test("Daily Updates is a clickable, localized bullet list of today's stories only", () => {
+  const later = {...today, id: "later", publishedAt: "2026-12-09T10:00:00Z", category: "breaking" as const, titleTa: "பிந்தைய செய்தி"};
+  const markup = renderToStaticMarkup(React.createElement(LatestNews, {
+    news: [today, past, later], lang: "ta", today: day, initialTab: "updates",
+    activeRegion: "all", onRegionChange() {}, onPostSelect() {},
+  }));
+  assert.match(markup, /<ul[^>]+இன்றைய செய்தித் தலைப்புகள்/);
+  assert.equal((markup.match(/<li\b/g) ?? []).length, 2);
+  assert.match(markup, /<button[^>]*>பிந்தைய செய்தி<\/button>/);
+  assert(markup.indexOf("பிந்தைய செய்தி") < markup.indexOf("இன்றைய செய்தி</button>"));
+  assert(!markup.includes(past.titleTa!));
+  assert(!markup.includes("<article"));
+});
