@@ -53,7 +53,8 @@ export default function App() {
   // Section Navigation: Supporting all main header sections including bookmarks
   const [activeSection, setActiveSection] = useState<
     "news" | "latest-updates" | "events" | "photos" | "videos" | "explore" | "column" | "readers-column" | "local-services" | "bookmarks" | "busTimings" | "autorikshaw" | "shopping" | "travelFood"
-  >("news");
+  >("latest-updates");
+  const isNewsSection = activeSection === "news" || activeSection === "latest-updates";
 
   // Bookmarking storage state
   const [bookmarks, setBookmarks] = useState<string[]>(() => {
@@ -210,7 +211,7 @@ export default function App() {
   // Handler for geographical desk clicks that switches view to home page news and smoothly scrolls to it
   const handleRegionClick = (regionKey: string) => {
     setActiveRegion(regionKey);
-    setActiveSection("news");
+    if (!isNewsSection) setActiveSection("news");
     setTimeout(() => {
       const el = document.getElementById("latest-news-section");
       if (el) {
@@ -746,7 +747,7 @@ export default function App() {
             <div className="ao-masthead-brand min-w-0 py-3 px-4 sm:px-5 flex items-center justify-center xl:justify-start gap-3 sm:gap-4 rounded-[22px] bg-gradient-to-br from-white via-[#f7f9f7] to-[#eef4e8] border border-[#dce8d3] shadow-[0_8px_24px_rgba(0,0,0,0.12)]">
               <span className="shrink-0 flex items-center justify-center w-[3.75rem] h-[3.75rem] sm:w-[5.25rem] sm:h-[5.25rem] lg:w-[6.5rem] lg:h-[6.5rem]"><img src="/attappadi-mark.svg" alt="Attappadi Online brand mark" className="ao-brand-mark w-full h-full object-contain" /></span>
               <div className="min-w-0 text-left">
-                <h1 onClick={() => { setActiveSection("news"); setActiveRegion("all"); setSearchQuery(""); }} className="ao-header-wordmark text-[#202020] text-[clamp(1.65rem,4.2vw,4.1rem)] font-extrabold not-italic cursor-pointer transition select-none hover:opacity-95 leading-none whitespace-nowrap">attappadi <span className="text-[#83c900]">online</span></h1>
+                <h1 onClick={() => { setActiveSection("latest-updates"); setActiveRegion("all"); setSearchQuery(""); }} className="ao-header-wordmark text-[#202020] text-[clamp(1.65rem,4.2vw,4.1rem)] font-extrabold not-italic cursor-pointer transition select-none hover:opacity-95 leading-none whitespace-nowrap">attappadi <span className="text-[#83c900]">online</span></h1>
                 <p className="text-[10px] sm:text-xs text-[#505c50] mt-2 font-semibold uppercase tracking-[0.12em] sm:tracking-widest font-sans">ALL AROUND THE ATTAPPADI HILLS</p>
               </div>
             </div>
@@ -794,17 +795,21 @@ export default function App() {
             {/* Section Navigation desk menu */}
             <nav aria-label="Primary navigation"
               lang="en" className="ao-primary-nav flex w-full lg:w-auto items-center justify-start lg:justify-end gap-2 overflow-x-auto overscroll-x-contain pb-2 lg:pb-0 text-xs md:text-sm font-bold uppercase tracking-wide">
-            <button 
-              onClick={() => { setActiveSection("news"); setActiveRegion("all"); setSearchQuery(""); }} 
-              className={`pb-1 hover:text-[#ffe500] transition duration-200 ${activeSection === "news" ? "text-[#ffe500] border-b-4 border-[#ffe500] font-extrabold" : "text-white"}`}
-            >
-              Home
-            </button>
-            <button 
-              onClick={() => { setActiveSection("latest-updates"); setSearchQuery(""); }} 
+            <button
+              type="button"
+              aria-current={activeSection === "latest-updates" ? "page" : undefined}
+              onClick={() => { setActiveSection("latest-updates"); setActiveRegion("all"); setSearchQuery(""); }}
               className={`pb-1 hover:text-[#ffe500] transition duration-200 ${activeSection === "latest-updates" ? "text-[#ffe500] border-b-4 border-[#ffe500] font-extrabold" : "text-white"}`}
             >
-              Latest Updates
+              Latest
+            </button>
+            <button
+              type="button"
+              aria-current={activeSection === "news" ? "page" : undefined}
+              onClick={() => { setActiveSection("news"); setActiveRegion("all"); setSearchQuery(""); }}
+              className={`pb-1 hover:text-[#ffe500] transition duration-200 ${activeSection === "news" ? "text-[#ffe500] border-b-4 border-[#ffe500] font-extrabold" : "text-white"}`}
+            >
+              News
             </button>
             <button 
               onClick={() => { setActiveSection("events"); setSearchQuery(""); }} 
@@ -936,8 +941,8 @@ export default function App() {
                 key={reg.key}
                 lang="en"
                 onClick={() => handleRegionClick(reg.key)}
-                aria-current={activeSection === "news" && activeRegion === reg.key ? "page" : undefined}
-                className={`ao-region-choice relative shrink-0 rounded-full border px-3.5 py-1.5 text-xs sm:text-sm leading-relaxed transition-all duration-200 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#052962] font-anek-english uppercase ${activeSection === "news" && activeRegion === reg.key ? "ao-region-choice-active bg-[#052962] border-[#052962] text-white font-extrabold shadow-[0_3px_0_#e2b600,0_5px_12px_rgba(5,41,98,0.18)]" : "border-transparent text-gray-700 font-semibold hover:border-[#052962]/25 hover:bg-white hover:text-[#052962]"}`}
+                aria-current={isNewsSection && activeRegion === reg.key ? "page" : undefined}
+                className={`ao-region-choice relative shrink-0 rounded-full border px-3.5 py-1.5 text-xs sm:text-sm leading-relaxed transition-all duration-200 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#052962] font-anek-english uppercase ${isNewsSection && activeRegion === reg.key ? "ao-region-choice-active bg-[#052962] border-[#052962] text-white font-extrabold shadow-[0_3px_0_#e2b600,0_5px_12px_rgba(5,41,98,0.18)]" : "border-transparent text-gray-700 font-semibold hover:border-[#052962]/25 hover:bg-white hover:text-[#052962]"}`}
               >
                 {reg.en}
               </button>
@@ -1032,7 +1037,7 @@ export default function App() {
       <main lang={lang} id="main-content" className="max-w-7xl mx-auto p-4 md:p-8 grid grid-cols-1 lg:grid-cols-12 gap-6 lg:gap-8 min-w-0">
         
         {/* LEFT COLUMN: Main News Feed or Search Results (Col spans 8 or 12) */}
-        <section className={`${activeSection === "news" ? "lg:col-span-8" : "lg:col-span-12"} space-y-4`}>
+        <section className={`${isNewsSection ? "lg:col-span-8" : "lg:col-span-12"} space-y-4`}>
           {searchQuery.trim().length > 0 ? (
             <div className="bg-white border-t-4 border-[#052962] rounded-lg shadow-sm p-5 md:p-6 space-y-5" id="search-results-board">
               
@@ -1244,7 +1249,7 @@ export default function App() {
             <ExploreAttappadi lang={lang} initialTab="photos" />
           ) : activeSection === "latest-updates" ? (
             <div className="space-y-6 animate-fade-in">
-              <div className="border-b border-[#052962] pb-2 flex justify-between items-center bg-slate-50 p-2.5 rounded border border-gray-100">
+              <div id="latest-news-section" className="border-b border-[#052962] pb-2 flex justify-between items-center bg-slate-50 p-2.5 rounded border border-gray-100">
                 <h3 className="font-serif-guardian font-black text-[#052962] text-lg uppercase tracking-tight flex items-center gap-2">
                   <span className="w-2 h-2 rounded-full bg-emerald-600 animate-pulse"></span>
                   {lang === "en" ? "Today’s News" : lang === "ta" ? "இன்றைய செய்திகள்" : "ഇന്നത്തെ വാർത്തകൾ"}
@@ -1283,6 +1288,7 @@ export default function App() {
                 news={news}
                 today={todayNewsDay}
                 todayOnly
+                initialTab="latest"
                 lang={lang}
                 activeRegion={activeRegion}
                 onRegionChange={(reg) => {
@@ -1484,7 +1490,7 @@ export default function App() {
         </section>
 
         {/* RIGHT COLUMN: Interactive utility Sidebar widget board (Col spans 4) */}
-        {activeSection === "news" && (
+        {isNewsSection && (
           <aside className="lg:col-span-4 space-y-6">
             {/* Bookmarked Stories Sidebar Widget */}
             <div className="bg-white border border-gray-100 rounded-lg shadow-sm p-4 space-y-4">
@@ -1563,7 +1569,7 @@ export default function App() {
       </main>
 
       {/* 5. USER OPINIONS BROAD BOARD */}
-      {(activeSection === "news" || activeSection === "readers-column") && (
+      {(isNewsSection || activeSection === "readers-column") && (
         <section className="bg-gray-100/50 border-t border-b border-gray-200 mt-12 py-12 px-4 md:px-8">
           <div className="max-w-7xl mx-auto">
             <div className="border-b border-gray-200 pb-3 mb-8">

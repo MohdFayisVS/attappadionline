@@ -28,3 +28,10 @@ test("the Latest Updates page restricts every tab to the Kerala calendar day", (
   assert.equal(matchesNewsSection({ ...today, category: "breaking" }, "breaking", evaluationDay, true), true);
   assert.equal(matchesNewsSection(tomorrow, "updates", evaluationDay, true), false);
 });
+
+test("Daily Updates covers every category, but never includes a past day", () => {
+  for (const category of ["latest", "breaking", "updates"]) {
+    assert.equal(matchesNewsSection({...today, category}, "updates", evaluationDay), true);
+    assert.equal(matchesNewsSection({...yesterday, category}, "updates", evaluationDay), false);
+  }
+});
