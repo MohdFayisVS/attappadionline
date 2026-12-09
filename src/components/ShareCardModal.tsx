@@ -1,3 +1,4 @@
+import { articleShareUrl } from "../utils/articleLinks";
 import { useState, useRef } from "react";
 import { X, Calendar, MapPin, Download, Share2, Copy, Check, Languages } from "lucide-react";
 import { NewsPost, EventItem, NoticeItem, LpgDelivery } from "../types";
@@ -77,9 +78,10 @@ export default function ShareCardModal({ isOpen, onClose, data, lang: defaultLan
         : (lang === "ta" ? ((data as EventItem).locationTa || (data as EventItem).locationEn) : lang === "ml" ? (data as EventItem).locationMl : (data as EventItem).locationEn);
 
   // Dynamic absolute share link
-  const cardShareUrl = typeof window !== "undefined"
-    ? `${window.location.origin}/?activeSection=${isNews ? "news" : isNotice ? "notices" : isLpg ? "local-services" : "events"}&id=${data.id}`
-    : `https://attappadionline.com/posts/${data.id}`;
+  const shareOrigin = typeof window !== "undefined" ? window.location.origin : "https://attappadionline.in";
+  const cardShareUrl = isNews
+    ? articleShareUrl(shareOrigin, data.id, lang)
+    : `${shareOrigin}/?activeSection=${isNotice ? "notices" : isLpg ? "local-services" : "events"}&id=${encodeURIComponent(data.id)}`;
 
   const shareText = isLpg
     ? `LPG Gas Delivery: ${title}`
@@ -628,11 +630,9 @@ export default function ShareCardModal({ isOpen, onClose, data, lang: defaultLan
         const cleanTitle = title.substring(0, 20).replace(/[^a-zA-Z0-9\s]/g, "");
         const file = new File([blob], `attappadionline_card_${cleanTitle || "news"}.png`, { type: "image/png" });
         
-        await navigator.share({
-          files: [file],
-          title: "Attappadi Online News",
-          text: title
-        });
+        const fileShare = { files: [file], title: "Attappadi Online News", text: title, url: cardShareUrl };
+        if (navigator.canShare(fileShare)) await navigator.share(fileShare);
+        else await navigator.share({ title: fileShare.title, text: title, url: cardShareUrl });
       } catch (err) {
         console.log("File sharing failed, falling back to url sharing:", err);
         try {

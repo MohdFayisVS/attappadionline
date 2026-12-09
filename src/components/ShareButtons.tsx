@@ -1,4 +1,4 @@
-import React from "react";
+import React, { useState } from "react";
 
 interface ShareButtonsProps {
   url?: string;
@@ -6,9 +6,10 @@ interface ShareButtonsProps {
   summary?: string;
   layout?: "row" | "inline" | "bubble";
   lang?: "en" | "ml" | "ta";
+  showCopyLink?: boolean;
 }
 
-export default function ShareButtons({ url, title, summary = "", layout = "row", lang = "en" }: ShareButtonsProps) {
+export default function ShareButtons({ url, title, summary = "", layout = "row", lang = "en", showCopyLink = false }: ShareButtonsProps) {
   // Generate robust share URLs suitable for mobile or desktop browser viewports
   const shareUrl = url || (typeof window !== "undefined" ? window.location.href : "");
   const rawText = `Attappadi Online: ${title} ${summary ? `- ${summary}` : ""}`;
@@ -29,11 +30,26 @@ export default function ShareButtons({ url, title, summary = "", layout = "row",
     }
   };
 
+  const [copyState, setCopyState] = useState<{ url: string; copied: boolean } | null>(null);
+  const copyText = {
+    en: { label: "Copy article link", done: "Link copied", manual: "Article link" },
+    ml: { label: "വാർത്തയുടെ ലിങ്ക് പകർത്തുക", done: "ലിങ്ക് പകർത്തി", manual: "വാർത്തയുടെ ലിങ്ക്" },
+    ta: { label: "செய்தி இணைப்பை நகலெடு", done: "இணைப்பு நகலெடுக்கப்பட்டது", manual: "செய்தி இணைப்பு" },
+  }[lang];
+  const handleCopyArticle = async () => {
+    try {
+      await navigator.clipboard.writeText(shareUrl);
+      setCopyState({ url: shareUrl, copied: true });
+    } catch {
+      setCopyState({ url: shareUrl, copied: false });
+    }
+  };
+
   const isBubble = layout === "bubble";
   const shareLabel = lang === "ta" ? "பகிர்:" : lang === "ml" ? "പങ്കിടുക:" : "Share:";
 
   return (
-    <div className={`flex items-center gap-1.5 ${isBubble ? "justify-end pt-1" : "py-2"}`} id="social-share-strip">
+    <div className={`flex flex-wrap items-center gap-1.5 ${isBubble ? "justify-end pt-1" : "py-2"}`} id="social-share-strip">
       <span className="text-[10px] font-black tracking-widest text-[#052962] uppercase mr-1 select-none">
         {shareLabel}
       </span>
@@ -82,6 +98,16 @@ export default function ShareButtons({ url, title, summary = "", layout = "row",
         </svg>
         {!isBubble && <span className="hidden sm:inline">WhatsApp</span>}
       </a>
+      {showCopyLink && (
+        <button type="button" onClick={handleCopyArticle} className="cursor-pointer rounded border border-slate-300 bg-white px-2 py-1 text-xs font-bold text-[#052962] hover:bg-slate-100">
+          {copyText.label}
+        </button>
+      )}
+      {showCopyLink && copyState?.url === shareUrl && (
+        copyState.copied
+          ? <span role="status" className="text-xs text-emerald-700">{copyText.done}</span>
+          : <input readOnly aria-label={copyText.manual} onFocus={event => event.currentTarget.select()} value={shareUrl} className="w-full rounded border px-2 py-1 text-xs" />
+      )}
     </div>
   );
 }

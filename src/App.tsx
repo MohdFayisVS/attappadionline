@@ -1,4 +1,4 @@
-import { articleHash, articleIdFromHash, findLinkedArticle } from "./utils/articleLinks";
+import { articleLocation, articleShareUrl, findLinkedArticle, withoutArticleLink, type ArticleLanguage } from "./utils/articleLinks";
 import { getInternationalDay } from "./utils/internationalDays";
 import { isNewsOnDay, newsDay, NEWS_TIME_ZONE } from "./utils/newsDay";
 import React, { useState, useEffect } from "react";
@@ -93,7 +93,9 @@ export default function App() {
   }, []);
 
   // Language control
-  const [lang, setLang] = useState<"en" | "ml" | "ta">(() => {
+  const [lang, setLang] = useState<ArticleLanguage>(() => {
+    const sharedLanguage = typeof window !== "undefined" ? articleLocation(window.location)?.language : null;
+    if (sharedLanguage) return sharedLanguage;
     try {
       const saved = localStorage.getItem("attappadi_language");
       return saved === "en" || saved === "ml" || saved === "ta" ? saved : "ml";
@@ -105,9 +107,15 @@ export default function App() {
   const demoNotice = { id: "ticker-demo-notice", titleEn: "DEMO ONLY — Public notice and alert ticker test", titleMl: "പരീക്ഷണം മാത്രം — അറിയിപ്പ്, മുന്നറിയിപ്പ് ടിക്കർ പരിശോധന", titleTa: "சோதனை மட்டும் — அறிவிப்பு மற்றும் எச்சரிக்கை ஓட்டச் சோதனை" };
   const [tickerIndex, setTickerIndex] = useState(0);
   const tamilMode = lang === "ta";
-  const selectLanguage = (next: "en" | "ml" | "ta") => setLang(next);
+  const selectLanguage = (next: ArticleLanguage) => {
+    setLang(next);
+    try { localStorage.setItem("attappadi_language", next); } catch {}
+    const linkedStory = articleLocation(window.location);
+    if (linkedStory) {
+      window.history.replaceState(window.history.state, "", articleShareUrl(window.location.origin, linkedStory.id, next));
+    }
+  };
   useEffect(() => {
-    try { localStorage.setItem("attappadi_language", lang); } catch {}
     document.documentElement.lang = lang;
     document.documentElement.setAttribute("data-content-language", lang);
   }, [lang]);
@@ -229,7 +237,7 @@ export default function App() {
 
   const closeArticle = () => {
     if (linkedArticleId) {
-      window.history.replaceState(window.history.state, "", window.location.pathname + window.location.search);
+      window.history.replaceState(window.history.state, "", withoutArticleLink(window.location.href));
       setLinkedArticleId(null);
     }
     setSelectedArticle(null);
@@ -240,13 +248,14 @@ export default function App() {
   // Home slider active item pointer
   const [currSliderIdx, setCurrSliderIdx] = useState(0);
 
-  // Listen to hash change routing
+  // Resolve shared URLs on load and on browser navigation.
   useEffect(() => {
     const handleHashChange = () => {
       const hash = window.location.hash;
-      const id = articleIdFromHash(hash);
-      setLinkedArticleId(id);
-      if (!id) setSelectedArticle(null);
+      const linkedStory = articleLocation(window.location);
+      setLinkedArticleId(linkedStory?.id ?? null);
+      if (linkedStory?.language) setLang(linkedStory.language);
+      if (!linkedStory) setSelectedArticle(null);
       if (hash === "#admin-portal-attappadi") {
         setViewMode("admin");
       } else {
@@ -258,7 +267,11 @@ export default function App() {
     handleHashChange();
 
     window.addEventListener("hashchange", handleHashChange);
-    return () => window.removeEventListener("hashchange", handleHashChange);
+    window.addEventListener("popstate", handleHashChange);
+    return () => {
+      window.removeEventListener("hashchange", handleHashChange);
+      window.removeEventListener("popstate", handleHashChange);
+    };
   }, []);
 
   // A shared URL can point to an older story that the Latest view does not display.
@@ -336,7 +349,7 @@ export default function App() {
 
   const handleArticleClick = async (article: NewsPost) => {
     if (linkedArticleId && linkedArticleId !== article.id) {
-      window.history.replaceState(window.history.state, "", articleHash(article.id));
+      window.history.replaceState(window.history.state, "", articleShareUrl(window.location.origin, article.id, lang));
       setLinkedArticleId(article.id);
     }
     setSelectedArticle(article);
@@ -1774,7 +1787,9 @@ export default function App() {
                       </div>
                       <ShareButtons 
                         title={tamilMode ? (selectedArticle.titleTa || selectedArticle.titleEn) : lang === "ml" ? selectedArticle.titleMl : lang === "ta" ? (selectedArticle.titleTa || selectedArticle.titleEn) : selectedArticle.titleEn}
-                        url={`${window.location.origin}/${articleHash(selectedArticle.id)}`}
+                        url={articleShareUrl(window.location.origin, selectedArticle.id, lang)}
+                        lang={lang}
+                        showCopyLink
                         layout="row"
                       />
                     </div>
@@ -1961,12 +1976,14 @@ export default function App() {
       </AnimatePresence>
 
       {/* 6. SHARE GRAPHIC CARD GENERATOR MODAL */}
-      <ShareCardModal
-        isOpen={shareCardTarget !== null}
-        onClose={() => setShareCardTarget(null)}
-        data={shareCardTarget}
-        lang={lang}
-      />
+      {shareCardTarget && (
+        <ShareCardModal
+          isOpen
+          onClose={() => setShareCardTarget(null)}
+          data={shareCardTarget}
+          lang={lang}
+        />
+      )}
 
       {/* 5. DYNAMIC SPONSORSHIP / AD DETAIL OVERLAY */}
       <AnimatePresence>

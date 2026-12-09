@@ -19,3 +19,25 @@ test("shared historical articles resolve against the full feed after it loads", 
   assert.equal(findLinkedArticle([today], id), null);
   assert.equal(findLinkedArticle([today, older], id), older);
 });
+
+test("new story links preserve the chosen reading language without a fragment", async () => {
+  const { articleShareUrl, articleLocation, withoutArticleLink } = await import("../src/utils/articleLinks.ts");
+  for (const lang of ["ml", "en", "ta"] as const) {
+    const href = articleShareUrl("https://www.attappadionline.in", "news_1796558592913", lang);
+    assert.equal(href, "https://www.attappadionline.in/?article=news_1796558592913&lang=" + lang);
+    assert.deepEqual(articleLocation(new URL(href)), {id:"news_1796558592913",language:lang});
+    assert.equal(withoutArticleLink(href), "https://www.attappadionline.in/");
+  }
+});
+
+test("older story links remain readable and invalid language codes are ignored", async () => {
+  const { articleLocation, withoutArticleLink } = await import("../src/utils/articleLinks.ts");
+  const origin = "https://attappadionline.in";
+  for (const path of ["/#article-news_1796558592913", "/?activeSection=news&id=news_1796558592913", "/?article=news_1796558592913&lang=zz"]) {
+    const url = new URL(path, origin);
+    assert.deepEqual(articleLocation(url), {id:"news_1796558592913",language:null});
+    assert.equal(withoutArticleLink(url.href), origin + "/");
+  }
+  assert.equal(articleLocation(new URL("/?lang=en", origin)), null);
+  assert.equal(articleLocation(new URL("/?article=news_1796558592913#admin-portal-attappadi", origin)), null);
+});
