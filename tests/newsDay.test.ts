@@ -1,0 +1,30 @@
+import assert from "node:assert/strict";
+import test from "node:test";
+import { isNewsOnDay, matchesNewsSection, newsDay } from "../src/utils/newsDay.ts";
+
+const yesterday = { category: "latest", publishedAt: "2026-12-08T18:29:59.999Z" };
+const today = { category: "latest", publishedAt: "2026-12-08T18:30:00.000Z" };
+const tomorrow = { category: "updates", publishedAt: "2026-12-09T18:30:00.000Z" };
+const evaluationDay = newsDay(new Date("2026-12-09T07:00:00Z"));
+
+test("the Kerala calendar day rolls over at 18:30 UTC", () => {
+  assert.equal(newsDay(new Date(yesterday.publishedAt)), "08/12/2026");
+  assert.equal(evaluationDay, "09/12/2026");
+  assert.equal(isNewsOnDay(today.publishedAt, evaluationDay), true);
+  assert.equal(isNewsOnDay(tomorrow.publishedAt, evaluationDay), false);
+  assert.equal(isNewsOnDay("not-a-date", evaluationDay), false);
+});
+
+test("the News archive preserves old articles but Latest News shows today's latest stories", () => {
+  assert.equal(matchesNewsSection(yesterday, "all", evaluationDay), true);
+  assert.equal(matchesNewsSection(yesterday, "latest", evaluationDay), false);
+  assert.equal(matchesNewsSection(today, "latest", evaluationDay), true);
+  assert.equal(matchesNewsSection({ ...today, category: "breaking" }, "latest", evaluationDay), false);
+});
+
+test("the Latest Updates page restricts every tab to the Kerala calendar day", () => {
+  assert.equal(matchesNewsSection(yesterday, "all", evaluationDay, true), false);
+  assert.equal(matchesNewsSection(today, "all", evaluationDay, true), true);
+  assert.equal(matchesNewsSection({ ...today, category: "breaking" }, "breaking", evaluationDay, true), true);
+  assert.equal(matchesNewsSection(tomorrow, "updates", evaluationDay, true), false);
+});
