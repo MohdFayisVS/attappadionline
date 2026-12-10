@@ -633,86 +633,50 @@ export default function App() {
       <header lang="en" className="bg-[#052962] text-white relative font-anek-english">
         <a href="#main-content" className="ao-skip-link">Skip to main content</a>
         
-        {/* Top bar with real-time stats & language switchers */}
-        <div lang="en" className="ao-header-utility flex flex-col sm:flex-row justify-between items-center px-4 sm:px-6 py-2 border-b border-blue-900/50 gap-2">
-          
-          <div className="flex gap-4 text-xs font-semibold items-center select-none text-slate-300">
-            <button 
-              onClick={() => selectLanguage("ml")} 
-              lang="ml"
-              aria-pressed={lang === "ml"}
-              className={`font-anek-malayalam hover:text-[#ffe500] transition cursor-pointer ${lang === "ml" && !tamilMode ? 'text-[#ffe500] font-bold' : ''}`}
-            >
-              മലയാളം
-            </button>
-            <span className="opacity-40">|</span>
-            <button 
-              onClick={() => selectLanguage("en")} 
-              lang="en"
-              aria-pressed={lang === "en"}
-              className={`font-anek-english hover:text-[#ffe500] transition cursor-pointer ${lang === "en" && !tamilMode ? 'text-[#ffe500] font-bold' : ''}`}
-            >
-              ENGLISH
-            </button>
-            <span className="opacity-40">|</span>
-            <button onClick={() => selectLanguage("ta")} aria-pressed={tamilMode} className={`font-anek-tamil hover:text-[#ffe500] transition cursor-pointer ${tamilMode ? "text-[#ffe500] font-bold" : ""}`} lang="ta">தமிழ்</button>
-            <span className="opacity-40">|</span>
-          </div>
-        </div>
-
-        {/* Newspaper edition strip: date occupies the left-hand calendar block */}
-        <div lang="en" className="ao-edition-strip bg-[#f8f7f3] text-[#052962] border-b border-slate-200">
-          <div className="w-full mx-auto px-4 sm:px-6 py-3 flex flex-col md:flex-row gap-3 md:gap-5 items-stretch">
-            <div className="ao-edition-calendar relative flex-none w-full md:w-[190px] overflow-hidden rounded-xl border border-[#cbd7e6] bg-white shadow-sm" aria-label="Today's date and India Standard Time">
-              <div className="absolute inset-x-0 top-0 h-1.5 bg-[#c70000]" aria-hidden="true" />
-              <div className="flex h-full min-h-[185px] flex-col justify-between">
-                <div className="flex items-center justify-between bg-[#092b58] px-3 pt-3 pb-2 text-white">
-                  <span className="font-anek-latin text-[10px] font-extrabold leading-tight tracking-wide text-white" title={getInternationalDay(currentTime) || "Today's calendar"}>{getInternationalDay(currentTime) || "TODAY"}</span>
-                  <span className="text-[#ffe500] text-base" aria-hidden="true">▦</span>
-                </div>
-                <time dateTime={currentTime.toLocaleDateString("en-CA", { timeZone: "Asia/Kolkata", year: "numeric", month: "2-digit", day: "2-digit" })} className="flex flex-1 flex-col items-center justify-center px-2 py-2 text-[#092b58]">
-                  <span className="font-anek-latin text-[64px] font-extrabold leading-[0.95] tracking-[-0.055em] tabular-nums">{currentTime.toLocaleDateString("en-GB", { day: "2-digit", timeZone: "Asia/Kolkata" })}</span>
-                  <span className="mt-1 font-anek-latin text-[17px] font-extrabold leading-tight tracking-tight">{currentTime.toLocaleDateString("en-GB", { month: "long", year: "numeric", timeZone: "Asia/Kolkata" })}</span>
-                  <span className="mt-0.5 font-anek-latin text-[11px] font-bold uppercase tracking-[0.17em] text-[#c70000]">{currentTime.toLocaleDateString("en-GB", { weekday: "long", timeZone: "Asia/Kolkata" })}</span>
-                </time>
-                <div className="ao-calendar-clock flex flex-col items-center justify-center border-t border-[#dbe4ee] bg-[#f0f5fb] px-2 py-2 text-[#092b58]">
-                  <span className="font-anek-latin text-[9px] font-extrabold uppercase tracking-[0.17em] text-[#496583]">India Standard Time</span>
-                  <div className="mt-0.5 flex items-center gap-1.5">
-                    <span className="font-anek-latin text-[18px] font-extrabold leading-none tracking-[-0.035em] tabular-nums">{currentTime.toLocaleTimeString("en-IN", { hour: "2-digit", minute: "2-digit", second: "2-digit", hour12: false, timeZone: "Asia/Kolkata" })}</span>
-                  </div>
-                </div>
+        {/* Keep the publication identity and language selector ahead of utilities. */}
+        <div className="ao-masthead-surface">
+          <div className="ao-masthead-row max-w-7xl mx-auto px-4 sm:px-6">
+            <div className="ao-masthead-brand">
+              <img src="/attappadi-mark.svg" alt="Attappadi Online brand mark" className="ao-brand-mark object-contain" />
+              <div className="min-w-0">
+                <h1 className="ao-header-wordmark text-[#202020] leading-none">
+                  <button type="button" onClick={() => { setActiveSection("latest-updates"); setActiveRegion("all"); setSearchQuery(""); setMobileHeaderExpanded(false); }} className="ao-brand-home cursor-pointer text-left hover:opacity-95">
+                    attappadi <span className="text-[#83c900]">online</span>
+                  </button>
+                </h1>
+                <p className="ao-masthead-tagline">ALL AROUND THE ATTAPPADI HILLS</p>
               </div>
             </div>
-            <div className="ao-edition-promos flex-1 min-w-0 grid grid-cols-1 md:grid-cols-2 gap-3 self-stretch md:h-[185px]" aria-label="Automatic advertisement carousel">
-              {[0, 1].map(slot => (
-                <div key={slot} className="relative min-w-0 w-full aspect-[3/1] md:aspect-auto md:h-full overflow-hidden rounded-xl">
-                  <AnimatePresence mode="wait" initial={false}>
-                    <motion.div key={String(adSlide % carouselForSlot(slot).length) + "-" + slot}
-                      initial={{ opacity: 0, x: 28 }} animate={{ opacity: 1, x: 0 }}
-                      exit={{ opacity: 0, x: -28 }} transition={{ duration: 0.55 }}
-                      className="h-full w-full">
-                      {renderCarouselAd(carouselForSlot(slot)[adSlide % carouselForSlot(slot).length])}
-                    </motion.div>
-                  </AnimatePresence>
-                </div>
-              ))}
+            <div className="ao-header-languages" role="group" aria-label="Content language">
+              <button
+                onClick={() => selectLanguage("ml")}
+                lang="ml"
+                aria-pressed={lang === "ml"}
+                className={`font-anek-malayalam transition cursor-pointer ${lang === "ml" && !tamilMode ? 'font-bold' : ''}`}
+              >
+                മലയാളം
+              </button>
+              <button
+                onClick={() => selectLanguage("en")}
+                lang="en"
+                aria-pressed={lang === "en"}
+                className={`font-anek-english transition cursor-pointer ${lang === "en" && !tamilMode ? 'font-bold' : ''}`}
+              >
+                ENGLISH
+              </button>
+              <button onClick={() => selectLanguage("ta")} aria-pressed={tamilMode} className={`font-anek-tamil transition cursor-pointer ${tamilMode ? "font-bold" : ""}`} lang="ta">தமிழ்</button>
             </div>
           </div>
         </div>
 
-        {/* Brand Core Title, Search & Horizontal Navigation Wrapper with Custom Ads */}
-        <div lang="en" className="ao-header-core max-w-7xl mx-auto px-4 sm:px-6 py-5 sm:py-8 border-b border-white/10 flex flex-col gap-4 sm:gap-6">
-          
-          {/* Row 1: Brand Identity Headline Row (Centered and prominent) */}
-          <div className="ao-masthead-row flex flex-col xl:flex-row items-center justify-center xl:justify-between gap-5 xl:gap-6 text-center xl:text-left">
-            
+        <div lang="en" className="ao-header-core max-w-7xl mx-auto px-4 sm:px-6">
             {/* Inline Compact App Launcher Strip */}
-            <div className="ao-header-shortcuts flex flex-wrap items-center justify-center xl:justify-end gap-2 sm:gap-3 select-none">
+            <div className="ao-header-shortcuts select-none">
               
               {/* BUS SHORTCUT */}
               <button
                 onClick={() => { setActiveSection("busTimings"); setSearchQuery(""); setMobileHeaderExpanded(false); }}
-                className="group flex items-center gap-1.5 px-3.5 py-2 rounded-full bg-white/10 hover:bg-amber-400 hover:text-[#052962] text-slate-100 transition duration-150 text-[11px] font-bold font-sans border border-white/5 active:scale-95 cursor-pointer"
+                className="group flex items-center justify-center gap-1.5 px-3 py-2 rounded-lg bg-white/5 hover:bg-amber-400 hover:text-[#052962] text-slate-100 transition duration-150 text-xs font-bold font-sans border border-white/5 active:scale-95 cursor-pointer"
                 title={true ? "Bus Timings Tracker" : "ബസ് സമയവിവരങ്ങൾ"}
               >
                 <Bus className="w-3.5 h-3.5 text-amber-400 group-hover:text-[#052962] transition duration-150" />
@@ -722,7 +686,7 @@ export default function App() {
               {/* AUTO SHORTCUT */}
               <button
                 onClick={() => { setActiveSection("autorikshaw"); setSearchQuery(""); setMobileHeaderExpanded(false); }}
-                className="group flex items-center gap-1.5 px-3.5 py-2 rounded-full bg-white/10 hover:bg-emerald-500 hover:text-white text-slate-100 transition duration-150 text-[11px] font-bold font-sans border border-white/5 active:scale-95 cursor-pointer"
+                className="group flex items-center justify-center gap-1.5 px-3 py-2 rounded-lg bg-white/5 hover:bg-emerald-500 hover:text-white text-slate-100 transition duration-150 text-xs font-bold font-sans border border-white/5 active:scale-95 cursor-pointer"
                 title={true ? "Hire Regional Auto & Taxis" : "ഓട്ടോ ടാക്സി വിളിപ്പടം"}
               >
                 <Car className="w-3.5 h-3.5 text-emerald-400 group-hover:text-white transition duration-150" />
@@ -732,7 +696,7 @@ export default function App() {
               {/* TRAVEL & FOOD SHORTCUT */}
               <button
                 onClick={() => { setActiveSection("travelFood"); setSearchQuery(""); setMobileHeaderExpanded(false); }}
-                className="group flex items-center gap-1.5 px-3.5 py-2 rounded-full bg-white/10 hover:bg-cyan-500 hover:text-white text-slate-100 transition duration-150 text-[11px] font-bold font-sans border border-white/5 active:scale-95 cursor-pointer"
+                className="group flex items-center justify-center gap-1.5 px-3 py-2 rounded-lg bg-white/5 hover:bg-cyan-500 hover:text-white text-slate-100 transition duration-150 text-xs font-bold font-sans border border-white/5 active:scale-95 cursor-pointer"
                 title={true ? "Explore Spot & Local Food" : "വിനോദസഞ്ചാര കേന്ദ്രങ്ങളും ഭക്ഷണശാലകളും"}
               >
                 <Utensils className="w-3.5 h-3.5 text-cyan-400 group-hover:text-white transition duration-150" />
@@ -742,7 +706,7 @@ export default function App() {
               {/* LOCAL SHOPPING SHORTCUT */}
               <button
                 onClick={() => { setActiveSection("shopping"); setSearchQuery(""); setMobileHeaderExpanded(false); }}
-                className="group flex items-center gap-1.5 px-3.5 py-2 rounded-full bg-white/10 hover:bg-fuchsia-500 hover:text-white text-slate-100 transition duration-150 text-[11px] font-bold font-sans border border-white/5 active:scale-95 cursor-pointer"
+                className="group flex items-center justify-center gap-1.5 px-3 py-2 rounded-lg bg-white/5 hover:bg-fuchsia-500 hover:text-white text-slate-100 transition duration-150 text-xs font-bold font-sans border border-white/5 active:scale-95 cursor-pointer"
                 title={true ? "Shop & Order Online across Attappadi" : "പ്രാദേശിക വ്യാപാരശാലകളിൽ വാട്സാപ്പ് ഓർഡർ"}
               >
                 <ShoppingBag className="w-3.5 h-3.5 text-fuchsia-400 group-hover:text-white transition duration-150" />
@@ -751,32 +715,24 @@ export default function App() {
 
             </div>
 
-            <div className="ao-masthead-brand min-w-0 py-3 px-4 sm:px-5 flex items-center justify-center xl:justify-start gap-3 sm:gap-4 rounded-[22px] bg-gradient-to-br from-white via-[#f7f9f7] to-[#eef4e8] border border-[#dce8d3] shadow-[0_8px_24px_rgba(0,0,0,0.12)]">
-              <span className="shrink-0 flex items-center justify-center w-[3.75rem] h-[3.75rem] sm:w-[5.25rem] sm:h-[5.25rem] lg:w-[6.5rem] lg:h-[6.5rem]"><img src="/attappadi-mark.svg" alt="Attappadi Online brand mark" className="ao-brand-mark w-full h-full object-contain" /></span>
-              <div className="min-w-0 text-left">
-                <h1 onClick={() => { setActiveSection("latest-updates"); setActiveRegion("all"); setSearchQuery(""); }} className="ao-header-wordmark text-[#202020] text-[clamp(1.65rem,4.2vw,4.1rem)] font-extrabold not-italic cursor-pointer transition select-none hover:opacity-95 leading-none whitespace-nowrap">attappadi <span className="text-[#83c900]">online</span></h1>
-                <p className="text-[10px] sm:text-xs text-[#505c50] mt-2 font-semibold uppercase tracking-[0.12em] sm:tracking-widest font-sans">ALL AROUND THE ATTAPPADI HILLS</p>
-              </div>
-            </div>
-          </div>
-
-          <button type="button" lang="en" className="ao-header-menu-toggle lg:hidden flex items-center justify-center gap-2 rounded-lg border border-white/20 bg-white/10 px-4 py-3 text-sm font-bold hover:bg-white/20" onClick={() => setMobileHeaderExpanded(v => !v)} aria-expanded={mobileHeaderExpanded} aria-controls="ao-header-navigation">
-            {mobileHeaderExpanded ? <X className="w-4 h-4" /> : <Menu className="w-4 h-4" />}
-            {true ? (mobileHeaderExpanded ? "Close navigation" : "Browse sections") : (mobileHeaderExpanded ? "മെനു അടയ്ക്കുക" : "വിഭാഗങ്ങൾ")}
+          <button type="button" lang="en" className="ao-header-menu-toggle lg:hidden flex w-full items-center justify-between gap-2 rounded-lg border border-white/20 bg-white/5 px-3 py-2 text-sm font-bold hover:bg-white/15" onClick={() => setMobileHeaderExpanded(v => !v)} aria-expanded={mobileHeaderExpanded} aria-controls="ao-header-navigation">
+            {mobileHeaderExpanded ? "Close navigation" : "Browse sections"}
+            {mobileHeaderExpanded ? <X className="w-4 h-4" aria-hidden="true" /> : <Menu className="w-4 h-4" aria-hidden="true" />}
           </button>
 
 
 
           {/* Row 2: Search Bar & Persistent Navigation Menu */}
-          <div id="ao-header-navigation" className={`${mobileHeaderExpanded ? "flex" : "hidden"} lg:flex flex-col lg:flex-row justify-between items-stretch lg:items-center gap-4 lg:gap-6 pt-2`}>
+          <div id="ao-header-navigation" className={`${mobileHeaderExpanded ? "flex" : "hidden"} lg:flex min-w-0 flex-col items-stretch gap-2`}>
             
             {/* Persistent Search Bar Input - The Guardian Editorial Style */}
-            <div lang="en" className="relative w-full lg:max-w-sm xl:max-w-md shrink-0">
+            <div lang="en" className="ao-header-search relative w-full lg:max-w-sm">
               <div className="absolute inset-y-0 left-3 flex items-center pointer-events-none">
                 <Search className="h-4 w-4 text-slate-300" />
               </div>
               <input
-                type="text"
+                type="search"
+                aria-label="Search news, events and local directory"
                 value={searchQuery}
                 onChange={(e) => {
                   setSearchQuery(e.target.value);
@@ -801,7 +757,7 @@ export default function App() {
 
             {/* Section Navigation desk menu */}
             <nav aria-label="Primary navigation"
-              lang="en" className="ao-primary-nav flex w-full lg:w-auto items-center justify-start lg:justify-end gap-2 overflow-x-auto overscroll-x-contain pb-2 lg:pb-0 text-xs md:text-sm font-bold uppercase tracking-wide">
+              lang="en" className="ao-primary-nav flex w-full flex-wrap lg:flex-nowrap items-center gap-x-1 gap-y-1.5 lg:overflow-x-auto overscroll-x-contain text-xs md:text-sm font-bold uppercase tracking-wide">
             <button
               type="button"
               aria-current={activeSection === "latest-updates" ? "page" : undefined}
@@ -876,6 +832,46 @@ export default function App() {
           </nav>
         </div>
       </div>
+
+        {/* Newspaper edition strip: date occupies the left-hand calendar block */}
+        <div lang="en" className="ao-edition-strip bg-[#f8f7f3] text-[#052962] border-b border-slate-200">
+          <div className="ao-edition-layout max-w-7xl mx-auto px-4 sm:px-6 py-3 flex flex-col md:flex-row gap-3 items-stretch">
+            <div className="ao-edition-calendar relative flex-none w-full md:w-[190px] overflow-hidden rounded-xl border border-[#cbd7e6] bg-white shadow-sm" aria-label="Today's date and India Standard Time">
+              <div className="absolute inset-x-0 top-0 h-1.5 bg-[#c70000]" aria-hidden="true" />
+              <div className="ao-calendar-layout flex h-full md:min-h-[160px] flex-col justify-between">
+                <div className="ao-calendar-label flex items-center justify-between bg-[#092b58] px-3 pt-3 pb-2 text-white">
+                  <span className="font-anek-latin text-[10px] font-extrabold leading-tight tracking-wide text-white" title={getInternationalDay(currentTime) || "Today's calendar"}>{getInternationalDay(currentTime) || "TODAY"}</span>
+                  <span className="text-[#ffe500] text-base" aria-hidden="true">▦</span>
+                </div>
+                <time className="ao-calendar-date flex flex-1 flex-col items-center justify-center px-2 py-2 text-[#092b58]" dateTime={currentTime.toLocaleDateString("en-CA", { timeZone: "Asia/Kolkata", year: "numeric", month: "2-digit", day: "2-digit" })}>
+                  <span className="font-anek-latin text-[38px] md:text-[52px] font-extrabold leading-[0.95] tracking-[-0.055em] tabular-nums">{currentTime.toLocaleDateString("en-GB", { day: "2-digit", timeZone: "Asia/Kolkata" })}</span>
+                  <span className="mt-1 font-anek-latin text-[13px] md:text-[16px] font-extrabold leading-tight tracking-tight">{currentTime.toLocaleDateString("en-GB", { month: "long", year: "numeric", timeZone: "Asia/Kolkata" })}</span>
+                  <span className="mt-0.5 font-anek-latin text-[11px] font-bold uppercase tracking-[0.17em] text-[#c70000]">{currentTime.toLocaleDateString("en-GB", { weekday: "long", timeZone: "Asia/Kolkata" })}</span>
+                </time>
+                <div className="ao-calendar-clock flex flex-col items-center justify-center border-t border-[#dbe4ee] bg-[#f0f5fb] px-2 py-2 text-[#092b58]">
+                  <span className="font-anek-latin text-[9px] font-extrabold uppercase tracking-[0.17em] text-[#496583]">India Standard Time</span>
+                  <div className="mt-0.5 flex items-center gap-1.5">
+                    <span className="font-anek-latin text-[15px] md:text-[17px] font-extrabold leading-none tracking-[-0.035em] tabular-nums">{currentTime.toLocaleTimeString("en-IN", { hour: "2-digit", minute: "2-digit", second: "2-digit", hour12: false, timeZone: "Asia/Kolkata" })}</span>
+                  </div>
+                </div>
+              </div>
+            </div>
+            <div className="ao-edition-promos flex-1 min-w-0 grid grid-cols-1 md:grid-cols-2 gap-3 self-stretch md:h-[160px]" aria-label="Automatic advertisement carousel">
+              {[0, 1].map(slot => (
+                <div key={slot} className="relative min-w-0 w-full aspect-[3/1] md:aspect-auto md:h-full overflow-hidden rounded-xl">
+                  <AnimatePresence mode="wait" initial={false}>
+                    <motion.div key={String(adSlide % carouselForSlot(slot).length) + "-" + slot}
+                      initial={{ opacity: 0, x: 28 }} animate={{ opacity: 1, x: 0 }}
+                      exit={{ opacity: 0, x: -28 }} transition={{ duration: 0.55 }}
+                      className="h-full w-full">
+                      {renderCarouselAd(carouselForSlot(slot)[adSlide % carouselForSlot(slot).length])}
+                    </motion.div>
+                  </AnimatePresence>
+                </div>
+              ))}
+            </div>
+          </div>
+        </div>
 
       </header>
 
