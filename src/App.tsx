@@ -856,14 +856,14 @@ export default function App() {
                 </div>
               </div>
             </div>
-            <div className="ao-edition-promos flex-1 min-w-0 grid grid-cols-1 md:grid-cols-2 gap-3 self-stretch md:h-[160px]" aria-label="Automatic advertisement carousel">
+            <div className="ao-edition-promos flex-1 min-w-0 grid grid-cols-1 md:grid-cols-2 gap-3 self-stretch" aria-label="Automatic advertisement carousel">
               {[0, 1].map(slot => (
-                <div key={slot} className="relative min-w-0 w-full aspect-[3/1] md:aspect-auto md:h-full overflow-hidden rounded-xl">
+                <div key={slot} className="relative min-w-0 w-full aspect-[3/1] md:aspect-auto overflow-hidden rounded-xl">
                   <AnimatePresence mode="wait" initial={false}>
                     <motion.div key={String(adSlide % carouselForSlot(slot).length) + "-" + slot}
                       initial={{ opacity: 0, x: 28 }} animate={{ opacity: 1, x: 0 }}
                       exit={{ opacity: 0, x: -28 }} transition={{ duration: 0.55 }}
-                      className="h-full w-full">
+                      className="h-full w-full md:absolute md:inset-0">
                       {renderCarouselAd(carouselForSlot(slot)[adSlide % carouselForSlot(slot).length])}
                     </motion.div>
                   </AnimatePresence>
