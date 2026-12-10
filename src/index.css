@@ -219,50 +219,96 @@ body {
   .ao-news-card:hover { transform: translateY(-3px); }
 }
 
-/* Compact, responsive publication masthead */
-.ao-header-wordmark { text-wrap: balance; }
-.ao-header-core { position: relative; }
-.ao-header-shortcuts > button { min-height: 38px; }
-.ao-header-menu-toggle { min-height: 44px; }
-@media (max-width: 639px) {
-  .ao-header-utility { font-size: 11px; }
-  .ao-header-shortcuts { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); width: 100%; }
-  .ao-header-shortcuts > button { justify-content: center; padding: 9px 7px; }
-  .ao-header-wordmark { letter-spacing: -0.055em; }
+/* Homepage masthead: give the existing mark and wordmark a quiet, shared canvas. */
+.ao-masthead-surface {
+  color-scheme: light;
+  background: #f8f7f3;
+  border-top: 3px solid #052962;
+  border-bottom: 1px solid #dce4ee;
 }
-@media (min-width: 1024px) {
-  .ao-header-core { gap: 22px; }
+.ao-masthead-row {
+  display: grid;
+  justify-items: start;
+  align-items: center;
+  gap: 12px;
+  padding-block: clamp(13px, 2vw, 24px);
 }
-
-/* Newspaper-style edition date */
-.ao-newspaper-date {
-  font-variant-numeric: lining-nums;
-  text-wrap: balance;
-  letter-spacing: -.02em;
+.ao-masthead-brand {
+  display: flex;
+  align-items: center;
+  gap: clamp(9px, 1.25vw, 16px);
+  min-width: 0;
 }
-@media (max-width: 639px) {
-  .ao-newspaper-date { font-size: 1.125rem; text-align: center; }
+.ao-masthead-brand .ao-brand-mark {
+  flex: none;
+  width: clamp(42px, 10vw, 72px);
+  aspect-ratio: 1;
 }
-
-/* Newspaper-inspired masthead: edition strip, calendar and strong brand hierarchy */
+.ao-header-wordmark {
+  font-size: clamp(1.35rem, 6.7vw, 3.8rem);
+  white-space: nowrap;
+}
+.ao-brand-home { font: inherit; letter-spacing: inherit; }
+.ao-masthead-tagline {
+  margin-top: 5px;
+  color: #505c50;
+  font-size: 0.65rem;
+  font-weight: 700;
+  letter-spacing: .11em;
+  line-height: 1.35;
+}
+.ao-header-languages {
+  display: inline-flex;
+  align-items: center;
+  gap: 2px;
+  padding: 2px;
+  border: 1px solid #cbd7e6;
+  border-radius: 8px;
+  background: #fff;
+  color: #052962;
+}
+.ao-header-languages > button {
+  min-height: 40px;
+  padding: 4px 10px;
+  border-radius: 6px;
+  white-space: nowrap;
+  font-size: .75rem;
+}
+.ao-header-languages > button:hover { background: #eaf1f8; }
+.ao-header-languages > button[aria-pressed="true"] { background: #052962; color: #fff; }
+.ao-brand-home:focus-visible,
+.ao-header-languages > button:focus-visible {
+  outline: 2px solid #2467a7;
+  outline-offset: 2px;
+}
+.ao-header-core { display: grid; gap: 8px; padding-block: 10px; }
+.ao-header-search input::-webkit-search-cancel-button { display: none; }
+.ao-header-shortcuts { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 6px; }
+.ao-header-shortcuts > button, .ao-header-menu-toggle { min-height: 44px; }
 .ao-edition-strip { color-scheme: light; }
-.ao-edition-calendar { align-self: stretch; }
 .ao-edition-promos > * { min-width: 0; }
-.ao-masthead-brand { flex: 0 1 auto; }
-.ao-masthead-row { min-width: 0; }
-.ao-header-wordmark { line-height: .96; letter-spacing: -.065em; }
+@media (min-width: 640px) {
+  .ao-masthead-row { grid-template-columns: minmax(0, 1fr) auto; }
+  .ao-header-wordmark { font-size: clamp(2.2rem, 4.3vw, 3.8rem); }
+  .ao-masthead-tagline { font-size: .75rem; }
+  .ao-header-shortcuts { grid-template-columns: repeat(4, minmax(0, 1fr)); }
+}
 @media (min-width: 1024px) {
-  .ao-masthead-brand { max-width: 58%; }
-  .ao-header-shortcuts { max-width: 43%; }
+  .ao-header-core { grid-template-columns: minmax(0, 1fr) auto; align-items: center; column-gap: 14px; }
+  .ao-header-shortcuts { grid-column: 2; grid-row: 1; grid-template-columns: repeat(4, auto); }
+  #ao-header-navigation { display: contents; }
+  .ao-header-search { grid-column: 1; grid-row: 1; }
+  .ao-primary-nav { grid-column: 1 / -1; grid-row: 2; border-top: 1px solid rgba(255, 255, 255, .16); padding-top: 4px; }
 }
 @media (max-width: 767px) {
-  .ao-edition-calendar time { min-height: 72px; }
   .ao-edition-promos { display: none; }
+  .ao-calendar-layout { display: grid; grid-template-columns: minmax(0, 1fr) auto; }
+  .ao-calendar-label { grid-column: 1 / -1; padding-block: 7px 4px; }
+  .ao-calendar-date { display: grid; grid-template-columns: auto minmax(0, 1fr); align-content: center; justify-content: start; column-gap: 7px; }
+  .ao-calendar-date > :first-child { grid-row: span 2; }
+  .ao-calendar-date > :nth-child(2), .ao-calendar-date > :nth-child(3) { margin-top: 0; }
+  .ao-calendar-clock { border-top: 0; border-left: 1px solid #dbe4ee; }
 }
-@media (max-width: 639px) {
-  .ao-header-wordmark { font-size: clamp(2.4rem, 10vw, 3.7rem); }
-}
-
 
 /* The language selector affects editorial content, never site chrome. */
 #main-content[lang="ml"], #news-read-modal[lang="ml"] { font-family: "Anek Malayalam", sans-serif; }
@@ -401,28 +447,6 @@ header[lang="en"], footer[lang="en"], .ao-edition-strip[lang="en"] {
 }
 #main-content .ao-region-nav > button { line-height: 1.6; padding-block: 7px; }
 #main-content .ao-localized-content { line-height: 1.65; }
-
-/* Header masthead: brand and shortcut actions must never overlap. */
-.ao-masthead-row { width: 100%; min-width: 0; }
-.ao-masthead-brand { flex: 0 1 auto; max-width: 100%; box-sizing: border-box; }
-.ao-masthead-brand > div { min-width: 0; }
-.ao-header-wordmark { white-space: nowrap; font-size: clamp(2rem, 4.4vw, 4.5rem); }
-.ao-header-shortcuts { flex: 0 0 auto; min-width: 0; max-width: 100%; }
-@media (min-width: 1280px) {
-  .ao-masthead-brand { flex: 0 1 68%; max-width: 68%; }
-  .ao-header-shortcuts { flex: 0 1 32%; max-width: 32%; }
-  .ao-header-shortcuts > button { white-space: nowrap; }
-  .ao-header-wordmark { font-size: clamp(2.3rem, 4vw, 4rem); }
-}
-@media (min-width: 1024px) and (max-width: 1279px) {
-  .ao-masthead-brand { max-width: 100%; }
-  .ao-header-shortcuts { max-width: 100%; }
-}
-@media (max-width: 639px) {
-  .ao-masthead-brand { padding: 12px; gap: 8px; }
-  .ao-masthead-brand .ao-brand-mark { max-width: 100%; }
-  .ao-header-wordmark { font-size: clamp(1.45rem, 6.8vw, 2.5rem); }
-}
 
 /* Broadcast ticker: uninterrupted horizontal crawl, paused for interaction. */
 @keyframes ao-broadcast-crawl {
