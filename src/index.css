@@ -309,7 +309,6 @@ body {
 .ao-header-shortcuts { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 6px; }
 .ao-header-shortcuts > button, .ao-header-menu-toggle { min-height: 44px; }
 .ao-edition-strip {
-  display: none;
   color-scheme: light;
   background: #f8f7f3;
   border-bottom: 1px solid #dce4ee;
@@ -325,8 +324,20 @@ body {
   .ao-masthead-row { column-gap: 6px; }
   .ao-header-languages > button { padding-inline: 6px; }
 }
-@media (min-width: 768px) {
-  .ao-edition-strip { display: block; }
+@media (max-width: 767px) {
+  .ao-edition-promos {
+    grid-template-columns: minmax(0, 1fr);
+    max-width: 560px;
+    margin-inline: auto;
+    gap: 8px;
+    padding-block: 8px;
+  }
+  .ao-edition-promo {
+    /* Match the wide CMS banner to show the full creative on phones. */
+    aspect-ratio: 25 / 6;
+    height: auto;
+    min-height: 64px;
+  }
 }
 @media (min-width: 640px) {
   .ao-header-wordmark { font-size: clamp(2.2rem, 4.3vw, 3.8rem); }
