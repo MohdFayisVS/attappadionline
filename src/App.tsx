@@ -177,7 +177,7 @@ export default function App() {
     const phone = String(ad.contact || "").replace(/[^0-9+]/g, "");
     const url = ad.actionType === "website" && /^https?:/.test(ad.externalUrl || "") ? ad.externalUrl : ad.actionType === "phone" && phone ? "tel:" + phone : ad.actionType === "whatsapp" && phone ? "https://wa.me/" + phone.replace(/[^0-9]/g, "") : "";
     const body = <div className="relative w-full h-full overflow-hidden rounded-xl bg-[#102e61] flex items-center justify-center" aria-label="Advertisement">
-      {ad.image && ad.type !== "text" ? <img src={ad.image} alt={title || "Advertisement"} className="w-full h-full absolute inset-0 object-cover" loading="lazy" /> :
+      {ad.image && ad.type !== "text" ? <img src={ad.image} alt={title || "Advertisement"} className="absolute inset-0 h-full w-full object-contain" loading="lazy" /> :
       <div lang={lang} className={`flex h-full items-center justify-center px-4 py-3 text-white text-center ${lang === "ta" ? "font-anek-tamil" : lang === "ml" ? "font-anek-malayalam" : "font-anek-english"}`}><div><strong className="block text-lg sm:text-xl">{title}</strong><span className="block text-xs sm:text-sm text-yellow-200">{subtitle}</span></div></div>}</div>;
     return url ? <a className="block h-full" href={url} target={ad.actionType === "website" || ad.actionType === "whatsapp" ? "_blank" : undefined} rel="noopener noreferrer" aria-label={title || "Open advertisement"}>{body}</a> : body;
   };
@@ -636,6 +636,13 @@ export default function App() {
         {/* Keep the publication identity and language selector ahead of utilities. */}
         <div className="ao-masthead-surface">
           <div className="ao-masthead-row max-w-7xl mx-auto px-4 sm:px-6">
+            <div className="ao-masthead-calendar" role="group" aria-label="Today's date and India Standard Time" title={getInternationalDay(currentTime) || undefined}>
+              <span className="ao-masthead-calendar-day">{currentTime.toLocaleDateString("en-GB", { weekday: "long", timeZone: NEWS_TIME_ZONE })}</span>
+              <time className="ao-masthead-calendar-date" dateTime={newsDay(currentTime)}>{currentTime.toLocaleDateString("en-GB", { day: "2-digit", month: "short", year: "numeric", timeZone: NEWS_TIME_ZONE })}</time>
+              <span className="ao-masthead-calendar-clock">
+                {currentTime.toLocaleTimeString("en-IN", { hour: "2-digit", minute: "2-digit", second: "2-digit", hour12: false, timeZone: NEWS_TIME_ZONE })} <abbr title="India Standard Time">IST</abbr>
+              </span>
+            </div>
             <div className="ao-masthead-brand">
               <img src="/attappadi-mark.svg" alt="Attappadi Online brand mark" className="ao-brand-mark object-contain" />
               <div className="min-w-0">
@@ -833,43 +840,20 @@ export default function App() {
         </div>
       </div>
 
-        {/* Newspaper edition strip: date occupies the left-hand calendar block */}
-        <div lang="en" className="ao-edition-strip bg-[#f8f7f3] text-[#052962] border-b border-slate-200">
-          <div className="ao-edition-layout max-w-7xl mx-auto px-4 sm:px-6 py-3 flex flex-col md:flex-row gap-3 items-stretch">
-            <div className="ao-edition-calendar relative flex-none w-full md:w-[190px] overflow-hidden rounded-xl border border-[#cbd7e6] bg-white shadow-sm" aria-label="Today's date and India Standard Time">
-              <div className="absolute inset-x-0 top-0 h-1.5 bg-[#c70000]" aria-hidden="true" />
-              <div className="ao-calendar-layout flex h-full md:min-h-[160px] flex-col justify-between">
-                <div className="ao-calendar-label flex items-center justify-between bg-[#092b58] px-3 pt-3 pb-2 text-white">
-                  <span className="font-anek-latin text-[10px] font-extrabold leading-tight tracking-wide text-white" title={getInternationalDay(currentTime) || "Today's calendar"}>{getInternationalDay(currentTime) || "TODAY"}</span>
-                  <span className="text-[#ffe500] text-base" aria-hidden="true">▦</span>
-                </div>
-                <time className="ao-calendar-date flex flex-1 flex-col items-center justify-center px-2 py-2 text-[#092b58]" dateTime={currentTime.toLocaleDateString("en-CA", { timeZone: "Asia/Kolkata", year: "numeric", month: "2-digit", day: "2-digit" })}>
-                  <span className="font-anek-latin text-[38px] md:text-[52px] font-extrabold leading-[0.95] tracking-[-0.055em] tabular-nums">{currentTime.toLocaleDateString("en-GB", { day: "2-digit", timeZone: "Asia/Kolkata" })}</span>
-                  <span className="mt-1 font-anek-latin text-[13px] md:text-[16px] font-extrabold leading-tight tracking-tight">{currentTime.toLocaleDateString("en-GB", { month: "long", year: "numeric", timeZone: "Asia/Kolkata" })}</span>
-                  <span className="mt-0.5 font-anek-latin text-[11px] font-bold uppercase tracking-[0.17em] text-[#c70000]">{currentTime.toLocaleDateString("en-GB", { weekday: "long", timeZone: "Asia/Kolkata" })}</span>
-                </time>
-                <div className="ao-calendar-clock flex flex-col items-center justify-center border-t border-[#dbe4ee] bg-[#f0f5fb] px-2 py-2 text-[#092b58]">
-                  <span className="font-anek-latin text-[9px] font-extrabold uppercase tracking-[0.17em] text-[#496583]">India Standard Time</span>
-                  <div className="mt-0.5 flex items-center gap-1.5">
-                    <span className="font-anek-latin text-[15px] md:text-[17px] font-extrabold leading-none tracking-[-0.035em] tabular-nums">{currentTime.toLocaleTimeString("en-IN", { hour: "2-digit", minute: "2-digit", second: "2-digit", hour12: false, timeZone: "Asia/Kolkata" })}</span>
-                  </div>
-                </div>
-              </div>
-            </div>
-            <div className="ao-edition-promos flex-1 min-w-0 grid grid-cols-1 md:grid-cols-2 gap-3 self-stretch" aria-label="Automatic advertisement carousel">
+        <div lang="en" className="ao-edition-strip" aria-label="Automatic advertisement carousel">
+          <div className="ao-edition-promos">
               {[0, 1].map(slot => (
-                <div key={slot} className="relative min-w-0 w-full aspect-[3/1] md:aspect-auto overflow-hidden rounded-xl">
+                <div key={slot} className="ao-edition-promo relative min-w-0 overflow-hidden rounded-xl">
                   <AnimatePresence mode="wait" initial={false}>
                     <motion.div key={String(adSlide % carouselForSlot(slot).length) + "-" + slot}
                       initial={{ opacity: 0, x: 28 }} animate={{ opacity: 1, x: 0 }}
                       exit={{ opacity: 0, x: -28 }} transition={{ duration: 0.55 }}
-                      className="h-full w-full md:absolute md:inset-0">
+                      className="absolute inset-0 h-full w-full">
                       {renderCarouselAd(carouselForSlot(slot)[adSlide % carouselForSlot(slot).length])}
                     </motion.div>
                   </AnimatePresence>
                 </div>
               ))}
-            </div>
           </div>
         </div>
 

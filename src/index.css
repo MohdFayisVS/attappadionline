@@ -221,6 +221,7 @@ body {
 
 /* Homepage masthead: give the existing mark and wordmark a quiet, shared canvas. */
 .ao-masthead-surface {
+  position: relative;
   color-scheme: light;
   background: #f8f7f3;
   border-top: 3px solid #052962;
@@ -228,12 +229,15 @@ body {
 }
 .ao-masthead-row {
   display: grid;
+  grid-template-columns: auto minmax(0, 1fr);
   justify-items: start;
   align-items: center;
   gap: 12px;
   padding-block: clamp(13px, 2vw, 24px);
 }
 .ao-masthead-brand {
+  grid-column: 1 / -1;
+  grid-row: 1;
   display: flex;
   align-items: center;
   gap: clamp(9px, 1.25vw, 16px);
@@ -257,7 +261,30 @@ body {
   letter-spacing: .11em;
   line-height: 1.35;
 }
+.ao-masthead-calendar {
+  grid-column: 1;
+  grid-row: 2;
+  display: grid;
+  min-width: 94px;
+  padding: 6px 9px;
+  border: 1px solid #cbd7e6;
+  border-left: 3px solid #83c900;
+  border-radius: 8px;
+  background: #fff;
+  color: #052962;
+  font-family: "Anek Latin", sans-serif;
+  font-variant-numeric: tabular-nums;
+  line-height: 1.2;
+  white-space: nowrap;
+}
+.ao-masthead-calendar-day { color: #496583; font-size: .6rem; font-weight: 700; letter-spacing: .08em; text-transform: uppercase; }
+.ao-masthead-calendar-date { font-size: .85rem; font-weight: 800; }
+.ao-masthead-calendar-clock { color: #496583; font-size: .65rem; font-weight: 700; }
+.ao-masthead-calendar-clock abbr { text-decoration: none; }
 .ao-header-languages {
+  grid-column: 2;
+  grid-row: 2;
+  justify-self: end;
   display: inline-flex;
   align-items: center;
   gap: 2px;
@@ -285,29 +312,47 @@ body {
 .ao-header-search input::-webkit-search-cancel-button { display: none; }
 .ao-header-shortcuts { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 6px; }
 .ao-header-shortcuts > button, .ao-header-menu-toggle { min-height: 44px; }
-.ao-edition-strip { color-scheme: light; }
-.ao-edition-promos > * { min-width: 0; }
+.ao-edition-strip {
+  display: none;
+  color-scheme: light;
+  background: #f8f7f3;
+  border-bottom: 1px solid #dce4ee;
+}
+.ao-edition-promos {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: clamp(10px, 1vw, 16px);
+  padding: 12px clamp(12px, 1.2vw, 24px);
+}
+.ao-edition-promo { height: clamp(154px, 13vw, 220px); }
+@media (max-width: 359px) {
+  .ao-masthead-row { column-gap: 6px; }
+  .ao-header-languages > button { padding-inline: 6px; }
+}
+@media (min-width: 768px) {
+  .ao-edition-strip { display: block; }
+}
 @media (min-width: 640px) {
-  .ao-masthead-row { grid-template-columns: minmax(0, 1fr) auto; }
   .ao-header-wordmark { font-size: clamp(2.2rem, 4.3vw, 3.8rem); }
   .ao-masthead-tagline { font-size: .75rem; }
   .ao-header-shortcuts { grid-template-columns: repeat(4, minmax(0, 1fr)); }
 }
 @media (min-width: 1024px) {
+  .ao-masthead-row { grid-template-columns: auto minmax(0, 1fr) auto; }
+  .ao-masthead-calendar { grid-column: 1; grid-row: 1; }
+  .ao-masthead-brand { grid-column: 2; }
+  .ao-header-languages { grid-column: 3; grid-row: 1; }
   .ao-header-core { grid-template-columns: minmax(0, 1fr) auto; align-items: center; column-gap: 14px; }
   .ao-header-shortcuts { grid-column: 2; grid-row: 1; grid-template-columns: repeat(4, auto); }
   #ao-header-navigation { display: contents; }
   .ao-header-search { grid-column: 1; grid-row: 1; }
   .ao-primary-nav { grid-column: 1 / -1; grid-row: 2; border-top: 1px solid rgba(255, 255, 255, .16); padding-top: 4px; }
 }
-@media (max-width: 767px) {
-  .ao-edition-promos { display: none; }
-  .ao-calendar-layout { display: grid; grid-template-columns: minmax(0, 1fr) auto; }
-  .ao-calendar-label { grid-column: 1 / -1; padding-block: 7px 4px; }
-  .ao-calendar-date { display: grid; grid-template-columns: auto minmax(0, 1fr); align-content: center; justify-content: start; column-gap: 7px; }
-  .ao-calendar-date > :first-child { grid-row: span 2; }
-  .ao-calendar-date > :nth-child(2), .ao-calendar-date > :nth-child(3) { margin-top: 0; }
-  .ao-calendar-clock { border-top: 0; border-left: 1px solid #dbe4ee; }
+@media (min-width: 1536px) {
+  .ao-masthead-row { grid-template-columns: minmax(0, 1fr) auto; }
+  .ao-masthead-calendar { position: absolute; top: 50%; left: clamp(16px, 1.2vw, 24px); transform: translateY(-50%); }
+  .ao-masthead-brand { grid-column: 1; }
+  .ao-header-languages { grid-column: 2; }
 }
 
 /* The language selector affects editorial content, never site chrome. */
