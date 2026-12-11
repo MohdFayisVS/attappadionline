@@ -83,12 +83,13 @@ export function articleHtml(template: string, story: NewsPost, lang: ArticleLang
     </main>
   </div>`;
   // Only public editorial fields are embedded; never serialize the entire Firestore record.
+  const topic = articleTopic(story);
   const seed: NewsPost = {
     id: story.id, titleEn: story.titleEn, titleMl: story.titleMl, titleTa: story.titleTa,
     contentEn: story.contentEn, contentMl: story.contentMl, contentTa: story.contentTa,
     category: story.category, regions: story.regions, image, publishedAt: story.publishedAt,
     views: story.views,
-    topic: articleTopic(story),
+    ...(topic || story.topic === "" ? { topic } : {}),
   };
   return template.replace('<html lang="en">', `<html lang="${lang}">`)
     .replace("<title>Attappadi Online</title>", () => `<title>${e(title)} | Attappadi Online</title>\n    ${tags}`)
