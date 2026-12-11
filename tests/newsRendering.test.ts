@@ -60,3 +60,15 @@ test("an unfinished request does not pretend there are no stories", () => {
   assert.match(markup, /Loading news/);
   assert.doesNotMatch(markup, /No stories published/);
 });
+
+test("the feed has one labelled region picker and saved stories do not show it", () => {
+  const props = { news: [today, { ...past, regions: ["mukkali"] }], lang: "en" as const, today: day, activeRegion: "mukkali", onPostSelect() {} };
+  const filtered = renderToStaticMarkup(React.createElement(LatestNews, { ...props, onRegionChange() {} }));
+  assert.equal((filtered.match(/<select\b/g) ?? []).length, 1);
+  assert.match(filtered, /Region<\/span><select/);
+  assert.match(filtered, /value="mukkali" selected="">Mukkali/);
+  assert(filtered.includes(past.titleEn));
+  assert(!filtered.includes(today.titleEn));
+  const saved = renderToStaticMarkup(React.createElement(LatestNews, { ...props, activeRegion: "all" }));
+  assert.doesNotMatch(saved, /<select\b/);
+});
