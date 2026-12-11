@@ -1,6 +1,6 @@
 import assert from "node:assert/strict";
 import test from "node:test";
-import { isNewsOnDay, matchesNewsSection, newsDay } from "../src/utils/newsDay.ts";
+import { isNewsOnDay, matchesNewsSection, newsDay, newsSectionForTab } from "../src/utils/newsDay.ts";
 
 const yesterday = { category: "latest", publishedAt: "2026-12-08T18:29:59.999Z" };
 const today = { category: "latest", publishedAt: "2026-12-08T18:30:00.000Z" };
@@ -15,11 +15,12 @@ test("the Kerala calendar day rolls over at 18:30 UTC", () => {
   assert.equal(isNewsOnDay("not-a-date", evaluationDay), false);
 });
 
-test("the News archive preserves old articles but Latest News shows today's latest stories", () => {
+test("the News archive preserves old articles but Latest News shows every story published today", () => {
   assert.equal(matchesNewsSection(yesterday, "all", evaluationDay), true);
   assert.equal(matchesNewsSection(yesterday, "latest", evaluationDay), false);
   assert.equal(matchesNewsSection(today, "latest", evaluationDay), true);
-  assert.equal(matchesNewsSection({ ...today, category: "breaking" }, "latest", evaluationDay), false);
+  assert.equal(matchesNewsSection({ ...today, category: "breaking" }, "latest", evaluationDay), true);
+  assert.equal(matchesNewsSection({ ...today, category: "updates" }, "latest", evaluationDay), true);
 });
 
 test("the Latest Updates page restricts every tab to the Kerala calendar day", () => {
@@ -48,4 +49,11 @@ test("Firestore date bounds preserve Kerala midnight with either ISO precision",
   assert.equal(inside("2026-12-09T18:30:00.000Z"), true);
   assert.equal(inside("2026-12-10T18:30:00Z"), false);
   assert.equal(inside("2026-12-10T18:30:00.000Z"), false);
+});
+
+test("All Sections opens the archive, and Latest and Daily Updates open today's edition", () => {
+  assert.equal(newsSectionForTab("all"), "news");
+  assert.equal(newsSectionForTab("breaking"), "news");
+  assert.equal(newsSectionForTab("latest"), "latest-updates");
+  assert.equal(newsSectionForTab("updates"), "latest-updates");
 });

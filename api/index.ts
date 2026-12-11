@@ -525,10 +525,7 @@ app.delete("/api/admin/bus-information/:id", async (req, res) => {
 });
 
 // Standalone ticker-only alerts. These are NOT news articles and never enter /api/news.
-app.get("/api/quick-breaking", async (_req, res) => {
-  const items = await getCollectionData("quickBreaking");
-  res.json(items);
-});
+app.get("/api/quick-breaking", (req, res) => collectionResponse(req, res, "quickBreaking"));
 
 app.post("/api/quick-breaking", async (req, res) => {
   const { titleEn, titleMl, titleTa, contentEn, contentMl, contentTa } = req.body || {};

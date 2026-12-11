@@ -1,4 +1,5 @@
 import { articlePath } from "../utils/articleLinks";
+import { articleCardLabel } from "../utils/articleTopics";
 import { followArticleLink } from "./ArticlePage";
 import React, { useState } from "react";
 import { Eye, Calendar, MapPin, Tag, ArrowUpRight, Search, Globe, ChevronRight, Bookmark, Sparkles, IdCard } from "lucide-react";
@@ -10,6 +11,10 @@ interface LatestNewsProps {
   today: string;
   todayOnly?: boolean;
   initialTab?: NewsTab;
+  tab?: NewsTab;
+  onTabChange?: (tab: NewsTab) => void;
+  loading?: boolean;
+  failed?: boolean;
   lang: "en" | "ml" | "ta";
   activeRegion: string;
   onRegionChange: (region: string) => void;
@@ -24,6 +29,10 @@ export default function LatestNews({
   today,
   todayOnly = false,
   initialTab = "all",
+  tab,
+  onTabChange,
+  loading = false,
+  failed = false,
   lang, 
   activeRegion, 
   onRegionChange, 
@@ -35,7 +44,9 @@ export default function LatestNews({
   const [newsSearch, setNewsSearch] = useState("");
   const newsTitle = (post: NewsPost) => (lang === "ta" ? [post.titleTa, post.titleEn, post.titleMl] : lang === "ml" ? [post.titleMl, post.titleEn, post.titleTa] : [post.titleEn, post.titleMl, post.titleTa]).find(value => typeof value === "string" && value.trim()) || "";
   const newsBody = (post: NewsPost) => (lang === "ta" ? [post.contentTa, post.contentEn, post.contentMl] : lang === "ml" ? [post.contentMl, post.contentEn, post.contentTa] : [post.contentEn, post.contentMl, post.contentTa]).find(value => typeof value === "string" && value.trim()) || "";
-  const [activeCategoryTab, setActiveCategoryTab] = useState<NewsTab>(initialTab);
+  const [localTab, setLocalTab] = useState<NewsTab>(initialTab);
+  const activeCategoryTab = tab ?? localTab;
+  const selectTab = onTabChange ?? setLocalTab;
 
   const regionNames: { [key: string]: { en: string; ml: string; ta: string } } = {
     all: { en: "All Regions", ml: "എല്ലാ മേഖലകളും", ta: "அனைத்து பகுதிகளும்" },
@@ -101,7 +112,7 @@ export default function LatestNews({
             <button
               type="button"
               aria-pressed={activeCategoryTab === "all"}
-              onClick={() => setActiveCategoryTab("all")}
+              onClick={() => selectTab("all")}
               className={`min-w-0 px-2 sm:px-3 py-2 rounded-md transition cursor-pointer ${activeCategoryTab === "all" ? "bg-[#052962] dark:bg-blue-600 text-white shadow-xs" : "text-gray-600 dark:text-slate-300 hover:bg-white dark:hover:bg-slate-850"}`}
             >
               All Sections
@@ -109,7 +120,7 @@ export default function LatestNews({
             <button
               type="button"
               aria-pressed={activeCategoryTab === "breaking"}
-              onClick={() => setActiveCategoryTab("breaking")}
+              onClick={() => selectTab("breaking")}
               className={`min-w-0 px-2 sm:px-3 py-2 rounded-md transition cursor-pointer ${activeCategoryTab === "breaking" ? "bg-[#c70000] text-white shadow-xs" : "text-gray-600 dark:text-slate-300 hover:bg-white dark:hover:bg-slate-850"}`}
             >
               Breaking
@@ -117,7 +128,7 @@ export default function LatestNews({
             <button
               type="button"
               aria-pressed={activeCategoryTab === "latest"}
-              onClick={() => setActiveCategoryTab("latest")}
+              onClick={() => selectTab("latest")}
               className={`min-w-0 px-2 sm:px-3 py-2 rounded-md transition cursor-pointer ${activeCategoryTab === "latest" ? "bg-[#052962]/90 dark:bg-blue-500/90 text-white shadow-xs" : "text-gray-600 dark:text-slate-300 hover:bg-white dark:hover:bg-slate-850"}`}
             >
               Latest News
@@ -125,7 +136,7 @@ export default function LatestNews({
             <button
               type="button"
               aria-pressed={activeCategoryTab === "updates"}
-              onClick={() => setActiveCategoryTab("updates")}
+              onClick={() => selectTab("updates")}
               className={`min-w-0 px-2 sm:px-3 py-2 rounded-md transition cursor-pointer ${activeCategoryTab === "updates" ? "bg-amber-600 text-white shadow-xs" : "text-gray-600 dark:text-slate-300 hover:bg-white dark:hover:bg-slate-850"}`}
             >
               Daily Updates
@@ -167,7 +178,11 @@ export default function LatestNews({
 
       </div>
 
-      {dailyUpdates && filteredPosts.length > 0 ? (
+      {loading ? (
+        <p role="status" className="rounded-lg border border-slate-200 bg-white p-5 text-sm text-slate-600">
+          {{ en: "Loading news…", ml: "വാർത്തകൾ ലോഡ് ചെയ്യുന്നു…", ta: "செய்திகள் ஏற்றப்படுகின்றன…" }[lang]}
+        </p>
+      ) : failed ? null : dailyUpdates && filteredPosts.length > 0 ? (
         <ul aria-label={lang === "ml" ? "ഇന്നത്തെ വാർത്താ തലക്കെട്ടുകൾ" : lang === "ta" ? "இன்றைய செய்தித் தலைப்புகள்" : "Today’s headlines"} className="list-disc space-y-3 rounded-lg border border-gray-100 bg-white py-5 pl-9 pr-5 shadow-sm marker:text-[#005689] dark:border-slate-800 dark:bg-slate-900 dark:marker:text-sky-400">
           {[...filteredPosts].sort((a, b) => Date.parse(b.publishedAt) - Date.parse(a.publishedAt)).map(post => (
             <li key={post.id} className="pl-1">
@@ -207,11 +222,6 @@ export default function LatestNews({
                     referrerPolicy="no-referrer"
                   />
                   
-                  {/* Category Stamp */}
-                  <span className={`absolute top-2.5 left-2.5 text-[10px] uppercase font-extrabold tracking-widest px-2.5 py-1 rounded-sm text-[#fcfcfb] shadow-sm ${post.category === "breaking" ? "bg-red-700 animate-pulse" : post.category === "latest" ? "bg-[#005689]" : "bg-amber-600"}`}>
-                    {post.category}
-                  </span>
-
                   {/* Bookmark Button Overlay */}
                   {onToggleBookmark && (
                     <button
@@ -242,6 +252,8 @@ export default function LatestNews({
                       <span>{post.views ?? 0} {lang === "ta" ? "பார்வைகள்" : lang === "ml" ? "കാഴ്ചകൾ" : "views"}</span>
                     </span>
                   </div>
+
+                  {articleCardLabel(post, lang) && <p lang={lang} className="text-xs font-bold text-[#b51820]">{articleCardLabel(post, lang)}</p>}
 
                   {/* Headline */}
                   <h4 className="font-serif-guardian font-extrabold text-[#052962] dark:text-slate-100 leading-snug group-hover:text-[#005689] dark:group-hover:text-blue-400 transition-colors text-lg sm:text-xl line-clamp-3">

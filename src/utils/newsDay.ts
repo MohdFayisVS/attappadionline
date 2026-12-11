@@ -29,13 +29,17 @@ export function newsDayBounds(now: Date): { from: string; until: string } {
 
 export type NewsTab = "all" | "breaking" | "latest" | "updates";
 
+export function newsSectionForTab(tab: NewsTab): "news" | "latest-updates" {
+  return tab === "latest" || tab === "updates" ? "latest-updates" : "news";
+}
+
 export function matchesNewsSection(
   post: { category: string; publishedAt: string },
   tab: NewsTab,
   today: string,
   todayOnly = false
 ): boolean {
-  if (tab === "updates") return isNewsOnDay(post.publishedAt, today);
+  if (tab === "updates" || tab === "latest") return isNewsOnDay(post.publishedAt, today);
   if (tab !== "all" && post.category !== tab) return false;
-  return !(todayOnly || tab === "latest") || isNewsOnDay(post.publishedAt, today);
+  return !todayOnly || isNewsOnDay(post.publishedAt, today);
 }

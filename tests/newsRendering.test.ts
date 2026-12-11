@@ -42,3 +42,21 @@ test("Daily Updates is a clickable, localized bullet list of today's stories onl
   assert(!markup.includes(past.titleTa!));
   assert(!markup.includes("<article"));
 });
+
+test("archive cards show the translated topic outside the image, not the internal latest marker", () => {
+  const markup = renderToStaticMarkup(React.createElement(LatestNews, {
+    news: [{ ...past, topic: "jobs" }, today], lang: "ml", today: day, activeRegion: "all",
+    onRegionChange() {}, onPostSelect() {},
+  }));
+  assert.match(markup, /<p[^>]*>തൊഴിൽ<\/p>/);
+  assert.doesNotMatch(markup, />latest<\//i);
+});
+
+test("an unfinished request does not pretend there are no stories", () => {
+  const markup = renderToStaticMarkup(React.createElement(LatestNews, {
+    news: [], lang: "en", today: day, tab: "latest", loading: true, activeRegion: "all",
+    onRegionChange() {}, onPostSelect() {},
+  }));
+  assert.match(markup, /Loading news/);
+  assert.doesNotMatch(markup, /No stories published/);
+});
