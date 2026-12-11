@@ -128,7 +128,7 @@ export default function App() {
   const todaysUpdates = activeSection === "latest-updates"
     ? news.filter(post => post.category === "updates" && isNewsOnDay(post.publishedAt, todayNewsDay))
     : [];
-  const breakingPosts = news.filter(post => post.category === "breaking");
+  const [breakingPosts, setBreakingPosts] = useState<Array<Pick<NewsPost, "id" | "titleEn" | "titleMl" | "titleTa">>>([]);
   const sliderPosts = news.filter(post => post.isSlide);
   const [announcements, setAnnouncements] = useState<NoticeItem[]>([]);
   const [quickBreakingItems, setQuickBreakingItems] = useState<Array<{id:string; titleEn:string; titleMl:string; titleTa:string; contentEn:string; contentMl:string; contentTa:string}>>([]);
@@ -385,6 +385,12 @@ export default function App() {
     const controller = new AbortController();
     const { signal } = controller;
     void fetchAnnouncementsList(signal);
+    void fetch("/api/news/breaking", { signal })
+      .then(response => response.ok ? response.json() : null)
+      .then(items => {
+        if (!signal.aborted && Array.isArray(items)) setBreakingPosts(items);
+      })
+      .catch(error => { if (!signal.aborted) console.error("Failed to fetch breaking stories", error); });
     void fetch("/api/quick-breaking", { signal })
       .then(response => response.ok ? response.json() : [])
       .then(items => {
@@ -909,7 +915,14 @@ export default function App() {
                       animate={{ y: "0%", opacity: 1, filter: "blur(0px)" }}
                       exit={{ y: "-75%", opacity: 0, filter: "blur(5px)" }}
                       transition={{ duration: 0.65, ease: [0.22, 1, 0.36, 1] }}
-                      onClick={() => { if (tickerDemo || activeTickerSlide?.kind === "quick") return; tickerMode === "breaking" ? handleArticleClick(currentTickerItem as NewsPost) : setSelectedAnnouncement(currentTickerItem as NoticeItem); }}
+                      onClick={() => {
+                        if (tickerDemo || activeTickerSlide?.kind === "quick") return;
+                        if (activeTickerSlide?.kind === "article") {
+                          const story = news.find(item => item.id === currentTickerItem.id);
+                          if (story) handleArticleClick(story);
+                          else window.location.assign(articleShareUrl(window.location.origin, currentTickerItem.id, lang));
+                        } else if (activeTickerSlide?.kind === "notice") setSelectedAnnouncement(activeTickerSlide.item);
+                      }}
                       lang={lang}
                       disabled={activeTickerSlide?.kind === "quick"}
                       className={`w-full px-2 min-[380px]:px-3 sm:px-7 py-2 text-left text-[13px] min-[380px]:text-[15px] sm:text-xl md:text-2xl font-bold leading-snug ${activeTickerSlide?.kind === "quick" ? "cursor-default hover:no-underline" : "hover:underline"} focus-visible:outline-2 focus-visible:outline-white ${lang === "ta" ? "font-anek-tamil" : lang === "ml" ? "font-anek-malayalam" : "font-anek-english"}`}

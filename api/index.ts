@@ -619,6 +619,28 @@ app.get("/news/:lang(ml|en|ta)/:id", async (req, res) => {
   }
 });
 
+// The homepage's date-limited feed is not the source of active breaking items.
+app.get("/api/news/breaking", async (req, res) => {
+  const limit = 12;
+  try {
+    let items: NewsPost[];
+    if (!process.env.VERCEL && !process.env.FIREBASE_PROJECT_ID) {
+      items = (database.news || []).filter((story: NewsPost) => story.category === "breaking");
+    } else {
+      await ensureDbInitialized();
+      // Single-field query: no composite index, archive scan or older Latest reads.
+      const snapshot = await firestoreDb!.collection("news").where("category", "==", "breaking").limit(limit).get();
+      items = snapshot.docs.map(doc => ({ ...doc.data(), id: doc.id }) as NewsPost);
+    }
+    publicCache(req, res);
+    return res.json(items.sort((a, b) => String(b.publishedAt).localeCompare(String(a.publishedAt)))
+      .slice(0, limit).map(({ id, titleEn, titleMl, titleTa }) => ({ id, titleEn, titleMl, titleTa })));
+  } catch (error) {
+    console.error("Breaking news feed unavailable:", error);
+    return res.status(503).set("Cache-Control", "private, no-store").json({ error: "Breaking news temporarily unavailable" });
+  }
+});
+
 app.get(["/api/news", "/api/news/today", "/api/news/recent", "/api/admin/news"], async (req, res) => {
   const scope = req.path === "/api/news/today" ? "today" : req.path === "/api/news/recent" ? "recent" : null;
   try {

@@ -75,9 +75,15 @@ test("real HTTP routes don't fan out, view counts update one existing record and
       assert.equal(archive.status, 200);
       assert.deepEqual(fixture.calls[3], ["query", "news"]);
       await archive.json();
+      fixture.story = { ...fixture.story, publishedAt: "2026-12-10T08:30:00Z" };
+      const breaking = await get("/api/news/breaking");
+      assert.equal(breaking.status, 200);
+      assert.match(breaking.headers.get("cache-control") ?? "", /public.*s-maxage=/);
+      assert.deepEqual(await breaking.json(), [{ id: "news_example", titleEn: "Test story" }]);
+      assert.deepEqual(fixture.calls[4], ["query", "news", ["where", "category", "==", "breaking"], ["limit", 12]]);
       const view = () => get("/api/news/news_example/view", { method: "POST" });
       assert.equal((await view()).status, 200);
-      assert.deepEqual(fixture.calls.slice(4), [["update", "news", "news_example", { views: ["increment", 1] }]]);
+      assert.deepEqual(fixture.calls.slice(5), [["update", "news", "news_example", { views: ["increment", 1] }]]);
       fixture.missing = true;
       assert.equal((await view()).status, 404);
       fixture.failReads = true;
