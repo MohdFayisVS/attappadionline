@@ -1296,7 +1296,6 @@ export default function App() {
                 {lang === "en" ? "News is temporarily unavailable. Please try again later." : lang === "ta" ? "செய்திகள் தற்காலிகமாகக் கிடைக்கவில்லை. பிறகு மீண்டும் முயலுங்கள்." : "വാർത്തകൾ താൽക്കാലികമായി ലഭ്യമല്ല. പിന്നീട് വീണ്ടും ശ്രമിക്കുക."}
               </p>}
               <LatestNews 
-                key="today-news"
                 news={currentNews}
                 today={todayNewsDay}
                 todayOnly
@@ -1489,7 +1488,6 @@ export default function App() {
                 {lang === "en" ? "News is temporarily unavailable. Please try again later." : lang === "ta" ? "செய்திகள் தற்காலிகமாகக் கிடைக்கவில்லை. பிறகு மீண்டும் முயலுங்கள்." : "വാർത്തകൾ താൽക്കാലികമായി ലഭ്യമല്ല. പിന്നീട് വീണ്ടും ശ്രമിക്കുക."}
               </p>}
               <LatestNews 
-                key="news-archive"
                 news={currentNews}
                 today={todayNewsDay}
                 tab={newsTab === "breaking" ? "breaking" : "all"}
