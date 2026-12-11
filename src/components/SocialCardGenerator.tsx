@@ -1,5 +1,7 @@
+import CardExportProof, { type CardProof } from "./CardExportProof";
+import { fitCardContents } from "../utils/fitCardContents";
 import AdvancedNewsDesignStudio from "./AdvancedNewsDesignStudio";
-import React, { useState, useEffect, useRef } from "react";
+import React, { useState, useEffect, useLayoutEffect, useRef } from "react";
 import html2canvas from "html2canvas";
 import { 
   Download, Sparkles, Layout, Palette, Search, Image as ImageIcon, 
@@ -19,6 +21,9 @@ interface SocialCardGeneratorProps {
   lpgList?: LpgDelivery[];
   triggerToast: (msg: string) => void;
 }
+
+const EMPTY_NOTICES: NoticeItem[] = [];
+const EMPTY_LPG: LpgDelivery[] = [];
 
 // Preset color gradients & themes
 const THEME_PRESETS = [
@@ -89,8 +94,8 @@ export default function SocialCardGenerator({
   opinionsList,
   eventsList,
   photosList,
-  noticesList = [],
-  lpgList = [],
+  noticesList = EMPTY_NOTICES,
+  lpgList = EMPTY_LPG,
   triggerToast
 }: SocialCardGeneratorProps) {
   // Aggregate all sources for searchable dropdown
@@ -139,6 +144,7 @@ export default function SocialCardGenerator({
   const [previewZoom, setPreviewZoom] = useState<number>(0.5); // Default 50% size inside modal
 
   // Dynamic Web layout preview self-adjusting scaling observer
+  const [advancedMode, setAdvancedMode] = useState(true);
   const [containerWidth, setContainerWidth] = useState(380);
   const containerRef = useRef<HTMLDivElement>(null);
 
@@ -147,19 +153,29 @@ export default function SocialCardGenerator({
     const observer = new ResizeObserver((entries) => {
       for (let entry of entries) {
         if (entry && entry.contentRect) {
-          setContainerWidth(Math.max(entry.contentRect.width - 16, 200));
+          setContainerWidth(Math.max(entry.contentRect.width, 1));
         }
       }
     });
     observer.observe(containerRef.current);
     return () => observer.disconnect();
-  }, []);
+  }, [advancedMode]);
 
   // Render & Generation progress
   const [isGenerating, setIsGenerating] = useState(false);
 
   // Live preview element ref
   const cardViewportRef = useRef<HTMLDivElement>(null);
+
+  const [proof, setProof] = useState<CardProof | null>(null);
+  const fitSocialText = (root: ParentNode = cardViewportRef.current ?? document) => {
+    for (const frame of root.querySelectorAll<HTMLElement>("[data-social-fit]")) {
+      const content = frame.firstElementChild;
+      if (content instanceof HTMLElement) fitCardContents(frame, content);
+    }
+  };
+  useLayoutEffect(() => { fitSocialText(document); });
+  useEffect(() => { void document.fonts.ready.then(() => fitSocialText(document)); }, [headlineEn, headlineMl, headlineTa, summaryEn, summaryMl, summaryTa, langMode, sizePreset]);
 
   // Card Representation sub-component (Internal closure-aware, used for multiple previews)
   const CardRepresentation = () => {
@@ -266,7 +282,8 @@ export default function SocialCardGenerator({
           )}
 
           {/* 2. Headline & Body Blocks */}
-          <div className="space-y-6 flex-1 flex flex-col justify-center">
+          <div data-social-fit className="min-h-0 flex-1 flex flex-col justify-center">
+          <div className="space-y-6 w-full shrink-0" style={{overflowWrap:"anywhere"}}>
             
             {/* A. Malayalam Headline */}
             {(langMode === "both" || langMode === "ml") && (
@@ -336,7 +353,7 @@ export default function SocialCardGenerator({
                 </p>
               )}
             </div>
-          </div>
+          </div></div>
 
           {/* 3. Footer branding info card */}
           {watermarkToggle && (
@@ -904,6 +921,7 @@ export default function SocialCardGenerator({
       // Force layout calculation
       element.offsetHeight;
 
+      fitSocialText(element);
       // High quality export options
       const canvas = await html2canvas(element, {
         width: width,
@@ -912,7 +930,7 @@ export default function SocialCardGenerator({
         windowHeight: height,
         scale: 2, // Retinal high resolution multiplier
         useCORS: true,
-        allowTaint: true,
+        allowTaint: false,
         backgroundColor: null,
         scrollX: 0,
         scrollY: 0,
@@ -921,6 +939,7 @@ export default function SocialCardGenerator({
           const renderedElement = documentClone.querySelector("#export-container") as HTMLElement;
           if (renderedElement) {
             renderedElement.style.transform = "none";
+            fitSocialText(renderedElement);
           }
         }
       });
@@ -930,16 +949,9 @@ export default function SocialCardGenerator({
       element.style.transformOrigin = originalTransformOrigin;
 
       const dataUrl = canvas.toDataURL("image/png", 1.0);
-      const link = document.createElement("a");
       const filename = `AttappadiOnline_${cardType.replace(/\s+/g, "_")}_${Date.now()}.png`;
-      link.download = filename;
-      link.href = dataUrl;
-      document.body.appendChild(link);
-      link.click();
-      document.body.removeChild(link);
-
+      setProof({ url: dataUrl, filename, alt: (langMode === "ta" ? headlineTa : langMode === "ml" ? headlineMl : headlineEn) || "Attappadi Online social card" });
       setIsGenerating(false);
-      triggerToast("✅ Downloaded image! Perfect for social media sharing.");
     } catch (err) {
       console.error("Card render error:", err);
       setIsGenerating(false);
@@ -1021,10 +1033,10 @@ export default function SocialCardGenerator({
   // Container height for outer preview visual box to reserve correct space because of absolute scaling
   const heightRem = `${wrapperHeight}px`;
 
-  const [advancedMode, setAdvancedMode] = useState(true);
   return (
     <div className="bg-[#f8fafc] rounded-xl border border-slate-200/80 p-6 space-y-6 shadow-sm">
       <div className="flex flex-wrap gap-2"><button type="button" onClick={()=>setAdvancedMode(true)} className={`rounded px-4 py-2 text-sm font-bold ${advancedMode?"bg-[#052962] text-white":"bg-slate-200 text-slate-800"}`}>Advanced Design Studio</button><button type="button" onClick={()=>setAdvancedMode(false)} className={`rounded px-4 py-2 text-sm font-bold ${!advancedMode?"bg-[#052962] text-white":"bg-slate-200 text-slate-800"}`}>Classic Card Maker</button></div>
+      {proof && <CardExportProof proof={proof} close={() => setProof(null)} />}
       {advancedMode ? <AdvancedNewsDesignStudio images={newsList.map(n=>n.image).filter((v):v is string=>Boolean(v))} /> : <React.Fragment>
 
       
@@ -1064,7 +1076,7 @@ export default function SocialCardGenerator({
             ) : (
               <>
                 <Download className="w-4 h-4 text-emerald-300" />
-                <span>Export High Res PNG</span>
+                <span>Preview &amp; save PNG</span>
               </>
             )}
           </button>

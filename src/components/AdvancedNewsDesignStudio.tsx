@@ -1,4 +1,6 @@
-import React, { useEffect, useRef, useState } from "react";
+import React, { useEffect, useLayoutEffect, useRef, useState } from "react";
+import CardExportProof, { type CardProof } from "./CardExportProof";
+import { fitCardContents } from "../utils/fitCardContents";
 import html2canvas from "html2canvas";
 
 type Layer = { id: number; kind: "text" | "icon" | "image"; value: string; x: number; y: number; size: number; color: string; font: string; lineHeight: number; rotate: number; opacity: number; width: number };
@@ -9,26 +11,60 @@ export default function AdvancedNewsDesignStudio({images=[]}:{images?:string[]})
  const [layers,setLayers]=useState<Layer[]>([{id:1,kind:"text",value:"NEWS HEADLINE",x:7,y:58,size:54,color:"#ffffff",font:"Anek Latin",lineHeight:1.18,rotate:0,opacity:1,width:86}]);
  const [selected,setSelected]=useState(1); const [bg,setBg]=useState("#052962"); const [accent,setAccent]=useState("#ffe500"); const [ratio,setRatio]=useState<"16:9"|"1:1"|"4:5">("16:9");
  const [photo,setPhoto]=useState("");const [customFonts,setCustomFonts]=useState<string[]>([]);const [busy,setBusy]=useState(false);const preview=useRef<HTMLDivElement>(null);const drag=useRef<{id:number;startX:number;startY:number;x:number;y:number}|null>(null);
+ const [proof,setProof]=useState<CardProof|null>(null);
+ const stage=useRef<HTMLDivElement>(null);
+ const [stageWidth,setStageWidth]=useState(320);
+ const cardWidth=1080;
+ const cardHeight=ratio==="16:9"?608:ratio==="1:1"?1080:1350;
+ const scale=Math.min(stageWidth/cardWidth,1);
+ useEffect(()=>{
+   if(!stage.current)return;
+   const observer=new ResizeObserver(([entry])=>setStageWidth(Math.max(1,entry.contentRect.width)));
+   observer.observe(stage.current);
+   return ()=>observer.disconnect();
+ },[]);
+ const fitLayers=(root=preview.current)=>{
+   for (const frame of root?.querySelectorAll<HTMLElement>("[data-layer-fit]") ?? []) {
+     const content=frame.firstElementChild;
+     if(content instanceof HTMLElement)fitCardContents(frame,content,"top left");
+   }
+ };
+ useLayoutEffect(()=>{fitLayers();});
+ useEffect(()=>{void document.fonts.ready.then(()=>fitLayers());},[layers,ratio]);
  const active=layers.find(l=>l.id===selected);
  const patch=(updates:Partial<Layer>)=>setLayers(ls=>ls.map(l=>l.id===selected?{...l,...updates}:l));
  const add=(kind:Layer["kind"],value:string)=>{const id=Date.now();setLayers(ls=>[...ls,{id,kind,value,x:18,y:25,size:kind==="icon"?72:kind==="text"?42:100,color:"#ffffff",font:"Anek Latin",lineHeight:1.2,rotate:0,opacity:1,width:kind==="image"?40:65}]);setSelected(id)};
  const loadImage=(file?:File,asLayer=false)=>{if(!file)return;if(!file.type.startsWith("image/"))return alert("Select an image file");const reader=new FileReader();reader.onload=()=>{const url=String(reader.result);asLayer?add("image",url):setPhoto(url)};reader.readAsDataURL(file)};
  const uploadFont=async(file?:File)=>{if(!file)return;if(!/\.(ttf|otf|woff2?)$/i.test(file.name))return alert("Use TTF, OTF, WOFF or WOFF2");const family="Custom "+file.name.replace(/\.[^.]+$/,"").replace(/[^\w -]/g,"");const url=URL.createObjectURL(file);try{const f=new FontFace(family,`url("${url}")`);await f.load();document.fonts.add(f);setCustomFonts(x=>[...x,family]);if(active)patch({font:family})}catch{alert("Unable to load this font file")}finally{URL.revokeObjectURL(url)}};
- const exportPng=async()=>{if(!preview.current)return;setBusy(true);try{await document.fonts.ready;const canvas=await html2canvas(preview.current,{scale:2,useCORS:true,backgroundColor:bg,logging:false});const a=document.createElement("a");a.download="attappadi-news-design.png";a.href=canvas.toDataURL("image/png");a.click()}catch(e){alert("Export failed. External photos may block canvas export; try an uploaded image.")}finally{setBusy(false)}};
- const aspect=ratio==="16:9"?"16 / 9":ratio==="1:1"?"1 / 1":"4 / 5";
+ const exportPng=async()=>{
+   if(!preview.current)return;setBusy(true);
+   try{
+     await document.fonts.ready;
+     fitLayers();
+     const canvas=await html2canvas(preview.current,{scale:1,width:cardWidth,height:cardHeight,useCORS:true,backgroundColor:bg,logging:false,
+       onclone:(_doc,node)=>{
+         node.style.transform="none";node.style.position="relative";node.style.inset="auto";
+         node.querySelectorAll<HTMLElement>("[data-editor-layer]").forEach(layer=>{layer.style.outline="none";});
+         fitLayers(node as HTMLDivElement);
+       }});
+     setProof({url:canvas.toDataURL("image/png"),filename:"attappadi-news-design.png",alt:layers.find(l=>l.kind==="text")?.value || "Attappadi Online design"});
+   }catch(e){console.error(e);alert("Export failed. External photos may block canvas export; try an uploaded image.");}
+   finally{setBusy(false);}
+ };
  const control="w-full rounded border border-slate-300 bg-white px-2 py-2 text-sm text-slate-900";
  return <div className="rounded-xl border border-slate-200 bg-white p-4 space-y-4">
- <div className="flex flex-wrap items-center justify-between gap-3"><div><h2 className="text-xl font-black text-[#052962]">Advanced News Design Studio</h2><p className="text-xs text-slate-500">Create layered news graphics. Drag elements in the canvas, edit typography and export PNG.</p></div><button type="button" onClick={exportPng} disabled={busy} className="rounded-lg bg-[#052962] px-5 py-3 text-white font-bold">{busy?"Rendering…":"Download PNG"}</button></div>
+ {proof && <CardExportProof proof={proof} close={()=>setProof(null)} />}
+ <div className="flex flex-wrap items-center justify-between gap-3"><div><h2 className="text-xl font-black text-[#052962]">Advanced News Design Studio</h2><p className="text-xs text-slate-500">Create layered news graphics. Drag elements in the canvas, edit typography and export PNG.</p></div><button type="button" onClick={exportPng} disabled={busy} className="rounded-lg bg-[#052962] px-5 py-3 text-white font-bold">{busy?"Rendering…":"Preview & save PNG"}</button></div>
  <div className="grid grid-cols-1 xl:grid-cols-[minmax(0,1fr)_310px] gap-4">
  <div className="space-y-3 min-w-0"><div className="flex flex-wrap gap-2">
  {presets.map(p=><button key={p.name} type="button" onClick={()=>{setBg(p.bg);setAccent(p.accent)}} className="rounded border px-3 py-2 text-xs font-bold" style={{background:p.bg,color:p.accent}}>{p.name}</button>)}
  </div>
- <div ref={preview} className="relative w-full overflow-hidden rounded-lg shadow-lg select-none touch-none" style={{aspectRatio:aspect,backgroundColor:bg,backgroundImage:photo?`linear-gradient(#0005,#0007),url("${photo}")`:`radial-gradient(circle at 88% 12%, ${accent}35, transparent 40%)`,backgroundSize:"cover",backgroundPosition:"center"}}>
- <div className="absolute left-[5%] top-[5%] font-black text-sm tracking-widest" style={{color:accent}}>ATTAPPADI ONLINE</div>
- {layers.map(l=><div key={l.id} onPointerDown={e=>{e.preventDefault();e.currentTarget.setPointerCapture(e.pointerId);setSelected(l.id);drag.current={id:l.id,startX:e.clientX,startY:e.clientY,x:l.x,y:l.y}}} onPointerMove={e=>{const d=drag.current;if(!d||d.id!==l.id||!preview.current)return;const rect=preview.current.getBoundingClientRect();const x=Math.max(0,Math.min(95,d.x+(e.clientX-d.startX)/rect.width*100));const y=Math.max(0,Math.min(95,d.y+(e.clientY-d.startY)/rect.height*100));setLayers(ls=>ls.map(v=>v.id===l.id?{...v,x,y}:v))}} onPointerUp={()=>{drag.current=null}} className="absolute cursor-move whitespace-pre-wrap break-words" style={{left:l.x+"%",top:l.y+"%",width:l.width+"%",fontFamily:l.font,fontSize:`clamp(10px, ${l.size/12}cqw, ${l.size}px)`,lineHeight:l.lineHeight,color:l.color,transform:`rotate(${l.rotate}deg)`,opacity:l.opacity,outline:l.id===selected?"1px dashed #ffe500":"none",touchAction:"none",overflowWrap:"anywhere"}}>
- {l.kind==="image"?<img src={l.value} alt="Graphic layer" className="w-full h-auto object-contain" draggable={false}/>:l.value}</div>)}
- <div className="absolute bottom-[4%] right-[5%] text-[10px] font-bold" style={{color:accent}}>attappadionline.in</div>
- </div><p className="text-xs text-slate-500">Drag layers to reposition. Preview dimensions and exported PNG follow the selected aspect ratio.</p>
+ <div ref={stage} className="relative w-full overflow-hidden" style={{height:cardHeight*scale}}><div ref={preview} className="absolute left-0 top-0 overflow-hidden select-none touch-none" style={{width:cardWidth,height:cardHeight,transform:`scale(${scale})`,transformOrigin:"top left",backgroundColor:bg,backgroundImage:photo?`linear-gradient(#0005,#0007),url("${photo}")`:`radial-gradient(circle at 88% 12%, ${accent}35, transparent 40%)`,backgroundSize:"cover",backgroundPosition:"center"}}>
+ <div className="absolute left-[5%] top-[5%] font-black text-[30px] tracking-widest pointer-events-none" style={{color:accent}}>ATTAPPADI ONLINE</div>
+ {layers.map(l=><div key={l.id} data-editor-layer onPointerDown={e=>{e.preventDefault();e.currentTarget.setPointerCapture(e.pointerId);setSelected(l.id);drag.current={id:l.id,startX:e.clientX,startY:e.clientY,x:l.x,y:l.y}}} onPointerMove={e=>{const d=drag.current;if(!d||d.id!==l.id||!preview.current)return;const rect=preview.current.getBoundingClientRect();const x=Math.max(0,Math.min(95,d.x+(e.clientX-d.startX)/rect.width*100));const y=Math.max(0,Math.min(95,d.y+(e.clientY-d.startY)/rect.height*100));setLayers(ls=>ls.map(v=>v.id===l.id?{...v,x,y}:v))}} onPointerUp={()=>{drag.current=null}} className="absolute cursor-move whitespace-pre-wrap break-words" style={{left:l.x+"%",top:l.y+"%",width:Math.min(l.width,98-l.x)+"%",fontFamily:l.font,fontSize:l.size,lineHeight:l.lineHeight,color:l.color,transform:l.kind==="image"?`rotate(${l.rotate}deg)`:undefined,opacity:l.opacity,touchAction:"none",overflowWrap:"anywhere"}}>
+ {l.kind==="image"?<img src={l.value} alt="Graphic layer" className="w-full h-auto object-contain" draggable={false}/>:<div data-layer-fit style={{height:Math.max(1,cardHeight*(92-l.y)/100),pointerEvents:"none"}}><div style={{pointerEvents:"auto"}}><div style={{transform:`rotate(${l.rotate}deg)`,transformOrigin:"top left",outline:l.id===selected?"1px dashed #ffe500":"none"}} data-editor-layer>{l.value}</div></div></div>}</div>)}
+ <div className="absolute bottom-[4%] right-[5%] text-[24px] font-bold pointer-events-none" style={{color:accent}}>attappadionline.in</div>
+ </div></div><p className="text-xs text-slate-500">Drag layers to reposition. Preview dimensions and exported PNG follow the selected aspect ratio.</p>
  <div className="flex flex-wrap gap-2"><button type="button" onClick={()=>add("text","Your headline")} className="rounded bg-slate-100 px-3 py-2 text-xs font-bold">+ Text</button><label className="cursor-pointer rounded bg-slate-100 px-3 py-2 text-xs font-bold">+ Photo layer<input type="file" accept="image/*" className="hidden" onChange={e=>loadImage(e.target.files?.[0],true)}/></label><label className="cursor-pointer rounded bg-slate-100 px-3 py-2 text-xs font-bold">Background photo<input type="file" accept="image/*" className="hidden" onChange={e=>loadImage(e.target.files?.[0])}/></label><label className="cursor-pointer rounded bg-slate-100 px-3 py-2 text-xs font-bold">Upload font (.TTF/.OTF)<input type="file" accept=".ttf,.otf,.woff,.woff2" className="hidden" onChange={e=>uploadFont(e.target.files?.[0])}/></label></div>
  <div className="flex flex-wrap gap-1">{icons.map(icon=><button type="button" key={icon} onClick={()=>add("icon",icon)} className="rounded border border-slate-200 p-2 text-xl" title="Add icon">{icon}</button>)}</div>
  {images.length>0&&<div><h3 className="text-sm font-bold mb-2">Photos from published news</h3><div className="flex gap-2 overflow-x-auto">{images.filter(Boolean).slice(0,12).map((url,i)=><button type="button" key={i} onClick={()=>setPhoto(url)} title="Use news photo"><img src={url} alt="Published news" className="w-20 h-16 object-cover rounded" /></button>)}</div></div>}

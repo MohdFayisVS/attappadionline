@@ -1,3 +1,5 @@
+import CardExportProof from "./CardExportProof";
+import { wrapCardText } from "../utils/cardText";
 import { adminFetch } from "../services/adminAuth";
 import React, { useState, useEffect, useRef } from "react";
 import BusStopOSMMap from "./BusStopOSMMap";
@@ -482,94 +484,84 @@ export default function ExploreAttappadi({ lang, initialTab = "destinations", is
 
   const [photoCardBusy, setPhotoCardBusy] = useState(false);
   const [photoCardError, setPhotoCardError] = useState("");
+  const [photoProof, setPhotoProof] = useState<{ photo: PhotoItem; lang: typeof lang; blob: Blob; url: string } | null>(null);
+  useEffect(() => () => { if (photoProof) URL.revokeObjectURL(photoProof.url); }, [photoProof]);
 
   const createPhotoSharingCard = async (photo: PhotoItem): Promise<Blob> => {
     const image = new Image();
     image.crossOrigin = "anonymous";
     image.referrerPolicy = "no-referrer";
-    image.src = photo.url;
     await new Promise<void>((resolve, reject) => {
       image.onload = () => resolve();
       image.onerror = () => reject(new Error("This image host does not allow card downloads. Please upload the photo to the website instead."));
+      image.src = photo.url;
     });
     const canvas = document.createElement("canvas");
     canvas.width = 1080;
-    canvas.height = 1350;
     const ctx = canvas.getContext("2d");
     if (!ctx) throw new Error("Image rendering is unavailable on this device.");
-    ctx.fillStyle = "#f8fafc";
-    ctx.fillRect(0, 0, 1080, 1350);
     const photoHeight = 890;
+    const title = lang === "ml" ? (photo.titleMl || photo.titleEn) : lang === "ta" ? (photo.titleTa || photo.titleEn) : photo.titleEn;
+    const caption = lang === "ml" ? photo.descMl : lang === "ta" ? (photo.descTa || photo.descEn) : photo.descEn;
+    const family = lang === "ml" ? '"Anek Malayalam", sans-serif' : lang === "ta" ? '"Anek Tamil", sans-serif' : '"Anek Latin", sans-serif';
+    const titleFont = `bold 46px ${family}`, captionFont = `28px ${family}`;
+    await Promise.all([document.fonts.load(titleFont, title || "Attappadi"), document.fonts.load(captionFont, caption || "Attappadi")]);
+    ctx.font = titleFont;
+    const titleLines = wrapCardText(title, 950, line => ctx.measureText(line).width);
+    ctx.font = captionFont;
+    const captionLines = caption ? wrapCardText(caption, 950, line => ctx.measureText(line).width) : [];
+    const captionY = photoHeight + 54 + titleLines.length * 56 + 16;
+    const footerY = Math.max(1234, captionY + captionLines.length * 38 + 24);
+    canvas.height = footerY + 116;
     const scale = Math.max(1080 / image.naturalWidth, photoHeight / image.naturalHeight);
-    const width = image.naturalWidth * scale;
-    const height = image.naturalHeight * scale;
+    const width = image.naturalWidth * scale, height = image.naturalHeight * scale;
     ctx.drawImage(image, (1080 - width) / 2, (photoHeight - height) / 2, width, height);
     ctx.fillStyle = "#052962";
-    ctx.fillRect(0, 890, 1080, 460);
-    const title = lang === "ml" ? photo.titleMl : lang === "ta" ? (photo.titleTa || photo.titleEn) : photo.titleEn;
-    const caption = lang === "ml" ? photo.descMl : lang === "ta" ? (photo.descTa || photo.descEn) : photo.descEn;
-    const wrap = (text: string, maxWidth: number, maxLines: number, lineHeight: number, startY: number) => {
-      const words = text.trim().split(/\s+/).filter(Boolean);
-      let line = "";
-      let lines = 0;
-      for (const word of words) {
-        const candidate = line ? line + " " + word : word;
-        if (ctx.measureText(candidate).width > maxWidth && line) {
-          ctx.fillText(line, 62, startY + lines * lineHeight);
-          lines++;
-          if (lines >= maxLines) return;
-          line = word;
-        } else line = candidate;
-      }
-      if (line && lines < maxLines) ctx.fillText(line, 62, startY + lines * lineHeight);
-    };
-    await document.fonts.ready;
-    const family = lang === "ml" ? '"Anek Malayalam", sans-serif' : lang === "ta" ? '"Anek Tamil", sans-serif' : '"Anek Latin", sans-serif';
+    ctx.fillRect(0, photoHeight, 1080, canvas.height - photoHeight);
+    ctx.textBaseline = "top";
     ctx.fillStyle = "#ffffff";
-    ctx.font = `bold 46px ${family}`;
-    wrap(title, 950, 2, 56, 974);
+    ctx.font = titleFont;
+    titleLines.forEach((line, i) => ctx.fillText(line, 62, photoHeight + 54 + i * 56, 950));
     ctx.fillStyle = "#dbeafe";
-    ctx.font = `28px ${family}`;
-    wrap(caption, 950, 3, 38, 1090);
+    ctx.font = captionFont;
+    captionLines.forEach((line, i) => ctx.fillText(line, 62, captionY + i * 38, 950));
     ctx.strokeStyle = "#ffffff55";
     ctx.beginPath();
-    ctx.moveTo(62, 1234);
-    ctx.lineTo(1018, 1234);
+    ctx.moveTo(62, footerY);
+    ctx.lineTo(1018, footerY);
     ctx.stroke();
     ctx.fillStyle = "#ffffff";
     ctx.font = 'bold 31px "Syne", sans-serif';
-    ctx.fillText("attappadi online", 62, 1292);
+    ctx.fillText("attappadi online", 62, footerY + 32);
     ctx.font = '22px sans-serif';
     ctx.textAlign = "right";
-    ctx.fillText("attappadionline.in", 1018, 1290);
-    ctx.textAlign = "left";
+    ctx.fillText("attappadionline.in", 1018, footerY + 34);
     return await new Promise<Blob>((resolve, reject) => {
       try { canvas.toBlob(blob => blob ? resolve(blob) : reject(new Error("Unable to generate image card.")), "image/png"); }
       catch { reject(new Error("The photo host blocks image exports. Please upload the photo directly to the website.")); }
     });
   };
 
-  const handlePhotoCardAction = async (photo: PhotoItem, action: "download" | "share") => {
+  const preparePhotoCard = async (photo: PhotoItem) => {
     setPhotoCardBusy(true);
     setPhotoCardError("");
     try {
       const blob = await createPhotoSharingCard(photo);
-      const file = new File([blob], "attappadi-online-photo.png", { type: "image/png" });
-      if (action === "share" && navigator.canShare?.({ files: [file] }) && navigator.share) {
-        try { await navigator.share({ files: [file], title: photo.titleEn }); }
-        catch (error) { if ((error as Error).name !== "AbortError") throw error; }
-      } else {
-        const url = URL.createObjectURL(blob);
-        const link = document.createElement("a");
-        link.href = url;
-        link.download = file.name;
-        document.body.appendChild(link);
-        link.click();
-        link.remove();
-        setTimeout(() => URL.revokeObjectURL(url), 30000);
-      }
+      setPhotoProof({ photo, lang, blob, url: URL.createObjectURL(blob) });
     } catch (error) { setPhotoCardError(error instanceof Error ? error.message : "Could not create photo card."); }
     finally { setPhotoCardBusy(false); }
+  };
+  const sharePhotoCard = async (proof: NonNullable<typeof photoProof>) => {
+    const file = new File([proof.blob], "attappadi-online-photo.png", { type: "image/png" });
+    if (!navigator.share || !navigator.canShare?.({ files: [file] })) {
+      const link = document.createElement("a");
+      link.href = proof.url;
+      link.download = file.name;
+      link.click();
+      return;
+    }
+    try { await navigator.share({ files: [file], title: proof.photo.titleEn }); }
+    catch (error) { if ((error as Error).name !== "AbortError") setPhotoCardError("Use Download card to save and share the image."); }
   };
 
   // Database is authoritative. Do not overwrite shared data with browser-local edits.
@@ -1009,10 +1001,10 @@ export default function ExploreAttappadi({ lang, initialTab = "destinations", is
                       </button>
                     </div>
 
-                    <div className="mt-4 flex flex-wrap justify-center gap-3">
-                      <button type="button" disabled={photoCardBusy} onClick={() => handlePhotoCardAction(photosList[selectedPhotoIndex], "download")} className="rounded-md bg-white px-4 py-2 text-sm font-bold text-[#052962] disabled:opacity-50">Download branded card</button>
-                      <button type="button" disabled={photoCardBusy} onClick={() => handlePhotoCardAction(photosList[selectedPhotoIndex], "share")} className="rounded-md bg-[#ffe500] px-4 py-2 text-sm font-bold text-[#052962] disabled:opacity-50"><Share2 className="mr-1 inline h-4 w-4" />Share card</button>
-                    </div>
+                    <div className="mt-4 text-center"><button type="button" disabled={photoCardBusy} onClick={() => preparePhotoCard(photosList[selectedPhotoIndex])} className="rounded-md bg-white px-4 py-2 text-sm font-bold text-[#052962] disabled:opacity-50">{photoCardBusy ? "Generating…" : "Preview branded card"}</button></div>
+                    {photoProof?.photo === photosList[selectedPhotoIndex] && photoProof.lang === lang && <CardExportProof
+                      proof={{ url: photoProof.url, alt: photosList[selectedPhotoIndex].titleEn, filename: "attappadi-online-photo.png", shareImage: () => void sharePhotoCard(photoProof) }}
+                      close={() => setPhotoProof(null)} />}
                     {photoCardError && <p role="alert" className="mt-2 text-center text-sm text-red-300">{photoCardError}</p>}
                     {/* Bottom overlay text detail */}
                     <div className="w-full text-center text-white mt-4 space-y-1 px-4">

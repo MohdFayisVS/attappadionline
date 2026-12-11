@@ -1,6 +1,7 @@
 import { articleShareUrl } from "../utils/articleLinks";
-import { useState, useRef } from "react";
-import { X, Calendar, MapPin, Download, Share2, Copy, Check, Languages } from "lucide-react";
+import { useState, useEffect } from "react";
+import { wrapCardText } from "../utils/cardText";
+import { X, Download, Share2, Copy, Check, Languages } from "lucide-react";
 import { NewsPost, EventItem, NoticeItem, LpgDelivery } from "../types";
 
 interface ShareCardModalProps {
@@ -12,6 +13,10 @@ interface ShareCardModalProps {
 
 export default function ShareCardModal({ isOpen, onClose, data, lang: defaultLang }: ShareCardModalProps) {
   if (!isOpen || !data) return null;
+  return <ShareCardContent data={data} lang={defaultLang} onClose={onClose} />;
+}
+
+function ShareCardContent({ data, lang: defaultLang, onClose }: Omit<ShareCardModalProps, "isOpen" | "data"> & { data: NonNullable<ShareCardModalProps["data"]> }) {
 
   // Determine if it is a NewsPost, an EventItem, a NoticeItem, or an LpgDelivery
   const isNews = "category" in data;
@@ -20,7 +25,9 @@ export default function ShareCardModal({ isOpen, onClose, data, lang: defaultLan
   
   // State tracking for language preference toggle
   const [lang, setLang] = useState<"ml" | "en" | "ta">(defaultLang || "ml");
-  const [isGenerating, setIsGenerating] = useState(false);
+  const [output, setOutput] = useState<{ blob: Blob; url: string; lang: typeof lang; source: typeof data } | null>(null);
+  const [renderFailed, setRenderFailed] = useState(false);
+  const currentOutput = output?.lang === lang && output.source === data ? output : null;
   const [isSharing, setIsSharing] = useState(false);
   const [isSuccess, setIsSuccess] = useState(false);
   const [copied, setCopied] = useState(false);
@@ -61,7 +68,7 @@ export default function ShareCardModal({ isOpen, onClose, data, lang: defaultLan
         : new Date((data as EventItem).date).toLocaleDateString(lang === "ml" ? "ml-IN" : lang === "ta" ? "ta-IN" : "en-US");
 
   const badgeText = isNews 
-    ? (data as NewsPost).category.toUpperCase()
+    ? String((data as NewsPost).topic || (data as NewsPost).category).replace(/^latest$/i, "NEWS").replace(/-/g, " ").toUpperCase()
     : isNotice
       ? (data as NoticeItem).type.toUpperCase()
       : isLpg
@@ -109,12 +116,16 @@ export default function ShareCardModal({ isOpen, onClose, data, lang: defaultLan
   const stampBrandMark = async (ctx: CanvasRenderingContext2D, canvas: HTMLCanvasElement) => {
     try {
       const mark = new Image();
-      mark.src = "/attappadi-mark.svg";
       await new Promise<void>((resolve, reject) => {
         mark.onload = () => resolve();
         mark.onerror = () => reject(new Error("Brand mark unavailable"));
+        mark.src = "/attappadi-mark.svg";
       });
-      ctx.drawImage(mark, 36, canvas.height - 105, 70, 70);
+      ctx.save();
+      ctx.font = "italic 800 32px 'Playfair Display', Georgia, serif";
+      const wordmarkWidth = ctx.measureText("attappadi online").width;
+      ctx.drawImage(mark, canvas.width - 66 - wordmarkWidth - 52, canvas.height - 88, 46, 46);
+      ctx.restore();
     } catch (error) {
       console.warn("Unable to stamp Attappadi brand mark", error);
     }
@@ -128,8 +139,8 @@ export default function ShareCardModal({ isOpen, onClose, data, lang: defaultLan
         try {
           if (document.fonts) {
             await Promise.all([
-              document.fonts.load("800 34px 'Anek Malayalam'"),
-              document.fonts.load("800 34px 'Anek Tamil'"),
+              document.fonts.load("800 34px 'Anek Malayalam'", title || "അട്ടപ്പാടി"),
+              document.fonts.load("800 34px 'Anek Tamil'", title || "அட்டப்பாடி"),
               document.fonts.load("700 22px 'Anek Tamil'"),
               document.fonts.load("500 20px 'Anek Tamil'"),
               document.fonts.load("800 34px 'Anek Latin'"),
@@ -150,35 +161,12 @@ export default function ShareCardModal({ isOpen, onClose, data, lang: defaultLan
         // Pre-create a temporary context to measure text layout lines accurately
         const tempCanvas = document.createElement("canvas");
         const tempCtx = tempCanvas.getContext("2d");
-        const getLinesCount = (textStr: string, fontString: string, maxW: number): number => {
+        const getLinesCount = (value: string, font: string, width: number) => {
           if (!tempCtx) return 1;
-          tempCtx.font = fontString;
-          const paragraphs = textStr.split("\n");
-          let count = 0;
-          for (let p = 0; p < paragraphs.length; p++) {
-            const para = paragraphs[p];
-            if (para.trim() === "" && p > 0 && p < paragraphs.length - 1) {
-              count += 0.5;
-              continue;
-            }
-            const words = para.split(" ");
-            let currentLine = "";
-            for (let i = 0; i < words.length; i++) {
-              const testLine = currentLine ? currentLine + " " + words[i] : words[i];
-              const metrics = tempCtx.measureText(testLine);
-              if (metrics.width > maxW) {
-                count++;
-                currentLine = words[i];
-              } else {
-                currentLine = testLine;
-              }
-            }
-            if (currentLine) {
-              count++;
-            }
-          }
-          return count;
+          tempCtx.font = font;
+          return wrapCardText(value, width, line => tempCtx.measureText(line).width).length;
         };
+        const coverHeight = 450;
 
         let calculatedHeight = 1000;
         if (isNotice || isLpg) {
@@ -200,15 +188,15 @@ export default function ShareCardModal({ isOpen, onClose, data, lang: defaultLan
           calculatedHeight = Math.max(540, noticeY + 140);
         } else {
           // News card height computation
-          let newsY = 600; // Starts below image at 560
+          let newsY = coverHeight + 40;
           newsY += 45; // Date banner
 
           const titleFont = lang === "ml" ? "800 32px 'Anek Malayalam', sans-serif" : lang === "ta" ? "800 34px 'Anek Tamil', sans-serif" : "800 34px 'Anek Latin', sans-serif";
           const titleLineHeight = lang === "ml" ? 44 : 46;
           const titleLines = getLinesCount(title || "", titleFont, 800 - 96); // paddingX is 48 (x2 = 96)
-          newsY += Math.min(titleLines, 3) * titleLineHeight + 25;
+          newsY += titleLines * titleLineHeight + 25;
 
-          calculatedHeight = Math.max(820, newsY + 140);
+          calculatedHeight = Math.max(coverHeight + 245, newsY + 140);
         }
 
         const canvas = document.createElement("canvas");
@@ -222,46 +210,13 @@ export default function ShareCardModal({ isOpen, onClose, data, lang: defaultLan
         }
 
         const wrapTextOnCanvas = (textStr: string, startX: number, startY: number, lineH: number, maxW: number, limitLines: number): number => {
-          const paragraphs = textStr.split("\n");
-          let lines: string[] = [];
-          
-          for (let p = 0; p < paragraphs.length; p++) {
-            const para = paragraphs[p];
-            if (para.trim() === "" && p > 0 && p < paragraphs.length - 1) {
-              lines.push(""); // Preserve empty paragraph spacing
-              continue;
-            }
-            const words = para.split(" ");
-            let currentLine = "";
-            for (let i = 0; i < words.length; i++) {
-              const testLine = currentLine ? currentLine + " " + words[i] : words[i];
-              const metrics = ctx.measureText(testLine);
-              if (metrics.width > maxW) {
-                if (currentLine) lines.push(currentLine);
-                currentLine = words[i];
-              } else {
-                currentLine = testLine;
-              }
-            }
-            if (currentLine) {
-              lines.push(currentLine);
-            }
-          }
-
-          const drawLimit = Math.min(lines.length, limitLines);
+          const lines = wrapCardText(textStr, maxW, line => ctx.measureText(line).width);
           let targetY = startY;
-          for (let i = 0; i < drawLimit; i++) {
-            let textToDraw = lines[i];
-            if (i === limitLines - 1 && lines.length > limitLines) {
-              textToDraw = textToDraw.substring(0, textToDraw.length - 3) + "...";
-            }
-            if (textToDraw === "") {
-              targetY += lineH / 2;
-            } else {
-              ctx.fillText(textToDraw, startX, targetY);
-              targetY += lineH;
-            }
-          }
+          lines.slice(0, limitLines).forEach((line, i) => {
+            const clipped = i === limitLines - 1 && lines.length > limitLines;
+            if (line) ctx.fillText(clipped ? line + "…" : line, startX, targetY, maxW);
+            targetY += line ? lineH : lineH / 2;
+          });
           return targetY;
         };
 
@@ -348,7 +303,7 @@ export default function ShareCardModal({ isOpen, onClose, data, lang: defaultLan
           ctx.font = lang === "ml" ? "800 32px 'Anek Malayalam', sans-serif" : lang === "ta" ? "900 29px 'Anek Tamil', sans-serif" : "900 29px 'Anek Latin', sans-serif";
           
           const maxTextWidth = canvas.width - (paddingX * 2);
-          currentY = wrapTextOnCanvas(title, paddingX, currentY, 42, maxTextWidth, 2);
+          currentY = wrapTextOnCanvas(title, paddingX, currentY, 42, maxTextWidth, Infinity);
           currentY += 15;
 
           // 4. Content (Description of Notice or Gas route summary)
@@ -461,13 +416,13 @@ export default function ShareCardModal({ isOpen, onClose, data, lang: defaultLan
         // 2. Load and draw Image
         const img = new Image();
         img.crossOrigin = "anonymous";
-        img.src = image;
+        img.src = image || "/attappadi-mark.svg";
 
         await new Promise<void>((imgResolve) => {
           img.onload = () => {
             // Object-cover crop logic
             const targetWidth = canvas.width;
-            const targetHeight = 560;
+            const targetHeight = coverHeight;
             const imgRatio = img.width / img.height;
             const targetRatio = targetWidth / targetHeight;
 
@@ -484,18 +439,18 @@ export default function ShareCardModal({ isOpen, onClose, data, lang: defaultLan
             imgResolve();
           };
           img.onerror = () => {
-            const gradient = ctx.createLinearGradient(0, 0, canvas.width, 560);
+            const gradient = ctx.createLinearGradient(0, 0, canvas.width, coverHeight);
             gradient.addColorStop(0, "#052962");
             gradient.addColorStop(1, "#005689");
             ctx.fillStyle = gradient;
-            ctx.fillRect(0, 0, canvas.width, 560);
+            ctx.fillRect(0, 0, canvas.width, coverHeight);
 
             // Large abstract news brand monogram in center
             ctx.fillStyle = "rgba(255, 255, 255, 0.12)";
             ctx.font = "italic 800 120px 'Playfair Display', Georgia, serif";
             ctx.textAlign = "center";
             ctx.textBaseline = "middle";
-            ctx.fillText("attappadi", canvas.width / 2, 280);
+            ctx.fillText("attappadi", canvas.width / 2, coverHeight / 2);
             imgResolve();
           };
           setTimeout(imgResolve, 3000);
@@ -504,8 +459,9 @@ export default function ShareCardModal({ isOpen, onClose, data, lang: defaultLan
         // 3. Draw Category stamp (Y: 40)
         ctx.fillStyle = badgeText === "BREAKING" ? "#c70000" : "#052962";
         const badgeX = 40;
-        const badgeY = 40;
-        const badgeW = 150;
+        const badgeY = 56;
+        ctx.font = "800 18px 'Anek Latin', sans-serif";
+        const badgeW = Math.min(canvas.width - 80, Math.max(112, ctx.measureText(badgeText).width + 32));
         const badgeH = 42;
         const br = 4;
         
@@ -517,7 +473,7 @@ export default function ShareCardModal({ isOpen, onClose, data, lang: defaultLan
         ctx.font = lang === "ml" ? "bold 15px 'Anek Malayalam', sans-serif" : lang === "ta" ? "bold 15px 'Anek Tamil', sans-serif" : "bold 15px 'Anek Latin', sans-serif";
         ctx.textAlign = "center";
         ctx.textBaseline = "middle";
-        ctx.fillText(badgeText, badgeX + badgeW / 2, badgeY + badgeH / 2);
+        ctx.fillText(badgeText, badgeX + badgeW / 2, badgeY + badgeH / 2, badgeW - 24);
 
         // Reset text alignment for content
         ctx.textAlign = "left";
@@ -525,7 +481,7 @@ export default function ShareCardModal({ isOpen, onClose, data, lang: defaultLan
 
         // 4. Content section
         const paddingX = 48;
-        let currentY = 600;
+        let currentY = coverHeight + 40;
 
         // 5. Calendar Icon & Date
         ctx.fillStyle = "#94a3b8"; // Slate color
@@ -539,7 +495,7 @@ export default function ShareCardModal({ isOpen, onClose, data, lang: defaultLan
         const titleLineHeight = lang === "ml" ? 44 : 46;
         const maxTextWidth = canvas.width - (paddingX * 2);
 
-        currentY = wrapTextOnCanvas(title, paddingX, currentY, titleLineHeight, maxTextWidth, 3);
+        currentY = wrapTextOnCanvas(title, paddingX, currentY, titleLineHeight, maxTextWidth, Infinity);
 
         // 8. Footer Horizontal rule divider
         const footerBorderY = canvas.height - 110;
@@ -597,77 +553,51 @@ export default function ShareCardModal({ isOpen, onClose, data, lang: defaultLan
     });
   };
 
-  const handleDownloadCard = async () => {
-    setIsGenerating(true);
+  useEffect(() => {
+    let active = true;
+    let url: string | undefined;
+    setRenderFailed(false);
     setIsSuccess(false);
+    void generateCanvasImageBlob().then(blob => {
+      if (!active) return;
+      if (!blob) { setRenderFailed(true); return; }
+      url = URL.createObjectURL(blob);
+      setOutput({ blob, url, lang, source: data });
+    });
+    return () => { active = false; if (url) URL.revokeObjectURL(url); };
+  }, [lang, data]);
 
-    const blob = await generateCanvasImageBlob();
-    if (blob) {
-      const url = URL.createObjectURL(blob);
-      const link = document.createElement("a");
-      link.href = url;
-      const cleanTitle = title.substring(0, 20).replace(/[^a-zA-Z0-9\s]/g, "");
-      link.download = `attappadionline_card_${cleanTitle || "news"}.png`;
-      document.body.appendChild(link);
-      link.click();
-      document.body.removeChild(link);
-      URL.revokeObjectURL(url);
-      setIsSuccess(true);
-      setTimeout(() => setIsSuccess(false), 3500);
-    } else {
-      alert("Failed to render card as image.");
-    }
-    setIsGenerating(false);
+  const filename = `attappadionline_card_${data.id.replace(/[^\w-]/g, "") || "news"}.png`;
+
+  const handleDownloadCard = () => {
+    if (!currentOutput) return;
+    const link = document.createElement("a");
+    link.href = currentOutput.url;
+    link.download = filename;
+    document.body.appendChild(link);
+    link.click();
+    link.remove();
+    setIsSuccess(true);
   };
 
-  // Share functionality utilizing Web Share API (file sharing or url fallback)
   const handleShareCard = async () => {
-    setIsSharing(true);
-
-    const blob = await generateCanvasImageBlob();
-    if (blob && navigator.canShare && navigator.share) {
-      try {
-        const cleanTitle = title.substring(0, 20).replace(/[^a-zA-Z0-9\s]/g, "");
-        const file = new File([blob], `attappadionline_card_${cleanTitle || "news"}.png`, { type: "image/png" });
-        
-        const fileShare = { files: [file], title: "Attappadi Online News", text: title, url: cardShareUrl };
-        if (navigator.canShare(fileShare)) await navigator.share(fileShare);
-        else await navigator.share({ title: fileShare.title, text: title, url: cardShareUrl });
-      } catch (err) {
-        console.log("File sharing failed, falling back to url sharing:", err);
-        try {
-          await navigator.share({
-            title: "Attappadi Online News",
-            text: title,
-            url: cardShareUrl
-          });
-        } catch (e) {
-          console.log("Text sharing dismissed");
-        }
-      }
-    } else if (navigator.share) {
-      try {
-        await navigator.share({
-          title: "Attappadi Online News",
-          text: title,
-          url: cardShareUrl
-        });
-      } catch (e) {
-        console.log("Native sharing fallback dismissed");
-      }
-    } else {
-      // Fallback: Copy link and let user know
-      handleCopyLink();
-      alert("Web Share API is not supported on this browser. The post link has been successfully copied to your clipboard so you can paste & share it!");
+    if (!currentOutput) return;
+    const file = new File([currentOutput.blob], filename, { type: "image/png" });
+    if (!navigator.share || !navigator.canShare?.({ files: [file] })) {
+      handleDownloadCard();
+      return;
     }
-    setIsSharing(false);
+    setIsSharing(true);
+    try { await navigator.share({ files: [file], title: title || "Attappadi Online" }); }
+    catch (error) { if ((error as Error).name !== "AbortError") handleDownloadCard(); }
+    finally { setIsSharing(false); }
   };
 
   return (
     <div id="share-card-modal-container" className="fixed inset-0 bg-slate-950/80 backdrop-blur-md z-[120] flex items-center justify-center p-4 overflow-y-auto">
       
       {/* Container Modals Grid */}
-      <div className="bg-slate-900 border border-slate-800 text-white rounded-2xl max-w-4xl w-full flex flex-col md:flex-row overflow-hidden shadow-2xl my-auto max-h-[92vh] md:max-h-none overflow-y-auto md:overflow-visible">
+      <div className="bg-slate-900 border border-slate-800 text-white rounded-2xl max-w-4xl w-full flex flex-col md:flex-row overflow-hidden shadow-2xl my-auto max-h-[92vh] overflow-y-auto">
         
         {/* Left Aspect: Display identical looking card previews */}
         <div className="flex-1 p-6 md:p-8 flex flex-col items-center justify-center bg-slate-950 border-b md:border-b-0 md:border-r border-slate-800 relative min-h-[420px] md:min-h-[520px]">
@@ -675,148 +605,12 @@ export default function ShareCardModal({ isOpen, onClose, data, lang: defaultLan
             Card Output Preview
           </span>
 
-          {/* Interactive display box replicating EXACT look of News Post of site or Notice */}
-          {isNotice || isLpg ? (
-            (() => {
-              const isLpgItem = isLpg;
-              let bgColorClass = "bg-slate-50 border-slate-200";
-              let borderTopClass = "border-t-[#052962]";
-              let headerBgClass = "bg-[#052962]";
-              let badgeLabel = "";
-              let alertIcon = "";
-
-              if (isLpgItem) {
-                bgColorClass = "bg-amber-50/75 border-amber-200";
-                borderTopClass = "border-t-amber-700";
-                headerBgClass = "bg-amber-700";
-                badgeLabel = lang === "ta" ? "எரிவாயு விநியோகம்" : lang === "ml" ? "എൽ.പി.ജി ഗ്യാസ് വിതരണം" : "LPG TODAY DELIVERY";
-                alertIcon = "🚚";
-              } else {
-                const noticeItem = data as NoticeItem;
-                const isHigh = noticeItem.severity === "high";
-                const isCaution = noticeItem.type === "caution";
-                badgeLabel = lang === "ta" ? "அதிகாரப்பூர்வ அறிவிப்பு" : lang === "ml" ? "ഔദ്യോഗിക അറിയിപ്പ്" : "OFFICIAL NOTICE";
-                alertIcon = "📢";
-
-                if (isHigh) {
-                  bgColorClass = "bg-rose-50 border-rose-200";
-                  borderTopClass = "border-t-rose-600";
-                  headerBgClass = "bg-rose-700";
-                  badgeLabel = lang === "ta" ? "அவசர எச்சரிக்கை" : lang === "ml" ? "അടിയന്തര ജാഗ്രത" : "CRITICAL ALERT";
-                  alertIcon = "⚠️";
-                } else if (isCaution) {
-                  bgColorClass = "bg-amber-50 border-amber-200";
-                  borderTopClass = "border-t-amber-500";
-                  headerBgClass = "bg-amber-600";
-                  badgeLabel = lang === "ta" ? "எச்சரிக்கை அறிவிப்பு" : lang === "ml" ? "ജാഗ്രതാ നിർദ്ദേശം" : "CAUTION ALERT";
-                  alertIcon = "⚠️";
-                }
-              }
-
-              return (
-                <div className={`w-full max-w-[360px] md:w-[360px] shadow-2xl rounded-lg overflow-hidden ${bgColorClass} text-slate-900 border border-t-[10px] ${borderTopClass} flex flex-col justify-between p-4 space-y-4`}>
-                  <div className={`space-y-3 ${lang === "ta" ? "font-anek-tamil" : lang === "ml" ? "font-anek-malayalam" : "font-anek-latin"}`}>
-                    {/* Official Banner Tag */}
-                    <div className={`px-2.5 py-1.5 rounded-md ${headerBgClass} text-white text-[11px] font-extrabold text-center tracking-wider select-none`}>
-                      {alertIcon} {badgeLabel}
-                    </div>
-
-                    {/* Date label */}
-                    <div className="flex items-center text-[11px] text-gray-505 font-bold select-none font-mono">
-                      <Calendar className="w-3.5 h-3.5 mr-1 text-slate-400" />
-                      <span>{dateStr}</span>
-                    </div>
-
-                    {/* Notice/LPG Agency Title */}
-                    <h4 className="font-extrabold text-slate-900 leading-snug text-sm">
-                      {title}
-                    </h4>
-
-                    {/* Notice/LPG Content Description */}
-                    <p className="text-[11px] text-slate-600 leading-relaxed font-semibold whitespace-pre-wrap select-text max-h-40 overflow-y-auto pr-1">
-                      {summary}
-                    </p>
-
-                    {/* Attachment Image Preview inside Card if exists */}
-                    {!isLpgItem && image && (
-                      <div className="w-full rounded-lg overflow-hidden border border-slate-200/60 bg-white max-h-36 flex items-center justify-center">
-                        <img 
-                          src={image} 
-                          alt="Attachment" 
-                          className="max-h-36 object-contain w-full"
-                          referrerPolicy="no-referrer"
-                        />
-                      </div>
-                    )}
-                  </div>
-
-                  {/* Ribbon Brand Foot */}
-                  <div className="pt-3 border-t border-slate-200/40 flex justify-between items-center">
-                    <span className="text-[9px] text-slate-400 font-bold uppercase tracking-wide font-mono">
-                      {isLpgItem ? "LPG GAS DISTRIBUTION" : "NOTICE/ALERTS"}
-                    </span>
-                    <span className="inline-flex items-center gap-1.5"><img src="/attappadi-mark.svg" alt="" className="w-7 h-7 object-contain shrink-0" /><span className="ao-brand-wordmark font-extrabold italic text-sm text-[#202020] tracking-tight">
-                      attappadi<span className="text-[#83c900]"> online</span>
-                    </span></span>
-                  </div>
-                </div>
-              );
-            })()
-          ) : (
-            <div className="w-full max-w-[360px] md:w-[360px] shadow-2xl rounded-lg overflow-hidden bg-white text-slate-900 border border-slate-200 flex flex-col justify-between">
-              
-              {/* HTML Core replicating News Design */}
-              <div>
-                {/* Photo Header */}
-                <div className="relative aspect-video overflow-hidden bg-slate-100">
-                  <img 
-                    src={image} 
-                    alt={title} 
-                    className="object-cover w-full h-full select-none"
-                    referrerPolicy="no-referrer"
-                  />
-                  
-                  {/* Category Stamp */}
-                  <span className={`absolute top-2.5 left-2.5 text-[10px] uppercase font-extrabold tracking-widest px-2.5 py-1 rounded-sm text-white shadow-sm ${badgeText === "BREAKING" ? "bg-red-700" : "bg-[#052962]"}`}>
-                    {isNews ? (data as NewsPost).category : "EVENT"}
-                  </span>
-                </div>
-
-                {/* Body Content */}
-                <div className="p-4 space-y-3">
-                  
-                  {/* Meta with views removed */}
-                  <div className="flex items-center text-[11px] text-gray-400 font-bold select-none">
-                    <Calendar className="w-3.5 h-3.5 mr-1 text-slate-400" />
-                    <span>{dateStr}</span>
-                  </div>
-
-                  {/* Headline using the header font */}
-                  <h4 className="font-serif-guardian font-extrabold text-[#052962] leading-snug text-base line-clamp-3">
-                    {title}
-                  </h4>
-
-                </div>
-              </div>
-
-              {/* Card Footer tags without view counts & read more links, but WITH title brand label */}
-              <div className="p-4 pt-0 border-t border-gray-100 flex justify-between items-center bg-white">
-                
-                {/* Location item */}
-                <span className="flex items-center gap-0.5 text-[10px] text-[#005689] font-bold bg-sky-50 px-2 py-1 rounded border border-sky-100 capitalize">
-                  <MapPin className="w-3 h-3 text-[#005689]" />
-                  {location}
-                </span>
-
-                {/* BRAND LABEL: same serif-guardian font of header title */}
-                <span className="inline-flex items-center gap-1.5"><img src="/attappadi-mark.svg" alt="" className="w-7 h-7 object-contain shrink-0" /><span className="ao-brand-wordmark font-extrabold italic text-sm text-[#202020] tracking-tight">
-                  attappadi<span className="text-[#83c900]"> online</span>
-                </span></span>
-
-              </div>
-
-            </div>
-          )}
+          {currentOutput ? (
+            <img src={currentOutput.url} alt={title || "Attappadi Online card"} lang={lang}
+              className="mt-5 h-auto w-full max-w-[420px] rounded-lg shadow-xl" />
+          ) : <p role="status" className="my-10 text-sm text-slate-300">
+            {renderFailed ? "Could not create the card. Close it and try again." : "Rendering card preview…"}
+          </p>}
         </div>
 
         {/* Right Aspect: Controls */}
@@ -829,7 +623,7 @@ export default function ShareCardModal({ isOpen, onClose, data, lang: defaultLan
                   📁 DOWNLOAD & SHARE
                 </h3>
                 <p className="text-[10px] text-slate-400 font-semibold mt-0.5">
-                  Grab or Share high quality local graphic cards instantly
+                  Download or share the exact card shown in the preview.
                 </p>
               </div>
               <button 
@@ -869,7 +663,7 @@ export default function ShareCardModal({ isOpen, onClose, data, lang: defaultLan
             {/* Direct Platform Quick Shares */}
             <div className="space-y-2">
               <span className="text-[10px] font-black text-slate-400 uppercase tracking-widest block">
-                ⚡ Send Directly to Social Platform
+                ⚡ Share article link
               </span>
               <div className="grid grid-cols-2 gap-2">
                 <button
@@ -933,20 +727,20 @@ export default function ShareCardModal({ isOpen, onClose, data, lang: defaultLan
               {/* Share directly using browser dialogs */}
               <button
                 onClick={handleShareCard}
-                disabled={isSharing}
+                disabled={isSharing || !currentOutput}
                 className="w-full py-2.5 bg-sky-600 hover:bg-sky-500 text-white font-bold text-xs uppercase tracking-widest rounded-lg transition-all flex items-center justify-center gap-2 disabled:opacity-50"
               >
                 <Share2 className="w-4 h-4" />
-                <span>{isSharing ? "Sharing Dialog Active..." : "Share From Site"}</span>
+                <span>{isSharing ? "Sharing Dialog Active..." : "Share Card Image"}</span>
               </button>
 
               {/* Download image file */}
               <button
                 onClick={handleDownloadCard}
-                disabled={isGenerating}
+                disabled={!currentOutput}
                 className="w-full py-2.5 bg-[#ffe500] hover:bg-[#e6ce00] text-slate-950 font-extrabold text-xs uppercase tracking-widest rounded-lg transition-all flex items-center justify-center gap-2 disabled:opacity-50 shadow-md"
               >
-                {isGenerating ? (
+                {!currentOutput && !renderFailed ? (
                   <>
                     <span className="animate-spin text-slate-950 text-xs">⏳</span>
                     <span>Saving Card...</span>
