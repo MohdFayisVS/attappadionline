@@ -968,7 +968,7 @@ export default function ExploreAttappadi({ lang, initialTab = "destinations", is
                     
                     {/* Close Trigger icon */}
                     <button
-                      onClick={() => setSelectedPhotoIndex(null)}
+                      onClick={() => { setSelectedPhotoIndex(null); setPhotoProof(null); }}
                       className="absolute -top-12 right-0 p-2 text-white bg-slate-800 hover:bg-slate-700 hover:text-red-400 rounded-full transition cursor-pointer"
                       title="Close Lightbox"
                     >
@@ -1002,8 +1002,8 @@ export default function ExploreAttappadi({ lang, initialTab = "destinations", is
                     </div>
 
                     <div className="mt-4 text-center"><button type="button" disabled={photoCardBusy} onClick={() => preparePhotoCard(photosList[selectedPhotoIndex])} className="rounded-md bg-white px-4 py-2 text-sm font-bold text-[#052962] disabled:opacity-50">{photoCardBusy ? "Generating…" : "Preview branded card"}</button></div>
-                    {photoProof?.photo === photosList[selectedPhotoIndex] && photoProof.lang === lang && <CardExportProof
-                      proof={{ url: photoProof.url, alt: photosList[selectedPhotoIndex].titleEn, filename: "attappadi-online-photo.png", shareImage: () => void sharePhotoCard(photoProof) }}
+                    {photoProof && photoProof.photo.id === photosList[selectedPhotoIndex].id && photoProof.photo.url === photosList[selectedPhotoIndex].url && photoProof.lang === lang && <CardExportProof
+                      proof={{ url: photoProof.url, alt: photoProof.photo.titleEn, filename: "attappadi-online-photo.png", shareImage: () => void sharePhotoCard(photoProof) }}
                       close={() => setPhotoProof(null)} />}
                     {photoCardError && <p role="alert" className="mt-2 text-center text-sm text-red-300">{photoCardError}</p>}
                     {/* Bottom overlay text detail */}
