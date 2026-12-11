@@ -17,7 +17,7 @@ interface LatestNewsProps {
   failed?: boolean;
   lang: "en" | "ml" | "ta";
   activeRegion: string;
-  onRegionChange: (region: string) => void;
+  onRegionChange?: (region: string) => void;
   onPostSelect: (post: NewsPost) => void;
   onDownloadCard?: (post: NewsPost) => void;
   bookmarks?: string[];
@@ -48,17 +48,17 @@ export default function LatestNews({
   const activeCategoryTab = tab ?? localTab;
   const selectTab = onTabChange ?? setLocalTab;
 
-  const regionNames: { [key: string]: { en: string; ml: string; ta: string } } = {
-    all: { en: "All Regions", ml: "എല്ലാ മേഖലകളും", ta: "அனைத்து பகுதிகளும்" },
-    agali: { en: "Agali", ml: "അഗളി", ta: "அகளி" },
-    mukkali: { en: "Mukkali", ml: "മുക്കാലി", ta: "முக்காலி" },
-    thavalam: { en: "Thavalam", ml: "താവളം", ta: "தாவளம்" },
-    kottathara: { en: "Kottathara", ml: "കോട്ടത്തറ", ta: "கோட்டத்தறை" },
-    sholayur: { en: "Sholayur", ml: "ഷോളയൂർ", ta: "சோலையூர்" },
-    pudur: { en: "Pudur", ml: "പുതൂർ", ta: "புதூர்" },
-    anaikkatty: { en: "Anaikatty", ml: "ആനക്കട്ടി", ta: "ஆனைக்கட்டி" },
-    jellippara: { en: "Jellippara", ml: "ജെല്ലിപ്പാറ", ta: "ஜெல்லிப்பாறை" },
-    chittur: { en: "Chittur", ml: "ചിറ്റൂർ", ta: "சித்தூர்" }
+  const regionNames = {
+    all: "All regions",
+    agali: "Agali",
+    mukkali: "Mukkali",
+    thavalam: "Thavalam",
+    kottathara: "Kottathara",
+    sholayur: "Sholayur",
+    pudur: "Pudur",
+    anaikkatty: "Anaikatty",
+    jellippara: "Jellippara",
+    chittur: "Chittur",
   };
 
   // Filter posts based on region dropdown, searching input, and category tabs
@@ -106,8 +106,7 @@ export default function LatestNews({
       {/* Category control bar & search */}
       <div className="bg-white dark:bg-slate-900 border border-gray-100 dark:border-slate-800 p-4 rounded-lg shadow-sm space-y-4 animate-fade-in">
         
-        <div className="flex flex-col md:flex-row justify-between items-center gap-4">
-          {/* Category Tabs */}
+        {/* News sections */}
           <div lang="en" className="ao-news-tabs ao-fixed-ui grid grid-cols-2 sm:grid-cols-4 bg-slate-50 dark:bg-slate-950 border dark:border-slate-800 rounded-lg p-1 text-xs font-bold uppercase w-full min-w-0 overflow-visible">
             <button
               type="button"
@@ -143,39 +142,35 @@ export default function LatestNews({
             </button>
           </div>
 
-          {/* Quick Search */}
-          <div lang="en" className="ao-fixed-ui relative w-full md:w-80">
-            <span className="absolute left-3 inset-y-0 flex items-center text-gray-400">
-              <Search className="w-4 h-4" />
+        <div lang="en" className={`ao-fixed-ui grid min-w-0 gap-2 ${onRegionChange ? "grid-cols-[minmax(0,1fr)_minmax(6.75rem,0.8fr)] sm:grid-cols-[minmax(0,1fr)_minmax(9rem,13rem)]" : "grid-cols-1"}`}>
+          <label className="min-w-0">
+            <span className="mb-1 block text-xs font-semibold text-slate-600 dark:text-slate-300">Search news</span>
+            <span className="relative block">
+              <Search className="pointer-events-none absolute left-3 top-1/2 size-4 -translate-y-1/2 text-slate-400" aria-hidden="true" />
+              <input
+                type="search"
+                placeholder="Search news"
+                value={newsSearch}
+                onChange={(e) => setNewsSearch(e.target.value)}
+                className="min-h-11 w-full min-w-0 rounded-lg border border-slate-300 bg-white pl-9 pr-2 text-sm text-slate-800 focus:outline-none focus:ring-2 focus:ring-[#052962] dark:border-slate-700 dark:bg-slate-950 dark:text-white"
+              />
             </span>
-            <input 
-              type="text"
-              placeholder="Search news, places, keywords..."
-              value={newsSearch}
-              onChange={(e) => setNewsSearch(e.target.value)}
-              className="w-full pl-9 pr-4 py-2 border rounded-lg text-sm focus:outline-none focus:ring-2 focus:ring-[#052962] dark:focus:ring-blue-500 border-gray-200 dark:border-slate-800 dark:bg-slate-950 dark:text-white"
-            />
-          </div>
+          </label>
+          {onRegionChange && (
+            <label className="min-w-0">
+              <span className="mb-1 block text-xs font-semibold text-slate-600 dark:text-slate-300">Region</span>
+              <select
+                value={activeRegion}
+                onChange={(e) => onRegionChange(e.target.value)}
+                className="min-h-11 w-full min-w-0 cursor-pointer rounded-lg border border-slate-300 bg-white px-2 text-sm font-semibold text-[#052962] focus:outline-none focus:ring-2 focus:ring-[#052962] dark:border-slate-700 dark:bg-slate-950 dark:text-white"
+              >
+                {Object.entries(regionNames).map(([key, label]) => (
+                  <option key={key} value={key}>{label}</option>
+                ))}
+              </select>
+            </label>
+          )}
         </div>
-
-        {/* Region selector pills inside filtering header */}
-        <div className="border-t border-gray-100 dark:border-slate-800 pt-3 flex flex-col sm:flex-row items-start sm:items-center gap-2">
-          <span lang="en" className="ao-fixed-ui text-[10px] font-bold text-gray-400 uppercase tracking-widest mr-2 block">
-            Region Filter:
-          </span>
-          <div lang="en" className="ao-region-nav ao-fixed-ui flex w-full min-w-0 gap-2 overflow-x-auto whitespace-nowrap pb-2 sm:pb-1">
-          {Object.keys(regionNames).map((key) => (
-            <button
-              key={key}
-              onClick={() => onRegionChange(key)}
-              className={`px-3 py-1 rounded-full text-xs font-semibold uppercase transition cursor-pointer ${activeRegion === key ? "bg-[#ffe500] text-[#052962] border-2 border-[#052962] font-black" : "bg-gray-100 dark:bg-slate-850 text-gray-600 dark:text-slate-300 hover:bg-slate-200 dark:hover:bg-slate-800 border dark:border-slate-800"}`}
-            >
-              {regionNames[key].en}
-            </button>
-          ))}
-          </div>
-        </div>
-
       </div>
 
       {loading ? (

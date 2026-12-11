@@ -215,16 +215,14 @@ export default function App() {
     const nextSection = newsSectionForTab(tab);
     setNewsTab(tab);
     setActiveSection(nextSection);
-    if (reset || nextSection !== activeSection) {
-      setActiveRegion("all");
-      setSearchQuery("");
-    }
+    if (reset) setActiveRegion("all");
+    if (reset || nextSection !== activeSection) setSearchQuery("");
   };
 
   // Handler for geographical desk clicks that switches view to home page news and smoothly scrolls to it
   const handleRegionClick = (regionKey: string) => {
     setActiveRegion(regionKey);
-    if (!isNewsSection) setActiveSection("news");
+    if (!isNewsSection) openNewsTab("all");
     setTimeout(() => {
       const el = document.getElementById("latest-news-section");
       if (el) {
@@ -928,37 +926,6 @@ export default function App() {
         </section>
       )}
 
-        {/* Language-aware, wrapping region navigation: grows naturally as regions are added. */}
-        <div className="bg-[#dcdcdc] text-[#121212] px-4 sm:px-6 py-3 border-b border-gray-300">
-          <nav aria-label="Regions" className="max-w-7xl mx-auto flex flex-wrap items-center gap-x-4 gap-y-2.5">
-            <span className="text-[#c70000] shrink-0 font-black text-xs sm:text-sm font-anek-english uppercase">Regions:</span>
-            {[
-              { key: "all", en: "All Regions", ml: "എല്ലാ പ്രദേശങ്ങളും", ta: "அனைத்து பகுதிகளும்" },
-              { key: "agali", en: "Agali", ml: "അഗളി", ta: "அகளி" },
-              { key: "mukkali", en: "Mukkali", ml: "മുക്കാലി", ta: "முக்காலி" },
-              { key: "thavalam", en: "Thavalam", ml: "താവളം", ta: "தாவளம்" },
-              { key: "kottathara", en: "Kottathara", ml: "കോട്ടത്തറ", ta: "கோட்டத்தறை" },
-              { key: "sholayur", en: "Sholayur", ml: "ഷോളയൂർ", ta: "சோலையூர்" },
-              { key: "pudur", en: "Pudur", ml: "പുതൂർ", ta: "புதூர்" },
-              { key: "anaikkatty", en: "Anaikatty", ml: "ആനക്കട്ടി", ta: "ஆனைக்கட்டி" },
-              { key: "jellippara", en: "Jellippara", ml: "ജെല്ലിപ്പാറ", ta: "ஜெல்லிப்பாறை" },
-              { key: "chittur", en: "Chittur", ml: "ചിറ്റൂർ", ta: "சித்தூர்" }
-            ].map(reg => (
-              <button
-                type="button"
-                key={reg.key}
-                lang="en"
-                onClick={() => handleRegionClick(reg.key)}
-                aria-current={isNewsSection && activeRegion === reg.key ? "page" : undefined}
-                className={`ao-region-choice relative shrink-0 rounded-full border px-3.5 py-1.5 text-xs sm:text-sm leading-relaxed transition-all duration-200 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#052962] font-anek-english uppercase ${isNewsSection && activeRegion === reg.key ? "ao-region-choice-active bg-[#052962] border-[#052962] text-white font-extrabold shadow-[0_3px_0_#e2b600,0_5px_12px_rgba(5,41,98,0.18)]" : "border-transparent text-gray-700 font-semibold hover:border-[#052962]/25 hover:bg-white hover:text-[#052962]"}`}
-              >
-                {reg.en}
-              </button>
-            ))}
-          </nav>
-        </div>
-
-
       {/* 3. HERO SLIDES SHOWCASE */}
       {sliderPosts.length > 0 && searchQuery.trim().length === 0 && activeSection === "news" && (
         <section id="slider-hero" className="max-w-7xl mx-auto p-4 md:px-8 mt-4">
@@ -1264,7 +1231,7 @@ export default function App() {
                 </h3>
                 <button
                   type="button"
-                  onClick={() => openNewsTab("all", true)}
+                  onClick={() => openNewsTab("all")}
                   className="min-w-0 cursor-pointer justify-self-end rounded text-right hover:underline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#052962]"
                 >
                   {lang === "en" ? "Browse all news" : lang === "ta" ? "அனைத்துச் செய்திகளும்" : "എല്ലാ വാർത്തകളും"}
@@ -1305,9 +1272,7 @@ export default function App() {
                 failed={newsFailed}
                 lang={lang}
                 activeRegion={activeRegion}
-                onRegionChange={(reg) => {
-                  setActiveRegion(reg);
-                }}
+                onRegionChange={setActiveRegion}
                 onPostSelect={handleArticleClick}
                 onDownloadCard={setShareCardTarget}
                 bookmarks={bookmarks}
@@ -1462,7 +1427,6 @@ export default function App() {
                   today={todayNewsDay}
                   lang={lang}
                   activeRegion={"all"}
-                  onRegionChange={() => {}}
                   onPostSelect={handleArticleClick}
                   onDownloadCard={setShareCardTarget}
                   bookmarks={bookmarks}
@@ -1477,11 +1441,6 @@ export default function App() {
                   NEWS
                 </h3>
                 
-                {activeRegion !== "all" && (
-                  <span className="text-xs font-bold text-[#052962] bg-sky-50 px-2.5 py-1 rounded border border-sky-100 uppercase">
-                    {activeRegion}
-                  </span>
-                )}
               </div>
 
               {newsFailed && <p role="status" className="rounded border border-amber-200 bg-amber-50 p-3 text-sm text-slate-700">
@@ -1496,11 +1455,7 @@ export default function App() {
                 failed={newsFailed}
                 lang={lang}
                 activeRegion={activeRegion}
-                onRegionChange={(reg) => {
-                  setActiveRegion(reg);
-                  // auto scroll to layout top
-                  document.getElementById("latest-news-section")?.scrollIntoView({ behavior: "smooth" });
-                }}
+                onRegionChange={setActiveRegion}
                 onPostSelect={handleArticleClick}
                 onDownloadCard={setShareCardTarget}
                 bookmarks={bookmarks}
