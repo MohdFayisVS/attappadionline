@@ -1,6 +1,7 @@
 import { articleLocation, articleShareUrl, findLinkedArticle, withoutArticleLink, type ArticleLanguage } from "./utils/articleLinks";
 import { getInternationalDay } from "./utils/internationalDays";
-import { isNewsOnDay, newsDay, NEWS_TIME_ZONE } from "./utils/newsDay";
+import { isNewsOnDay, newsDay, newsSectionForTab, NEWS_TIME_ZONE, type NewsTab } from "./utils/newsDay";
+import { articleCardLabel } from "./utils/articleTopics";
 import React, { useState, useEffect, useRef, useLayoutEffect } from "react";
 import { 
   Globe, Languages, Eye, Calendar as CalendarIcon, MapPin, Menu, 
@@ -51,6 +52,7 @@ export default function App() {
     "news" | "latest-updates" | "events" | "photos" | "videos" | "explore" | "column" | "readers-column" | "local-services" | "bookmarks" | "busTimings" | "autorikshaw" | "shopping" | "travelFood"
   >("latest-updates");
   const isNewsSection = activeSection === "news" || activeSection === "latest-updates";
+  const [newsTab, setNewsTab] = useState<NewsTab>("latest");
 
   // Bookmarking storage state
   const [bookmarks, setBookmarks] = useState<string[]>(() => {
@@ -209,6 +211,15 @@ export default function App() {
 
   // Selected region filter state
   const [activeRegion, setActiveRegion] = useState("all");
+  const openNewsTab = (tab: NewsTab, reset = false) => {
+    const nextSection = newsSectionForTab(tab);
+    setNewsTab(tab);
+    setActiveSection(nextSection);
+    if (reset || nextSection !== activeSection) {
+      setActiveRegion("all");
+      setSearchQuery("");
+    }
+  };
 
   // Handler for geographical desk clicks that switches view to home page news and smoothly scrolls to it
   const handleRegionClick = (regionKey: string) => {
@@ -311,6 +322,10 @@ export default function App() {
   const newsEndpoint = fullFeed ? "/api/news" : linkedArticleId && !homeMounted
     ? "/api/news/recent" : "/api/news/today";
   const feedDay = newsEndpoint === "/api/news/today" ? todayNewsDay : "";
+  const feedKey = newsEndpoint + feedDay;
+  const [loadedFeedKey, setLoadedFeedKey] = useState("");
+  const currentNews = loadedFeedKey === feedKey ? news : [];
+  const loadingNewsList = !newsFailed && (loading || loadedFeedKey !== feedKey);
   useEffect(() => {
     if (viewMode !== "news") return;
     const controller = new AbortController();
@@ -321,7 +336,7 @@ export default function App() {
         if (!res.ok) throw new Error("News feed unavailable");
         const data = await res.json();
         if (!Array.isArray(data)) throw new Error("Invalid news feed");
-        if (!controller.signal.aborted) setNews(data);
+        if (!controller.signal.aborted) { setNews(data); setLoadedFeedKey(feedKey); }
       })
       .catch(err => {
         if (!controller.signal.aborted) {
@@ -331,18 +346,18 @@ export default function App() {
       })
       .finally(() => { if (!controller.signal.aborted) setLoading(false); });
     return () => controller.abort();
-  }, [newsEndpoint, feedDay, viewMode]);
+  }, [newsEndpoint, feedKey, viewMode]);
 
-  const fetchAnnouncementsList = async () => {
+  const fetchAnnouncementsList = async (signal: AbortSignal) => {
     try {
-      const res = await fetch("/api/notices");
+      const res = await fetch("/api/notices", { signal });
       if (res.ok) {
         const data: NoticeItem[] = await res.json();
         const active = data.filter((n: NoticeItem) => n.active !== false);
-        setAnnouncements(active);
+        if (!signal.aborted) setAnnouncements(active);
       }
     } catch (err) {
-      console.error("Failed to fetch notices for ticker", err);
+      if (!signal.aborted) console.error("Failed to fetch notices for ticker", err);
     }
   };
 
@@ -365,15 +380,21 @@ export default function App() {
     if (viewMode === "news" && homeMounted) void fetchAdConfig();
   }, [viewMode, homeMounted]);
 
-  // These requests don't help a reader on Latest or a direct article.
+  // Both news views use the same small, cached alert feeds, not the whole news archive.
+  const showNewsTicker = viewMode === "news" && homeMounted && !linkedArticleId && isNewsSection;
   useEffect(() => {
-    if (viewMode !== "news" || activeSection !== "news") return;
-    void fetchAnnouncementsList();
-    void fetch("/api/quick-breaking")
+    if (!showNewsTicker) return;
+    const controller = new AbortController();
+    const { signal } = controller;
+    void fetchAnnouncementsList(signal);
+    void fetch("/api/quick-breaking", { signal })
       .then(response => response.ok ? response.json() : [])
-      .then(items => setQuickBreakingItems(Array.isArray(items) ? items : []))
-      .catch(console.error);
-  }, [viewMode, activeSection]);
+      .then(items => {
+        if (!signal.aborted) setQuickBreakingItems(Array.isArray(items) ? items : []);
+      })
+      .catch(error => { if (!signal.aborted) console.error(error); });
+    return () => controller.abort();
+  }, [showNewsTicker]);
 
   useEffect(() => {
     if (viewMode === "news" && isSearching) void fetchAuxiliarySearchIndices();
@@ -638,7 +659,7 @@ export default function App() {
           <div className="ao-masthead-row max-w-7xl mx-auto px-4 sm:px-6">
             <div className="ao-masthead-calendar" role="group" aria-label="Today's date and India Standard Time" title={getInternationalDay(currentTime) || undefined}>
               <span className="ao-masthead-calendar-day">{currentTime.toLocaleDateString("en-GB", { weekday: "long", timeZone: NEWS_TIME_ZONE })}</span>
-              <time className="ao-masthead-calendar-date" dateTime={newsDay(currentTime)}>{currentTime.toLocaleDateString("en-GB", { day: "2-digit", month: "short", year: "numeric", timeZone: NEWS_TIME_ZONE })}</time>
+              <time className="ao-masthead-calendar-date" dateTime={currentTime.toLocaleDateString("en-CA", { timeZone: NEWS_TIME_ZONE, year: "numeric", month: "2-digit", day: "2-digit" })}>{currentTime.toLocaleDateString("en-GB", { day: "2-digit", month: "short", year: "numeric", timeZone: NEWS_TIME_ZONE })}</time>
               <span className="ao-masthead-calendar-clock">
                 {currentTime.toLocaleTimeString("en-IN", { hour: "2-digit", minute: "2-digit", second: "2-digit", hour12: false, timeZone: NEWS_TIME_ZONE })} <abbr title="India Standard Time">IST</abbr>
               </span>
@@ -647,7 +668,7 @@ export default function App() {
               <img src="/attappadi-mark.svg" alt="Attappadi Online brand mark" className="ao-brand-mark object-contain" />
               <div className="min-w-0">
                 <h1 className="ao-header-wordmark text-[#202020] leading-none">
-                  <button type="button" onClick={() => { setActiveSection("latest-updates"); setActiveRegion("all"); setSearchQuery(""); setMobileHeaderExpanded(false); }} className="ao-brand-home cursor-pointer text-left hover:opacity-95">
+                  <button type="button" onClick={() => { openNewsTab("latest", true); setMobileHeaderExpanded(false); }} className="ao-brand-home cursor-pointer text-left hover:opacity-95">
                     attappadi <span className="text-[#83c900]">online</span>
                   </button>
                 </h1>
@@ -768,7 +789,7 @@ export default function App() {
             <button
               type="button"
               aria-current={activeSection === "latest-updates" ? "page" : undefined}
-              onClick={() => { setActiveSection("latest-updates"); setActiveRegion("all"); setSearchQuery(""); }}
+              onClick={() => openNewsTab("latest", true)}
               className={`pb-1 hover:text-[#ffe500] transition duration-200 ${activeSection === "latest-updates" ? "text-[#ffe500] border-b-4 border-[#ffe500] font-extrabold" : "text-white"}`}
             >
               Latest
@@ -776,7 +797,7 @@ export default function App() {
             <button
               type="button"
               aria-current={activeSection === "news" ? "page" : undefined}
-              onClick={() => { setActiveSection("news"); setActiveRegion("all"); setSearchQuery(""); }}
+              onClick={() => openNewsTab("all", true)}
               className={`pb-1 hover:text-[#ffe500] transition duration-200 ${activeSection === "news" ? "text-[#ffe500] border-b-4 border-[#ffe500] font-extrabold" : "text-white"}`}
             >
               News
@@ -860,7 +881,7 @@ export default function App() {
       </header>
 
       {/* Broadcast-style news channel ticker: one alternating slot below the header. */}
-      {activeSection === "news" && (tickerSlides.length > 0) && (
+      {showNewsTicker && tickerSlides.length > 0 && (
         <section aria-label="Live news and alerts" className="relative flex h-[82px] min-[380px]:h-[88px] sm:h-[106px] overflow-hidden border-y-2 border-white/20 shadow-lg bg-[#052962]">
           <div className="relative z-20 flex w-[54px] min-[380px]:w-[66px] sm:w-[130px] shrink-0 flex-col items-center justify-center gap-0.5 bg-white px-1 py-1.5 sm:gap-1 sm:px-2 sm:py-2 shadow-[5px_0_15px_rgba(0,0,0,0.25)]">
             <img src="/attappadi-mark.svg" alt="Attappadi Online" className="h-7 w-7 min-[380px]:h-8 min-[380px]:w-8 sm:h-12 sm:w-12 object-contain" />
@@ -1092,9 +1113,9 @@ export default function App() {
                           />
                           <div className="min-w-0 space-y-1 flex-1">
                             <div className="flex items-center gap-2">
-                              <span className="text-[9px] font-black uppercase text-red-600 bg-red-50 border border-red-100/50 px-1.5 py-0.5 rounded-sm">
-                                {item.category}
-                              </span>
+                              {articleCardLabel(item, lang) && <span className="text-[9px] font-black text-red-600 bg-red-50 border border-red-100/50 px-1.5 py-0.5 rounded-sm">
+                                {articleCardLabel(item, lang)}
+                              </span>}
                               <span className="text-[9px] text-gray-400 font-bold">{new Date(item.publishedAt).toLocaleDateString()}</span>
                             </div>
                             <h5 className="font-serif-guardian font-extrabold text-sm text-[#052962] group-hover:text-[#c70000] leading-snug transition-colors line-clamp-1">
@@ -1243,7 +1264,7 @@ export default function App() {
                 </h3>
                 <button
                   type="button"
-                  onClick={() => { setActiveSection("news"); setActiveRegion("all"); setSearchQuery(""); }}
+                  onClick={() => openNewsTab("all", true)}
                   className="min-w-0 cursor-pointer justify-self-end rounded text-right hover:underline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#052962]"
                 >
                   {lang === "en" ? "Browse all news" : lang === "ta" ? "அனைத்துச் செய்திகளும்" : "എല്ലാ വാർത്തകളും"}
@@ -1275,10 +1296,14 @@ export default function App() {
                 {lang === "en" ? "News is temporarily unavailable. Please try again later." : lang === "ta" ? "செய்திகள் தற்காலிகமாகக் கிடைக்கவில்லை. பிறகு மீண்டும் முயலுங்கள்." : "വാർത്തകൾ താൽക്കാലികമായി ലഭ്യമല്ല. പിന്നീട് വീണ്ടും ശ്രമിക്കുക."}
               </p>}
               <LatestNews 
-                news={news}
+                key="today-news"
+                news={currentNews}
                 today={todayNewsDay}
                 todayOnly
-                initialTab="latest"
+                tab={newsTab === "updates" ? "updates" : "latest"}
+                onTabChange={openNewsTab}
+                loading={loadingNewsList}
+                failed={newsFailed}
                 lang={lang}
                 activeRegion={activeRegion}
                 onRegionChange={(reg) => {
@@ -1464,8 +1489,13 @@ export default function App() {
                 {lang === "en" ? "News is temporarily unavailable. Please try again later." : lang === "ta" ? "செய்திகள் தற்காலிகமாகக் கிடைக்கவில்லை. பிறகு மீண்டும் முயலுங்கள்." : "വാർത്തകൾ താൽക്കാലികമായി ലഭ്യമല്ല. പിന്നീട് വീണ്ടും ശ്രമിക്കുക."}
               </p>}
               <LatestNews 
-                news={news}
+                key="news-archive"
+                news={currentNews}
                 today={todayNewsDay}
+                tab={newsTab === "breaking" ? "breaking" : "all"}
+                onTabChange={openNewsTab}
+                loading={loadingNewsList}
+                failed={newsFailed}
                 lang={lang}
                 activeRegion={activeRegion}
                 onRegionChange={(reg) => {

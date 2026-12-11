@@ -51,3 +51,9 @@ export function articleCategoryLabel(story: Pick<NewsPost, "id" | "topic" | "cat
   if (topic) return articleTopics[topic][lang];
   return Object.prototype.hasOwnProperty.call(sectionLabels, story.category) ? sectionLabels[story.category][lang] : "";
 }
+
+export function articleCardLabel(story: Pick<NewsPost, "id" | "topic" | "category">, lang: ArticleLanguage) {
+  const topic = articleTopic(story);
+  if (topic) return articleTopics[topic][lang];
+  return story.category === "breaking" ? sectionLabels.breaking[lang] : "";
+}
