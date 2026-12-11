@@ -1746,4 +1746,51 @@ export default function App() {
       <footer lang="en" className="bg-[#171717] text-gray-300 py-12 px-6 md:px-12 border-t-4 border-[#a3f000] font-anek-english">
         <div className="max-w-7xl mx-auto grid grid-cols-1 md:grid-cols-3 gap-8">
           
-    
+          <div className="space-y-3">
+            <div className="flex items-center gap-3"><img src="/attappadi-mark.svg" alt="" className="h-14 w-14 shrink-0 object-contain rounded-full bg-white p-1 ring-1 ring-white/30" /><span className="ao-brand-wordmark text-xl sm:text-2xl font-extrabold text-white">attappadi <span className="text-[#94d900]">online</span></span></div>
+            <p className="text-xs leading-relaxed text-gray-400">
+              Reliable Malayalam & English journalism representing Mukkali, Thavalam, Agali, Kottathara, Sholayur, Pudur, Anaikatty, Jellippara, and Chittur. Elevating the tribal block’s native voice.
+            </p>
+          </div>
+
+          <div className="space-y-3">
+            <h5 className="text-sm font-bold text-[#fcfcfb] uppercase tracking-wider">Quick Geographical Desks</h5>
+            <div className="grid grid-cols-2 gap-x-2 gap-y-1.5 text-xs text-slate-300 font-semibold uppercase">
+              <button onClick={() => handleRegionClick("agali")} className="hover:text-[#a3f000] text-left transition cursor-pointer font-bold flex items-center gap-1.5"><MapPin className="w-3.5 h-3.5 text-red-500 shrink-0" /> Agali</button>
+              <button onClick={() => handleRegionClick("mukkali")} className="hover:text-[#a3f000] text-left transition cursor-pointer font-bold flex items-center gap-1.5"><MapPin className="w-3.5 h-3.5 text-red-500 shrink-0" /> Mukkali</button>
+              <button onClick={() => handleRegionClick("thavalam")} className="hover:text-[#a3f000] text-left transition cursor-pointer font-bold flex items-center gap-1.5"><MapPin className="w-3.5 h-3.5 text-red-500 shrink-0" /> Thavalam</button>
+              <button onClick={() => handleRegionClick("kottathara")} className="hover:text-[#a3f000] text-left transition cursor-pointer font-bold flex items-center gap-1.5"><MapPin className="w-3.5 h-3.5 text-red-500 shrink-0" /> Kottathara</button>
+              <button onClick={() => handleRegionClick("sholayur")} className="hover:text-[#a3f000] text-left transition cursor-pointer font-bold flex items-center gap-1.5"><MapPin className="w-3.5 h-3.5 text-red-500 shrink-0" /> Sholayur</button>
+              <button onClick={() => handleRegionClick("pudur")} className="hover:text-[#a3f000] text-left transition cursor-pointer font-bold flex items-center gap-1.5"><MapPin className="w-3.5 h-3.5 text-red-500 shrink-0" /> Pudur</button>
+              <button onClick={() => handleRegionClick("anaikkatty")} className="hover:text-[#a3f000] text-left transition cursor-pointer font-bold flex items-center gap-1.5"><MapPin className="w-3.5 h-3.5 text-red-500 shrink-0" /> Anaikatty</button>
+              <button onClick={() => handleRegionClick("jellippara")} className="hover:text-[#a3f000] text-left transition cursor-pointer font-bold flex items-center gap-1.5"><MapPin className="w-3.5 h-3.5 text-red-500 shrink-0" /> Jellippara</button>
+              <button onClick={() => handleRegionClick("chittur")} className="hover:text-[#a3f000] text-left transition cursor-pointer font-bold flex items-center gap-1.5"><MapPin className="w-3.5 h-3.5 text-red-500 shrink-0" /> Chittur</button>
+            </div>
+          </div>
+
+          <div className="space-y-3">
+            <h5 className="text-sm font-bold text-[#fcfcfb] uppercase tracking-wider">Editorial Standards</h5>
+            <p className="text-xs text-gray-400 leading-relaxed">
+              Serving the Nilgiri-Silent Valley biosphere block with clean, independent, secular columns. All citizen opinion submissions undergo rigorous fact-checking.
+            </p>
+          </div>
+
+        </div>
+
+        <div className="max-w-7xl mx-auto mt-12 pt-6 border-t border-white/10 flex flex-col sm:flex-row justify-between items-center gap-4 text-xs text-slate-400">
+          <p>
+            © <span 
+              onDoubleClick={() => { window.location.hash = "#admin-portal-attappadi"; }} 
+              className="cursor-default select-none hover:text-[#a3f000] transition-colors font-medium"
+              title="Editorial Desk"
+            >2026</span> Attappadi Online. All rights reserved by the respective communities.
+          </p>
+        </div>
+      </footer>
+
+    </div>
+    </div>}
+    {shareCardTarget && <ShareCardModal isOpen onClose={() => setShareCardTarget(null)} data={shareCardTarget} lang={lang} />}
+    </>
+  );
+}
