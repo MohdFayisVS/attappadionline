@@ -2,6 +2,8 @@ import type { NewsPost } from "../src/types.js";
 import { articleShareUrl, type ArticleLanguage } from "../src/utils/articleLinks.js";
 import { articleContent, articleDate, articleLanguages, languageLabel, storyLabels } from "../src/utils/articleContent.js";
 
+import { articleCategoryLabel, isArticleTopic } from "../src/utils/articleTopics.js";
+
 const origin = "https://www.attappadionline.in";
 const locale = { ml: "ml_IN", en: "en_IN", ta: "ta_IN" };
 const escapeHtml = (value: string) => value.replace(/[&<>"']/g, char => ({
@@ -30,6 +32,7 @@ export function articleImageUrl(story: NewsPost): string {
 
 export function articleHtml(template: string, story: NewsPost, lang: ArticleLanguage) {
   const { title, body } = articleContent(story, lang);
+  const categoryLabel = articleCategoryLabel(story, lang);
   const uri = articleShareUrl(origin, story.id, lang);
   const image = articleImageUrl(story);
   const imageAbsolute = image ? new URL(image, origin).href : "";
@@ -69,7 +72,7 @@ export function articleHtml(template: string, story: NewsPost, lang: ArticleLang
     <main class="mx-auto w-full max-w-[52rem] px-4 pb-12 pt-5 sm:px-8">
       <a href="/" class="mb-6 inline-flex text-sm font-bold text-[#005689]">← ${copy.back}</a>
       <article>
-        <p class="mb-2 text-sm font-bold text-[#b51820]">${copy.news}</p>
+        ${categoryLabel ? `<p class="mb-2 text-sm font-bold text-[#b51820]">${e(categoryLabel)}</p>` : ""}
         <h1 class="break-words text-3xl font-extrabold leading-tight text-[#052962] sm:text-5xl">${e(title)}</h1>
         <p class="mt-3 text-sm text-slate-600">Attappadi Online · <time datetime="${e(story.publishedAt)}">${e(articleDate(story.publishedAt, lang))}</time></p>
         ${image ? `<img class="my-5 block h-auto w-full rounded-lg" src="${e(image)}" alt="${e(title)}" width="1000" height="562" fetchpriority="high" referrerpolicy="no-referrer">` : ""}
@@ -85,6 +88,7 @@ export function articleHtml(template: string, story: NewsPost, lang: ArticleLang
     contentEn: story.contentEn, contentMl: story.contentMl, contentTa: story.contentTa,
     category: story.category, regions: story.regions, image, publishedAt: story.publishedAt,
     views: story.views,
+    ...(isArticleTopic(story.topic) || story.topic === "" ? { topic: story.topic } : {}),
   };
   return template.replace('<html lang="en">', `<html lang="${lang}">`)
     .replace("<title>Attappadi Online</title>", () => `<title>${e(title)} | Attappadi Online</title>\n    ${tags}`)

@@ -3,6 +3,7 @@ import { ArrowLeft, ArrowUpRight, Bookmark, IdCard } from "lucide-react";
 import type { NewsPost } from "../types";
 import { articleShareUrl, type ArticleLanguage } from "../utils/articleLinks";
 import { articleContent, articleDate, articleLanguages, languageLabel, storyLabels } from "../utils/articleContent";
+import { articleCategoryLabel } from "../utils/articleTopics";
 import ShareButtons from "./ShareButtons";
 
 type Props = {
@@ -31,6 +32,7 @@ export default function ArticlePage({ story, lang, origin, loading, failed, rela
   const font = lang === "ml" ? "font-anek-malayalam" : lang === "ta" ? "font-anek-tamil" : "font-anek-english";
   const link = (id: string, language = lang) => articleShareUrl(origin, id, language);
   const content = story ? articleContent(story, lang) : null;
+  const categoryLabel = story ? articleCategoryLabel(story, lang) : "";
   return (
     <div className={`min-h-screen bg-[#fcfcfb] text-slate-900 ${font}`} lang={lang}>
       <header className="border-b-4 border-[#94d900] bg-[#052962] text-white">
@@ -54,7 +56,7 @@ export default function ArticlePage({ story, lang, origin, loading, failed, rela
         <a href="/" onClick={onBack} className="mb-6 inline-flex min-h-11 items-center gap-2 text-sm font-bold text-[#005689] hover:underline"><ArrowLeft className="size-4" />{labels.back}</a>
         {story && content ? <>
           <article aria-labelledby="article-heading" className="min-w-0">
-            <p className="mb-2 text-sm font-bold text-[#b51820]">{labels.news}</p>
+            {categoryLabel && <p className="mb-2 text-sm font-bold text-[#b51820]">{categoryLabel}</p>}
             <h1 id="article-heading" tabIndex={-1} className="break-words text-3xl font-extrabold leading-tight text-[#052962] focus:outline-none sm:text-5xl">{content.title}</h1>
             <div className="mt-3 flex flex-wrap items-center gap-x-3 gap-y-1 text-sm text-slate-600">
               <span lang="en" className="font-semibold">Attappadi Online</span>

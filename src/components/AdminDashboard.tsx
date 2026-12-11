@@ -1,3 +1,4 @@
+import { articleTopic, articleTopics } from "../utils/articleTopics";
 import React, { useState, useEffect, useRef } from "react";
 import { 
   Lock, KeyRound, Globe, FileText, PlusCircle, Check, Trash2, Pencil, XCircle,
@@ -107,6 +108,7 @@ export default function AdminDashboard({ onBack }: { onBack: () => void }) {
   // Editing/Form states
   // 1. News Form
   const [newsForm, setNewsForm] = useState({
+    topic: "",
     titleEn: "", titleMl: "", titleTa: "", contentEn: "", contentMl: "", contentTa: "",
     category: "latest" as "breaking" | "latest" | "updates", regions: [] as string[],
     image: "", isSlide: false, isCard: true
@@ -349,7 +351,7 @@ export default function AdminDashboard({ onBack }: { onBack: () => void }) {
     setEditingType(null);
     setNewsForm({
       titleEn: "", titleMl: "", titleTa: "", contentEn: "", contentMl: "", contentTa: "",
-      category: "latest", regions: [], image: "", isSlide: false, isCard: true
+      category: "latest", topic: "", regions: [], image: "", isSlide: false, isCard: true
     });
     setOpinionForm({
       authorName: "", titleEn: "", titleMl: "", titleTa: "", contentEn: "", contentMl: "", contentTa: "", approved: true
@@ -813,6 +815,7 @@ export default function AdminDashboard({ onBack }: { onBack: () => void }) {
       contentMl: item.contentMl || "",
       contentTa: item.contentTa || "",
       category: item.category,
+      topic: articleTopic(item),
       regions: item.regions || [],
       image: item.image || "",
       isSlide: !!item.isSlide,
@@ -853,7 +856,7 @@ export default function AdminDashboard({ onBack }: { onBack: () => void }) {
       triggerToast(isEdit ? "News article updated successfully!" : "News article published successfully! (വാർത്ത പ്രസിദ്ധീകരിച്ചു)");
       setNewsForm({
         titleEn: "", titleMl: "", titleTa: "", contentEn: "", contentMl: "", contentTa: "",
-        category: "latest", regions: [], image: "", isSlide: false, isCard: true
+        category: "latest", topic: "", regions: [], image: "", isSlide: false, isCard: true
       });
       setEditingId(null);
       setEditingType(null);
@@ -2854,6 +2857,15 @@ export default function AdminDashboard({ onBack }: { onBack: () => void }) {
                       <option value="breaking">Breaking News</option>
                       <option value="latest">Latest News</option>
                       <option value="updates">Updates List</option>
+                    </select>
+                  </div>
+                  <div>
+                    <label htmlFor="news-article-topic" className="block text-slate-500 font-semibold mb-1">Article Topic</label>
+                    <select id="news-article-topic" value={newsForm.topic}
+                      onChange={(e) => setNewsForm({ ...newsForm, topic: e.target.value })}
+                      className="w-full border rounded p-2 focus:ring-1 focus:ring-[#005689] bg-white cursor-pointer">
+                      <option value="">Use news section</option>
+                      {Object.entries(articleTopics).map(([key, label]) => <option key={key} value={key}>{label.en}</option>)}
                     </select>
                   </div>
                   <div>

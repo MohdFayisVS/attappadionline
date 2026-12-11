@@ -7,6 +7,7 @@ export interface NewsPost {
   contentTa?: string;
   contentMl: string;
   category: "breaking" | "latest" | "updates";
+  topic?: string;
   regions: string[];
   image: string;
   publishedAt: string;
