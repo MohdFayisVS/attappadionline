@@ -1252,7 +1252,7 @@ export default function App() {
             <ExploreAttappadi lang={lang} initialTab="photos" />
           ) : activeSection === "latest-updates" ? (
             <div className="space-y-6 animate-fade-in">
-              <div id="latest-news-section" className="grid grid-cols-2 items-center gap-3 rounded border border-gray-100 bg-slate-50 p-2.5 font-serif-guardian text-lg font-black uppercase leading-tight tracking-tight text-[#052962]">
+              <div id="latest-news-section" lang={lang} className="grid grid-cols-2 items-center gap-3 rounded border border-gray-100 bg-slate-50 p-2.5 font-serif-guardian text-lg font-black uppercase leading-tight tracking-tight text-[#052962]">
                 <h3 className="flex min-w-0 items-center gap-2">
                   <span aria-hidden="true" className="h-2 w-2 shrink-0 animate-pulse rounded-full bg-emerald-600"></span>
                   <span>{lang === "en" ? "Today’s News" : lang === "ta" ? "இன்றைய செய்திகள்" : "ഇന്നത്തെ വാർത്തകൾ"}</span>
