@@ -1,3 +1,4 @@
+import { articleCardLabel } from "../utils/articleTopics";
 import { articleShareUrl } from "../utils/articleLinks";
 import { useState, useEffect } from "react";
 import { wrapCardText } from "../utils/cardText";
@@ -68,7 +69,7 @@ function ShareCardContent({ data, lang: defaultLang, onClose }: Omit<ShareCardMo
         : new Date((data as EventItem).date).toLocaleDateString(lang === "ml" ? "ml-IN" : lang === "ta" ? "ta-IN" : "en-US");
 
   const badgeText = isNews 
-    ? String((data as NewsPost).topic || (data as NewsPost).category).replace(/^latest$/i, "NEWS").replace(/-/g, " ").toUpperCase()
+    ? (articleCardLabel(data as NewsPost, lang) || "News").toUpperCase()
     : isNotice
       ? (data as NoticeItem).type.toUpperCase()
       : isLpg
@@ -457,10 +458,11 @@ function ShareCardContent({ data, lang: defaultLang, onClose }: Omit<ShareCardMo
         });
 
         // 3. Draw Category stamp (Y: 40)
-        ctx.fillStyle = badgeText === "BREAKING" ? "#c70000" : "#052962";
+        ctx.fillStyle = isNews && (data as NewsPost).category === "breaking" ? "#c70000" : "#052962";
         const badgeX = 40;
         const badgeY = 56;
-        ctx.font = "800 18px 'Anek Latin', sans-serif";
+        const badgeFont = lang === "ml" ? "800 18px 'Anek Malayalam', sans-serif" : lang === "ta" ? "800 18px 'Anek Tamil', sans-serif" : "800 18px 'Anek Latin', sans-serif";
+        ctx.font = badgeFont;
         const badgeW = Math.min(canvas.width - 80, Math.max(112, ctx.measureText(badgeText).width + 32));
         const badgeH = 42;
         const br = 4;
@@ -470,7 +472,7 @@ function ShareCardContent({ data, lang: defaultLang, onClose }: Omit<ShareCardMo
         ctx.fill();
 
         ctx.fillStyle = "#ffffff";
-        ctx.font = lang === "ml" ? "bold 15px 'Anek Malayalam', sans-serif" : lang === "ta" ? "bold 15px 'Anek Tamil', sans-serif" : "bold 15px 'Anek Latin', sans-serif";
+        ctx.font = badgeFont;
         ctx.textAlign = "center";
         ctx.textBaseline = "middle";
         ctx.fillText(badgeText, badgeX + badgeW / 2, badgeY + badgeH / 2, badgeW - 24);

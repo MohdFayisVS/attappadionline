@@ -2,7 +2,7 @@ import type { NewsPost } from "../src/types.js";
 import { articleShareUrl, type ArticleLanguage } from "../src/utils/articleLinks.js";
 import { articleContent, articleDate, articleLanguages, languageLabel, storyLabels } from "../src/utils/articleContent.js";
 
-import { articleCategoryLabel, isArticleTopic } from "../src/utils/articleTopics.js";
+import { articleCategoryLabel, articleTopic } from "../src/utils/articleTopics.js";
 
 const origin = "https://www.attappadionline.in";
 const locale = { ml: "ml_IN", en: "en_IN", ta: "ta_IN" };
@@ -88,7 +88,7 @@ export function articleHtml(template: string, story: NewsPost, lang: ArticleLang
     contentEn: story.contentEn, contentMl: story.contentMl, contentTa: story.contentTa,
     category: story.category, regions: story.regions, image, publishedAt: story.publishedAt,
     views: story.views,
-    ...(isArticleTopic(story.topic) || story.topic === "" ? { topic: story.topic } : {}),
+    topic: articleTopic(story),
   };
   return template.replace('<html lang="en">', `<html lang="${lang}">`)
     .replace("<title>Attappadi Online</title>", () => `<title>${e(title)} | Attappadi Online</title>\n    ${tags}`)

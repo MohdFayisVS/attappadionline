@@ -7,7 +7,8 @@ export const articleTopics = {
   transport: { en: "Transport", ml: "ഗതാഗതം", ta: "போக்குவரத்து" },
   education: { en: "Education", ml: "വിദ്യാഭ്യാസം", ta: "கல்வி" },
   welfare: { en: "Welfare", ml: "ക്ഷേമം", ta: "நலத்திட்டங்கள்" },
-  police: { en: "Police and courts", ml: "പൊലീസും കോടതിയും", ta: "காவல்துறை மற்றும் நீதிமன்றம்" },
+  crime: { en: "Crime", ml: "കുറ്റകൃത്യം", ta: "குற்றம்" },
+  law: { en: "Law", ml: "നിയമം", ta: "சட்டம்" },
   power: { en: "Electricity", ml: "വൈദ്യുതി", ta: "மின்சாரம்" },
   wildlife: { en: "Wildlife", ml: "വന്യജീവികൾ", ta: "வனவிலங்குகள்" },
   missing: { en: "Missing persons", ml: "കാണാതായവർ", ta: "காணாமல் போனவர்கள்" },
@@ -22,12 +23,12 @@ type Topic = keyof typeof articleTopics;
 // An explicit topic from the editor always takes priority.
 const archiveTopics: Readonly<Record<string, Topic>> = {
   news_1796465321539: "health",
-  news_1796491845081: "police",
+  news_1796491845081: "crime",
   news_1796491867722: "welfare",
   news_1796558592913: "health",
   news_1796792480771: "health",
   news_1796817615940: "health",
-  news_1796891899272: "police",
+  news_1796891899272: "crime",
   news_1796925952099: "jobs",
 };
 
@@ -43,6 +44,7 @@ export function isArticleTopic(value: unknown): value is Topic {
 
 export function articleTopic(story: Pick<NewsPost, "id" | "topic">): Topic | "" {
   if (isArticleTopic(story.topic) || story.topic === "") return story.topic;
+  if (story.topic === "police") return "crime"; // Existing stories keep a visible topic without a data migration.
   return Object.prototype.hasOwnProperty.call(archiveTopics, story.id) ? archiveTopics[story.id] : "";
 }
 
