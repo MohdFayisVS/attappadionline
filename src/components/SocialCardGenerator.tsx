@@ -22,6 +22,9 @@ interface SocialCardGeneratorProps {
   triggerToast: (msg: string) => void;
 }
 
+const EMPTY_NOTICES: NoticeItem[] = [];
+const EMPTY_LPG: LpgDelivery[] = [];
+
 // Preset color gradients & themes
 const THEME_PRESETS = [
   {
@@ -91,8 +94,8 @@ export default function SocialCardGenerator({
   opinionsList,
   eventsList,
   photosList,
-  noticesList = [],
-  lpgList = [],
+  noticesList = EMPTY_NOTICES,
+  lpgList = EMPTY_LPG,
   triggerToast
 }: SocialCardGeneratorProps) {
   // Aggregate all sources for searchable dropdown
