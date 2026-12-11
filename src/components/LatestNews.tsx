@@ -76,9 +76,16 @@ export default function LatestNews({
 
   const dailyUpdates = activeCategoryTab === "updates";
   const showingToday = todayOnly || activeCategoryTab === "latest" || dailyUpdates;
-  const emptyMessage = showingToday
-    ? { en: "No matching stories published today (Kerala time).", ml: "കേരള സമയപ്രകാരം ഇന്ന് പ്രസിദ്ധീകരിച്ച വാർത്തകളിൽ പൊരുത്തപ്പെടുന്നവയില്ല.", ta: "கேரள நேரப்படி இன்று வெளியான செய்திகளில் பொருந்தும் செய்திகள் இல்லை." }[lang]
-    : { en: "No articles matched your search or filters.", ml: "തിരച്ചിലിനോ ഫിൽട്ടറുകൾക്കോ പൊരുത്തപ്പെടുന്ന വാർത്തകളില്ല.", ta: "தேடலுக்கோ வடிகட்டிகளுக்கோ பொருந்தும் செய்திகள் இல்லை." }[lang];
+  const emptyCopy = newsSearch.trim()
+    ? { en: "No stories found for your search.", ml: "തിരഞ്ഞ വാർത്ത കണ്ടെത്താനായില്ല.", ta: "நீங்கள் தேடிய செய்தி கிடைக்கவில்லை." }
+    : activeRegion !== "all"
+      ? { en: "No stories to show for this area.", ml: "ഈ പ്രദേശത്തെ വാർത്തകളൊന്നും കാണിക്കാനില്ല.", ta: "இந்தப் பகுதிக்குக் காட்ட செய்திகள் இல்லை." }
+      : activeCategoryTab === "breaking"
+        ? { en: "No breaking news right now.", ml: "ഇപ്പോൾ അടിയന്തര വാർത്തകളൊന്നുമില്ല.", ta: "இப்போது அவசரச் செய்திகள் இல்லை." }
+        : showingToday
+          ? { en: "No stories published so far today.", ml: "ഇന്ന് ഇതുവരെ വാർത്തകളൊന്നും പ്രസിദ്ധീകരിച്ചിട്ടില്ല.", ta: "இன்று இதுவரை செய்திகள் எதுவும் வெளியாகவில்லை." }
+          : { en: "No stories to show.", ml: "കാണിക്കാൻ വാർത്തകളൊന്നുമില്ല.", ta: "காட்ட செய்திகள் இல்லை." };
+  const emptyMessage = emptyCopy[lang];
 
   const storyUrl = (id: string) => articlePath(id, lang);
 

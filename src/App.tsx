@@ -1252,15 +1252,15 @@ export default function App() {
             <ExploreAttappadi lang={lang} initialTab="photos" />
           ) : activeSection === "latest-updates" ? (
             <div className="space-y-6 animate-fade-in">
-              <div id="latest-news-section" className="border-b border-[#052962] pb-2 flex justify-between items-center bg-slate-50 p-2.5 rounded border border-gray-100">
-                <h3 className="font-serif-guardian font-black text-[#052962] text-lg uppercase tracking-tight flex items-center gap-2">
-                  <span className="w-2 h-2 rounded-full bg-emerald-600 animate-pulse"></span>
-                  {lang === "en" ? "Today’s News" : lang === "ta" ? "இன்றைய செய்திகள்" : "ഇന്നത്തെ വാർത്തകൾ"}
+              <div id="latest-news-section" lang={lang} className="grid grid-cols-2 items-center gap-3 rounded border border-gray-100 bg-slate-50 p-2.5 font-serif-guardian text-lg font-black uppercase leading-tight tracking-tight text-[#052962]">
+                <h3 className="flex min-w-0 items-center gap-2">
+                  <span aria-hidden="true" className="h-2 w-2 shrink-0 animate-pulse rounded-full bg-emerald-600"></span>
+                  <span>{lang === "en" ? "Today’s News" : lang === "ta" ? "இன்றைய செய்திகள்" : "ഇന്നത്തെ വാർത്തകൾ"}</span>
                 </h3>
                 <button
                   type="button"
                   onClick={() => { setActiveSection("news"); setActiveRegion("all"); setSearchQuery(""); }}
-                  className="text-xs font-bold text-[#052962] underline"
+                  className="min-w-0 cursor-pointer justify-self-end rounded text-right hover:underline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#052962]"
                 >
                   {lang === "en" ? "Browse all news" : lang === "ta" ? "அனைத்துச் செய்திகளும்" : "എല്ലാ വാർത്തകളും"}
                 </button>
