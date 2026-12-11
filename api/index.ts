@@ -7,6 +7,7 @@ import { requiresAdmin } from "./middleware/routePolicy.js";
 import { articleHtml, articleImageBytes, missingArticleHtml } from "./articleHtml.js";
 import { isArticleLanguage, validStoryId } from "../src/utils/articleLinks.js";
 import { isNewsOnDay, newsDay, newsDayBounds } from "../src/utils/newsDay.js";
+import { isArticleTopic } from "../src/utils/articleTopics.js";
 import type { NewsPost } from "../src/types.js";
 const __dirname = process.cwd();
 
@@ -721,7 +722,10 @@ app.post("/api/admin/content/backfill-tamil", async (req, res) => {
 });
 
 app.post("/api/news", async (req, res) => {
-  const { titleEn, titleMl, titleTa, contentEn, contentMl, contentTa, category, regions, image, isSlide, isCard } = req.body;
+  const { titleEn, titleMl, titleTa, contentEn, contentMl, contentTa, category, topic, regions, image, isSlide, isCard } = req.body;
+  if (topic !== undefined && topic !== "" && !isArticleTopic(topic)) {
+    return res.status(400).json({ error: "Unknown news topic" });
+  }
   if (!titleEn || !titleMl || !contentEn || !contentMl || !category) {
     return res.status(400).json({ error: "Missing required fields for news publishing" });
   }
@@ -736,6 +740,7 @@ app.post("/api/news", async (req, res) => {
     contentEn,
     contentMl,
     category,
+    ...(isArticleTopic(topic) ? { topic } : {}),
     regions: regions || [],
     image: image || "https://images.unsplash.com/photo-1504711434969-e33886168f5c?w=800&auto=format&fit=crop&q=60",
     publishedAt: new Date().toISOString(),
@@ -757,7 +762,10 @@ app.post("/api/news", async (req, res) => {
 
 app.put("/api/news/:id", async (req, res) => {
   const { id } = req.params;
-  const { titleEn, titleMl, titleTa, contentEn, contentMl, contentTa, category, regions, image, isSlide, isCard } = req.body;
+  const { titleEn, titleMl, titleTa, contentEn, contentMl, contentTa, category, topic, regions, image, isSlide, isCard } = req.body;
+  if (topic !== undefined && topic !== "" && !isArticleTopic(topic)) {
+    return res.status(400).json({ error: "Unknown news topic" });
+  }
 
   const existing = await getPublicStory(id);
   if (existing) {
@@ -770,6 +778,7 @@ app.put("/api/news/:id", async (req, res) => {
       contentMl: contentMl !== undefined ? contentMl : existing.contentMl,
       contentTa: contentTa !== undefined ? contentTa : (contentEn !== undefined ? await translateEditorialToTamil(contentEn) : existing.contentTa),
       category: category !== undefined ? category : existing.category,
+      ...(topic !== undefined ? { topic } : {}),
       regions: regions !== undefined ? regions : existing.regions,
       image: image !== undefined ? image : existing.image,
       isSlide: isSlide !== undefined ? !!isSlide : existing.isSlide,
