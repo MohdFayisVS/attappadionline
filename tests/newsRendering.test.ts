@@ -43,12 +43,12 @@ test("Daily Updates is a clickable, localized bullet list of today's stories onl
   assert(!markup.includes("<article"));
 });
 
-test("archive cards show the translated topic outside the image, not the internal latest marker", () => {
+test("archive rows show the translated topic outside the image, not the internal latest marker", () => {
   const markup = renderToStaticMarkup(React.createElement(LatestNews, {
-    news: [{ ...past, topic: "jobs" }, today], lang: "ml", today: day, activeRegion: "all",
+    news: [{ ...past, topic: "jobs" }, today], lang: "ml", today: day, tab: "all", activeRegion: "all",
     onRegionChange() {}, onPostSelect() {},
   }));
-  assert.match(markup, /<p[^>]*>തൊഴിൽ<\/p>/);
+  assert.match(markup, /<span[^>]*>തൊഴിൽ<\/span>/);
   assert.doesNotMatch(markup, />latest<\//i);
 });
 
@@ -71,4 +71,20 @@ test("the feed has one labelled region picker and saved stories do not show it",
   assert(!filtered.includes(today.titleEn));
   const saved = renderToStaticMarkup(React.createElement(LatestNews, { ...props, activeRegion: "all" }));
   assert.doesNotMatch(saved, /<select\b/);
+});
+
+test("only the archive renders compact thumbnail-and-headline rows", () => {
+  const props = { news: [today, past], lang: "ta" as const, today: day, activeRegion: "all", onPostSelect() {}, onToggleBookmark() {}, onDownloadCard() {}, bookmarks: ["past"] };
+  const archive = renderToStaticMarkup(React.createElement(LatestNews, { ...props, tab: "all" }));
+  assert.equal((archive.match(/<li class="ao-news-archive-row/g) ?? []).length, 2);
+  assert.match(archive, /<a href="\/news\/ta\/past"[^>]*>.*?<img[^>]*src="\/favicon.ico"[^>]*>.*?<h4[^>]*>பழைய செய்தி<\/h4>.*?<\/a><div[^>]*><button[^>]+aria-pressed="true"/);
+  assert.doesNotMatch(archive, />Body<|line-clamp-3/);
+  for (const tab of ["latest", "updates", "breaking", undefined] as const) {
+    const markup = renderToStaticMarkup(React.createElement(LatestNews, { ...props, tab }));
+    assert.doesNotMatch(markup, /ao-news-archive-row/);
+    if (tab === "latest" || !tab) assert.match(markup, /<article[^>]*ao-news-card/);
+  }
+  const saved = renderToStaticMarkup(React.createElement(LatestNews, { ...props, activeRegion: "mukkali", tab: "all" }));
+  assert.doesNotMatch(saved, /ao-news-archive-row/);
+  assert.match(saved, /இந்தப் பகுதிக்குக் காட்ட செய்திகள் இல்லை/);
 });

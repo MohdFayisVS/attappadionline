@@ -86,6 +86,7 @@ export default function LatestNews({
   });
 
   const dailyUpdates = activeCategoryTab === "updates";
+  const archiveList = tab === "all" && !todayOnly;
   const showingToday = todayOnly || activeCategoryTab === "latest" || dailyUpdates;
   const emptyCopy = newsSearch.trim()
     ? { en: "No stories found for your search.", ml: "തിരഞ്ഞ വാർത്ത കണ്ടെത്താനായില്ല.", ta: "நீங்கள் தேடிய செய்தி கிடைக்கவில்லை." }
@@ -186,6 +187,54 @@ export default function LatestNews({
               </a>
             </li>
           ))}
+        </ul>
+      ) : archiveList && filteredPosts.length > 0 ? (
+        <ul className="ao-news-archive divide-y divide-slate-200 rounded-lg border border-slate-200 bg-white dark:divide-slate-800 dark:border-slate-800 dark:bg-slate-900">
+          {filteredPosts.map(post => {
+            const topic = articleCardLabel(post, lang);
+            const saved = bookmarks.includes(post.id);
+            const bookmarkLabel = saved
+              ? { en: "Remove Bookmark", ml: "ബുക്ക്‌മാർക്ക് നീക്കുക", ta: "சேமித்ததை நீக்கு" }[lang]
+              : { en: "Bookmark Article", ml: "വാർത്ത ബുക്ക്‌മാർക്ക് ചെയ്യുക", ta: "செய்தியைச் சேமி" }[lang];
+            const cardLabel = { en: "Preview and download card", ml: "വാർത്താ കാർഡ് കാണുക", ta: "செய்தி அட்டையைப் பார்க்க" }[lang];
+
+            return (
+              <li key={post.id} className="ao-news-archive-row flex min-w-0 items-center gap-1 px-2 py-2 first:rounded-t-lg last:rounded-b-lg hover:bg-slate-50 dark:hover:bg-slate-800/60 sm:gap-3 sm:px-3">
+                <a href={storyUrl(post.id)}
+                  onClick={event => followArticleLink(event, () => onPostSelect(post))}
+                  className="group flex min-w-0 flex-1 items-center gap-2 rounded-sm focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#005689] sm:gap-4">
+                  <div className="aspect-video w-[4.5rem] shrink-0 overflow-hidden rounded bg-slate-100 dark:bg-slate-800 min-[380px]:w-[5.25rem] sm:w-28">
+                    {post.image && <img src={post.image} alt="" loading="lazy" decoding="async" referrerPolicy="no-referrer" className="block size-full object-cover" />}
+                  </div>
+                  <div className="ao-localized-content min-w-0 [overflow-wrap:anywhere]">
+                    <h4 className="text-sm font-extrabold leading-snug text-[#052962] group-hover:underline sm:text-base dark:text-slate-100">
+                      {newsTitle(post)}
+                    </h4>
+                    <p className="mt-0.5 flex flex-wrap items-baseline gap-x-2 text-xs text-slate-500 dark:text-slate-400">
+                      {topic && <span className="font-bold text-[#b51820] dark:text-rose-300">{topic}</span>}
+                      <time dateTime={post.publishedAt}>{new Date(post.publishedAt).toLocaleDateString(lang === "ta" ? "ta-IN" : lang === "ml" ? "ml-IN" : "en-IN", { timeZone: NEWS_TIME_ZONE, day: "numeric", month: "short", year: "numeric" })}</time>
+                    </p>
+                  </div>
+                </a>
+                {(onToggleBookmark || onDownloadCard) && (
+                  <div className="flex shrink-0 flex-col sm:flex-row">
+                    {onToggleBookmark && (
+                      <button type="button" aria-pressed={saved} aria-label={bookmarkLabel} title={bookmarkLabel} onClick={event => onToggleBookmark(post.id, event)}
+                        className="flex size-8 items-center justify-center rounded-md text-slate-500 hover:bg-slate-200 focus-visible:outline-2 dark:text-slate-300 dark:hover:bg-slate-700 sm:size-11">
+                        <Bookmark aria-hidden="true" className={`size-4 ${saved ? "fill-amber-500 text-amber-600" : ""}`} />
+                      </button>
+                    )}
+                    {onDownloadCard && (
+                      <button type="button" aria-label={cardLabel} title={cardLabel} onClick={() => onDownloadCard(post)}
+                        className="flex size-8 items-center justify-center rounded-md text-slate-500 hover:bg-slate-200 focus-visible:outline-2 dark:text-slate-300 dark:hover:bg-slate-700 sm:size-11">
+                        <IdCard aria-hidden="true" className="size-4" />
+                      </button>
+                    )}
+                  </div>
+                )}
+              </li>
+            );
+          })}
         </ul>
       ) : (
       <div className="grid grid-cols-1 sm:grid-cols-2 gap-4 lg:gap-6">
