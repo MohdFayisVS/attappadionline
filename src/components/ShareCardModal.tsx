@@ -2,6 +2,7 @@ import { articleCardLabel } from "../utils/articleTopics";
 import { articleShareUrl } from "../utils/articleLinks";
 import { useState, useEffect } from "react";
 import { wrapCardText } from "../utils/cardText";
+import { newsShareArtworkCrop } from "../utils/newsShareArtwork";
 import { X, Download, Share2, Copy, Check, Languages } from "lucide-react";
 import { NewsPost, EventItem, NoticeItem, LpgDelivery } from "../types";
 
@@ -61,7 +62,7 @@ function ShareCardContent({ data, lang: defaultLang, onClose }: Omit<ShareCardMo
         : "https://images.unsplash.com/photo-1508962914676-134849a727f0?q=80&w=1000&auto=format&fit=crop";
 
   const dateStr = isNews
-    ? new Date((data as NewsPost).publishedAt).toLocaleDateString(lang === "ml" ? "ml-IN" : lang === "ta" ? "ta-IN" : "en-US")
+    ? new Date((data as NewsPost).publishedAt).toLocaleDateString("en-IN", { day: "numeric", month: "short", year: "numeric", timeZone: "Asia/Kolkata" })
     : isNotice
       ? new Date((data as NoticeItem).date).toLocaleDateString(lang === "ml" ? "ml-IN" : lang === "ta" ? "ta-IN" : "en-US")
       : isLpg
@@ -132,6 +133,103 @@ function ShareCardContent({ data, lang: defaultLang, onClose }: Omit<ShareCardMo
     }
   };
 
+  const paintNewsCard = async (): Promise<Blob | null> => {
+    const ink = "#202020";
+    const green = "#315d37";
+    const width = 800;
+    const pad = 44;
+    const innerWidth = width - pad * 2;
+    const font = lang === "ml" ? "Anek Malayalam" : lang === "ta" ? "Anek Tamil" : "Anek Latin";
+    const headlineFont = `800 48px '${font}', sans-serif`;
+    const headlineLineHeight = 64;
+
+    const cover = await new Promise<HTMLImageElement | null>((resolve) => {
+      if (!image || image === "/attappadi-mark.svg") { resolve(null); return; }
+      const img = new Image();
+      img.crossOrigin = "anonymous";
+      const timer = setTimeout(() => resolve(null), 3000);
+      img.onload = () => { clearTimeout(timer); resolve(img); };
+      img.onerror = () => { clearTimeout(timer); resolve(null); };
+      img.src = image;
+    });
+
+    const canvas = document.createElement("canvas");
+    const ctx = canvas.getContext("2d", { willReadFrequently: true });
+    if (!ctx) return null;
+
+    // Probe a small thumbnail so a full-sized photo is never read back.
+    let crop: ReturnType<typeof newsShareArtworkCrop> = null;
+    if (cover) {
+      canvas.width = 160;
+      canvas.height = 90;
+      ctx.drawImage(cover, 0, 0, 160, 90);
+      const thumb = ctx.getImageData(0, 0, 160, 90).data;
+      crop = newsShareArtworkCrop(cover.naturalWidth, cover.naturalHeight, (x, y) => {
+        const offset = 4 * (Math.floor(y * 90 / cover.naturalHeight) * 160 + Math.floor(x * 160 / cover.naturalWidth));
+        return [thumb[offset], thumb[offset + 1], thumb[offset + 2]];
+      });
+    }
+    const artHeight = !cover ? 0 : crop ? 344 : 400;
+    const metaY = artHeight + 30;
+    const titleY = metaY + 40;
+    ctx.font = headlineFont;
+    const lines = wrapCardText(title, innerWidth, line => ctx.measureText(line).width);
+    const lineMetrics = lines.map(line => ctx.measureText(line));
+    const ascent = Math.max(48, ...lineMetrics.map(m => m.actualBoundingBoxAscent || 0));
+    const descent = Math.max(14, ...lineMetrics.map(m => m.actualBoundingBoxDescent || 0));
+    const lineStep = Math.max(headlineLineHeight, ascent + descent + 4);
+    const footerY = titleY + Math.max(0, lines.length - 1) * lineStep + ascent + descent + 24;
+    canvas.width = width;
+    canvas.height = footerY + 80;
+    ctx.fillStyle = "#fff";
+    ctx.fillRect(0, 0, width, canvas.height);
+    ctx.fillStyle = "#90c54c";
+    ctx.fillRect(0, 0, width, 5);
+
+    if (cover && crop) {
+      const k = Math.min(innerWidth / crop.width, (artHeight - 28) / crop.height);
+      const w = crop.width * k;
+      const h = crop.height * k;
+      ctx.drawImage(cover, crop.x, crop.y, crop.width, crop.height, (width - w) / 2, 14, w, h);
+    } else if (cover) {
+      const k = Math.max(width / cover.naturalWidth, (artHeight - 5) / cover.naturalHeight);
+      const w = width / k;
+      const h = (artHeight - 5) / k;
+      ctx.drawImage(cover, (cover.naturalWidth - w) / 2, (cover.naturalHeight - h) / 2, w, h, 0, 5, width, artHeight - 5);
+    }
+
+    ctx.textAlign = "left";
+    ctx.textBaseline = "middle";
+    ctx.font = `800 22px '${font}', sans-serif`;
+    ctx.fillStyle = green;
+    const topicWidth = Math.min(innerWidth - 200, ctx.measureText(badgeText).width);
+    ctx.fillText(badgeText, pad, metaY, topicWidth);
+    ctx.font = "600 21px 'Anek Latin', sans-serif";
+    ctx.fillStyle = "#565e56";
+    if (dateStr !== "Invalid Date") ctx.fillText(dateStr, pad + topicWidth + 24, metaY);
+
+    ctx.textBaseline = "alphabetic";
+    ctx.font = headlineFont;
+    ctx.fillStyle = ink;
+    lines.forEach((line, index) => ctx.fillText(line, pad, titleY + ascent + index * lineStep, innerWidth));
+
+    ctx.fillStyle = "#dce7d8";
+    ctx.fillRect(pad, footerY, innerWidth, 2);
+    const mark = await new Promise<HTMLImageElement | null>(resolve => {
+      const img = new Image();
+      const timer = setTimeout(() => resolve(null), 1500);
+      img.onload = () => { clearTimeout(timer); resolve(img); };
+      img.onerror = () => { clearTimeout(timer); resolve(null); };
+      img.src = "/attappadi-mark.svg";
+    });
+    if (mark) ctx.drawImage(mark, pad, footerY + 20, 38, 38);
+    ctx.fillStyle = ink;
+    ctx.font = "italic 800 30px 'Playfair Display', Georgia, serif";
+    ctx.textBaseline = "middle";
+    ctx.fillText("attappadi online", pad + (mark ? 50 : 0), footerY + 39);
+    return new Promise(resolve => canvas.toBlob(resolve, "image/png"));
+  };
+
   // 100% ROBUST CANVAS-BASED GRAPHIC GENERATOR (No HTML parser crash risk!)
   const generateCanvasImageBlob = (): Promise<Blob | null> => {
     return new Promise(async (resolve) => {
@@ -158,6 +256,8 @@ function ShareCardContent({ data, lang: defaultLang, onClose }: Omit<ShareCardMo
         } catch (e) {
           console.warn("Font pre-loading failed/interrupted but continuing:", e);
         }
+
+        if (isNews) { resolve(await paintNewsCard()); return; }
 
         // Pre-create a temporary context to measure text layout lines accurately
         const tempCanvas = document.createElement("canvas");
@@ -458,7 +558,7 @@ function ShareCardContent({ data, lang: defaultLang, onClose }: Omit<ShareCardMo
         });
 
         // 3. Draw Category stamp (Y: 40)
-        ctx.fillStyle = isNews && (data as NewsPost).category === "breaking" ? "#c70000" : "#052962";
+        ctx.fillStyle = "#052962";
         const badgeX = 40;
         const badgeY = 56;
         const badgeFont = lang === "ml" ? "800 18px 'Anek Malayalam', sans-serif" : lang === "ta" ? "800 18px 'Anek Tamil', sans-serif" : "800 18px 'Anek Latin', sans-serif";
