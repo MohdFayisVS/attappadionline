@@ -1,6 +1,6 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
-import { fitNewsShareHeadline, NEWS_SHARE_WIDTH, NEWS_SHARE_HEIGHT } from "../src/utils/newsShareLayout";
+import { fitNewsShareHeadline, newsShareSummaryLines, NEWS_SHARE_WIDTH, NEWS_SHARE_HEIGHT } from "../src/utils/newsShareLayout";
 
 const measure = (line: string, size: number) => ({ width: [...line].length * size * 0.52 });
 test("news exports have a single portrait size and short headlines keep the largest type", () => {
@@ -21,4 +21,14 @@ test("long Malayalam, Tamil and English headlines fit without truncation", () =>
     assert.ok(result.height <= 344 && result.size < 69);
     assert.ok(result.lines.every(line => measure(line, result.size).width <= 712));
   }
+});
+
+test("the optional summary uses a compact first sentence, without the dateline", () => {
+  const text = "MANNARKKAD: Tarring is due to begin in January. The next details do not belong on the card.";
+  assert.deepEqual(newsShareSummaryLines(text, "en", 800, line => line.length * 8), ["Tarring is due to begin in January."]);
+  assert.deepEqual(newsShareSummaryLines("   ", "ml", 800, line => line.length), []);
+  const ml = "മണ്ണാർക്കാട്: " + "അട്ടപ്പാടി ചുരം റോഡിൽ പ്രവൃത്തി പുരോഗമിക്കുന്നു ".repeat(20).trim() + ".";
+  const lines = newsShareSummaryLines(ml, "ml", 180, line => line.length * 8);
+  assert.equal(lines.length, 3);
+  assert.ok(lines[2].endsWith("…") && lines.every(line => line.length * 8 <= 180));
 });

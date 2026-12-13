@@ -17,3 +17,19 @@ export function fitNewsShareHeadline(title: string, width: number, maxHeight: nu
     }
   }
 }
+
+export function newsShareSummaryLines(body: string, lang: string, width: number, measure: (line: string) => number) {
+  const text = body.trim()
+    .replace(/^[\p{L}\p{M}][\p{L}\p{M} .–-]{0,26}:\s+/u, "")
+    .replace(/\s+/gu, " ");
+  if (!text) return [];
+  const sentences = typeof Intl.Segmenter === "function"
+    ? new Intl.Segmenter(lang, { granularity: "sentence" }).segment(text)[Symbol.iterator]().next().value?.segment
+    : text.split(/(?<=[.!?।])\s+/u, 1)[0];
+  const first = (sentences || text).trim();
+  const full = wrapCardText(first, width, measure);
+  if (full.length <= 3) return full;
+  const shortened = wrapCardText(first, width - measure("…"), measure).slice(0, 3);
+  shortened[2] = shortened[2].replace(/[,;:]+$/u, "") + "…";
+  return shortened;
+}

@@ -3,7 +3,7 @@ import { articleShareUrl } from "../utils/articleLinks";
 import { useState, useEffect } from "react";
 import { wrapCardText } from "../utils/cardText";
 import { newsShareArtworkCrop } from "../utils/newsShareArtwork";
-import { fitNewsShareHeadline, NEWS_SHARE_HEIGHT, NEWS_SHARE_WIDTH } from "../utils/newsShareLayout";
+import { fitNewsShareHeadline, newsShareSummaryLines, NEWS_SHARE_HEIGHT, NEWS_SHARE_WIDTH } from "../utils/newsShareLayout";
 import { X, Download, Share2, Copy, Check, Languages } from "lucide-react";
 import { NewsPost, EventItem, NoticeItem, LpgDelivery } from "../types";
 
@@ -28,9 +28,10 @@ function ShareCardContent({ data, lang: defaultLang, onClose }: Omit<ShareCardMo
   
   // State tracking for language preference toggle
   const [lang, setLang] = useState<"ml" | "en" | "ta">(defaultLang || "ml");
-  const [output, setOutput] = useState<{ blob: Blob; url: string; lang: typeof lang; source: typeof data } | null>(null);
+  const [includeSummary, setIncludeSummary] = useState(false);
+  const [output, setOutput] = useState<{ blob: Blob; url: string; lang: typeof lang; source: typeof data; includeSummary: boolean } | null>(null);
   const [renderFailed, setRenderFailed] = useState(false);
-  const currentOutput = output?.lang === lang && output.source === data ? output : null;
+  const currentOutput = output?.lang === lang && output.source === data && output.includeSummary === includeSummary ? output : null;
   const [isSharing, setIsSharing] = useState(false);
   const [isSuccess, setIsSuccess] = useState(false);
   const [copied, setCopied] = useState(false);
@@ -174,7 +175,13 @@ function ShareCardContent({ data, lang: defaultLang, onClose }: Omit<ShareCardMo
       ctx.font = headlineFont(size);
       return ctx.measureText(line);
     });
-    const titleY = cover ? footerY - 32 - fit.height : (footerY - fit.height) / 2 + 28;
+    const summaryFont = `500 26px '${font}', sans-serif`;
+    ctx.font = summaryFont;
+    const summaryLines = includeSummary ? newsShareSummaryLines(summary, lang, innerWidth, line => ctx.measureText(line).width) : [];
+    const summaryStep = 38;
+    const summaryHeight = summaryLines.length ? summaryLines.length * summaryStep + 13 : 0;
+    const blockHeight = fit.height + summaryHeight;
+    const titleY = cover ? footerY - 32 - blockHeight : (footerY - blockHeight) / 2 + 28;
     const metaY = titleY - 42;
     const artTop = 26;
     const artHeight = metaY - 25 - artTop;
@@ -225,6 +232,9 @@ function ShareCardContent({ data, lang: defaultLang, onClose }: Omit<ShareCardMo
     ctx.font = headlineFont(fit.size);
     ctx.fillStyle = ink;
     fit.lines.forEach((line, index) => ctx.fillText(line, pad, titleY + fit.ascent + index * fit.step));
+    ctx.font = summaryFont;
+    ctx.fillStyle = "#404940";
+    summaryLines.forEach((line, index) => ctx.fillText(line, pad, titleY + fit.height + 39 + index * summaryStep));
 
     ctx.fillStyle = "#dce7d8";
     ctx.fillRect(pad, footerY, innerWidth, 2);
@@ -254,7 +264,9 @@ function ShareCardContent({ data, lang: defaultLang, onClose }: Omit<ShareCardMo
               document.fonts.load("800 34px 'Anek Malayalam'", title || "അട്ടപ്പാടി"),
               document.fonts.load("800 34px 'Anek Tamil'", title || "அட்டப்பாடி"),
               document.fonts.load("700 22px 'Anek Tamil'"),
-              document.fonts.load("500 20px 'Anek Tamil'"),
+              document.fonts.load("500 26px 'Anek Tamil'"),
+              document.fonts.load("500 26px 'Anek Malayalam'"),
+              document.fonts.load("500 26px 'Anek Latin'"),
               document.fonts.load("800 34px 'Anek Latin'"),
               document.fonts.load("italic 800 34px 'Playfair Display'"),
               document.fonts.load("bold 18px 'Anek Malayalam'"),
@@ -677,10 +689,10 @@ function ShareCardContent({ data, lang: defaultLang, onClose }: Omit<ShareCardMo
       if (!active) return;
       if (!blob) { setRenderFailed(true); return; }
       url = URL.createObjectURL(blob);
-      setOutput({ blob, url, lang, source: data });
+      setOutput({ blob, url, lang, source: data, includeSummary });
     });
     return () => { active = false; if (url) URL.revokeObjectURL(url); };
-  }, [lang, data]);
+  }, [lang, data, includeSummary]);
 
   const filename = `attappadionline_card_${data.id.replace(/[^\w-]/g, "") || "news"}.png`;
 
@@ -774,6 +786,14 @@ function ShareCardContent({ data, lang: defaultLang, onClose }: Omit<ShareCardMo
                 </button>
               </div>
             </div>
+
+            {isNews && summary?.trim() && (
+              <label className="flex items-center gap-2 text-sm font-semibold text-slate-200">
+                <input type="checkbox" checked={includeSummary} onChange={event => setIncludeSummary(event.target.checked)}
+                  className="h-4 w-4 accent-[#90c54c]" />
+                {lang === "ml" ? "ചുരുക്കം ചേർക്കുക" : lang === "ta" ? "சுருக்கத்தைச் சேர்க்கவும்" : "Include summary"}
+              </label>
+            )}
 
             {/* Direct Platform Quick Shares */}
             <div className="space-y-2">
