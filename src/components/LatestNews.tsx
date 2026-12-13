@@ -183,12 +183,12 @@ export default function LatestNews({
               <span className="mb-1 block text-xs font-semibold text-slate-600 dark:text-slate-300">Category</span>
               <select
                 aria-label="Category"
-                lang={lang}
+                lang="en"
                 value={archiveCategory}
                 onChange={(e) => setArchiveCategory(e.target.value)}
-                className="ao-localized-content min-h-11 w-full min-w-0 cursor-pointer rounded-lg border border-slate-300 bg-white px-2 text-sm font-semibold text-[#052962] focus:outline-none focus:ring-2 focus:ring-[#052962] dark:border-slate-700 dark:bg-slate-950 dark:text-white"
+                className="min-h-11 w-full min-w-0 cursor-pointer rounded-lg border border-slate-300 bg-white px-2 text-sm font-semibold text-[#052962] focus:outline-none focus:ring-2 focus:ring-[#052962] dark:border-slate-700 dark:bg-slate-950 dark:text-white"
               >
-                {archiveCategoryOptions(lang).map(({ value, label }) => (
+                {archiveCategoryOptions().map(({ value, label }) => (
                   <option key={value} value={value}>{label}</option>
                 ))}
               </select>

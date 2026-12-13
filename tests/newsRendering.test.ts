@@ -103,3 +103,14 @@ test("All Sections sorts by publication time newest first and puts Category afte
   assert.match(markup, /<option value="community">Local news<\/option>/);
   assert.match(markup, /<option value="crime">Crime<\/option>/);
 });
+
+test("Category options stay English but archive article topics match each reading language", () => {
+  for (const [lang, label] of [["en", "Jobs"], ["ml", "തൊഴിൽ"], ["ta", "வேலைவாய்ப்பு"]] as const) {
+    const markup = renderToStaticMarkup(React.createElement(LatestNews, {
+      news: [{ ...past, topic: "jobs" }], lang, today: day, tab: "all", activeRegion: "all",
+      onRegionChange() {}, onPostSelect() {},
+    }));
+    assert.match(markup, /<select aria-label="Category" lang="en"[^>]*>.*?<option value="all" selected="">All categories<\/option>.*?<option value="jobs">Jobs<\/option>/);
+    assert.match(markup, new RegExp('<span[^>]*>' + label + '</span><time'));
+  }
+});
