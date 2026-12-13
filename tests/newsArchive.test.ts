@@ -16,6 +16,6 @@ test("archive categories honor current and legacy article topics, not internal s
   assert.deepEqual(archiveNews(entries, "jobs").map(p => p.id), ["job"]);
   assert.deepEqual(archiveNews(entries, "community").map(p => p.id), ["community"]);
   assert.deepEqual(entries.map(p => p.id), ["news_1796491845081", "community", "job", "old-police"]);
-  assert.equal(archiveCategoryOptions("ml").find(x => x.value === "jobs")?.label, "തൊഴിൽ");
-  assert.equal(archiveCategoryOptions("ta").find(x => x.value === "crime")?.label, "குற்றம்");
+  assert.equal(archiveCategoryOptions().find(x => x.value === "jobs")?.label, "Jobs");
+  assert.equal(archiveCategoryOptions().find(x => x.value === "crime")?.label, "Crime");
 });
