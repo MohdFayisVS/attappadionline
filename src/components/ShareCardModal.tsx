@@ -3,6 +3,7 @@ import { articleShareUrl } from "../utils/articleLinks";
 import { useState, useEffect } from "react";
 import { wrapCardText } from "../utils/cardText";
 import { newsShareArtworkCrop } from "../utils/newsShareArtwork";
+import { fitNewsShareHeadline, NEWS_SHARE_HEIGHT, NEWS_SHARE_WIDTH } from "../utils/newsShareLayout";
 import { X, Download, Share2, Copy, Check, Languages } from "lucide-react";
 import { NewsPost, EventItem, NoticeItem, LpgDelivery } from "../types";
 
@@ -140,8 +141,7 @@ function ShareCardContent({ data, lang: defaultLang, onClose }: Omit<ShareCardMo
     const pad = 44;
     const innerWidth = width - pad * 2;
     const font = lang === "ml" ? "Anek Malayalam" : lang === "ta" ? "Anek Tamil" : "Anek Latin";
-    const headlineFont = `800 48px '${font}', sans-serif`;
-    const headlineLineHeight = 64;
+    const headlineFont = (size: number) => `800 ${size}px '${font}', sans-serif`;
 
     const cover = await new Promise<HTMLImageElement | null>((resolve) => {
       if (!image || image === "/attappadi-mark.svg") { resolve(null); return; }
@@ -169,33 +169,46 @@ function ShareCardContent({ data, lang: defaultLang, onClose }: Omit<ShareCardMo
         return [thumb[offset], thumb[offset + 1], thumb[offset + 2]];
       });
     }
-    const artHeight = !cover ? 0 : crop ? 344 : 400;
-    const metaY = artHeight + 30;
-    const titleY = metaY + 40;
-    ctx.font = headlineFont;
-    const lines = wrapCardText(title, innerWidth, line => ctx.measureText(line).width);
-    const lineMetrics = lines.map(line => ctx.measureText(line));
-    const ascent = Math.max(48, ...lineMetrics.map(m => m.actualBoundingBoxAscent || 0));
-    const descent = Math.max(14, ...lineMetrics.map(m => m.actualBoundingBoxDescent || 0));
-    const lineStep = Math.max(headlineLineHeight, ascent + descent + 4);
-    const footerY = titleY + Math.max(0, lines.length - 1) * lineStep + ascent + descent + 24;
-    canvas.width = width;
-    canvas.height = footerY + 80;
+    const footerY = 902;
+    const fit = fitNewsShareHeadline(title, innerWidth, cover ? 344 : 570, (line, size) => {
+      ctx.font = headlineFont(size);
+      return ctx.measureText(line);
+    });
+    const titleY = cover ? footerY - 32 - fit.height : (footerY - fit.height) / 2 + 28;
+    const metaY = titleY - 42;
+    const artTop = 26;
+    const artHeight = metaY - 25 - artTop;
+    canvas.width = NEWS_SHARE_WIDTH;
+    canvas.height = NEWS_SHARE_HEIGHT;
+    const scale = NEWS_SHARE_WIDTH / width;
+    ctx.scale(scale, scale);
     ctx.fillStyle = "#fff";
-    ctx.fillRect(0, 0, width, canvas.height);
+    ctx.fillRect(0, 0, width, NEWS_SHARE_HEIGHT / scale);
     ctx.fillStyle = "#90c54c";
-    ctx.fillRect(0, 0, width, 5);
+    ctx.fillRect(0, 0, width, 6);
 
-    if (cover && crop) {
-      const k = Math.min(innerWidth / crop.width, (artHeight - 28) / crop.height);
-      const w = crop.width * k;
-      const h = crop.height * k;
-      ctx.drawImage(cover, crop.x, crop.y, crop.width, crop.height, (width - w) / 2, 14, w, h);
-    } else if (cover) {
-      const k = Math.max(width / cover.naturalWidth, (artHeight - 5) / cover.naturalHeight);
-      const w = width / k;
-      const h = (artHeight - 5) / k;
-      ctx.drawImage(cover, (cover.naturalWidth - w) / 2, (cover.naturalHeight - h) / 2, w, h, 0, 5, width, artHeight - 5);
+    if (cover) {
+      const artX = 22;
+      const artWidth = width - artX * 2;
+      ctx.save();
+      ctx.beginPath();
+      ctx.roundRect(artX, artTop, artWidth, artHeight, 15);
+      ctx.clip();
+      if (crop) {
+        ctx.fillStyle = "#f4f8ef";
+        ctx.fillRect(artX, artTop, artWidth, artHeight);
+        const k = Math.min((artWidth - 24) / crop.width, (artHeight - 24) / crop.height);
+        const w = crop.width * k;
+        const h = crop.height * k;
+        ctx.globalCompositeOperation = "multiply";
+        ctx.drawImage(cover, crop.x, crop.y, crop.width, crop.height, (width - w) / 2, artTop + (artHeight - h) / 2, w, h);
+      } else {
+        const k = Math.max(artWidth / cover.naturalWidth, artHeight / cover.naturalHeight);
+        const w = artWidth / k;
+        const h = artHeight / k;
+        ctx.drawImage(cover, (cover.naturalWidth - w) / 2, (cover.naturalHeight - h) / 2, w, h, artX, artTop, artWidth, artHeight);
+      }
+      ctx.restore();
     }
 
     ctx.textAlign = "left";
@@ -209,9 +222,9 @@ function ShareCardContent({ data, lang: defaultLang, onClose }: Omit<ShareCardMo
     if (dateStr !== "Invalid Date") ctx.fillText(dateStr, pad + topicWidth + 24, metaY);
 
     ctx.textBaseline = "alphabetic";
-    ctx.font = headlineFont;
+    ctx.font = headlineFont(fit.size);
     ctx.fillStyle = ink;
-    lines.forEach((line, index) => ctx.fillText(line, pad, titleY + ascent + index * lineStep, innerWidth));
+    fit.lines.forEach((line, index) => ctx.fillText(line, pad, titleY + fit.ascent + index * fit.step));
 
     ctx.fillStyle = "#dce7d8";
     ctx.fillRect(pad, footerY, innerWidth, 2);
