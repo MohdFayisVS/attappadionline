@@ -3,6 +3,7 @@ import { articleShareUrl } from "../utils/articleLinks";
 import { useState, useEffect } from "react";
 import { wrapCardText } from "../utils/cardText";
 import { newsShareArtworkCrop } from "../utils/newsShareArtwork";
+import { fitNewsShareHeadline, newsShareSummaryLines, NEWS_SHARE_HEIGHT, NEWS_SHARE_WIDTH } from "../utils/newsShareLayout";
 import { X, Download, Share2, Copy, Check, Languages } from "lucide-react";
 import { NewsPost, EventItem, NoticeItem, LpgDelivery } from "../types";
 
@@ -27,9 +28,10 @@ function ShareCardContent({ data, lang: defaultLang, onClose }: Omit<ShareCardMo
   
   // State tracking for language preference toggle
   const [lang, setLang] = useState<"ml" | "en" | "ta">(defaultLang || "ml");
-  const [output, setOutput] = useState<{ blob: Blob; url: string; lang: typeof lang; source: typeof data } | null>(null);
+  const [includeSummary, setIncludeSummary] = useState(false);
+  const [output, setOutput] = useState<{ blob: Blob; url: string; lang: typeof lang; source: typeof data; includeSummary: boolean } | null>(null);
   const [renderFailed, setRenderFailed] = useState(false);
-  const currentOutput = output?.lang === lang && output.source === data ? output : null;
+  const currentOutput = output?.lang === lang && output.source === data && output.includeSummary === includeSummary ? output : null;
   const [isSharing, setIsSharing] = useState(false);
   const [isSuccess, setIsSuccess] = useState(false);
   const [copied, setCopied] = useState(false);
@@ -140,8 +142,7 @@ function ShareCardContent({ data, lang: defaultLang, onClose }: Omit<ShareCardMo
     const pad = 44;
     const innerWidth = width - pad * 2;
     const font = lang === "ml" ? "Anek Malayalam" : lang === "ta" ? "Anek Tamil" : "Anek Latin";
-    const headlineFont = `800 48px '${font}', sans-serif`;
-    const headlineLineHeight = 64;
+    const headlineFont = (size: number) => `800 ${size}px '${font}', sans-serif`;
 
     const cover = await new Promise<HTMLImageElement | null>((resolve) => {
       if (!image || image === "/attappadi-mark.svg") { resolve(null); return; }
@@ -169,33 +170,52 @@ function ShareCardContent({ data, lang: defaultLang, onClose }: Omit<ShareCardMo
         return [thumb[offset], thumb[offset + 1], thumb[offset + 2]];
       });
     }
-    const artHeight = !cover ? 0 : crop ? 344 : 400;
-    const metaY = artHeight + 30;
-    const titleY = metaY + 40;
-    ctx.font = headlineFont;
-    const lines = wrapCardText(title, innerWidth, line => ctx.measureText(line).width);
-    const lineMetrics = lines.map(line => ctx.measureText(line));
-    const ascent = Math.max(48, ...lineMetrics.map(m => m.actualBoundingBoxAscent || 0));
-    const descent = Math.max(14, ...lineMetrics.map(m => m.actualBoundingBoxDescent || 0));
-    const lineStep = Math.max(headlineLineHeight, ascent + descent + 4);
-    const footerY = titleY + Math.max(0, lines.length - 1) * lineStep + ascent + descent + 24;
-    canvas.width = width;
-    canvas.height = footerY + 80;
+    const footerY = 902;
+    const fit = fitNewsShareHeadline(title, innerWidth, cover ? 344 : 570, (line, size) => {
+      ctx.font = headlineFont(size);
+      return ctx.measureText(line);
+    });
+    const summaryFont = `500 26px '${font}', sans-serif`;
+    ctx.font = summaryFont;
+    const summaryLines = includeSummary ? newsShareSummaryLines(summary, lang, innerWidth, line => ctx.measureText(line).width) : [];
+    const summaryStep = 38;
+    const summaryHeight = summaryLines.length ? summaryLines.length * summaryStep + 13 : 0;
+    const blockHeight = fit.height + summaryHeight;
+    const titleY = cover ? footerY - 32 - blockHeight : (footerY - blockHeight) / 2 + 28;
+    const metaY = titleY - 42;
+    const artTop = 26;
+    const artHeight = metaY - 25 - artTop;
+    canvas.width = NEWS_SHARE_WIDTH;
+    canvas.height = NEWS_SHARE_HEIGHT;
+    const scale = NEWS_SHARE_WIDTH / width;
+    ctx.scale(scale, scale);
     ctx.fillStyle = "#fff";
-    ctx.fillRect(0, 0, width, canvas.height);
+    ctx.fillRect(0, 0, width, NEWS_SHARE_HEIGHT / scale);
     ctx.fillStyle = "#90c54c";
-    ctx.fillRect(0, 0, width, 5);
+    ctx.fillRect(0, 0, width, 6);
 
-    if (cover && crop) {
-      const k = Math.min(innerWidth / crop.width, (artHeight - 28) / crop.height);
-      const w = crop.width * k;
-      const h = crop.height * k;
-      ctx.drawImage(cover, crop.x, crop.y, crop.width, crop.height, (width - w) / 2, 14, w, h);
-    } else if (cover) {
-      const k = Math.max(width / cover.naturalWidth, (artHeight - 5) / cover.naturalHeight);
-      const w = width / k;
-      const h = (artHeight - 5) / k;
-      ctx.drawImage(cover, (cover.naturalWidth - w) / 2, (cover.naturalHeight - h) / 2, w, h, 0, 5, width, artHeight - 5);
+    if (cover) {
+      const artX = 22;
+      const artWidth = width - artX * 2;
+      ctx.save();
+      ctx.beginPath();
+      ctx.roundRect(artX, artTop, artWidth, artHeight, 15);
+      ctx.clip();
+      if (crop) {
+        ctx.fillStyle = "#f4f8ef";
+        ctx.fillRect(artX, artTop, artWidth, artHeight);
+        const k = Math.min((artWidth - 24) / crop.width, (artHeight - 24) / crop.height);
+        const w = crop.width * k;
+        const h = crop.height * k;
+        ctx.globalCompositeOperation = "multiply";
+        ctx.drawImage(cover, crop.x, crop.y, crop.width, crop.height, (width - w) / 2, artTop + (artHeight - h) / 2, w, h);
+      } else {
+        const k = Math.max(artWidth / cover.naturalWidth, artHeight / cover.naturalHeight);
+        const w = artWidth / k;
+        const h = artHeight / k;
+        ctx.drawImage(cover, (cover.naturalWidth - w) / 2, (cover.naturalHeight - h) / 2, w, h, artX, artTop, artWidth, artHeight);
+      }
+      ctx.restore();
     }
 
     ctx.textAlign = "left";
@@ -209,9 +229,12 @@ function ShareCardContent({ data, lang: defaultLang, onClose }: Omit<ShareCardMo
     if (dateStr !== "Invalid Date") ctx.fillText(dateStr, pad + topicWidth + 24, metaY);
 
     ctx.textBaseline = "alphabetic";
-    ctx.font = headlineFont;
+    ctx.font = headlineFont(fit.size);
     ctx.fillStyle = ink;
-    lines.forEach((line, index) => ctx.fillText(line, pad, titleY + ascent + index * lineStep, innerWidth));
+    fit.lines.forEach((line, index) => ctx.fillText(line, pad, titleY + fit.ascent + index * fit.step));
+    ctx.font = summaryFont;
+    ctx.fillStyle = "#404940";
+    summaryLines.forEach((line, index) => ctx.fillText(line, pad, titleY + fit.height + 39 + index * summaryStep));
 
     ctx.fillStyle = "#dce7d8";
     ctx.fillRect(pad, footerY, innerWidth, 2);
@@ -241,7 +264,9 @@ function ShareCardContent({ data, lang: defaultLang, onClose }: Omit<ShareCardMo
               document.fonts.load("800 34px 'Anek Malayalam'", title || "അട്ടപ്പാടി"),
               document.fonts.load("800 34px 'Anek Tamil'", title || "அட்டப்பாடி"),
               document.fonts.load("700 22px 'Anek Tamil'"),
-              document.fonts.load("500 20px 'Anek Tamil'"),
+              document.fonts.load("500 26px 'Anek Tamil'"),
+              document.fonts.load("500 26px 'Anek Malayalam'"),
+              document.fonts.load("500 26px 'Anek Latin'"),
               document.fonts.load("800 34px 'Anek Latin'"),
               document.fonts.load("italic 800 34px 'Playfair Display'"),
               document.fonts.load("bold 18px 'Anek Malayalam'"),
@@ -664,10 +689,10 @@ function ShareCardContent({ data, lang: defaultLang, onClose }: Omit<ShareCardMo
       if (!active) return;
       if (!blob) { setRenderFailed(true); return; }
       url = URL.createObjectURL(blob);
-      setOutput({ blob, url, lang, source: data });
+      setOutput({ blob, url, lang, source: data, includeSummary });
     });
     return () => { active = false; if (url) URL.revokeObjectURL(url); };
-  }, [lang, data]);
+  }, [lang, data, includeSummary]);
 
   const filename = `attappadionline_card_${data.id.replace(/[^\w-]/g, "") || "news"}.png`;
 
@@ -761,6 +786,14 @@ function ShareCardContent({ data, lang: defaultLang, onClose }: Omit<ShareCardMo
                 </button>
               </div>
             </div>
+
+            {isNews && summary?.trim() && (
+              <label className="flex items-center gap-2 text-sm font-semibold text-slate-200">
+                <input type="checkbox" checked={includeSummary} onChange={event => setIncludeSummary(event.target.checked)}
+                  className="h-4 w-4 accent-[#90c54c]" />
+                {lang === "ml" ? "ചുരുക്കം ചേർക്കുക" : lang === "ta" ? "சுருக்கத்தைச் சேர்க்கவும்" : "Include summary"}
+              </label>
+            )}
 
             {/* Direct Platform Quick Shares */}
             <div className="space-y-2">
