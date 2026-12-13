@@ -88,3 +88,18 @@ test("only the archive renders compact thumbnail-and-headline rows", () => {
   assert.doesNotMatch(saved, /ao-news-archive-row/);
   assert.match(saved, /இந்தப் பகுதிக்குக் காட்ட செய்திகள் இல்லை/);
 });
+
+test("All Sections sorts by publication time newest first and puts Category after Region", () => {
+  const latest = { ...today, id: "later", titleEn: "Newer than today", publishedAt: "2026-12-08T19:00:00Z", topic: "community" };
+  const malformed = { ...past, id: "unknown", titleEn: "Unknown date", publishedAt: "" };
+  const markup = renderToStaticMarkup(React.createElement(LatestNews, {
+    news: [malformed, past, latest, today], lang: "en", today: day, tab: "all", activeRegion: "all",
+    onRegionChange() {}, onPostSelect() {},
+  }));
+  assert(markup.indexOf("/news/en/later") < markup.indexOf("/news/en/today"));
+  assert(markup.indexOf("/news/en/today") < markup.indexOf("/news/en/past"));
+  assert(markup.indexOf("/news/en/past") < markup.indexOf("/news/en/unknown"));
+  assert.match(markup, /Region<\/span><select.*Category<\/span><select aria-label="Category"/);
+  assert.match(markup, /<option value="community">Local news<\/option>/);
+  assert.match(markup, /<option value="crime">Crime<\/option>/);
+});

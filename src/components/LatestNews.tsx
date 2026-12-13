@@ -1,5 +1,6 @@
 import { articlePath } from "../utils/articleLinks";
 import { articleCardLabel } from "../utils/articleTopics";
+import { archiveCategoryOptions, archiveNews } from "../utils/newsArchive";
 import { followArticleLink } from "./ArticlePage";
 import React, { useState } from "react";
 import { Eye, Calendar, MapPin, Tag, ArrowUpRight, Search, Globe, ChevronRight, Bookmark, Sparkles, IdCard } from "lucide-react";
@@ -42,6 +43,7 @@ export default function LatestNews({
   onToggleBookmark
 }: LatestNewsProps) {
   const [newsSearch, setNewsSearch] = useState("");
+  const [archiveCategory, setArchiveCategory] = useState("all");
   const newsTitle = (post: NewsPost) => (lang === "ta" ? [post.titleTa, post.titleEn, post.titleMl] : lang === "ml" ? [post.titleMl, post.titleEn, post.titleTa] : [post.titleEn, post.titleMl, post.titleTa]).find(value => typeof value === "string" && value.trim()) || "";
   const newsBody = (post: NewsPost) => (lang === "ta" ? [post.contentTa, post.contentEn, post.contentMl] : lang === "ml" ? [post.contentMl, post.contentEn, post.contentTa] : [post.contentEn, post.contentMl, post.contentTa]).find(value => typeof value === "string" && value.trim()) || "";
   const [localTab, setLocalTab] = useState<NewsTab>(initialTab);
@@ -62,7 +64,7 @@ export default function LatestNews({
   };
 
   // Filter posts based on region dropdown, searching input, and category tabs
-  const filteredPosts = news.filter((post) => {
+  const matchingPosts = news.filter((post) => {
     // 1. Category Filter
     if (!matchesNewsSection(post, activeCategoryTab, today, todayOnly)) {
       return false;
@@ -75,7 +77,7 @@ export default function LatestNews({
 
     // 3. Text Search
     if (newsSearch.trim() !== "") {
-      const q = newsSearch.toLowerCase();
+      const q = newsSearch.trim().toLowerCase();
       const matchEn = (post.titleEn || "").toLowerCase().includes(q) || (post.contentEn || "").toLowerCase().includes(q);
       const matchMl = (post.titleMl || "").toLowerCase().includes(q) || (post.contentMl || "").toLowerCase().includes(q);
       const matchTa = (post.titleTa || "").toLowerCase().includes(q) || (post.contentTa || "").toLowerCase().includes(q);
@@ -87,10 +89,13 @@ export default function LatestNews({
 
   const dailyUpdates = activeCategoryTab === "updates";
   const archiveList = tab === "all" && !todayOnly;
+  const filteredPosts = archiveList ? archiveNews(matchingPosts, archiveCategory) : matchingPosts;
   const showingToday = todayOnly || activeCategoryTab === "latest" || dailyUpdates;
   const emptyCopy = newsSearch.trim()
     ? { en: "No stories found for your search.", ml: "തിരഞ്ഞ വാർത്ത കണ്ടെത്താനായില്ല.", ta: "நீங்கள் தேடிய செய்தி கிடைக்கவில்லை." }
-    : activeRegion !== "all"
+    : archiveList && archiveCategory !== "all"
+      ? { en: "No stories found for these filters.", ml: "ഈ വിഭാഗത്തിൽ വാർത്തകളൊന്നും കണ്ടെത്തിയില്ല.", ta: "இந்தத் தேர்வில் செய்திகள் எதுவும் கிடைக்கவில்லை." }
+      : activeRegion !== "all"
       ? { en: "No stories to show for this area.", ml: "ഈ പ്രദേശത്തെ വാർത്തകളൊന്നും കാണിക്കാനില്ല.", ta: "இந்தப் பகுதிக்குக் காட்ட செய்திகள் இல்லை." }
       : activeCategoryTab === "breaking"
         ? { en: "No breaking news right now.", ml: "ഇപ്പോൾ അടിയന്തര വാർത്തകളൊന്നുമില്ല.", ta: "இப்போது அவசரச் செய்திகள் இல்லை." }
@@ -143,8 +148,10 @@ export default function LatestNews({
             </button>
           </div>
 
-        <div lang="en" className={`ao-fixed-ui grid min-w-0 gap-2 ${onRegionChange ? "grid-cols-[minmax(0,1fr)_minmax(6.75rem,0.8fr)] sm:grid-cols-[minmax(0,1fr)_minmax(9rem,13rem)]" : "grid-cols-1"}`}>
-          <label className="min-w-0">
+        <div lang="en" className={`ao-fixed-ui grid min-w-0 gap-2 ${archiveList && onRegionChange
+          ? "grid-cols-2 sm:grid-cols-[minmax(0,1fr)_minmax(7rem,0.75fr)_minmax(8rem,0.9fr)]"
+          : onRegionChange || archiveList ? "grid-cols-[minmax(0,1fr)_minmax(6.75rem,0.8fr)] sm:grid-cols-[minmax(0,1fr)_minmax(9rem,13rem)]" : "grid-cols-1"}`}>
+          <label className={`min-w-0 ${archiveList && onRegionChange ? "col-span-2 sm:col-span-1" : ""}`}>
             <span className="mb-1 block text-xs font-semibold text-slate-600 dark:text-slate-300">Search news</span>
             <span className="relative block">
               <Search className="pointer-events-none absolute left-3 top-1/2 size-4 -translate-y-1/2 text-slate-400" aria-hidden="true" />
@@ -167,6 +174,22 @@ export default function LatestNews({
               >
                 {Object.entries(regionNames).map(([key, label]) => (
                   <option key={key} value={key}>{label}</option>
+                ))}
+              </select>
+            </label>
+          )}
+          {archiveList && (
+            <label className="min-w-0">
+              <span className="mb-1 block text-xs font-semibold text-slate-600 dark:text-slate-300">Category</span>
+              <select
+                aria-label="Category"
+                lang={lang}
+                value={archiveCategory}
+                onChange={(e) => setArchiveCategory(e.target.value)}
+                className="ao-localized-content min-h-11 w-full min-w-0 cursor-pointer rounded-lg border border-slate-300 bg-white px-2 text-sm font-semibold text-[#052962] focus:outline-none focus:ring-2 focus:ring-[#052962] dark:border-slate-700 dark:bg-slate-950 dark:text-white"
+              >
+                {archiveCategoryOptions(lang).map(({ value, label }) => (
+                  <option key={value} value={value}>{label}</option>
                 ))}
               </select>
             </label>
