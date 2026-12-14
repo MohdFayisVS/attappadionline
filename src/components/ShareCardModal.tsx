@@ -66,7 +66,7 @@ function ShareCardContent({ data, lang: defaultLang, onClose }: Omit<ShareCardMo
   const dateStr = isNews
     ? new Date((data as NewsPost).publishedAt).toLocaleDateString("en-IN", { day: "numeric", month: "short", year: "numeric", timeZone: "Asia/Kolkata" })
     : isNotice
-      ? new Date((data as NoticeItem).date).toLocaleDateString(lang === "ml" ? "ml-IN" : lang === "ta" ? "ta-IN" : "en-US")
+      ? new Date((data as NoticeItem).date).toLocaleDateString("en-IN", { day: "numeric", month: "short", year: "numeric", timeZone: "Asia/Kolkata" })
       : isLpg
         ? (data as LpgDelivery).date
         : new Date((data as EventItem).date).toLocaleDateString(lang === "ml" ? "ml-IN" : lang === "ta" ? "ta-IN" : "en-US");
@@ -74,7 +74,11 @@ function ShareCardContent({ data, lang: defaultLang, onClose }: Omit<ShareCardMo
   const badgeText = isNews 
     ? (articleCardLabel(data as NewsPost, lang) || "News").toUpperCase()
     : isNotice
-      ? (data as NoticeItem).type.toUpperCase()
+      ? (lang === "ml"
+          ? ({ caution: "ജാഗ്രത", attention: "ശ്രദ്ധിക്കുക" }[data.type] || "അറിയിപ്പ്")
+          : lang === "ta"
+            ? ({ caution: "எச்சரிக்கை", attention: "கவனம்" }[data.type] || "அறிவிப்பு")
+            : ({ caution: "CAUTION", attention: "ATTENTION" }[data.type] || "NOTICE"))
       : isLpg
         ? "LPG TODAY"
         : "EVENT";
@@ -96,7 +100,7 @@ function ShareCardContent({ data, lang: defaultLang, onClose }: Omit<ShareCardMo
 
   const shareText = isLpg
     ? `LPG Gas Delivery: ${title}`
-    : `Attappadi Online News: ${title}`;
+    : `Attappadi Online ${isNotice ? "Notice" : "News"}: ${title}`;
 
   // Direct Social Share links
   const socialShares = {
@@ -135,7 +139,7 @@ function ShareCardContent({ data, lang: defaultLang, onClose }: Omit<ShareCardMo
     }
   };
 
-  const paintNewsCard = async (): Promise<Blob | null> => {
+  const paintEditorialCard = async (): Promise<Blob | null> => {
     const ink = "#202020";
     const green = "#315d37";
     const width = 800;
@@ -160,7 +164,7 @@ function ShareCardContent({ data, lang: defaultLang, onClose }: Omit<ShareCardMo
 
     // Probe a small thumbnail so a full-sized photo is never read back.
     let crop: ReturnType<typeof newsShareArtworkCrop> = null;
-    if (cover) {
+    if (cover && !isNotice) {
       canvas.width = 160;
       canvas.height = 90;
       ctx.drawImage(cover, 0, 0, 160, 90);
@@ -171,14 +175,37 @@ function ShareCardContent({ data, lang: defaultLang, onClose }: Omit<ShareCardMo
       });
     }
     const footerY = 902;
-    const fit = fitNewsShareHeadline(title, innerWidth, cover ? 344 : 570, (line, size) => {
+    const titleBudget = isNotice ? (cover ? 230 : 290) : (cover ? 344 : 570);
+    const fit = fitNewsShareHeadline(title, innerWidth, titleBudget, (line, size) => {
       ctx.font = headlineFont(size);
       return ctx.measureText(line);
     });
-    const summaryFont = `500 26px '${font}', sans-serif`;
+
+    let summaryFont = `500 26px '${font}', sans-serif`;
+    let summaryStep = 38;
+    let summaryLines: string[] = [];
     ctx.font = summaryFont;
-    const summaryLines = includeSummary ? newsShareSummaryLines(summary, lang, innerWidth, line => ctx.measureText(line).width) : [];
-    const summaryStep = 38;
+    if (isNotice && summary?.trim()) {
+      // Fit the notice details before abbreviating. Keep the headline intact and
+      // preserve a readable body size, even for a long multilingual notice.
+      const body = summary.trim().replace(/\s+/gu, " ");
+      const bodyBudget = cover ? 290 : 435;
+      for (let size = 30; size >= 22; size--) {
+        summaryFont = `500 ${size}px '${font}', sans-serif`;
+        summaryStep = Math.ceil(size * 1.4);
+        ctx.font = summaryFont;
+        const measure = (line: string) => ctx.measureText(line).width;
+        const maxLines = Math.floor((bodyBudget - 39) / summaryStep) + 1;
+        summaryLines = wrapCardText(body, innerWidth, measure);
+        if (summaryLines.length <= maxLines) break;
+        if (size === 22) {
+          summaryLines = wrapCardText(body, innerWidth - measure("…"), measure).slice(0, maxLines);
+          summaryLines[maxLines - 1] = summaryLines[maxLines - 1].replace(/[,;:]+$/u, "") + "…";
+        }
+      }
+    } else if (includeSummary) {
+      summaryLines = newsShareSummaryLines(summary, lang, innerWidth, line => ctx.measureText(line).width);
+    }
     const summaryHeight = summaryLines.length ? summaryLines.length * summaryStep + 13 : 0;
     const blockHeight = fit.height + summaryHeight;
     const titleY = cover ? footerY - 32 - blockHeight : (footerY - blockHeight) / 2 + 28;
@@ -201,7 +228,15 @@ function ShareCardContent({ data, lang: defaultLang, onClose }: Omit<ShareCardMo
       ctx.beginPath();
       ctx.roundRect(artX, artTop, artWidth, artHeight, 15);
       ctx.clip();
-      if (crop) {
+      if (isNotice) {
+        // Notice attachments can be signed documents; do not crop them.
+        ctx.fillStyle = "#f4f8ef";
+        ctx.fillRect(artX, artTop, artWidth, artHeight);
+        const k = Math.min((artWidth - 24) / cover.naturalWidth, (artHeight - 24) / cover.naturalHeight);
+        const w = cover.naturalWidth * k;
+        const h = cover.naturalHeight * k;
+        ctx.drawImage(cover, (width - w) / 2, artTop + (artHeight - h) / 2, w, h);
+      } else if (crop) {
         ctx.fillStyle = "#f4f8ef";
         ctx.fillRect(artX, artTop, artWidth, artHeight);
         const k = Math.min((artWidth - 24) / crop.width, (artHeight - 24) / crop.height);
@@ -282,7 +317,7 @@ function ShareCardContent({ data, lang: defaultLang, onClose }: Omit<ShareCardMo
           console.warn("Font pre-loading failed/interrupted but continuing:", e);
         }
 
-        if (isNews) { resolve(await paintNewsCard()); return; }
+        if (isNews || isNotice) { resolve(await paintEditorialCard()); return; }
 
         // Pre-create a temporary context to measure text layout lines accurately
         const tempCanvas = document.createElement("canvas");
@@ -295,7 +330,7 @@ function ShareCardContent({ data, lang: defaultLang, onClose }: Omit<ShareCardMo
         const coverHeight = 450;
 
         let calculatedHeight = 1000;
-        if (isNotice || isLpg) {
+        if (isLpg) {
           let noticeY = 140; // Starts below header
           noticeY += 45; // Date banner height
 
@@ -306,10 +341,6 @@ function ShareCardContent({ data, lang: defaultLang, onClose }: Omit<ShareCardMo
           const contentFont = lang === "ml" ? "500 22px 'Anek Malayalam', sans-serif" : lang === "ta" ? "500 20px 'Anek Tamil', sans-serif" : "500 20px 'Anek Latin', sans-serif";
           const contentLines = getLinesCount(summary || "", contentFont, 800 - 108);
           noticeY += Math.min(contentLines, 10) * 32 + 25;
-
-          if (!isLpg && (data as NoticeItem).image) {
-            noticeY += 235; // 220 container height + 15 spacing
-          }
 
           calculatedHeight = Math.max(540, noticeY + 140);
         } else {
@@ -346,41 +377,12 @@ function ShareCardContent({ data, lang: defaultLang, onClose }: Omit<ShareCardMo
           return targetY;
         };
 
-        if (isNotice || isLpg) {
-          const isLpgItem = isLpg;
-          let bgColor = "#f8fafc"; // bg-slate-50
-          let headerColor = "#052962";
-          let borderCol = "#cbd5e1"; // default slate-300/slate-200
-          let badgeLabel = "";
-          let alertIcon = "";
-
-          if (isLpgItem) {
-            bgColor = "#fffbeb"; // bg-amber-50 / LPG warm color
-            headerColor = "#b45309"; // amber-700
-            borderCol = "#fde68a"; // amber-200
-            badgeLabel = lang === "ta" ? "எரிவாயு விநியோகம்" : lang === "ta" ? "எரிவாயு விநியோகம்" : lang === "ml" ? "എൽ.പി.ജി ഗ്യാസ് വിതരണം" : "LPG TODAY DELIVERY";
-            alertIcon = "🚚";
-          } else {
-            const noticeItem = data as NoticeItem;
-            const isHigh = noticeItem.severity === "high";
-            const isCaution = noticeItem.type === "caution";
-            badgeLabel = lang === "ta" ? "அதிகாரப்பூர்வ அறிவிப்பு" : lang === "ml" ? "ഔദ്യോഗിക അറിയിപ്പ്" : "OFFICIAL NOTICE";
-            alertIcon = "📢";
-
-            if (isHigh) {
-              bgColor = "#fff1f2"; // bg-rose-50
-              headerColor = "#be123c"; // rose-700
-              borderCol = "#fecdd3"; // rose-200
-              badgeLabel = lang === "ta" ? "அவசர எச்சரிக்கை" : lang === "ml" ? "അടിയന്തര ജാഗ്രത" : "CRITICAL ALERT";
-              alertIcon = "⚠️";
-            } else if (isCaution) {
-              bgColor = "#fffbeb"; // bg-amber-50
-              headerColor = "#d97706"; // amber-650 / amber-600
-              borderCol = "#fde68a"; // amber-200
-              badgeLabel = lang === "ta" ? "எச்சரிக்கை அறிவிப்பு" : lang === "ml" ? "ജാഗ്രതാ നിർദ്ദേശം" : "CAUTION ALERT";
-              alertIcon = "⚠️";
-            }
-          }
+        if (isLpg) {
+          const bgColor = "#fffbeb";
+          const headerColor = "#b45309";
+          const borderCol = "#fde68a";
+          const badgeLabel = lang === "ta" ? "எரிவாயு விநியோகம்" : lang === "ml" ? "എൽ.പി.ജി ഗ്യാസ് വിതരണം" : "LPG TODAY DELIVERY";
+          const alertIcon = "🚚";
 
           // 1. Fill beautiful notification background
           ctx.fillStyle = bgColor;
@@ -439,59 +441,6 @@ function ShareCardContent({ data, lang: defaultLang, onClose }: Omit<ShareCardMo
           currentY = wrapTextOnCanvas(summary, paddingX, currentY, 32, maxTextWidth, 10);
           currentY += 25;
 
-          // 5. Draw Image Attachment inside card-like box if exists
-          if (!isLpgItem) {
-            const noticeItem = data as NoticeItem;
-            if (noticeItem.image) {
-              await new Promise<void>((imgResolve) => {
-                const img = new Image();
-                img.crossOrigin = "anonymous";
-                img.src = noticeItem.image || "";
-                img.onload = () => {
-                  const maxImgH = 220;
-                  const imgW = canvas.width - (paddingX * 2);
-                  
-                  // Draw a beautiful container box with standard rounded corners and thin border
-                  ctx.fillStyle = "#ffffff";
-                  ctx.strokeStyle = "#cbd5e1";
-                  ctx.lineWidth = 1.5;
-                  ctx.beginPath();
-                  ctx.roundRect ? ctx.roundRect(paddingX, currentY, imgW, maxImgH, 12) : ctx.rect(paddingX, currentY, imgW, maxImgH);
-                  ctx.fill();
-                  ctx.stroke();
-
-                  ctx.save();
-                  ctx.beginPath();
-                  ctx.roundRect ? ctx.roundRect(paddingX + 2, currentY + 2, imgW - 4, maxImgH - 4, 10) : ctx.rect(paddingX + 2, currentY + 2, imgW - 4, maxImgH - 4);
-                  ctx.clip();
-
-                  const imgRatio = img.width / img.height;
-                  const targetRatio = (imgW - 4) / (maxImgH - 4);
-                  let drawW = imgW - 4;
-                  let drawH = maxImgH - 4;
-                  let offsetX = paddingX + 2;
-                  let offsetY = currentY + 2;
-
-                  if (imgRatio > targetRatio) {
-                    drawH = (imgW - 4) / imgRatio;
-                    offsetY += (maxImgH - 4 - drawH) / 2;
-                  } else {
-                    drawW = (maxImgH - 4) * imgRatio;
-                    offsetX += (imgW - 4 - drawW) / 2;
-                  }
-
-                  ctx.drawImage(img, offsetX, offsetY, drawW, drawH);
-                  ctx.restore();
-                  imgResolve();
-                };
-                img.onerror = () => {
-                  imgResolve();
-                };
-                setTimeout(imgResolve, 2500);
-              });
-            }
-          }
-
           // 6. Horizontal rule above footer
           const footerBorderY = canvas.height - 110;
           ctx.strokeStyle = `${headerColor}30`;
@@ -505,7 +454,7 @@ function ShareCardContent({ data, lang: defaultLang, onClose }: Omit<ShareCardMo
           const footerTextY = canvas.height - 70;
           ctx.fillStyle = "#94a3b8"; // Slate-400
           ctx.font = "bold 18px 'JetBrains Mono', monospace, sans-serif";
-          ctx.fillText(isLpgItem ? "LPG GAS DISTRIBUTION" : "NOTICE/ALERTS", paddingX, footerTextY);
+          ctx.fillText("LPG GAS DISTRIBUTION", paddingX, footerTextY);
 
           // Draw Branding Wordmark on Right
           ctx.textAlign = "right";
@@ -798,7 +747,7 @@ function ShareCardContent({ data, lang: defaultLang, onClose }: Omit<ShareCardMo
             {/* Direct Platform Quick Shares */}
             <div className="space-y-2">
               <span className="text-[10px] font-black text-slate-400 uppercase tracking-widest block">
-                ⚡ Share article link
+                ⚡ {isNotice ? "Share notice link" : "Share article link"}
               </span>
               <div className="grid grid-cols-2 gap-2">
                 <button
