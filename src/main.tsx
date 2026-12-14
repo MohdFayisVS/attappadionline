@@ -2,9 +2,16 @@ import {StrictMode} from 'react';
 import {createRoot} from 'react-dom/client';
 import App from './App.tsx';
 import './index.css';
+import NoticePage from './components/NoticePage';
+import { noticeLocation, noticePath } from './utils/noticeLinks';
+
+const notice = noticeLocation(window.location);
+if (notice && window.location.pathname === '/') {
+  window.history.replaceState(null, '', noticePath(notice.id, notice.language));
+}
 
 createRoot(document.getElementById('root')!).render(
   <StrictMode>
-    <App />
+    {notice ? <NoticePage id={notice.id} language={notice.language} /> : <App />}
   </StrictMode>,
 );

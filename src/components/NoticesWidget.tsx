@@ -4,20 +4,16 @@ import {
   AlertTriangle, 
   Info, 
   Bell, 
-  X, 
   ChevronRight, 
-  Clock, 
-  Sparkles,
   RefreshCw,
   IdCard
 } from "lucide-react";
 import { NoticeItem } from "../types";
-import { motion, AnimatePresence } from "motion/react";
+import { noticePath } from "../utils/noticeLinks";
 
 export default function NoticesWidget({ lang, onDownloadCard }: { lang: "en" | "ml" | "ta"; onDownloadCard?: (not: NoticeItem) => void }) {
   const [notices, setNotices] = useState<NoticeItem[]>([]);
   const [loading, setLoading] = useState(true);
-  const [selectedNotice, setSelectedNotice] = useState<NoticeItem | null>(null);
 
   const noticeType = (type: string) => {
     const labels: Record<string, [string, string, string]> = {
@@ -78,7 +74,7 @@ export default function NoticesWidget({ lang, onDownloadCard }: { lang: "en" | "
 
   if (loading) {
     return (
-      <div className="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-850 p-4 text-center rounded-2xl shadow-xs">
+      <div id="notices-and-alerts" className="scroll-mt-5 bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-850 p-4 text-center rounded-2xl shadow-xs">
         <span className="animate-spin text-[#052962] dark:text-yellow-400 rounded-full h-4.5 w-4.5 border-2 border-current border-t-transparent inline-block mr-2"></span>
         <span lang={lang} className="ao-localized-content text-xs text-slate-400 dark:text-slate-500 font-bold">
           {lang === "ta" ? "அறிவிப்புகள் ஏற்றப்படுகின்றன..." : lang === "ml" ? "അറിയിപ്പുകൾ വരുന്നു..." : "Loading Notices..."}
@@ -88,7 +84,7 @@ export default function NoticesWidget({ lang, onDownloadCard }: { lang: "en" | "
   }
 
   return (
-    <div lang={lang} className="ao-localized-content bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-2xl shadow-xs p-4.5 space-y-3 select-none">
+    <div id="notices-and-alerts" lang={lang} className="scroll-mt-5 ao-localized-content bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-2xl shadow-xs p-4.5 space-y-3 select-none">
       {/* Widget Header */}
       <div className="flex justify-between items-center pb-1">
         <div className="flex items-center gap-2">
@@ -122,8 +118,7 @@ export default function NoticesWidget({ lang, onDownloadCard }: { lang: "en" | "
           notices.map((not) => (
             <div
               key={not.id}
-              onClick={() => setSelectedNotice(not)}
-              className={`p-3 rounded-xl border text-left transition duration-200 cursor-pointer flex gap-3 items-start ${getNoticeBg(not)}`}
+              className={`p-3 rounded-xl border text-left transition duration-200 relative flex gap-3 items-start ${getNoticeBg(not)}`}
             >
               {/* Severity / Type Icon Circle */}
               <div className="p-1.5 rounded-full bg-white dark:bg-slate-850 border dark:border-slate-750 shrink-0 mt-0.5 shadow-2xs">
@@ -159,7 +154,7 @@ export default function NoticesWidget({ lang, onDownloadCard }: { lang: "en" | "
                   )}
                   <div className="flex-1 min-w-0">
                     <h4 className="text-xs font-black text-slate-800 dark:text-slate-200 leading-snug line-clamp-1">
-                      {noticeText(not, "title")}
+                      <a href={noticePath(not.id, lang)} className="after:absolute after:inset-0 focus-visible:underline">{noticeText(not, "title")}</a>
                     </h4>
 
                     <p className="text-[10px] text-slate-500 dark:text-slate-400 leading-normal line-clamp-2">
@@ -177,7 +172,7 @@ export default function NoticesWidget({ lang, onDownloadCard }: { lang: "en" | "
                       e.stopPropagation();
                       onDownloadCard(not);
                     }}
-                    className="p-1 cursor-pointer bg-slate-100 hover:bg-[#ffe500] hover:text-slate-900 dark:bg-slate-800 dark:hover:bg-yellow-450 dark:hover:text-slate-900 border border-slate-200 dark:border-slate-700 rounded-lg transition flex items-center justify-center"
+                    className="relative z-10 p-1 cursor-pointer bg-slate-100 hover:bg-[#ffe500] hover:text-slate-900 dark:bg-slate-800 dark:hover:bg-yellow-450 dark:hover:text-slate-900 border border-slate-200 dark:border-slate-700 rounded-lg transition flex items-center justify-center"
                     title={lang === "ta" ? "பகிர்வு அட்டை உருவாக்கு" : lang === "ml" ? "ഷെയർ കാർഡ് സൃഷ്ടിക്കുക" : "Generate Graphic Card"}
                   >
                     <IdCard className="w-3.5 h-3.5 text-slate-500 dark:text-slate-400" />
@@ -197,103 +192,7 @@ export default function NoticesWidget({ lang, onDownloadCard }: { lang: "en" | "
         <span className="text-[#052962] dark:text-[#38bdf8] font-black">{notices.length} {lang === "ta" ? "அறிவிப்புகள்" : lang === "ml" ? "അറിയിപ്പുകൾ" : "Live Notes"}</span>
       </div>
 
-      {/* Detailed Modal Overlay */}
-      <AnimatePresence>
-        {selectedNotice && (
-          <div className="fixed inset-0 bg-slate-950/70 backdrop-blur-xs flex items-center justify-center p-4 z-50 animate-fade-in">
-            <motion.div
-              initial={{ scale: 0.95, opacity: 0 }}
-              animate={{ scale: 1, opacity: 1 }}
-              exit={{ scale: 0.95, opacity: 0 }}
-              className="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-2xl max-w-md w-full shadow-lg overflow-hidden flex flex-col ao-localized-content" lang={lang}
-            >
-              <div className={`p-4 text-white flex items-center justify-between ${
-                selectedNotice.severity === "high" 
-                  ? "bg-rose-700 dark:bg-rose-900" 
-                  : selectedNotice.type === "caution" 
-                    ? "bg-amber-600 dark:bg-amber-800" 
-                    : "bg-[#052962] dark:bg-slate-950"
-              }`}>
-                <div className="flex items-center gap-2">
-                  <Sparkles className="w-4 h-4 text-emerald-100 shrink-0" />
-                  <h4 className="text-sm font-black uppercase tracking-wider">
-                    OFFICIAL NOTIFICATION
-                  </h4>
-                </div>
-                <button
-                  onClick={() => setSelectedNotice(null)}
-                  className="p-1 rounded-lg hover:bg-white/10 dark:hover:bg-slate-800/50 transition cursor-pointer"
-                >
-                  <X className="w-4 h-4" />
-                </button>
-              </div>
 
-              <div className="p-5 space-y-4 bg-white dark:bg-slate-900">
-                <div className="flex items-center justify-between text-xs text-slate-500 dark:text-slate-400 font-bold border-b dark:border-slate-800 pb-2 bg-white dark:bg-slate-900">
-                  <span className="flex items-center gap-1">
-                    <Clock className="w-3.5 h-3.5 text-amber-500" />
-                    <span>{selectedNotice.date}</span>
-                  </span>
-                  <span className="uppercase text-[9px] bg-slate-100 dark:bg-slate-800 px-2 py-0.5 rounded font-black text-slate-800 dark:text-slate-300 border dark:border-slate-750">
-                    {noticeType(selectedNotice.type)}
-                  </span>
-                </div>
-
-                {selectedNotice.image && (
-                  <div className="w-full rounded-xl overflow-hidden border dark:border-slate-800 bg-slate-100 dark:bg-slate-950 max-h-56 flex items-center justify-center shadow-xs">
-                    <img 
-                      src={selectedNotice.image} 
-                      alt="Notice Attachment" 
-                      className="w-full max-h-56 object-cover"
-                      referrerPolicy="no-referrer"
-                    />
-                  </div>
-                )}
-
-                <div className="space-y-1.5 text-left bg-white dark:bg-slate-900">
-                  <h3 className="text-sm font-black text-slate-900 dark:text-slate-100 leading-snug">
-                    {noticeText(selectedNotice, "title")}
-                  </h3>
-                  <p className="text-xs text-slate-650 dark:text-slate-300 leading-relaxed font-semibold whitespace-pre-wrap pt-2 border-t border-slate-50 dark:border-slate-800">
-                    {noticeText(selectedNotice, "content")}
-                  </p>
-                </div>
-
-                {selectedNotice.severity === "high" && (
-                  <div className="bg-rose-50 dark:bg-rose-950/20 border border-rose-150 dark:border-rose-900/40 p-2.5 rounded-xl flex items-start gap-2 text-[10px] text-rose-800 dark:text-rose-350 text-left">
-                    <AlertTriangle className="w-4 h-4 text-rose-600 dark:text-rose-400 shrink-0 mt-0.5" />
-                    <p className="font-extrabold leading-normal">
-                      {lang === "en" 
-                        ? "CRITICAL ATTENTION REQUIRED: Please spread the word to local neighborhood groups." 
-                        : lang === "ta" ? "உடனடி கவனம் தேவை: இந்தத் தகவலை உள்ளூர் குழுக்களுடன் பகிரவும்." : "അടിയന്തര ശ്രദ്ധ ആവശ്യമാണ്: വിവരങ്ങൾ പ്രാദേശിക ഗ്രൂപ്പുകളിലേക്ക് പങ്കുവെക്കുക."}
-                    </p>
-                  </div>
-                )}
-
-                <div className="pt-2 flex justify-between items-center w-full bg-white dark:bg-slate-900">
-                  {onDownloadCard && (
-                    <button
-                      onClick={() => {
-                        setSelectedNotice(null);
-                        onDownloadCard(selectedNotice);
-                      }}
-                      className="px-3.5 py-2 bg-[#ffe500] hover:bg-[#e6ce00] text-slate-950 rounded-xl text-xs font-black cursor-pointer transition flex items-center gap-1.5 shadow-xs"
-                    >
-                      <IdCard className="w-4 h-4 text-slate-950 shrink-0" /> {lang === "ta" ? "பகிர்வு அட்டை" : lang === "ml" ? "ഷെയർ കാർഡ്" : "Share Card"}
-                    </button>
-                  )}
-                  <button
-                    onClick={() => setSelectedNotice(null)}
-                    className="px-4 py-2 bg-slate-100 hover:bg-slate-200 dark:bg-slate-800 dark:hover:bg-slate-750 text-slate-800 dark:text-slate-200 rounded-xl text-xs font-black cursor-pointer transition"
-                  >
-                    {lang === "ta" ? "மூடு" : lang === "ml" ? "അടയ്ക്കുക" : "Close"}
-                  </button>
-                </div>
-              </div>
-            </motion.div>
-          </div>
-        )}
-      </AnimatePresence>
     </div>
   );
 }
