@@ -1,4 +1,5 @@
 import { articleCardLabel } from "../utils/articleTopics";
+import { noticePath } from "../utils/noticeLinks";
 import { articleShareUrl } from "../utils/articleLinks";
 import { useState, useEffect } from "react";
 import { wrapCardText } from "../utils/cardText";
@@ -96,7 +97,8 @@ function ShareCardContent({ data, lang: defaultLang, onClose }: Omit<ShareCardMo
   const shareOrigin = typeof window !== "undefined" ? window.location.origin : "https://attappadionline.in";
   const cardShareUrl = isNews
     ? articleShareUrl(shareOrigin, data.id, lang)
-    : `${shareOrigin}/?activeSection=${isNotice ? "notices" : isLpg ? "local-services" : "events"}&id=${encodeURIComponent(data.id)}`;
+    : isNotice ? new URL(noticePath(data.id, lang), shareOrigin).href
+    : `${shareOrigin}/?activeSection=${isLpg ? "local-services" : "events"}&id=${encodeURIComponent(data.id)}`;
 
   const shareText = isLpg
     ? `LPG Gas Delivery: ${title}`

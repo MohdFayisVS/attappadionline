@@ -15,6 +15,7 @@
     "api/index.ts": { "includeFiles": "dist/index.html" }
   },
   "rewrites": [
+    { "source": "/notices/:lang(ml|en|ta)/:id", "destination": "/index.html" },
     { "source": "/news/:lang(ml|en|ta|image)/:id", "destination": "/api/index.ts?storyLang=:lang&storyId=:id" },
     { "source": "/api/(.*)", "destination": "/api/index.ts" }
   ]
