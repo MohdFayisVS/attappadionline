@@ -1,198 +1,94 @@
-import { useState, useEffect } from "react";
-import { 
-  Megaphone, 
-  AlertTriangle, 
-  Info, 
-  Bell, 
-  ChevronRight, 
-  RefreshCw,
-  IdCard
-} from "lucide-react";
-import { NoticeItem } from "../types";
+import { AlertTriangle, ArrowRight, Bell, IdCard, Megaphone, RefreshCw } from "lucide-react";
+import type { NoticeItem } from "../types";
 import { noticePath } from "../utils/noticeLinks";
 
-export default function NoticesWidget({ lang, onDownloadCard }: { lang: "en" | "ml" | "ta"; onDownloadCard?: (not: NoticeItem) => void }) {
-  const [notices, setNotices] = useState<NoticeItem[]>([]);
-  const [loading, setLoading] = useState(true);
+const copy = {
+  en: { refresh: "Refresh notices", share: "Share card", empty: "No active notices or alerts.", loading: "Loading notices…", error: "Couldn’t refresh notices. Try again.", read: "Read notice", caution: "Caution", attention: "Attention", notice: "Notice" },
+  ml: { refresh: "അറിയിപ്പുകൾ പുതുക്കുക", share: "ഷെയർ കാർഡ്", empty: "നിലവിൽ അറിയിപ്പുകളോ മുന്നറിയിപ്പുകളോ ഇല്ല.", loading: "അറിയിപ്പുകൾ ലഭ്യമാക്കുന്നു…", error: "അറിയിപ്പുകൾ പുതുക്കാനായില്ല. വീണ്ടും ശ്രമിക്കുക.", read: "അറിയിപ്പ് വായിക്കുക", caution: "ജാഗ്രത", attention: "ശ്രദ്ധിക്കുക", notice: "അറിയിപ്പ്" },
+  ta: { refresh: "அறிவிப்புகளைப் புதுப்பிக்கவும்", share: "பகிர்வு அட்டை", empty: "தற்போது அறிவிப்புகள் அல்லது எச்சரிக்கைகள் இல்லை.", loading: "அறிவிப்புகள் ஏற்றப்படுகின்றன…", error: "அறிவிப்புகளைப் புதுப்பிக்க முடியவில்லை. மீண்டும் முயலவும்.", read: "அறிவிப்பைப் படிக்க", caution: "எச்சரிக்கை", attention: "கவனம்", notice: "அறிவிப்பு" },
+};
 
-  const noticeType = (type: string) => {
-    const labels: Record<string, [string, string, string]> = {
-      caution: ["Caution", "ജാഗ്രത", "எச்சரிக்கை"],
-      attention: ["Attention", "ശ്രദ്ധിക്കുക", "கவனம்"],
-      notice: ["Notice", "അറിയിപ്പ്", "அறிவிப்பு"]
-    };
-    return labels[type]?.[lang === "en" ? 0 : lang === "ml" ? 1 : 2] || type;
-  };
+type Props = {
+  lang: keyof typeof copy;
+  notices: NoticeItem[];
+  status: "loading" | "ready" | "error";
+  onRefresh: () => void;
+  onDownloadCard?: (notice: NoticeItem) => void;
+};
 
+export default function NoticesWidget({ lang, notices, status, onRefresh, onDownloadCard }: Props) {
+  const t = copy[lang];
   const noticeText = (notice: NoticeItem, field: "title" | "content") => {
-    const values = lang === "ta"
-      ? [notice[`${field}Ta`], notice[`${field}En`], notice[`${field}Ml`]]
-      : lang === "ml"
-        ? [notice[`${field}Ml`], notice[`${field}En`], notice[`${field}Ta`]]
-        : [notice[`${field}En`], notice[`${field}Ml`], notice[`${field}Ta`]];
-    return values.find(value => typeof value === "string" && value.trim()) || "";
+    const keys = lang === "ta" ? ["Ta", "En", "Ml"] as const : lang === "ml" ? ["Ml", "En", "Ta"] as const : ["En", "Ml", "Ta"] as const;
+    return keys.map(key => notice[`${field}${key}`]).find(value => typeof value === "string" && value.trim()) || "";
   };
-
-  const fetchNotices = async () => {
-    setLoading(true);
-    try {
-      const res = await fetch("/api/notices");
-      const data = await res.json();
-      // Only show active notices
-      const activeNotices = data.filter((n: NoticeItem) => n.active !== false);
-      setNotices(activeNotices);
-    } catch (err) {
-      console.error("Failed to fetch notices", err);
-    } finally {
-      setLoading(false);
-    }
-  };
-
-  useEffect(() => {
-    fetchNotices();
-  }, []);
-
-  const getIcon = (type: string, severity: string) => {
-    if (type === "caution" || severity === "high") {
-      return <AlertTriangle className="w-4 h-4 text-rose-500 shrink-0" />;
-    }
-    if (type === "attention") {
-      return <Bell className="w-4 h-4 text-amber-500 shrink-0 animate-swing" />;
-    }
-    return <Megaphone className="w-4 h-4 text-blue-500 dark:text-sky-400 shrink-0" />;
-  };
-
-  const getNoticeBg = (not: NoticeItem) => {
-    if (not.severity === "high") {
-      return "bg-rose-50/70 hover:bg-rose-50 border-rose-200 dark:bg-rose-950/20 dark:hover:bg-rose-950/30 dark:border-rose-900/40";
-    }
-    if (not.type === "caution") {
-      return "bg-amber-50/70 hover:bg-amber-50 border-amber-200 dark:bg-amber-950/20 dark:hover:bg-amber-950/30 dark:border-amber-900/40";
-    }
-    return "bg-slate-50/80 hover:bg-slate-50 border-slate-200 dark:bg-slate-900/50 dark:hover:bg-slate-900/80 dark:border-slate-800";
-  };
-
-  if (loading) {
-    return (
-      <div id="notices-and-alerts" className="scroll-mt-5 bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-850 p-4 text-center rounded-2xl shadow-xs">
-        <span className="animate-spin text-[#052962] dark:text-yellow-400 rounded-full h-4.5 w-4.5 border-2 border-current border-t-transparent inline-block mr-2"></span>
-        <span lang={lang} className="ao-localized-content text-xs text-slate-400 dark:text-slate-500 font-bold">
-          {lang === "ta" ? "அறிவிப்புகள் ஏற்றப்படுகின்றன..." : lang === "ml" ? "അറിയിപ്പുകൾ വരുന്നു..." : "Loading Notices..."}
-        </span>
-      </div>
-    );
-  }
 
   return (
-    <div id="notices-and-alerts" lang={lang} className="scroll-mt-5 ao-localized-content bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-2xl shadow-xs p-4.5 space-y-3 select-none">
-      {/* Widget Header */}
-      <div className="flex justify-between items-center pb-1">
-        <div className="flex items-center gap-2">
-          <span className="p-1 rounded-lg bg-red-650/10 border border-red-650/20 text-red-650 dark:text-rose-400 animate-pulse">
-            <Megaphone className="w-3.5 h-3.5" />
-          </span>
-          <h3 lang="en" className="ao-fixed-ui text-xs font-black tracking-wider text-[#052962] dark:text-[#38bdf8] uppercase">
-            NOTICES & ALERTS
-          </h3>
-        </div>
-
-        <button 
-          onClick={fetchNotices} 
-          disabled={loading}
-          className="p-1 hover:bg-slate-50 dark:hover:bg-slate-800 border border-slate-100 dark:border-slate-800 rounded-lg text-slate-400 dark:text-slate-500 hover:text-[#052962] dark:hover:text-[#38bdf8] transition cursor-pointer"
-          title="Refresh Notices"
-        >
-          <RefreshCw className={`w-3.5 h-3.5 ${loading ? 'animate-spin' : ''}`} />
+    <section id="notices-and-alerts" aria-labelledby="notices-heading" className="min-w-0 scroll-mt-5 overflow-hidden rounded-2xl border border-[#dce7d8] bg-[#f4f6f2] shadow-sm lg:col-span-12">
+      <div className="flex items-center justify-between gap-3 border-t-4 border-[#90c54c] bg-[#27512b] px-4 py-2.5 text-white sm:px-6">
+        <h2 id="notices-heading" lang="en" className="ao-fixed-ui flex items-center gap-2.5 text-lg leading-tight font-extrabold tracking-wide sm:text-2xl">
+          <Megaphone aria-hidden="true" className="h-5 w-5 shrink-0 text-[#d1ecad] sm:h-6 sm:w-6" />
+          NOTICES &amp; ALERTS
+        </h2>
+        <button type="button" onClick={onRefresh} disabled={status === "loading"} aria-label={t.refresh} title={t.refresh} className="grid h-11 w-11 shrink-0 cursor-pointer place-items-center rounded-lg border border-white/30 hover:bg-white/15 focus-visible:outline-2 focus-visible:outline-white disabled:cursor-default">
+          <RefreshCw aria-hidden="true" className={`h-4 w-4 ${status === "loading" ? "motion-safe:animate-spin" : ""}`} />
         </button>
       </div>
-
-      {/* Notices Timeline / Listing */}
-      <div className="space-y-2.5 max-h-[300px] overflow-y-auto pr-1">
+      <div lang={lang} className="ao-localized-content p-3 sm:p-5">
+        {status === "error" && <p role="status" className="px-2 pb-2 text-base text-amber-900">{t.error}</p>}
         {notices.length === 0 ? (
-          <div className="py-6 text-center border border-dashed border-slate-200 dark:border-slate-800 rounded-xl">
-            <p lang={lang} className="ao-localized-content text-xs text-slate-500 dark:text-slate-400 font-medium">
-              {lang === "ta" ? "தற்போது அறிவிப்புகள் அல்லது எச்சரிக்கைகள் இல்லை." : lang === "ml" ? "അറിയിപ്പുകൾ ഒന്നും നിലവിലില്ല." : "No active notices or alerts."}
-            </p>
-          </div>
+          status !== "error" && <p role="status" className="px-2 py-1 text-base text-[#465447]">{status === "loading" ? t.loading : t.empty}</p>
         ) : (
-          notices.map((not) => (
-            <div
-              key={not.id}
-              className={`p-3 rounded-xl border text-left transition duration-200 relative flex gap-3 items-start ${getNoticeBg(not)}`}
-            >
-              {/* Severity / Type Icon Circle */}
-              <div className="p-1.5 rounded-full bg-white dark:bg-slate-850 border dark:border-slate-750 shrink-0 mt-0.5 shadow-2xs">
-                {getIcon(not.type, not.severity)}
-              </div>
-
-              {/* Notice snippet text content */}
-              <div className="flex-1 min-w-0 space-y-1">
-                <div className="flex items-center justify-between gap-2">
-                  <span className={`text-[8px] font-black uppercase tracking-wider px-1.5 py-0.5 rounded-md ${
-                    not.severity === "high" 
-                      ? "bg-rose-100 text-rose-700 dark:bg-rose-950/40 dark:text-rose-300 font-extrabold" 
-                      : not.type === "caution" 
-                        ? "bg-amber-100 text-amber-805 dark:bg-amber-950/40 dark:text-amber-300" 
-                        : "bg-blue-105 text-[#052962] dark:bg-blue-950/45 dark:text-[#38bdf8]"
-                  }`}>
-                    {noticeType(not.type)}
-                  </span>
-
-                  <span className="text-[8px] text-slate-400 dark:text-slate-500 font-bold font-mono">
-                    {not.date}
-                  </span>
-                </div>
-
-                <div className="flex gap-2 items-start mt-1">
-                  {not.image && (
-                    <img 
-                      src={not.image} 
-                      alt="" 
-                      className="w-10 h-10 object-cover rounded-lg border dark:border-slate-800 bg-slate-50 dark:bg-slate-900 shrink-0 shadow-3xs"
-                      referrerPolicy="no-referrer"
-                    />
-                  )}
-                  <div className="flex-1 min-w-0">
-                    <h4 className="text-xs font-black text-slate-800 dark:text-slate-200 leading-snug line-clamp-1">
-                      <a href={noticePath(not.id, lang)} className="after:absolute after:inset-0 focus-visible:underline">{noticeText(not, "title")}</a>
-                    </h4>
-
-                    <p className="text-[10px] text-slate-500 dark:text-slate-400 leading-normal line-clamp-2">
-                      {noticeText(not, "content")}
-                    </p>
+          <ul className={`grid gap-3 ${notices.length > 1 ? "lg:grid-cols-2" : ""}`}>
+            {notices.map(notice => {
+              const high = notice.severity === "high";
+              const caution = notice.type === "caution";
+              const attention = notice.type === "attention";
+              const tone = high ? "bg-rose-100 text-rose-900" : caution || attention ? "bg-amber-100 text-amber-950" : "bg-[#e8f1e4] text-[#27512b]";
+              const Icon = high || caution ? AlertTriangle : attention ? Bell : Megaphone;
+              const date = notice.date ? new Date(notice.date) : null;
+              const formattedDate = date && Number.isFinite(date.getTime())
+                ? date.toLocaleDateString("en-IN", { day: "numeric", month: "short", year: "numeric", timeZone: "Asia/Kolkata" })
+                : "";
+              return (
+                <li key={notice.id} className="flex min-w-0 flex-col gap-2 rounded-xl border border-[#dce7d8] bg-white p-4 sm:p-5">
+                  <div className="flex flex-wrap items-center gap-x-3 gap-y-1.5">
+                    <span className={`inline-flex items-center gap-1.5 rounded-full px-2.5 py-0.5 text-sm font-bold ${tone}`}>
+                      <Icon aria-hidden="true" className="h-3.5 w-3.5" />
+                      {caution ? t.caution : attention ? t.attention : t.notice}
+                    </span>
+                    {formattedDate && <time lang="en" dateTime={notice.date} className="ao-fixed-ui text-sm text-[#465447]">{formattedDate}</time>}
                   </div>
-                </div>
-              </div>
-
-              <div className="shrink-0 mt-2.5 flex flex-col items-end gap-2.5 text-slate-400 dark:text-slate-500">
-                {onDownloadCard && (
-                  <button
-                    type="button"
-                    onClick={(e) => {
-                      e.stopPropagation();
-                      onDownloadCard(not);
-                    }}
-                    className="relative z-10 p-1 cursor-pointer bg-slate-100 hover:bg-[#ffe500] hover:text-slate-900 dark:bg-slate-800 dark:hover:bg-yellow-450 dark:hover:text-slate-900 border border-slate-200 dark:border-slate-700 rounded-lg transition flex items-center justify-center"
-                    title={lang === "ta" ? "பகிர்வு அட்டை உருவாக்கு" : lang === "ml" ? "ഷെയർ കാർഡ് സൃഷ്ടിക്കുക" : "Generate Graphic Card"}
-                  >
-                    <IdCard className="w-3.5 h-3.5 text-slate-500 dark:text-slate-400" />
-                  </button>
-                )}
-                <ChevronRight className="w-3.5 h-3.5" />
-              </div>
-            </div>
-          ))
+                  <div className="flex min-w-0 items-start gap-3 sm:gap-5">
+                    <div className="min-w-0 flex-1 space-y-2">
+                      <h3 className="text-xl leading-snug font-extrabold text-[#202620] [overflow-wrap:anywhere] sm:text-2xl">
+                        <a className="rounded-sm hover:text-[#27512b] hover:underline focus-visible:outline-2 focus-visible:outline-[#27512b]" href={noticePath(notice.id, lang)}>
+                          {noticeText(notice, "title")}
+                        </a>
+                      </h3>
+                      <p className="line-clamp-3 whitespace-pre-line text-base leading-relaxed text-[#394439] [overflow-wrap:anywhere] sm:text-lg">{noticeText(notice, "content")}</p>
+                    </div>
+                    {notice.image && (
+                      <img src={notice.image} alt="" loading="lazy" referrerPolicy="no-referrer" className="h-12 w-12 shrink-0 rounded-lg border border-[#dce7d8] bg-[#f4f6f2] object-cover sm:h-16 sm:w-16" />
+                    )}
+                  </div>
+                  <div className="mt-auto flex flex-wrap items-center gap-x-4 gap-y-1 pt-1 text-base font-bold text-[#27512b]">
+                    <a href={noticePath(notice.id, lang)} className="inline-flex min-h-11 items-center gap-1.5 rounded-md hover:underline focus-visible:outline-2">
+                      {t.read}<ArrowRight aria-hidden="true" className="h-4 w-4" />
+                    </a>
+                    {onDownloadCard && (
+                      <button type="button" onClick={() => onDownloadCard(notice)} className="inline-flex min-h-11 cursor-pointer items-center gap-2 rounded-lg bg-[#edf3e9] px-3 hover:bg-[#dce7d8] focus-visible:outline-2">
+                        <IdCard aria-hidden="true" className="h-4 w-4" />
+                        {t.share}
+                      </button>
+                    )}
+                  </div>
+                </li>
+              );
+            })}
+          </ul>
         )}
       </div>
-
-      {/* Info strip */}
-      <div lang={lang} className="ao-localized-content flex flex-wrap items-center gap-1.5 text-[10px] leading-relaxed text-slate-500 dark:text-slate-400 border-t border-slate-100 dark:border-slate-800 pt-2 font-bold justify-between">
-        <span>{lang === "ta" ? "விவரங்களுக்கு அறிவிப்பைத் தேர்ந்தெடுக்கவும்" : lang === "ml" ? "വിശദമായി വായിക്കാൻ കാർഡിൽ തൊടുക" : "CLICK CARDS FOR FULL DETAILS"}</span>
-        <span>•</span>
-        <span className="text-[#052962] dark:text-[#38bdf8] font-black">{notices.length} {lang === "ta" ? "அறிவிப்புகள்" : lang === "ml" ? "അറിയിപ്പുകൾ" : "Live Notes"}</span>
-      </div>
-
-
-    </div>
+    </section>
   );
 }
