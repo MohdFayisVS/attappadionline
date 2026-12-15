@@ -132,6 +132,8 @@ export default function App() {
   const [breakingPosts, setBreakingPosts] = useState<Array<Pick<NewsPost, "id" | "titleEn" | "titleMl" | "titleTa">>>([]);
   const sliderPosts = news.filter(post => post.isSlide);
   const [announcements, setAnnouncements] = useState<NoticeItem[]>([]);
+  const [noticesStatus, setNoticesStatus] = useState<"loading" | "ready" | "error">("loading");
+  const [noticesRefresh, setNoticesRefresh] = useState(0);
   const [quickBreakingItems, setQuickBreakingItems] = useState<Array<{id:string; titleEn:string; titleMl:string; titleTa:string; contentEn:string; contentMl:string; contentTa:string}>>([]);
   const tickerBreakingItems = tickerDemo ? [demoBreaking] : breakingPosts;
   const tickerNoticeItems = tickerDemo ? [demoNotice] : announcements;
@@ -346,19 +348,6 @@ export default function App() {
     return () => controller.abort();
   }, [newsEndpoint, feedKey, viewMode]);
 
-  const fetchAnnouncementsList = async (signal: AbortSignal) => {
-    try {
-      const res = await fetch("/api/notices", { signal });
-      if (res.ok) {
-        const data: NoticeItem[] = await res.json();
-        const active = data.filter((n: NoticeItem) => n.active !== false);
-        if (!signal.aborted) setAnnouncements(active);
-      }
-    } catch (err) {
-      if (!signal.aborted) console.error("Failed to fetch notices for ticker", err);
-    }
-  };
-
   const fetchAuxiliarySearchIndices = async () => {
     try {
       const [eventsRes, dirRes, emergRes] = await Promise.all([
@@ -384,7 +373,7 @@ export default function App() {
     if (!showNewsTicker) return;
     const controller = new AbortController();
     const { signal } = controller;
-    void fetchAnnouncementsList(signal);
+
     void fetch("/api/news/breaking", { signal })
       .then(response => response.ok ? response.json() : null)
       .then(items => {
@@ -399,6 +388,26 @@ export default function App() {
       .catch(error => { if (!signal.aborted) console.error(error); });
     return () => controller.abort();
   }, [showNewsTicker]);
+
+  // The homepage panel and ticker share one notices request.
+  useEffect(() => {
+    if (!showNewsTicker) return;
+    const controller = new AbortController();
+    const { signal } = controller;
+    setNoticesStatus("loading");
+    fetch("/api/notices", { signal })
+      .then(async response => {
+        if (!response.ok) throw new Error("Notices unavailable");
+        const items = await response.json();
+        if (!Array.isArray(items)) throw new Error("Invalid notices response");
+        if (!signal.aborted) {
+          setAnnouncements(items.filter((item: NoticeItem) => item.active !== false));
+          setNoticesStatus("ready");
+        }
+      })
+      .catch(() => { if (!signal.aborted) setNoticesStatus("error"); });
+    return () => controller.abort();
+  }, [showNewsTicker, noticesRefresh]);
 
   useEffect(() => {
     if (viewMode === "news" && isSearching) void fetchAuxiliarySearchIndices();
@@ -939,9 +948,21 @@ export default function App() {
         </section>
       )}
 
+      {/* 4. MAIN THREE-COLUMN LAYOUT CONTEXT */}
+      <main lang={lang} id="main-content" className="max-w-7xl mx-auto p-4 md:p-8 grid grid-cols-1 lg:grid-cols-12 gap-6 lg:gap-8 min-w-0">
+      {showNewsTicker && !isSearching && (
+        <NoticesWidget
+          lang={lang}
+          notices={announcements}
+          status={noticesStatus}
+          onRefresh={() => setNoticesRefresh(previous => previous + 1)}
+          onDownloadCard={setShareCardTarget}
+        />
+      )}
+
       {/* 3. HERO SLIDES SHOWCASE */}
       {sliderPosts.length > 0 && searchQuery.trim().length === 0 && activeSection === "news" && (
-        <section id="slider-hero" className="max-w-7xl mx-auto p-4 md:px-8 mt-4">
+        <section id="slider-hero" className="min-w-0 lg:col-span-12">
           <div lang={lang} className="ao-featured-hero relative bg-slate-900 rounded-2xl overflow-hidden min-h-[380px] sm:min-h-[420px] md:min-h-[460px] shadow-lg border border-slate-200/20 flex flex-col justify-end">
             
             {/* Slide Image */}
@@ -1021,8 +1042,6 @@ export default function App() {
         </section>
       )}
 
-      {/* 4. MAIN THREE-COLUMN LAYOUT CONTEXT */}
-      <main lang={lang} id="main-content" className="max-w-7xl mx-auto p-4 md:p-8 grid grid-cols-1 lg:grid-cols-12 gap-6 lg:gap-8 min-w-0">
         
         {/* LEFT COLUMN: Main News Feed or Search Results (Col spans 8 or 12) */}
         <section className={`${isNewsSection ? "lg:col-span-8" : "lg:col-span-12"} space-y-4`}>
@@ -1551,7 +1570,6 @@ export default function App() {
             </div>
 
             <WeatherWidget lang={lang} theme={theme} />
-            <NoticesWidget lang={lang} onDownloadCard={setShareCardTarget} />
           </aside>
         )}
 
