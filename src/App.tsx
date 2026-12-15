@@ -956,7 +956,6 @@ export default function App() {
           notices={announcements}
           status={noticesStatus}
           onRefresh={() => setNoticesRefresh(previous => previous + 1)}
-          onDownloadCard={setShareCardTarget}
         />
       )}
 
