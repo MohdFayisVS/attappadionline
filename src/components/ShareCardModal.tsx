@@ -52,8 +52,8 @@ function ShareCardContent({ data, lang: defaultLang, onClose }: Omit<ShareCardMo
       ? (lang === "ta" ? ((data as NoticeItem).contentTa || (data as NoticeItem).contentEn) : lang === "ml" ? (data as NoticeItem).contentMl : (data as NoticeItem).contentEn)
       : isLpg
         ? (lang === "en" 
-            ? `📍 Areas Covered:\n${(data as LpgDelivery).areasEn}\n\n⚡ Status: ${(data as LpgDelivery).statusEn === "Delivering Today" ? "Delivering Today" : (data as LpgDelivery).statusEn}\n📞 Helpline No.: ${(data as LpgDelivery).contact}`
-            : `📍 ഉൾപ്പെടുന്ന മേഖലകൾ:\n${(data as LpgDelivery).areasMl}\n\n⚡ Status: ${((data as LpgDelivery).statusMl === "ഇന്നത്തെ ഡെലിവറി" || (data as LpgDelivery).statusMl === "ഇന്ന് വിതരണമുണ്ട്") ? "ഇന്ന് വിതരണമുണ്ട്" : (data as LpgDelivery).statusMl}\n📞 ഹെൽപ്‌ലൈൻ: ${(data as LpgDelivery).contact}`)
+            ? `📍 Areas Covered:\n${(data as LpgDelivery).areasEn}\n\n⚡ Status: ${(data as LpgDelivery).statusEn === "Delivering Today" ? "Delivering Today" : (data as LpgDelivery).statusEn}${(data as LpgDelivery).contact?.trim() ? `\n📞 Helpline No.: ${(data as LpgDelivery).contact}` : ""}`
+            : `📍 ഉൾപ്പെടുന്ന മേഖലകൾ:\n${(data as LpgDelivery).areasMl}\n\n⚡ Status: ${((data as LpgDelivery).statusMl === "ഇന്നത്തെ ഡെലിവറി" || (data as LpgDelivery).statusMl === "ഇന്ന് വിതരണമുണ്ട്") ? "ഇന്ന് വിതരണമുണ്ട്" : (data as LpgDelivery).statusMl}${(data as LpgDelivery).contact?.trim() ? `\n📞 ഹെൽപ്‌ലൈൻ: ${(data as LpgDelivery).contact}` : ""}`)
         : (lang === "ta" ? ((data as EventItem).descriptionTa || (data as EventItem).descriptionEn) : lang === "ml" ? (data as EventItem).descriptionMl : (data as EventItem).descriptionEn);
 
   const image = isNews 

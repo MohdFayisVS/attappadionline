@@ -469,8 +469,8 @@ export default function SocialCardGenerator({
           categoryLabel: "🚚 GAS DELIVERY ROUTE",
           titleEn: `${lpg.agencyNameEn} Delivery Route`,
           titleMl: `${lpg.agencyNameMl} ഗ്യാസ് വിതരണം`,
-          contentEn: `Areas: ${lpg.areasEn}\nStatus: ${lpg.statusEn}\nContact: ${lpg.contact}`,
-          contentMl: `സ്ഥലങ്ങൾ: ${lpg.areasMl}\nനിലവാരം: ${lpg.statusMl}\nഫോൺ: ${lpg.contact}`,
+          contentEn: `Areas: ${lpg.areasEn}\nStatus: ${lpg.statusEn}${lpg.contact?.trim() ? `\nContact: ${lpg.contact}` : ""}`,
+          contentMl: `സ്ഥലങ്ങൾ: ${lpg.areasMl}\nനിലവാരം: ${lpg.statusMl}${lpg.contact?.trim() ? `\nഫോൺ: ${lpg.contact}` : ""}`,
           image: "",
           date: lpg.date
         });
