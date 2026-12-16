@@ -1,3 +1,4 @@
+import { CARD_BRAND, loadCardMark, paintCardBrand } from "../utils/portraitCardBrand";
 import { articleCardLabel } from "../utils/articleTopics";
 import { noticePath } from "../utils/noticeLinks";
 import { articleShareUrl } from "../utils/articleLinks";
@@ -46,23 +47,32 @@ function ShareCardContent({ data, lang: defaultLang, onClose }: Omit<ShareCardMo
         ? (lang === "ta" ? ((data as LpgDelivery).agencyNameTa || (data as LpgDelivery).agencyNameEn) : lang === "ml" ? (data as LpgDelivery).agencyNameMl : (data as LpgDelivery).agencyNameEn)
         : (lang === "ta" ? ((data as EventItem).titleTa || (data as EventItem).titleEn) : lang === "ml" ? (data as EventItem).titleMl : (data as EventItem).titleEn);
 
+  const lpg = isLpg ? data as LpgDelivery : null;
+  const event = !isNews && !isNotice && !isLpg ? data as EventItem : null;
+  const lpgDetails = lpg ? [
+    lang === "ml" ? lpg.statusMl : lang === "ta" ? lpg.statusTa || lpg.statusEn : lpg.statusEn,
+    (lang === "ml" ? "വിതരണ സ്ഥലങ്ങൾ: " : lang === "ta" ? "விநியோகப் பகுதிகள்: " : "Delivery areas: ") +
+      (lang === "ml" ? lpg.areasMl : lang === "ta" ? lpg.areasTa || lpg.areasEn : lpg.areasEn),
+    lang === "ml" ? lpg.notesMl : lang === "ta" ? lpg.notesTa || lpg.notesEn : lpg.notesEn,
+    lpg.contact?.trim() ? (lang === "ml" ? "ഫോൺ: " : lang === "ta" ? "தொலைபேசி: " : "Phone: ") + lpg.contact.trim() : "",
+  ].filter(Boolean).join("\n") : "";
+
   const summary = isNews
     ? (lang === "ta" ? ((data as NewsPost).contentTa || (data as NewsPost).contentEn) : lang === "ml" ? (data as NewsPost).contentMl : (data as NewsPost).contentEn)
     : isNotice
       ? (lang === "ta" ? ((data as NoticeItem).contentTa || (data as NoticeItem).contentEn) : lang === "ml" ? (data as NoticeItem).contentMl : (data as NoticeItem).contentEn)
-      : isLpg
-        ? (lang === "en" 
-            ? `📍 Areas Covered:\n${(data as LpgDelivery).areasEn}\n\n⚡ Status: ${(data as LpgDelivery).statusEn === "Delivering Today" ? "Delivering Today" : (data as LpgDelivery).statusEn}${(data as LpgDelivery).contact?.trim() ? `\n📞 Helpline No.: ${(data as LpgDelivery).contact}` : ""}`
-            : `📍 ഉൾപ്പെടുന്ന മേഖലകൾ:\n${(data as LpgDelivery).areasMl}\n\n⚡ Status: ${((data as LpgDelivery).statusMl === "ഇന്നത്തെ ഡെലിവറി" || (data as LpgDelivery).statusMl === "ഇന്ന് വിതരണമുണ്ട്") ? "ഇന്ന് വിതരണമുണ്ട്" : (data as LpgDelivery).statusMl}${(data as LpgDelivery).contact?.trim() ? `\n📞 ഹെൽപ്‌ലൈൻ: ${(data as LpgDelivery).contact}` : ""}`)
-        : (lang === "ta" ? ((data as EventItem).descriptionTa || (data as EventItem).descriptionEn) : lang === "ml" ? (data as EventItem).descriptionMl : (data as EventItem).descriptionEn);
+      : lpg
+        ? lpgDetails
+        : event ? [
+            [event.time, lang === "ta" ? event.locationTa || event.locationEn : lang === "ml" ? event.locationMl : event.locationEn].filter(Boolean).join(" · "),
+            lang === "ta" ? event.descriptionTa || event.descriptionEn : lang === "ml" ? event.descriptionMl : event.descriptionEn,
+          ].filter(Boolean).join("\n") : "";
 
   const image = isNews 
     ? (data as NewsPost).image 
     : isNotice
       ? ((data as NoticeItem).image || "")
-      : isLpg
-        ? ""
-        : "https://images.unsplash.com/photo-1508962914676-134849a727f0?q=80&w=1000&auto=format&fit=crop";
+      : "";
 
   const dateStr = isNews
     ? new Date((data as NewsPost).publishedAt).toLocaleDateString("en-IN", { day: "numeric", month: "short", year: "numeric", timeZone: "Asia/Kolkata" })
@@ -81,17 +91,8 @@ function ShareCardContent({ data, lang: defaultLang, onClose }: Omit<ShareCardMo
             ? ({ caution: "எச்சரிக்கை", attention: "கவனம்" }[data.type] || "அறிவிப்பு")
             : ({ caution: "CAUTION", attention: "ATTENTION" }[data.type] || "NOTICE"))
       : isLpg
-        ? "LPG TODAY"
-        : "EVENT";
-
-  // Location representation
-  const location = isNews
-    ? ((data as NewsPost).regions && (data as NewsPost).regions[0] ? (data as NewsPost).regions[0] : "Attappadi")
-    : isNotice
-      ? "Attappadi"
-      : isLpg
-        ? "Attappadi Area"
-        : (lang === "ta" ? ((data as EventItem).locationTa || (data as EventItem).locationEn) : lang === "ml" ? (data as EventItem).locationMl : (data as EventItem).locationEn);
+        ? (lang === "ml" ? "എൽപിജി വിതരണം" : lang === "ta" ? "எரிவாயு விநியோகம்" : "LPG DELIVERY")
+        : (lang === "ml" ? "പരിപാടി" : lang === "ta" ? "நிகழ்ச்சி" : "EVENT");
 
   // Dynamic absolute share link
   const shareOrigin = typeof window !== "undefined" ? window.location.origin : "https://attappadionline.in";
@@ -122,28 +123,9 @@ function ShareCardContent({ data, lang: defaultLang, onClose }: Omit<ShareCardMo
     setTimeout(() => setCopied(false), 2500);
   };
 
-  // Stamp the same official symbol on both canvas-generated card variants.
-  const stampBrandMark = async (ctx: CanvasRenderingContext2D, canvas: HTMLCanvasElement) => {
-    try {
-      const mark = new Image();
-      await new Promise<void>((resolve, reject) => {
-        mark.onload = () => resolve();
-        mark.onerror = () => reject(new Error("Brand mark unavailable"));
-        mark.src = "/attappadi-mark.svg";
-      });
-      ctx.save();
-      ctx.font = "italic 800 32px 'Playfair Display', Georgia, serif";
-      const wordmarkWidth = ctx.measureText("attappadi online").width;
-      ctx.drawImage(mark, canvas.width - 66 - wordmarkWidth - 52, canvas.height - 88, 46, 46);
-      ctx.restore();
-    } catch (error) {
-      console.warn("Unable to stamp Attappadi brand mark", error);
-    }
-  };
-
   const paintEditorialCard = async (): Promise<Blob | null> => {
-    const ink = "#202020";
-    const green = "#315d37";
+    const ink = CARD_BRAND.ink;
+    const green = CARD_BRAND.green;
     const width = 800;
     const pad = 44;
     const innerWidth = width - pad * 2;
@@ -177,7 +159,8 @@ function ShareCardContent({ data, lang: defaultLang, onClose }: Omit<ShareCardMo
       });
     }
     const footerY = 902;
-    const titleBudget = isNotice ? (cover ? 230 : 290) : (cover ? 344 : 570);
+    const utility = isLpg || Boolean(event);
+    const titleBudget = utility ? 240 : isNotice ? (cover ? 230 : 290) : (cover ? 344 : 570);
     const fit = fitNewsShareHeadline(title, innerWidth, titleBudget, (line, size) => {
       ctx.font = headlineFont(size);
       return ctx.measureText(line);
@@ -187,21 +170,21 @@ function ShareCardContent({ data, lang: defaultLang, onClose }: Omit<ShareCardMo
     let summaryStep = 38;
     let summaryLines: string[] = [];
     ctx.font = summaryFont;
-    if (isNotice && summary?.trim()) {
+    if ((isNotice || utility) && summary?.trim()) {
       // Fit the notice details before abbreviating. Keep the headline intact and
       // preserve a readable body size, even for a long multilingual notice.
-      const body = summary.trim().replace(/\s+/gu, " ");
-      const bodyBudget = cover ? 290 : 435;
+      const paragraphs = utility ? summary.trim().split("\n") : [summary.trim().replace(/\s+/gu, " ")];
+      const bodyBudget = cover ? 290 : utility ? 360 : 435;
       for (let size = 30; size >= 22; size--) {
         summaryFont = `500 ${size}px '${font}', sans-serif`;
         summaryStep = Math.ceil(size * 1.4);
         ctx.font = summaryFont;
         const measure = (line: string) => ctx.measureText(line).width;
         const maxLines = Math.floor((bodyBudget - 39) / summaryStep) + 1;
-        summaryLines = wrapCardText(body, innerWidth, measure);
+        summaryLines = paragraphs.flatMap(body => wrapCardText(body, innerWidth, measure));
         if (summaryLines.length <= maxLines) break;
         if (size === 22) {
-          summaryLines = wrapCardText(body, innerWidth - measure("…"), measure).slice(0, maxLines);
+          summaryLines = paragraphs.flatMap(body => wrapCardText(body, innerWidth - measure("…"), measure)).slice(0, maxLines);
           summaryLines[maxLines - 1] = summaryLines[maxLines - 1].replace(/[,;:]+$/u, "") + "…";
         }
       }
@@ -210,7 +193,7 @@ function ShareCardContent({ data, lang: defaultLang, onClose }: Omit<ShareCardMo
     }
     const summaryHeight = summaryLines.length ? summaryLines.length * summaryStep + 13 : 0;
     const blockHeight = fit.height + summaryHeight;
-    const titleY = cover ? footerY - 32 - blockHeight : (footerY - blockHeight) / 2 + 28;
+    const titleY = utility ? Math.max(290, footerY - 50 - blockHeight) : cover ? footerY - 32 - blockHeight : (footerY - blockHeight) / 2 + 28;
     const metaY = titleY - 42;
     const artTop = 26;
     const artHeight = metaY - 25 - artTop;
@@ -220,7 +203,7 @@ function ShareCardContent({ data, lang: defaultLang, onClose }: Omit<ShareCardMo
     ctx.scale(scale, scale);
     ctx.fillStyle = "#fff";
     ctx.fillRect(0, 0, width, NEWS_SHARE_HEIGHT / scale);
-    ctx.fillStyle = "#90c54c";
+    ctx.fillStyle = CARD_BRAND.accent;
     ctx.fillRect(0, 0, width, 6);
 
     if (cover) {
@@ -255,6 +238,35 @@ function ShareCardContent({ data, lang: defaultLang, onClose }: Omit<ShareCardMo
       ctx.restore();
     }
 
+    if (utility) {
+      const top = 30, h = artHeight, center = width / 2;
+      ctx.fillStyle = CARD_BRAND.paper;
+      ctx.beginPath(); ctx.roundRect(22, top, width - 44, h, 16); ctx.fill();
+      ctx.save();
+      ctx.translate(center, top + h / 2);
+      const size = Math.min(h * 0.72, 310);
+      ctx.scale(size / 100, size / 100);
+      ctx.lineWidth = 2.8;
+      ctx.lineJoin = "round";
+      ctx.lineCap = "round";
+      ctx.strokeStyle = CARD_BRAND.ink;
+      ctx.fillStyle = "#d8e9ca";
+      ctx.beginPath(); ctx.ellipse(0, 0, 54, 47, 0, 0, Math.PI * 2); ctx.fill();
+      ctx.fillStyle = "#ffffff";
+      if (isLpg) {
+        ctx.beginPath(); ctx.roundRect(-12, -38, 24, 20, 5); ctx.fill(); ctx.stroke();
+        ctx.fillStyle = CARD_BRAND.accent;
+        ctx.beginPath(); ctx.roundRect(-25, -25, 50, 65, 17); ctx.fill(); ctx.stroke();
+        ctx.beginPath(); ctx.moveTo(-24, 11); ctx.lineTo(24, 11); ctx.stroke();
+      } else {
+        ctx.beginPath(); ctx.roundRect(-33, -28, 66, 62, 7); ctx.fill(); ctx.stroke();
+        ctx.beginPath(); ctx.moveTo(-33, -10); ctx.lineTo(33, -10); ctx.moveTo(-17, -35); ctx.lineTo(-17, -21); ctx.moveTo(17, -35); ctx.lineTo(17, -21); ctx.stroke();
+        ctx.fillStyle = CARD_BRAND.accent;
+        ctx.beginPath(); ctx.roundRect(-8, 1, 16, 17, 3); ctx.fill(); ctx.stroke();
+      }
+      ctx.restore();
+    }
+
     ctx.textAlign = "left";
     ctx.textBaseline = "middle";
     ctx.font = `800 22px '${font}', sans-serif`;
@@ -273,362 +285,25 @@ function ShareCardContent({ data, lang: defaultLang, onClose }: Omit<ShareCardMo
     ctx.fillStyle = "#404940";
     summaryLines.forEach((line, index) => ctx.fillText(line, pad, titleY + fit.height + 39 + index * summaryStep));
 
-    ctx.fillStyle = "#dce7d8";
+    ctx.fillStyle = CARD_BRAND.rule;
     ctx.fillRect(pad, footerY, innerWidth, 2);
-    const mark = await new Promise<HTMLImageElement | null>(resolve => {
-      const img = new Image();
-      const timer = setTimeout(() => resolve(null), 1500);
-      img.onload = () => { clearTimeout(timer); resolve(img); };
-      img.onerror = () => { clearTimeout(timer); resolve(null); };
-      img.src = "/attappadi-mark.svg";
-    });
-    if (mark) ctx.drawImage(mark, pad, footerY + 20, 38, 38);
-    ctx.fillStyle = ink;
-    ctx.font = "italic 800 30px 'Playfair Display', Georgia, serif";
-    ctx.textBaseline = "middle";
-    ctx.fillText("attappadi online", pad + (mark ? 50 : 0), footerY + 39);
+    paintCardBrand(ctx, await loadCardMark(), pad, footerY + 39, 38);
     return new Promise(resolve => canvas.toBlob(resolve, "image/png"));
   };
 
-  // 100% ROBUST CANVAS-BASED GRAPHIC GENERATOR (No HTML parser crash risk!)
-  const generateCanvasImageBlob = (): Promise<Blob | null> => {
-    return new Promise(async (resolve) => {
-      try {
-        // Ensure Anek Malayalam and Playfair Display are loaded before painting canvas
-        try {
-          if (document.fonts) {
-            await Promise.all([
-              document.fonts.load("800 34px 'Anek Malayalam'", title || "അട്ടപ്പാടി"),
-              document.fonts.load("800 34px 'Anek Tamil'", title || "அட்டப்பாடி"),
-              document.fonts.load("700 22px 'Anek Tamil'"),
-              document.fonts.load("500 26px 'Anek Tamil'"),
-              document.fonts.load("500 26px 'Anek Malayalam'"),
-              document.fonts.load("500 26px 'Anek Latin'"),
-              document.fonts.load("800 34px 'Anek Latin'"),
-              document.fonts.load("italic 800 34px 'Playfair Display'"),
-              document.fonts.load("bold 18px 'Anek Malayalam'"),
-              document.fonts.load("bold 16px 'Anek Malayalam'"),
-              document.fonts.load("bold 18px system-ui"),
-              document.fonts.load("bold 16px system-ui"),
-              document.fonts.load("500 18px 'Anek Malayalam'"),
-              document.fonts.load("500 18px system-ui")
-            ]);
-            await document.fonts.ready;
-          }
-        } catch (e) {
-          console.warn("Font pre-loading failed/interrupted but continuing:", e);
-        }
-
-        if (isNews || isNotice) { resolve(await paintEditorialCard()); return; }
-
-        // Pre-create a temporary context to measure text layout lines accurately
-        const tempCanvas = document.createElement("canvas");
-        const tempCtx = tempCanvas.getContext("2d");
-        const getLinesCount = (value: string, font: string, width: number) => {
-          if (!tempCtx) return 1;
-          tempCtx.font = font;
-          return wrapCardText(value, width, line => tempCtx.measureText(line).width).length;
-        };
-        const coverHeight = 450;
-
-        let calculatedHeight = 1000;
-        if (isLpg) {
-          let noticeY = 140; // Starts below header
-          noticeY += 45; // Date banner height
-
-          const titleFont = lang === "ml" ? "800 32px 'Anek Malayalam', sans-serif" : lang === "ta" ? "900 29px 'Anek Tamil', sans-serif" : "900 29px 'Anek Latin', sans-serif";
-          const titleLines = getLinesCount(title || "", titleFont, 800 - 108); // paddingX is 54 (x2 = 108)
-          noticeY += titleLines * 42 + 15;
-
-          const contentFont = lang === "ml" ? "500 22px 'Anek Malayalam', sans-serif" : lang === "ta" ? "500 20px 'Anek Tamil', sans-serif" : "500 20px 'Anek Latin', sans-serif";
-          const contentLines = getLinesCount(summary || "", contentFont, 800 - 108);
-          noticeY += Math.min(contentLines, 10) * 32 + 25;
-
-          calculatedHeight = Math.max(540, noticeY + 140);
-        } else {
-          // News card height computation
-          let newsY = coverHeight + 40;
-          newsY += 45; // Date banner
-
-          const titleFont = lang === "ml" ? "800 32px 'Anek Malayalam', sans-serif" : lang === "ta" ? "800 34px 'Anek Tamil', sans-serif" : "800 34px 'Anek Latin', sans-serif";
-          const titleLineHeight = lang === "ml" ? 44 : 46;
-          const titleLines = getLinesCount(title || "", titleFont, 800 - 96); // paddingX is 48 (x2 = 96)
-          newsY += titleLines * titleLineHeight + 25;
-
-          calculatedHeight = Math.max(coverHeight + 245, newsY + 140);
-        }
-
-        const canvas = document.createElement("canvas");
-        // Maintain a beautiful, crisp vertical ratio ideal for messaging & status sharing matching the card ratio
-        canvas.width = 800;
-        canvas.height = calculatedHeight;
-        const ctx = canvas.getContext("2d");
-        if (!ctx) {
-          resolve(null);
-          return;
-        }
-
-        const wrapTextOnCanvas = (textStr: string, startX: number, startY: number, lineH: number, maxW: number, limitLines: number): number => {
-          const lines = wrapCardText(textStr, maxW, line => ctx.measureText(line).width);
-          let targetY = startY;
-          lines.slice(0, limitLines).forEach((line, i) => {
-            const clipped = i === limitLines - 1 && lines.length > limitLines;
-            if (line) ctx.fillText(clipped ? line + "…" : line, startX, targetY, maxW);
-            targetY += line ? lineH : lineH / 2;
-          });
-          return targetY;
-        };
-
-        if (isLpg) {
-          const bgColor = "#fffbeb";
-          const headerColor = "#b45309";
-          const borderCol = "#fde68a";
-          const badgeLabel = lang === "ta" ? "எரிவாயு விநியோகம்" : lang === "ml" ? "എൽ.പി.ജി ഗ്യാസ് വിതരണം" : "LPG TODAY DELIVERY";
-          const alertIcon = "🚚";
-
-          // 1. Fill beautiful notification background
-          ctx.fillStyle = bgColor;
-          ctx.fillRect(0, 0, canvas.width, canvas.height);
-
-          // 1.5 Draw a thick top colored border representing the top stripe
-          ctx.fillStyle = headerColor;
-          ctx.fillRect(0, 0, canvas.width, 24);
-
-          // 1.6 Draw remaining sides thin border
-          ctx.strokeStyle = borderCol;
-          ctx.lineWidth = 3;
-          ctx.strokeRect(1.5, 1.5, canvas.width - 3, canvas.height - 3);
-
-          // 1.7 Draw Official Alert Badge as full width capsule of the content area
-          const paddingX = 54;
-          ctx.fillStyle = headerColor;
-          const badgeX = paddingX;
-          const badgeW = canvas.width - (paddingX * 2); // 692 px
-          const badgeH = 50;
-          const badgeY = 56;
-          ctx.beginPath();
-          ctx.roundRect ? ctx.roundRect(badgeX, badgeY, badgeW, badgeH, 12) : ctx.rect(badgeX, badgeY, badgeW, badgeH);
-          ctx.fill();
-
-          ctx.fillStyle = "#ffffff";
-          ctx.font = lang === "ml" ? "bold 24px 'Anek Malayalam', sans-serif" : lang === "ta" ? "bold 22px 'Anek Tamil', sans-serif" : "bold 22px 'Anek Latin', sans-serif";
-          ctx.textAlign = "center";
-          ctx.textBaseline = "middle";
-          ctx.fillText(`${alertIcon}  ${badgeLabel}`, canvas.width / 2, badgeY + badgeH / 2);
-
-          // Reset text alignment for subsequent content
-          ctx.textAlign = "left";
-          ctx.textBaseline = "top";
-
-          let currentY = 140;
-
-          // 2. Date info
-          ctx.fillStyle = "#64748b"; // Slate-500
-          ctx.font = lang === "ml" ? "bold 22px 'Anek Malayalam', sans-serif" : lang === "ta" ? "bold 20px 'Anek Tamil', sans-serif" : "bold 20px 'Anek Latin', sans-serif";
-          ctx.fillText(`📅  ${dateStr}`, paddingX, currentY);
-          currentY += 45;
-
-          // 3. Title (Notice title or Gas Agency title)
-          ctx.fillStyle = "#0f172a"; // Slate-900
-          ctx.font = lang === "ml" ? "800 32px 'Anek Malayalam', sans-serif" : lang === "ta" ? "900 29px 'Anek Tamil', sans-serif" : "900 29px 'Anek Latin', sans-serif";
-          
-          const maxTextWidth = canvas.width - (paddingX * 2);
-          currentY = wrapTextOnCanvas(title, paddingX, currentY, 42, maxTextWidth, Infinity);
-          currentY += 15;
-
-          // 4. Content (Description of Notice or Gas route summary)
-          ctx.fillStyle = "#334155"; // Slate-700
-          ctx.font = lang === "ml" ? "500 22px 'Anek Malayalam', sans-serif" : lang === "ta" ? "500 20px 'Anek Tamil', sans-serif" : "500 20px 'Anek Latin', sans-serif";
-          
-          currentY = wrapTextOnCanvas(summary, paddingX, currentY, 32, maxTextWidth, 10);
-          currentY += 25;
-
-          // 6. Horizontal rule above footer
-          const footerBorderY = canvas.height - 110;
-          ctx.strokeStyle = `${headerColor}30`;
-          ctx.lineWidth = 1.5;
-          ctx.beginPath();
-          ctx.moveTo(paddingX, footerBorderY);
-          ctx.lineTo(canvas.width - paddingX, footerBorderY);
-          ctx.stroke();
-
-          // 7. Footer elements
-          const footerTextY = canvas.height - 70;
-          ctx.fillStyle = "#94a3b8"; // Slate-400
-          ctx.font = "bold 18px 'JetBrains Mono', monospace, sans-serif";
-          ctx.fillText("LPG GAS DISTRIBUTION", paddingX, footerTextY);
-
-          // Draw Branding Wordmark on Right
-          ctx.textAlign = "right";
-          ctx.textBaseline = "middle";
-          ctx.font = "italic 800 32px 'Playfair Display', Georgia, serif";
-
-          const textPartOnline = "online";
-          const textPartAttapadi = "attappadi";
-          const onlineWidth = ctx.measureText(textPartOnline).width;
-
-          ctx.fillStyle = "#83c900"; // online in brand lime
-          ctx.fillText(textPartOnline, canvas.width - paddingX, footerTextY + 9);
-
-          ctx.fillStyle = "#202020"; // attappadi in charcoal
-          ctx.fillText(textPartAttapadi, canvas.width - paddingX - onlineWidth - 3, footerTextY + 9);
-
-          // Reset baseline
-          ctx.textAlign = "left";
-          ctx.textBaseline = "top";
-
-          // Export as Blob
-          await stampBrandMark(ctx, canvas);
-          canvas.toBlob((blob) => {
-            resolve(blob);
-          }, "image/png");
-
-          return;
-        }
-
-        // 1. Draw solid pristine background
-        ctx.fillStyle = "#ffffff";
-        ctx.fillRect(0, 0, canvas.width, canvas.height);
-
-        // 2. Load and draw Image
-        const img = new Image();
-        img.crossOrigin = "anonymous";
-        img.src = image || "/attappadi-mark.svg";
-
-        await new Promise<void>((imgResolve) => {
-          img.onload = () => {
-            // Object-cover crop logic
-            const targetWidth = canvas.width;
-            const targetHeight = coverHeight;
-            const imgRatio = img.width / img.height;
-            const targetRatio = targetWidth / targetHeight;
-
-            let srcX = 0, srcY = 0, srcWidth = img.width, srcHeight = img.height;
-            if (imgRatio > targetRatio) {
-              srcWidth = img.height * targetRatio;
-              srcX = (img.width - srcWidth) / 2;
-            } else {
-              srcHeight = img.width / targetRatio;
-              srcY = (img.height - srcHeight) / 2;
-            }
-
-            ctx.drawImage(img, srcX, srcY, srcWidth, srcHeight, 0, 0, targetWidth, targetHeight);
-            imgResolve();
-          };
-          img.onerror = () => {
-            const gradient = ctx.createLinearGradient(0, 0, canvas.width, coverHeight);
-            gradient.addColorStop(0, "#052962");
-            gradient.addColorStop(1, "#005689");
-            ctx.fillStyle = gradient;
-            ctx.fillRect(0, 0, canvas.width, coverHeight);
-
-            // Large abstract news brand monogram in center
-            ctx.fillStyle = "rgba(255, 255, 255, 0.12)";
-            ctx.font = "italic 800 120px 'Playfair Display', Georgia, serif";
-            ctx.textAlign = "center";
-            ctx.textBaseline = "middle";
-            ctx.fillText("attappadi", canvas.width / 2, coverHeight / 2);
-            imgResolve();
-          };
-          setTimeout(imgResolve, 3000);
-        });
-
-        // 3. Draw Category stamp (Y: 40)
-        ctx.fillStyle = "#052962";
-        const badgeX = 40;
-        const badgeY = 56;
-        const badgeFont = lang === "ml" ? "800 18px 'Anek Malayalam', sans-serif" : lang === "ta" ? "800 18px 'Anek Tamil', sans-serif" : "800 18px 'Anek Latin', sans-serif";
-        ctx.font = badgeFont;
-        const badgeW = Math.min(canvas.width - 80, Math.max(112, ctx.measureText(badgeText).width + 32));
-        const badgeH = 42;
-        const br = 4;
-        
-        ctx.beginPath();
-        ctx.roundRect ? ctx.roundRect(badgeX, badgeY, badgeW, badgeH, br) : ctx.rect(badgeX, badgeY, badgeW, badgeH);
-        ctx.fill();
-
-        ctx.fillStyle = "#ffffff";
-        ctx.font = badgeFont;
-        ctx.textAlign = "center";
-        ctx.textBaseline = "middle";
-        ctx.fillText(badgeText, badgeX + badgeW / 2, badgeY + badgeH / 2, badgeW - 24);
-
-        // Reset text alignment for content
-        ctx.textAlign = "left";
-        ctx.textBaseline = "top";
-
-        // 4. Content section
-        const paddingX = 48;
-        let currentY = coverHeight + 40;
-
-        // 5. Calendar Icon & Date
-        ctx.fillStyle = "#94a3b8"; // Slate color
-        ctx.font = lang === "ml" ? "bold 18px 'Anek Malayalam', sans-serif" : lang === "ta" ? "bold 18px 'Anek Tamil', sans-serif" : "bold 18px 'Anek Latin', sans-serif";
-        ctx.fillText(`📅  ${dateStr}`, paddingX, currentY);
-        currentY += 45;
-
-        // 6. Draw Headline Title with elegant 'Playfair Display' / Serif font styling
-        ctx.fillStyle = "#052962";
-        ctx.font = lang === "ml" ? "800 32px 'Anek Malayalam', sans-serif" : lang === "ta" ? "800 34px 'Anek Tamil', sans-serif" : "800 34px 'Anek Latin', sans-serif";
-        const titleLineHeight = lang === "ml" ? 44 : 46;
-        const maxTextWidth = canvas.width - (paddingX * 2);
-
-        currentY = wrapTextOnCanvas(title, paddingX, currentY, titleLineHeight, maxTextWidth, Infinity);
-
-        // 8. Footer Horizontal rule divider
-        const footerBorderY = canvas.height - 110;
-        ctx.strokeStyle = "#f1f5f9";
-        ctx.lineWidth = 2;
-        ctx.beginPath();
-        ctx.moveTo(paddingX, footerBorderY);
-        ctx.lineTo(canvas.width - paddingX, footerBorderY);
-        ctx.stroke();
-
-        // 9. Footer Components: Small Location Badge on left, and Elegant Brand typography wordmark on right
-        const footerElementsY = footerBorderY + 30;
-
-        ctx.font = lang === "ml" ? "bold 16px 'Anek Malayalam', sans-serif" : lang === "ta" ? "bold 16px 'Anek Tamil', sans-serif" : "bold 16px 'Anek Latin', sans-serif";
-        const displayLocText = `📍 ${location.toUpperCase()}`;
-        const locWidth = ctx.measureText(displayLocText).width + 24;
-        const locHeight = 38;
-
-        ctx.fillStyle = "rgba(0, 86, 137, 0.08)";
-        ctx.beginPath();
-        ctx.roundRect 
-          ? ctx.roundRect(paddingX, footerElementsY, locWidth, locHeight, 6) 
-          : ctx.rect(paddingX, footerElementsY, locWidth, locHeight);
-        ctx.fill();
-
-        ctx.fillStyle = "#005689";
-        ctx.fillText(displayLocText, paddingX + 12, footerElementsY + 10);
-
-        ctx.textAlign = "right";
-        ctx.textBaseline = "middle";
-        ctx.font = "italic bold 30px 'Playfair Display', Georgia, serif";
-
-        const textPartOnline = "online";
-        const textPartAttapadi = "attappadi";
-        const onlineWidth = ctx.measureText(textPartOnline).width;
-
-        ctx.fillStyle = "#005689";
-        ctx.fillText(textPartOnline, canvas.width - paddingX, footerElementsY + 19);
-
-        ctx.fillStyle = "#052962";
-        ctx.fillText(textPartAttapadi, canvas.width - paddingX - onlineWidth - 3, footerElementsY + 19);
-
-        ctx.textAlign = "left";
-        ctx.textBaseline = "top";
-
-        // Export as Blob
-        await stampBrandMark(ctx, canvas);
-        canvas.toBlob((blob) => {
-          resolve(blob);
-        }, "image/png");
-      } catch (e) {
-        console.error("Canvas drawing failed", e);
-        resolve(null);
-      }
-    });
+  const generateCanvasImageBlob = async (): Promise<Blob | null> => {
+    try {
+      const families = ["Anek Latin", "Anek Malayalam", "Anek Tamil"];
+      await Promise.allSettled([
+        ...families.flatMap(family => [document.fonts.load(`800 34px '${family}'`, title), document.fonts.load(`500 26px '${family}'`, summary)]),
+        document.fonts.load("italic 800 34px 'Playfair Display'"),
+      ]);
+      await document.fonts.ready;
+      return await paintEditorialCard();
+    } catch (error) {
+      console.error("Card rendering failed", error);
+      return null;
+    }
   };
 
   useEffect(() => {
@@ -701,7 +376,7 @@ function ShareCardContent({ data, lang: defaultLang, onClose }: Omit<ShareCardMo
                   📁 DOWNLOAD & SHARE
                 </h3>
                 <p className="text-[10px] text-slate-400 font-semibold mt-0.5">
-                  Download or share the exact card shown in the preview.
+                  1080 × 1350 · Download or share the exact card shown.
                 </p>
               </div>
               <button 

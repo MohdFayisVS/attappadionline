@@ -1,3 +1,5 @@
+import { NEWS_SHARE_WIDTH, NEWS_SHARE_HEIGHT } from "../utils/newsShareLayout";
+import { CARD_BRAND } from "../utils/portraitCardBrand";
 import CardExportProof, { type CardProof } from "./CardExportProof";
 import { fitCardContents } from "../utils/fitCardContents";
 import AdvancedNewsDesignStudio from "./AdvancedNewsDesignStudio";
@@ -9,7 +11,6 @@ import {
   ToggleLeft, CheckCircle2, Sliders, Type as FontIcon, ZoomIn, Eye,
   X, Smartphone, Monitor, AlertTriangle
 } from "lucide-react";
-import Logo from "./Logo";
 import { NewsPost, OpinionItem, EventItem, PhotoItem, NoticeItem, LpgDelivery } from "../types";
 
 interface SocialCardGeneratorProps {
@@ -28,14 +29,14 @@ const EMPTY_LPG: LpgDelivery[] = [];
 // Preset color gradients & themes
 const THEME_PRESETS = [
   {
-    id: "attappadi-navy",
-    name: "Classic Slate Blue (Brand)",
-    bg1: "#0a3060",
-    bg2: "#051830",
-    accent: "#ffe500",
-    textPrimary: "#ffffff",
-    textSecondary: "#e2e8f0",
-    isDark: true
+    id: "attappadi-editorial",
+    name: "Attappadi Editorial (Brand)",
+    bg1: "#ffffff",
+    bg2: CARD_BRAND.paper,
+    accent: CARD_BRAND.accent,
+    textPrimary: CARD_BRAND.ink,
+    textSecondary: CARD_BRAND.green,
+    isDark: false
   },
   {
     id: "breaking-crimson",
@@ -117,17 +118,16 @@ export default function SocialCardGenerator({
   const [showImage, setShowImage] = useState(true);
 
   // Custom visual controls
-  const [sizePreset, setSizePreset] = useState<"square" | "story" | "landscape">("square");
   const [langMode, setLangMode] = useState<"both" | "ml" | "en" | "ta">("both");
-  const [layoutMode, setLayoutMode] = useState<"scrim" | "split" | "sidebar" | "minimal">("scrim");
+  const [layoutMode, setLayoutMode] = useState<"scrim" | "split" | "sidebar" | "minimal">("split");
   
   // Custom color values
-  const [selectedPresetId, setSelectedPresetId] = useState("attappadi-navy");
-  const [customBg1, setCustomBg1] = useState("#0f172a");
-  const [customBg2, setCustomBg2] = useState("#1e293b");
-  const [customAccent, setCustomAccent] = useState("#ffe500");
-  const [customTxtPrimary, setCustomTxtPrimary] = useState("#ffffff");
-  const [customTxtSecondary, setCustomTxtSecondary] = useState("#cbd5e1");
+  const [selectedPresetId, setSelectedPresetId] = useState("attappadi-editorial");
+  const [customBg1, setCustomBg1] = useState("#ffffff");
+  const [customBg2, setCustomBg2] = useState<string>(CARD_BRAND.paper);
+  const [customAccent, setCustomAccent] = useState<string>(CARD_BRAND.accent);
+  const [customTxtPrimary, setCustomTxtPrimary] = useState<string>(CARD_BRAND.ink);
+  const [customTxtSecondary, setCustomTxtSecondary] = useState<string>(CARD_BRAND.green);
   const [isCustomMode, setIsCustomMode] = useState(false);
 
   // Detail customizations
@@ -175,7 +175,7 @@ export default function SocialCardGenerator({
     }
   };
   useLayoutEffect(() => { fitSocialText(document); });
-  useEffect(() => { void document.fonts.ready.then(() => fitSocialText(document)); }, [headlineEn, headlineMl, headlineTa, summaryEn, summaryMl, summaryTa, langMode, sizePreset]);
+  useEffect(() => { void document.fonts.ready.then(() => fitSocialText(document)); }, [headlineEn, headlineMl, headlineTa, summaryEn, summaryMl, summaryTa, langMode]);
 
   // Card Representation sub-component (Internal closure-aware, used for multiple previews)
   const CardRepresentation = () => {
@@ -242,8 +242,8 @@ export default function SocialCardGenerator({
             {/* Official brand symbol appears in exported social cards as well as previews. */}
             {logoToggle && (
               <div className="flex items-center gap-3 shrink-0">
-                <img src="/attappadi-mark.svg" alt="Attappadi Online" crossOrigin="anonymous" className="w-16 h-16 object-contain shrink-0" />
-                <div className="font-extrabold italic tracking-tighter" style={{ fontSize: "40px", color: customTxtPrimary, letterSpacing: "-2px", fontFamily: '"Playfair Display", Georgia, serif' }}>
+                <img src={CARD_BRAND.mark} alt="Attappadi Online" crossOrigin="anonymous" className="w-16 h-16 object-contain shrink-0" />
+                <div className="font-extrabold italic tracking-tighter" style={{ fontSize: "40px", color: customTxtPrimary, letterSpacing: "-2px", fontFamily: CARD_BRAND.font }}>
                   attappadi <span style={{ color: customAccent }}>online</span>
                 </div>
               </div>
@@ -359,10 +359,10 @@ export default function SocialCardGenerator({
           {watermarkToggle && (
             <div className="flex justify-between items-center pt-6 shrink-0" style={{ borderTop: "1px solid rgba(255, 255, 255, 0.2)" }}>
               <div className="flex items-center gap-2 font-black tracking-widest font-anek-malayalam select-none" style={{ fontSize: "18px", color: customAccent }}>
-                <span>🌐 ATTAPPADI ONLINE OFFICIAL DECK</span>
+                <span>ATTAPPADI ONLINE</span>
               </div>
-              <div className="tracking-widest font-bold flex gap-4 font-anek-malayalam select-none" style={{ fontSize: "20px", color: "#ffffff", opacity: 0.8 }}>
-                <span>• attappadionline.com</span>
+              <div className="tracking-widest font-bold flex gap-4 font-anek-malayalam select-none" style={{ fontSize: "20px", color: customTxtPrimary, opacity: 0.8 }}>
+                <span>• attappadionline.in</span>
                 <span>• @attappadionline</span>
               </div>
             </div>
@@ -469,6 +469,8 @@ export default function SocialCardGenerator({
           categoryLabel: "🚚 GAS DELIVERY ROUTE",
           titleEn: `${lpg.agencyNameEn} Delivery Route`,
           titleMl: `${lpg.agencyNameMl} ഗ്യാസ് വിതരണം`,
+          titleTa: lpg.agencyNameTa ? `${lpg.agencyNameTa} எரிவாயு விநியோகம்` : undefined,
+          contentTa: lpg.areasTa ? `பகுதிகள்: ${lpg.areasTa}\n${lpg.statusTa || lpg.statusEn}${lpg.contact?.trim() ? `\nதொலைபேசி: ${lpg.contact}` : ""}` : undefined,
           contentEn: `Areas: ${lpg.areasEn}\nStatus: ${lpg.statusEn}${lpg.contact?.trim() ? `\nContact: ${lpg.contact}` : ""}`,
           contentMl: `സ്ഥലങ്ങൾ: ${lpg.areasMl}\nനിലവാരം: ${lpg.statusMl}${lpg.contact?.trim() ? `\nഫോൺ: ${lpg.contact}` : ""}`,
           image: "",
@@ -510,13 +512,13 @@ export default function SocialCardGenerator({
     // Truncate some content for short summary
     const tempEn = item.contentEn || "";
     const cleanEn = tempEn.replace(/<[^>]*>/g, ""); // Strip potential html tags
-    setSummaryEn(cleanEn.length > 150 ? cleanEn.substring(0, 150) + "..." : cleanEn);
+    setSummaryEn(typeUpper !== "GAS DELIVERY" && cleanEn.length > 150 ? cleanEn.substring(0, 150) + "..." : cleanEn);
 
     const tempMl = item.contentMl || "";
     const cleanMl = tempMl.replace(/<[^>]*>/g, "");
-    setSummaryMl(cleanMl.length > 150 ? cleanMl.substring(0, 150) + "..." : cleanMl);
+    setSummaryMl(typeUpper !== "GAS DELIVERY" && cleanMl.length > 150 ? cleanMl.substring(0, 150) + "..." : cleanMl);
     const cleanTa = (item.contentTa || "").replace(/<[^>]*>/g, "");
-    setSummaryTa(cleanTa.length > 150 ? cleanTa.substring(0, 150) + "..." : cleanTa);
+    setSummaryTa(typeUpper !== "GAS DELIVERY" && cleanTa.length > 150 ? cleanTa.substring(0, 150) + "..." : cleanTa);
 
     setPublishedDate(item.date || "June 20, 2026");
     
@@ -903,16 +905,8 @@ export default function SocialCardGenerator({
     const originalTransformOrigin = element.style.transformOrigin;
 
     try {
-      // Target measurements
-      let width = 1080;
-      let height = 1080;
-      if (sizePreset === "story") {
-        width = 1080;
-        height = 1920;
-      } else if (sizePreset === "landscape") {
-        width = 1200;
-        height = 675;
-      }
+      const width = NEWS_SHARE_WIDTH;
+      const height = NEWS_SHARE_HEIGHT;
 
       // Temporarily remove transform on the live element so html2canvas computes the true untransformed dimensions correctly
       element.style.transform = "none";
@@ -928,7 +922,7 @@ export default function SocialCardGenerator({
         height: height,
         windowWidth: width,
         windowHeight: height,
-        scale: 2, // Retinal high resolution multiplier
+        scale: 1, // Export the exact portrait dimensions
         useCORS: true,
         allowTaint: false,
         backgroundColor: null,
@@ -1014,8 +1008,8 @@ export default function SocialCardGenerator({
   });
 
   // Calculate scaled box size of viewport for local live preview representation
-  const cardWidth = sizePreset === "landscape" ? 1200 : 1080;
-  const cardHeight = sizePreset === "story" ? 1920 : sizePreset === "landscape" ? 675 : 1080;
+  const cardWidth = NEWS_SHARE_WIDTH;
+  const cardHeight = NEWS_SHARE_HEIGHT;
   const dynamicScale = Math.min(containerWidth / cardWidth, 1);
   const previewScale = dynamicScale;
 
@@ -1249,31 +1243,7 @@ export default function SocialCardGenerator({
               <FileImage className="w-4 h-4 text-[#005689]" /> 3. Layout & Graphic Asset Customizations
             </h3>
 
-            {/* Custom sizing presets */}
-            <div>
-              <label className="block text-[10px] text-slate-500 font-bold mb-1 uppercase tracking-wide">Card Format Ratio</label>
-              <div className="grid grid-cols-3 gap-2">
-                {[
-                  { id: "square", label: "Square Poster (1:1)", info: "1080x1080 • WhatsApp / Insta" },
-                  { id: "story", label: "Tall Story (9:16)", info: "1080x1920 • WhatsApp Status" },
-                  { id: "landscape", label: "Landscape (16:9)", info: "1200x675 • FB Link Header" }
-                ].map((sz) => (
-                  <button
-                    key={sz.id}
-                    type="button"
-                    onClick={() => setSizePreset(sz.id as any)}
-                    className={`p-2.5 rounded-lg border text-left cursor-pointer transition ${
-                      sizePreset === sz.id 
-                        ? "bg-slate-900 text-white border-transparent" 
-                        : "bg-slate-50 text-slate-850 border-slate-200 hover:bg-slate-100"
-                    }`}
-                  >
-                    <p className="text-[11px] font-bold">{sz.label}</p>
-                    <p className="text-[9px] text-slate-450 mt-0.5">{sz.info}</p>
-                  </button>
-                ))}
-              </div>
-            </div>
+            <p className="text-xs font-semibold text-slate-600">Portrait card · 1080 × 1350 px (4:5)</p>
 
             {/* Language layouts */}
             <div>
@@ -1587,7 +1557,7 @@ export default function SocialCardGenerator({
               <CheckCircle2 className="w-3.5 h-3.5 text-emerald-600" /> Export File Specifications:
             </p>
             <ul className="list-disc list-inside space-y-0.5 ml-1 font-semibold">
-              <li>PNG Format resolution: {sizePreset === "square" ? "2160 x 2160 px" : sizePreset === "story" ? "2160 x 3840 px" : "2400 x 1350 px"} (2x Retina scale sharp graphics)</li>
+              <li>PNG Format resolution: 1080 × 1350 px</li>
               <li>Dual translation, single layout grids, custom accent headers, website date and metadata watermarking fully baked.</li>
             </ul>
           </div>
@@ -1691,8 +1661,8 @@ export default function SocialCardGenerator({
                     <div 
                       className="transform scale-[0.31] shrink-0 select-none pointer-events-none rounded-xl animate-fade-in"
                       style={{
-                        width: `${sizePreset === "square" ? 1080 : sizePreset === "story" ? 1080 : 1200}px`,
-                        height: `${sizePreset === "square" ? 1080 : sizePreset === "story" ? 1920 : 675}px`,
+                        width: `${cardWidth}px`,
+                        height: `${cardHeight}px`,
                         background: `linear-gradient(135deg, ${customBg1}, ${customBg2})`,
                         fontFamily: '"Anek Malayalam", "Inter", sans-serif',
                         color: customTxtPrimary,
@@ -1743,8 +1713,8 @@ export default function SocialCardGenerator({
                     <div 
                       className="transform scale-[0.25] shrink-0 select-none pointer-events-none animate-fade-in"
                       style={{
-                        width: `${sizePreset === "square" ? 1080 : sizePreset === "story" ? 1080 : 1200}px`,
-                        height: `${sizePreset === "square" ? 1080 : sizePreset === "story" ? 1920 : 675}px`,
+                        width: `${cardWidth}px`,
+                        height: `${cardHeight}px`,
                         background: `linear-gradient(135deg, ${customBg1}, ${customBg2})`,
                         fontFamily: '"Anek Malayalam", "Inter", sans-serif',
                         color: customTxtPrimary,
@@ -1782,8 +1752,8 @@ export default function SocialCardGenerator({
                 <div 
                   className="shadow-2xl relative transition-transform rounded-sm overflow-hidden shrink-0 border border-white/20 select-text"
                   style={{
-                    width: `${sizePreset === "square" ? 1080 : sizePreset === "story" ? 1080 : 1200}px`,
-                    height: `${sizePreset === "square" ? 1080 : sizePreset === "story" ? 1920 : 675}px`,
+                    width: `${cardWidth}px`,
+                    height: `${cardHeight}px`,
                     transform: `scale(${previewZoom})`,
                     background: `linear-gradient(135deg, ${customBg1}, ${customBg2})`,
                     fontFamily: '"Anek Malayalam", "Inter", sans-serif',
@@ -2000,7 +1970,7 @@ export default function SocialCardGenerator({
                 )}
               </button>
               <div className="text-[9px] text-center text-slate-400 font-semibold tracking-wide">
-                Processed with dynamic web safe-zone rules • attappadionline.com
+                Processed with dynamic web safe-zone rules • attappadionline.in
               </div>
             </div>
 
