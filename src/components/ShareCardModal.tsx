@@ -1,3 +1,4 @@
+import { lpgRouteCardContent, renderLpgRouteCard } from "../utils/lpgRouteCard";
 import { CARD_BRAND, loadCardMark, paintCardBrand } from "../utils/portraitCardBrand";
 import { articleCardLabel } from "../utils/articleTopics";
 import { noticePath } from "../utils/noticeLinks";
@@ -49,21 +50,13 @@ function ShareCardContent({ data, lang: defaultLang, onClose }: Omit<ShareCardMo
 
   const lpg = isLpg ? data as LpgDelivery : null;
   const event = !isNews && !isNotice && !isLpg ? data as EventItem : null;
-  const lpgDetails = lpg ? [
-    lang === "ml" ? lpg.statusMl : lang === "ta" ? lpg.statusTa || lpg.statusEn : lpg.statusEn,
-    (lang === "ml" ? "വിതരണ സ്ഥലങ്ങൾ: " : lang === "ta" ? "விநியோகப் பகுதிகள்: " : "Delivery areas: ") +
-      (lang === "ml" ? lpg.areasMl : lang === "ta" ? lpg.areasTa || lpg.areasEn : lpg.areasEn),
-    lang === "ml" ? lpg.notesMl : lang === "ta" ? lpg.notesTa || lpg.notesEn : lpg.notesEn,
-    lpg.contact?.trim() ? (lang === "ml" ? "ഫോൺ: " : lang === "ta" ? "தொலைபேசி: " : "Phone: ") + lpg.contact.trim() : "",
-  ].filter(Boolean).join("\n") : "";
+  const lpgRoute = lpg ? lpgRouteCardContent(lpg, lang) : null;
 
   const summary = isNews
     ? (lang === "ta" ? ((data as NewsPost).contentTa || (data as NewsPost).contentEn) : lang === "ml" ? (data as NewsPost).contentMl : (data as NewsPost).contentEn)
     : isNotice
       ? (lang === "ta" ? ((data as NoticeItem).contentTa || (data as NoticeItem).contentEn) : lang === "ml" ? (data as NoticeItem).contentMl : (data as NoticeItem).contentEn)
-      : lpg
-        ? lpgDetails
-        : event ? [
+      : event ? [
             [event.time, lang === "ta" ? event.locationTa || event.locationEn : lang === "ml" ? event.locationMl : event.locationEn].filter(Boolean).join(" · "),
             lang === "ta" ? event.descriptionTa || event.descriptionEn : lang === "ml" ? event.descriptionMl : event.descriptionEn,
           ].filter(Boolean).join("\n") : "";
@@ -159,7 +152,7 @@ function ShareCardContent({ data, lang: defaultLang, onClose }: Omit<ShareCardMo
       });
     }
     const footerY = 902;
-    const utility = isLpg || Boolean(event);
+    const utility = Boolean(event);
     const titleBudget = utility ? 240 : isNotice ? (cover ? 230 : 290) : (cover ? 344 : 570);
     const fit = fitNewsShareHeadline(title, innerWidth, titleBudget, (line, size) => {
       ctx.font = headlineFont(size);
@@ -253,17 +246,10 @@ function ShareCardContent({ data, lang: defaultLang, onClose }: Omit<ShareCardMo
       ctx.fillStyle = "#d8e9ca";
       ctx.beginPath(); ctx.ellipse(0, 0, 54, 47, 0, 0, Math.PI * 2); ctx.fill();
       ctx.fillStyle = "#ffffff";
-      if (isLpg) {
-        ctx.beginPath(); ctx.roundRect(-12, -38, 24, 20, 5); ctx.fill(); ctx.stroke();
-        ctx.fillStyle = CARD_BRAND.accent;
-        ctx.beginPath(); ctx.roundRect(-25, -25, 50, 65, 17); ctx.fill(); ctx.stroke();
-        ctx.beginPath(); ctx.moveTo(-24, 11); ctx.lineTo(24, 11); ctx.stroke();
-      } else {
-        ctx.beginPath(); ctx.roundRect(-33, -28, 66, 62, 7); ctx.fill(); ctx.stroke();
-        ctx.beginPath(); ctx.moveTo(-33, -10); ctx.lineTo(33, -10); ctx.moveTo(-17, -35); ctx.lineTo(-17, -21); ctx.moveTo(17, -35); ctx.lineTo(17, -21); ctx.stroke();
-        ctx.fillStyle = CARD_BRAND.accent;
-        ctx.beginPath(); ctx.roundRect(-8, 1, 16, 17, 3); ctx.fill(); ctx.stroke();
-      }
+      ctx.beginPath(); ctx.roundRect(-33, -28, 66, 62, 7); ctx.fill(); ctx.stroke();
+      ctx.beginPath(); ctx.moveTo(-33, -10); ctx.lineTo(33, -10); ctx.moveTo(-17, -35); ctx.lineTo(-17, -21); ctx.moveTo(17, -35); ctx.lineTo(17, -21); ctx.stroke();
+      ctx.fillStyle = CARD_BRAND.accent;
+      ctx.beginPath(); ctx.roundRect(-8, 1, 16, 17, 3); ctx.fill(); ctx.stroke();
       ctx.restore();
     }
 
@@ -293,6 +279,7 @@ function ShareCardContent({ data, lang: defaultLang, onClose }: Omit<ShareCardMo
 
   const generateCanvasImageBlob = async (): Promise<Blob | null> => {
     try {
+      if (lpg) return await renderLpgRouteCard(lpg, lang);
       const families = ["Anek Latin", "Anek Malayalam", "Anek Tamil"];
       await Promise.allSettled([
         ...families.flatMap(family => [document.fonts.load(`800 34px '${family}'`, title), document.fonts.load(`500 26px '${family}'`, summary)]),
@@ -359,7 +346,7 @@ function ShareCardContent({ data, lang: defaultLang, onClose }: Omit<ShareCardMo
           </span>
 
           {currentOutput ? (
-            <img src={currentOutput.url} alt={title || "Attappadi Online card"} lang={lang}
+            <img src={currentOutput.url} alt={lpgRoute ? [...lpgRoute.stops, lpgRoute.agency, lpgRoute.date, lpgRoute.status, lpgRoute.phone].filter(Boolean).join(" · ") : title || "Attappadi Online card"} lang={lang}
               className="mt-5 h-auto w-full max-w-[420px] rounded-lg shadow-xl" />
           ) : <p role="status" className="my-10 text-sm text-slate-300">
             {renderFailed ? "Could not create the card. Close it and try again." : "Rendering card preview…"}
