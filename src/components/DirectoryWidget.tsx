@@ -506,7 +506,7 @@ export default function DirectoryWidget({
                       </div>
                       
                       <div className="flex flex-col items-end gap-1.5 shrink-0 select-none">
-                        <a 
+                        {item.contact?.trim() && <a
                           href={`tel:${item.contact}`}
                           className="flex flex-col items-center justify-center gap-1 p-2 bg-amber-50 hover:bg-[#ffe500] text-amber-950 rounded-md border border-amber-200 hover:border-transparent transition text-center shrink-0 cursor-pointer min-w-[76px] w-full"
                           title={lang === "ta" ? "முகமைக்கு அழைக்கவும்" : lang !== "ml" ? "Call Agency" : "ഏജൻസി വിളിക്കുക"}
@@ -514,7 +514,7 @@ export default function DirectoryWidget({
                           <Flame className="w-3.5 h-3.5 text-amber-700 animate-pulse" />
                           <span className="text-[8px] font-bold uppercase tracking-wider">{lang === "ta" ? "இப்போது அழைக்கவும்" : lang !== "ml" ? "CALL NOW" : "വിളിക്കുക"}</span>
                           <span className="text-[8px] font-mono font-bold text-slate-600 leading-none">{item.contact}</span>
-                        </a>
+                        </a>}
 
                         {onDownloadCard && (
                           <button

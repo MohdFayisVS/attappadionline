@@ -1518,8 +1518,8 @@ app.get("/api/lpg", async (req, res) => {
 });
 
 app.post("/api/lpg", async (req, res) => {
-  const { agencyNameEn, agencyNameMl, areasEn, areasMl, date, statusEn, statusMl, contact, notesEn, notesMl } = req.body;
-  if (!agencyNameEn || !agencyNameMl || !areasEn || !areasMl || !date || !contact) {
+  const { agencyNameEn, agencyNameMl, areasEn, areasMl, date, statusEn, statusMl, contact, notesEn, notesMl, agencyNameTa, areasTa, statusTa, notesTa } = req.body;
+  if (!agencyNameEn || !agencyNameMl || !areasEn || !areasMl || !date) {
     return res.status(400).json({ error: "Missing required fields for LPG Delivery" });
   }
 
@@ -1532,7 +1532,11 @@ app.post("/api/lpg", async (req, res) => {
     date,
     statusEn: statusEn || "Delivering Today",
     statusMl: statusMl || "ഇന്ന് വിതരണമുണ്ട്",
-    contact,
+    contact: typeof contact === "string" ? contact.trim() : "",
+    agencyNameTa: agencyNameTa || "",
+    areasTa: areasTa || "",
+    statusTa: statusTa || "",
+    notesTa: notesTa || "",
     notesEn: notesEn || "",
     notesMl: notesMl || ""
   };
@@ -1550,7 +1554,7 @@ app.post("/api/lpg", async (req, res) => {
 
 app.put("/api/lpg/:id", async (req, res) => {
   const { id } = req.params;
-  const { agencyNameEn, agencyNameMl, areasEn, areasMl, date, statusEn, statusMl, contact, notesEn, notesMl } = req.body;
+  const { agencyNameEn, agencyNameMl, areasEn, areasMl, date, statusEn, statusMl, contact, notesEn, notesMl, agencyNameTa, areasTa, statusTa, notesTa } = req.body;
   
   const lpgList = await getCollectionData("lpgDeliveries");
   const itemIndex = lpgList.findIndex((lpg: any) => lpg.id === id);
@@ -1565,7 +1569,11 @@ app.put("/api/lpg/:id", async (req, res) => {
       date: date !== undefined ? date : lpgList[itemIndex].date,
       statusEn: statusEn !== undefined ? statusEn : lpgList[itemIndex].statusEn,
       statusMl: statusMl !== undefined ? statusMl : lpgList[itemIndex].statusMl,
-      contact: contact !== undefined ? contact : lpgList[itemIndex].contact,
+      contact: typeof contact === "string" ? contact.trim() : lpgList[itemIndex].contact || "",
+      agencyNameTa: agencyNameTa ?? lpgList[itemIndex].agencyNameTa ?? "",
+      areasTa: areasTa ?? lpgList[itemIndex].areasTa ?? "",
+      statusTa: statusTa ?? lpgList[itemIndex].statusTa ?? "",
+      notesTa: notesTa ?? lpgList[itemIndex].notesTa ?? "",
       notesEn: notesEn !== undefined ? notesEn : lpgList[itemIndex].notesEn,
       notesMl: notesMl !== undefined ? notesMl : lpgList[itemIndex].notesMl
     };
