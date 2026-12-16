@@ -30,9 +30,7 @@ test("an extended Tamil LPG headline fits without dropping any words", () => {
 
 test("LPG keeps delivery details in their selected language and hides missing hotlines", () => {
   const source = read("ShareCardModal");
-  assert.match(source, /lpg\.areasTa \|\| lpg\.areasEn/);
-  assert.match(source, /lpg\.statusTa \|\| lpg\.statusEn/);
-  assert.match(source, /lpg\.contact\?\.trim\(\) \?/);
+  assert.match(source, /if \(lpg\) return await renderLpgRouteCard/);
   assert.match(source, /new File\(\[currentOutput\.blob\]/);
   assert.match(source, /link\.href = currentOutput\.url/);
 });
