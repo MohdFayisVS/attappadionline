@@ -234,9 +234,11 @@ export interface LpgDelivery {
   date: string; 
   statusEn: string; // e.g. "Delivering Today", "Upcoming", "Rescheduled", "Completed"
   statusMl: string;
+  statusTa?: string;
   contact: string;
   notesEn?: string;
   notesMl?: string;
+  notesTa?: string;
 }
 
 export interface AdBlock {

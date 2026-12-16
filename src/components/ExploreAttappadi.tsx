@@ -1,3 +1,5 @@
+import { CARD_BRAND, loadCardMark, paintCardBrand } from "../utils/portraitCardBrand";
+import { fitNewsShareHeadline, NEWS_SHARE_WIDTH, NEWS_SHARE_HEIGHT } from "../utils/newsShareLayout";
 import CardExportProof from "./CardExportProof";
 import { wrapCardText } from "../utils/cardText";
 import { adminFetch } from "../services/adminAuth";
@@ -497,45 +499,49 @@ export default function ExploreAttappadi({ lang, initialTab = "destinations", is
       image.src = photo.url;
     });
     const canvas = document.createElement("canvas");
-    canvas.width = 1080;
+    canvas.width = NEWS_SHARE_WIDTH;
+    canvas.height = NEWS_SHARE_HEIGHT;
     const ctx = canvas.getContext("2d");
     if (!ctx) throw new Error("Image rendering is unavailable on this device.");
-    const photoHeight = 890;
     const title = lang === "ml" ? (photo.titleMl || photo.titleEn) : lang === "ta" ? (photo.titleTa || photo.titleEn) : photo.titleEn;
     const caption = lang === "ml" ? photo.descMl : lang === "ta" ? (photo.descTa || photo.descEn) : photo.descEn;
     const family = lang === "ml" ? '"Anek Malayalam", sans-serif' : lang === "ta" ? '"Anek Tamil", sans-serif' : '"Anek Latin", sans-serif';
-    const titleFont = `bold 46px ${family}`, captionFont = `28px ${family}`;
-    await Promise.all([document.fonts.load(titleFont, title || "Attappadi"), document.fonts.load(captionFont, caption || "Attappadi")]);
-    ctx.font = titleFont;
-    const titleLines = wrapCardText(title, 950, line => ctx.measureText(line).width);
-    ctx.font = captionFont;
-    const captionLines = caption ? wrapCardText(caption, 950, line => ctx.measureText(line).width) : [];
-    const captionY = photoHeight + 54 + titleLines.length * 56 + 16;
-    const footerY = Math.max(1234, captionY + captionLines.length * 38 + 24);
-    canvas.height = footerY + 116;
-    const scale = Math.max(1080 / image.naturalWidth, photoHeight / image.naturalHeight);
+    const titleFont = (size: number) => `800 ${size}px ${family}`;
+    await Promise.allSettled([document.fonts.load(titleFont(60), title), document.fonts.load(`500 32px ${family}`, caption || title), document.fonts.load("italic 800 34px 'Playfair Display'")]);
+    const pad = 60, textWidth = NEWS_SHARE_WIDTH - 2 * pad, footerY = NEWS_SHARE_HEIGHT - 120;
+    const fit = fitNewsShareHeadline(title, textWidth, 230, (line, size) => {
+      ctx.font = titleFont(size);
+      return ctx.measureText(line);
+    });
+    ctx.font = `500 32px ${family}`;
+    const measure = (line: string) => ctx.measureText(line).width;
+    let captionLines = wrapCardText(caption || "", textWidth, measure).filter(Boolean);
+    if (captionLines.length > 4) {
+      captionLines = wrapCardText(caption || "", textWidth - measure("…"), measure).slice(0, 4);
+      captionLines[3] += "…";
+    }
+    const titleY = footerY - 48 - fit.height - (captionLines.length ? 36 + captionLines.length * 44 : 0);
+    const artX = 30, artY = 28, artW = NEWS_SHARE_WIDTH - 2 * artX, artH = titleY - 54;
+    const scale = Math.max(artW / image.naturalWidth, artH / image.naturalHeight);
     const width = image.naturalWidth * scale, height = image.naturalHeight * scale;
-    ctx.drawImage(image, (1080 - width) / 2, (photoHeight - height) / 2, width, height);
-    ctx.fillStyle = "#052962";
-    ctx.fillRect(0, photoHeight, 1080, canvas.height - photoHeight);
-    ctx.textBaseline = "top";
     ctx.fillStyle = "#ffffff";
-    ctx.font = titleFont;
-    titleLines.forEach((line, i) => ctx.fillText(line, 62, photoHeight + 54 + i * 56, 950));
-    ctx.fillStyle = "#dbeafe";
-    ctx.font = captionFont;
-    captionLines.forEach((line, i) => ctx.fillText(line, 62, captionY + i * 38, 950));
-    ctx.strokeStyle = "#ffffff55";
-    ctx.beginPath();
-    ctx.moveTo(62, footerY);
-    ctx.lineTo(1018, footerY);
-    ctx.stroke();
-    ctx.fillStyle = "#ffffff";
-    ctx.font = 'bold 31px "Syne", sans-serif';
-    ctx.fillText("attappadi online", 62, footerY + 32);
-    ctx.font = '22px sans-serif';
-    ctx.textAlign = "right";
-    ctx.fillText("attappadionline.in", 1018, footerY + 34);
+    ctx.fillRect(0, 0, canvas.width, canvas.height);
+    ctx.fillStyle = CARD_BRAND.accent;
+    ctx.fillRect(0, 0, canvas.width, 8);
+    ctx.save();
+    ctx.beginPath(); ctx.roundRect(artX, artY, artW, artH, 20); ctx.clip();
+    ctx.drawImage(image, artX + (artW - width) / 2, artY + (artH - height) / 2, width, height);
+    ctx.restore();
+    ctx.textBaseline = "alphabetic";
+    ctx.fillStyle = CARD_BRAND.ink;
+    ctx.font = titleFont(fit.size);
+    fit.lines.forEach((line, i) => ctx.fillText(line, pad, titleY + fit.ascent + i * fit.step));
+    ctx.fillStyle = "#404940";
+    ctx.font = `500 32px ${family}`;
+    captionLines.forEach((line, i) => ctx.fillText(line, pad, titleY + fit.height + 48 + i * 44));
+    ctx.fillStyle = CARD_BRAND.rule;
+    ctx.fillRect(pad, footerY, textWidth, 2);
+    paintCardBrand(ctx, await loadCardMark(), pad, footerY + 55, 50);
     return await new Promise<Blob>((resolve, reject) => {
       try { canvas.toBlob(blob => blob ? resolve(blob) : reject(new Error("Unable to generate image card.")), "image/png"); }
       catch { reject(new Error("The photo host blocks image exports. Please upload the photo directly to the website.")); }
