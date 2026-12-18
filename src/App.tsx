@@ -121,6 +121,7 @@ export default function App() {
   
   // Storage & API states
   const [news, setNews] = useState<NewsPost[]>([]);
+  const [recentPosts, setRecentPosts] = useState<NewsPost[]>([]);
   const [newsFailed, setNewsFailed] = useState(false);
   const todayNewsDay = newsDay(currentTime);
   const [breakingPosts, setBreakingPosts] = useState<Array<Pick<NewsPost, "id" | "titleEn" | "titleMl" | "titleTa">>>([]);
@@ -235,7 +236,7 @@ export default function App() {
   const viewedStory = useRef<string | null>(null);
 
   const selectedArticle = linkedArticleId
-    ? findLinkedArticle(news, linkedArticleId) ?? (storySeed?.id === linkedArticleId ? storySeed : null)
+    ? findLinkedArticle(news, linkedArticleId, recentPosts) ?? (storySeed?.id === linkedArticleId ? storySeed : null)
     : null;
 
   useEffect(() => {
@@ -315,7 +316,6 @@ export default function App() {
   const [loadedFeedKey, setLoadedFeedKey] = useState("");
   const isHomepage = activeSection === "latest-updates" && !isSearching;
   const showHomepageReports = viewMode === "news" && homeMounted && !linkedArticleId && isHomepage;
-  const [recentPosts, setRecentPosts] = useState<NewsPost[]>([]);
   const [recentStatus, setRecentStatus] = useState<"loading" | "ready" | "error">("loading");
   useEffect(() => {
     if (!showHomepageReports) return;
@@ -963,8 +963,8 @@ export default function App() {
       <main lang={lang} id="main-content" className="max-w-7xl mx-auto p-4 md:p-8 grid grid-cols-1 lg:grid-cols-12 gap-6 lg:gap-8 min-w-0">
       {isHomepage && homepageToday.length > 0 && (
         <section className="lg:col-span-12 space-y-3" aria-labelledby="homepage-daily-heading">
-          <h2 className="ao-home-section-heading" id="homepage-daily-heading">
-            {{ en: "Daily Updates", ml: "ദിവസത്തെ വാർത്താ തലക്കെട്ടുകൾ", ta: "தினசரி செய்திகள்" }[lang]}
+          <h2 className="ao-home-section-heading" id="homepage-daily-heading" lang="en">
+            HEADLINES
           </h2>
           <LatestNews news={homepageToday} today={todayNewsDay} tab="updates" todayOnly showControls={false}
             lang={lang} activeRegion="all" onPostSelect={handleArticleClick} />

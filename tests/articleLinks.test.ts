@@ -48,3 +48,11 @@ test("legacy language-specific links and story anchors keep their meaning", asyn
   assert.deepEqual(articleLocation(new URL("/?article=news_1796558592913&lang=ta", origin)), {id:"news_1796558592913",language:"ta"});
   assert.deepEqual(articleLocation(new URL("/news/ml/news_1796558592913#article-heading", origin)), {id:"news_1796558592913",language:"ml"});
 });
+
+test("older homepage links resolve from the recent feed without loading the archive", () => {
+  const today = { id: "today", title: "Today’s story" };
+  const older = { id: "older", title: "Older story" };
+  assert.equal(findLinkedArticle([today], older.id, [today, older]), older);
+  assert.equal(findLinkedArticle([today], today.id, [{ ...today, title: "Cached headline" }, older]), today);
+  assert.equal(findLinkedArticle([today], "missing", [older]), null);
+});
