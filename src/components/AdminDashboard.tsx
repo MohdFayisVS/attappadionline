@@ -622,7 +622,7 @@ export default function AdminDashboard({ onBack }: { onBack: () => void }) {
 
   // Fetches
   const fetchNews = () => adminFetch("/api/admin/news").then(async r => { if (r.ok) setNewsList(await r.json()); }).catch(console.error);
-  const fetchOpinions = () => adminFetch("/api/opinions").then(r => r.json()).then(setOpinionsList).catch(console.error);
+  const fetchOpinions = () => adminFetch("/api/admin/opinions").then(r => { if (!r.ok) throw new Error("Opinion moderation unavailable"); return r.json(); }).then(setOpinionsList).catch(console.error);
   const fetchEvents = () => adminFetch("/api/events").then(r => r.json()).then(setEventsList).catch(console.error);
   const fetchDirectory = () => adminFetch("/api/directory").then(r => r.json()).then(setDirList).catch(console.error);
   const fetchEmergency = () => adminFetch("/api/emergency").then(r => r.json()).then(setEmergencyList).catch(console.error);

@@ -1,5 +1,5 @@
 import { useCallback, useEffect, useState } from "react";
-import { CloudSun, CloudRain, CloudLightning, Sun, Cloud, CloudFog, RefreshCw } from "lucide-react";
+import { CloudSun, CloudRain, CloudLightning, Sun, Cloud, CloudFog, CloudSnow, RefreshCw } from "lucide-react";
 
 type Language = "en" | "ml" | "ta";
 type Forecast = {
@@ -23,15 +23,16 @@ function condition(code: number, lang: Language) {
   return labels[key][lang === "en" ? 0 : lang === "ml" ? 1 : 2];
 }
 function WeatherIcon({ code }: { code: number }) {
-  const className = "w-9 h-9 text-amber-400";
+  const className = "size-4 shrink-0 text-[#36561b]";
   if (code >= 95) return <CloudLightning className={className} />;
   if ((code >= 51 && code <= 67) || (code >= 80 && code <= 82)) return <CloudRain className={className} />;
   if (code >= 45 && code <= 48) return <CloudFog className={className} />;
+  if ((code >= 71 && code <= 77) || code === 85 || code === 86) return <CloudSnow className={className} />;
   if (code === 0) return <Sun className={className} />;
   if (code === 3) return <Cloud className={className} />;
   return <CloudSun className={className} />;
 }
-export default function WeatherWidget({ lang, theme = "light" }: { lang: Language; theme?: "light" | "dark" }) {
+export default function WeatherWidget({ lang }: { lang: Language }) {
   const [weather, setWeather] = useState<Forecast | null>(null);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState(false);
@@ -55,33 +56,34 @@ export default function WeatherWidget({ lang, theme = "light" }: { lang: Languag
     const timer = window.setInterval(() => { void fetchWeather(); }, 600000);
     return () => window.clearInterval(timer);
   }, [fetchWeather]);
-  const font = lang === "ml" ? "font-anek-malayalam" : lang === "ta" ? "font-anek-tamil" : "font-anek-english";
-  const tr = (en: string, ml: string, ta: string) => lang === "ml" ? ml : lang === "ta" ? ta : en;
-  const card = theme === "dark" ? "bg-slate-900 border-slate-700 text-slate-100" : "bg-white border-slate-200 text-[#052962]";
+  const unavailable = "Weather unavailable";
   return (
-    <section className={`rounded-2xl border p-4 space-y-3 ${card}`} aria-label="Attappadi weather">
-      <div className="flex justify-between items-center gap-2">
-        <span lang={lang} className={`text-xs ${font}`}>{tr("Attappadi overall weather · Agali reference", "അട്ടപ്പാടിയിലെ പൊതുവായ കാലാവസ്ഥ · അഗളി അടിസ്ഥാനമാക്കി", "அட்டப்பாடியின் பொதுவான வானிலை · அகளி அடிப்படையில்")}</span>
-        <button type="button" onClick={() => void fetchWeather()} disabled={loading} aria-label="Refresh weather" className="p-2 rounded-lg border border-slate-400/20"><RefreshCw className={`w-4 h-4 ${loading ? "animate-spin" : ""}`} /></button>
-      </div>
-      {error && <p lang={lang} className={`text-xs text-amber-600 ${font}`}>{tr("Live weather temporarily unavailable.", "തത്സമയ കാലാവസ്ഥാ വിവരങ്ങൾ താൽക്കാലികമായി ലഭ്യമല്ല.", "நேரடி வானிலைத் தகவல் தற்காலிகமாகக் கிடைக்கவில்லை.")}</p>}
-      {weather ? (
-        <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
-          <div className="rounded-xl border border-slate-400/20 p-4 space-y-2">
-            <h3 lang="en" className="font-anek-english text-sm font-black uppercase tracking-wide">WEATHER NOW</h3>
-            <div className="flex items-center gap-3"><WeatherIcon code={weather.current.weatherCode} /><strong className="text-3xl tabular-nums">{Math.round(weather.current.temperature)}°C</strong></div>
-            <p lang={lang} className={`text-sm ${font}`}>{condition(weather.current.weatherCode, lang)}</p>
-            <p lang={lang} className={`text-xs opacity-75 ${font}`}>{tr("Humidity", "ആർദ്രത", "ஈரப்பதம்")}: {weather.current.humidity}% · {tr("Wind", "കാറ്റ്", "காற்று")}: {weather.current.windSpeed} km/h</p>
-          </div>
-          <div className="rounded-xl border border-slate-400/20 p-4 space-y-2">
-            <h3 lang="en" className="font-anek-english text-sm font-black uppercase tracking-wide">WEATHER TOMORROW</h3>
-            <div className="flex items-center gap-3"><WeatherIcon code={weather.tomorrow.weatherCode} /><strong className="text-2xl tabular-nums">{Math.round(weather.tomorrow.minTemperature)}°–{Math.round(weather.tomorrow.maxTemperature)}°C</strong></div>
-            <p lang={lang} className={`text-sm ${font}`}>{condition(weather.tomorrow.weatherCode, lang)}</p>
-            <p lang={lang} className={`text-xs opacity-75 ${font}`}>{tr("Chance of rain", "മഴയ്ക്കുള്ള സാധ്യത", "மழைக்கான வாய்ப்பு")}: {weather.tomorrow.rainProbability ?? "—"}%</p>
-          </div>
+    <details lang="en" className="ao-header-weather">
+      <summary aria-label={weather ? `Attappadi weather: now ${Math.round(weather.current.temperature)} degrees Celsius, tomorrow ${Math.round(weather.tomorrow.minTemperature)} to ${Math.round(weather.tomorrow.maxTemperature)} degrees Celsius. Show forecast details` : "Show Attappadi weather details"}>
+        {weather ? (
+          <>
+            <span className="ao-weather-chip" title="Now"><WeatherIcon code={weather.current.weatherCode} />{Math.round(weather.current.temperature)}°</span>
+            <span className="ao-weather-chip" title="Tomorrow"><WeatherIcon code={weather.tomorrow.weatherCode} />{Math.round(weather.tomorrow.minTemperature)}–{Math.round(weather.tomorrow.maxTemperature)}°</span>
+          </>
+        ) : <span className="ao-weather-chip"><WeatherIcon code={2} />{loading ? "Weather…" : "Weather"}</span>}
+      </summary>
+      <div className="ao-weather-popover">
+        <div className="flex items-center justify-between gap-2">
+          <strong>Weather · Agali</strong>
+          <button type="button" onClick={() => void fetchWeather()} disabled={loading} aria-label="Refresh weather" className="grid size-9 place-items-center rounded-lg border border-[#dce7d8] hover:bg-[#f4f8ef]"><RefreshCw className={`size-4 ${loading ? "motion-safe:animate-spin" : ""}`} /></button>
         </div>
-      ) : !loading ? <p lang={lang} className={font}>{tr("Weather data unavailable.", "കാലാവസ്ഥാ വിവരങ്ങൾ ലഭ്യമല്ല.", "வானிலைத் தகவல் கிடைக்கவில்லை.")}</p> : <p lang={lang} className={font}>{tr("Loading weather…", "കാലാവസ്ഥാ വിവരങ്ങൾ ലഭ്യമാക്കുന്നു…", "வானிலைத் தகவல் ஏற்றப்படுகிறது…")}</p>}
-      <p className="text-[10px] opacity-65 font-anek-english">Source: <a href="https://open-meteo.com/" target="_blank" rel="noopener noreferrer" className="underline">Open-Meteo</a> · Forecast for the Agali reference point; local hill conditions may vary. {weather?.updatedAt ? `Updated: ${weather.updatedAt} IST` : ""}</p>
-    </section>
+        <div lang={lang} className="ao-localized-content space-y-2">
+          {weather && (
+            <>
+              <p><strong lang="en">Now · {Math.round(weather.current.temperature)}°C</strong><br />{condition(weather.current.weatherCode, lang)}</p>
+              <p><strong lang="en">Tomorrow · {Math.round(weather.tomorrow.minTemperature)}–{Math.round(weather.tomorrow.maxTemperature)}°C</strong><br />{condition(weather.tomorrow.weatherCode, lang)}</p>
+            </>
+          )}
+          {error && <p role="status" lang="en">{weather ? "Couldn’t refresh the forecast." : unavailable}</p>}
+          {!weather && loading && <p role="status" lang="en">Loading weather…</p>}
+        </div>
+        <p className="border-t border-[#dce7d8] pt-2 text-xs text-[#525952]">Source: <a href="https://open-meteo.com/" target="_blank" rel="noopener noreferrer" className="underline">Open-Meteo</a>{weather?.updatedAt ? ` · ${weather.updatedAt.replace("T", " ")} IST` : ""}</p>
+      </div>
+    </details>
   );
 }

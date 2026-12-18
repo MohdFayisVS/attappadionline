@@ -70,6 +70,7 @@ async function ensureDbInitialized() {
   return dbInitPromise;
 }
 
+app.post("/api/opinions/submit", express.json({ limit: "36kb" }));
 app.use(express.json({ limit: "50mb" }));
 app.use(express.urlencoded({ limit: "50mb", extended: true }));
 
@@ -937,8 +938,63 @@ app.post("/api/news/:id/view", async (req, res) => {
 
 // 3. User Opinion Board
 app.get("/api/opinions", async (req, res) => {
-  const data = await getCollectionData("opinions");
-  res.json(data);
+  try {
+    await ensureDbInitialized();
+    const snapshot = await firestoreDb!.collection("opinions").where("approved", "==", true).get();
+    const approved = snapshot.docs.map(item => ({ ...item.data(), id: item.id }));
+    publicCache(req, res, 30);
+    return res.json(approved);
+  } catch {
+    return res.status(503).set("Cache-Control", "private, no-store").json({ error: "Opinions temporarily unavailable" });
+  }
+});
+
+app.get("/api/admin/opinions", async (_req, res) => {
+  return res.set("Cache-Control", "private, no-store").json(await readCollection("opinions"));
+});
+
+// Public readers can submit for moderation, never publish or enumerate drafts.
+const readerSubmissionLimits = new Map<string, number[]>();
+app.post("/api/opinions/submit", async (req, res) => {
+  res.set("Cache-Control", "private, no-store");
+  if (!req.is("application/json")) return res.status(415).json({ error: "Send a JSON submission." });
+  const { authorName, title, content, language } = req.body || {};
+  const clean = (value: unknown, max: number) => typeof value === "string" && value.trim().length <= max ? value.trim() : "";
+  const name = clean(authorName, 120), headline = clean(title, 180), body = clean(content, 8000);
+  if (!name || !headline || !body || !isArticleLanguage(language)) {
+    return res.status(400).json({ error: "Please provide an author name, title, text and supported language." });
+  }
+  const now = Date.now();
+  const cutoff = now - 10 * 60_000;
+  const ip = req.ip || "unknown";
+  if (readerSubmissionLimits.size >= 5000) {
+    for (const [key, times] of readerSubmissionLimits) {
+      if (times[times.length - 1] <= cutoff) readerSubmissionLimits.delete(key);
+    }
+  }
+  const attempts = (readerSubmissionLimits.get(ip) || []).filter(time => time > cutoff);
+  if (attempts.length >= 6 || (!readerSubmissionLimits.has(ip) && readerSubmissionLimits.size >= 5000)) {
+    return res.status(429).set("Retry-After", "600").json({ error: "Too many submissions. Please try again later." });
+  }
+  readerSubmissionLimits.set(ip, [...attempts, now]);
+  const newOpinion = {
+    id: "opinion_" + crypto.randomUUID(),
+    authorName: name,
+    titleEn: language === "en" ? headline : "",
+    titleMl: language === "ml" ? headline : "",
+    titleTa: language === "ta" ? headline : "",
+    contentEn: language === "en" ? body : "",
+    contentMl: language === "ml" ? body : "",
+    contentTa: language === "ta" ? body : "",
+    createdAt: new Date(now).toISOString(),
+    approved: false,
+  };
+  try {
+    await writeItemToFirestore("opinions", newOpinion.id, newOpinion);
+  } catch {
+    return res.status(503).json({ error: "Unable to save opinion. Please retry." });
+  }
+  return res.status(201).json({ submitted: true });
 });
 
 app.post("/api/opinions", async (req, res) => {

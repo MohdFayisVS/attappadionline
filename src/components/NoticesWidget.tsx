@@ -22,10 +22,10 @@ export default function NoticesWidget({ lang, notices, status, onRefresh }: Prop
     : ["titleEn", "titleMl", "titleTa"] as const;
 
   return (
-    <section id="notices-and-alerts" aria-labelledby="notices-heading" className="min-w-0 scroll-mt-5 overflow-hidden rounded-2xl border border-[#dce7d8] bg-[#f4f6f2] shadow-sm lg:col-span-12">
-      <div className="flex items-center justify-between gap-3 border-t-4 border-[#90c54c] bg-[#27512b] px-4 py-2.5 text-white sm:px-6">
+    <section id="notices-and-alerts" aria-labelledby="notices-heading" className="min-w-0 scroll-mt-5 overflow-hidden rounded-2xl border border-[#dce7d8] bg-[#f4f8ef] shadow-sm lg:col-span-12">
+      <div className="flex items-center justify-between gap-3 border-t-4 border-[#83c900] bg-[#202020] px-4 py-2.5 text-white sm:px-6">
         <h2 id="notices-heading" lang="en" className="ao-fixed-ui flex items-center gap-2.5 text-lg leading-tight font-extrabold tracking-wide sm:text-2xl">
-          <Megaphone aria-hidden="true" className="h-5 w-5 shrink-0 text-[#d1ecad] sm:h-6 sm:w-6" />
+          <Megaphone aria-hidden="true" className="h-5 w-5 shrink-0 text-[#a6dc42] sm:h-6 sm:w-6" />
           NOTICES &amp; ALERTS
         </h2>
         <button type="button" onClick={onRefresh} disabled={status === "loading"} aria-label={t.refresh} title={t.refresh} className="grid h-11 w-11 shrink-0 cursor-pointer place-items-center rounded-lg border border-white/30 hover:bg-white/15 focus-visible:outline-2 focus-visible:outline-white disabled:cursor-default">
@@ -41,11 +41,11 @@ export default function NoticesWidget({ lang, notices, status, onRefresh }: Prop
             {notices.map(notice => (
               <li key={notice.id} className="min-w-0">
                 <h3 className="h-full text-xl leading-snug font-extrabold text-[#202620] sm:text-2xl">
-                  <a href={noticePath(notice.id, lang)} className="flex h-full min-h-11 items-center justify-between gap-3 rounded-xl border border-[#dce7d8] bg-white px-4 py-3 hover:bg-[#edf3e9] hover:text-[#27512b] focus-visible:outline-2 focus-visible:outline-[#27512b] sm:px-5">
+                  <a href={noticePath(notice.id, lang)} className="flex h-full min-h-11 items-center justify-between gap-3 rounded-xl border border-[#dce7d8] bg-white px-4 py-3 hover:bg-[#edf3e9] focus-visible:outline-2 focus-visible:outline-[#202020] sm:px-5">
                     <span className="min-w-0 [overflow-wrap:anywhere]">
                       {titleKeys.map(key => notice[key]).find(value => typeof value === "string" && value.trim())}
                     </span>
-                    <ChevronRight aria-hidden="true" className="h-5 w-5 shrink-0 text-[#315d37]" />
+                    <ChevronRight aria-hidden="true" className="h-5 w-5 shrink-0 text-[#3c551f]" />
                   </a>
                 </h3>
               </li>

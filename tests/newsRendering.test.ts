@@ -114,3 +114,13 @@ test("Category options stay English but archive article topics match each readin
     assert.match(markup, new RegExp('<span[^>]*>' + label + '</span><time'));
   }
 });
+
+test("homepage reuses news cards and compact rows without duplicate archive controls", () => {
+  const props = { news: [today, past], lang: "ml" as const, today: day, activeRegion: "all", onPostSelect() {}, showControls: false };
+  const current = renderToStaticMarkup(React.createElement(LatestNews, { ...props, tab: "latest", todayOnly: true }));
+  const recent = renderToStaticMarkup(React.createElement(LatestNews, { ...props, tab: "all" }));
+  assert.match(current, /ao-news-card/);
+  assert(!current.includes(past.titleMl));
+  assert.equal((recent.match(/ao-news-archive-row/g) ?? []).length, 2);
+  assert.doesNotMatch(current + recent, /Search news|All Sections|Daily Updates|<select/);
+});

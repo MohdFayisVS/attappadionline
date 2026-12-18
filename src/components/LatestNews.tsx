@@ -11,6 +11,7 @@ interface LatestNewsProps {
   news: NewsPost[];
   today: string;
   todayOnly?: boolean;
+  showControls?: boolean;
   initialTab?: NewsTab;
   tab?: NewsTab;
   onTabChange?: (tab: NewsTab) => void;
@@ -29,6 +30,7 @@ export default function LatestNews({
   news,
   today,
   todayOnly = false,
+  showControls = true,
   initialTab = "all",
   tab,
   onTabChange,
@@ -110,7 +112,7 @@ export default function LatestNews({
     <div lang={lang} className="ao-localized-content space-y-6 text-gray-800 dark:text-slate-200">
       
       {/* Category control bar & search */}
-      <div className="bg-white dark:bg-slate-900 border border-gray-100 dark:border-slate-800 p-4 rounded-lg shadow-sm space-y-4 animate-fade-in">
+      {showControls && <div className="bg-white dark:bg-slate-900 border border-gray-100 dark:border-slate-800 p-4 rounded-lg shadow-sm space-y-4 animate-fade-in">
         
         {/* News sections */}
           <div lang="en" className="ao-news-tabs ao-fixed-ui grid grid-cols-2 sm:grid-cols-4 bg-slate-50 dark:bg-slate-950 border dark:border-slate-800 rounded-lg p-1 text-xs font-bold uppercase w-full min-w-0 overflow-visible">
@@ -195,7 +197,7 @@ export default function LatestNews({
             </label>
           )}
         </div>
-      </div>
+      </div>}
 
       {loading ? (
         <p role="status" className="rounded-lg border border-slate-200 bg-white p-5 text-sm text-slate-600">
