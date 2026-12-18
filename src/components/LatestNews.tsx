@@ -12,6 +12,7 @@ interface LatestNewsProps {
   today: string;
   todayOnly?: boolean;
   showControls?: boolean;
+  showTabs?: boolean;
   initialTab?: NewsTab;
   tab?: NewsTab;
   onTabChange?: (tab: NewsTab) => void;
@@ -31,6 +32,7 @@ export default function LatestNews({
   today,
   todayOnly = false,
   showControls = true,
+  showTabs = true,
   initialTab = "all",
   tab,
   onTabChange,
@@ -115,7 +117,7 @@ export default function LatestNews({
       {showControls && <div className="bg-white dark:bg-slate-900 border border-gray-100 dark:border-slate-800 p-4 rounded-lg shadow-sm space-y-4 animate-fade-in">
         
         {/* News sections */}
-          <div lang="en" className="ao-news-tabs ao-fixed-ui grid grid-cols-2 sm:grid-cols-4 bg-slate-50 dark:bg-slate-950 border dark:border-slate-800 rounded-lg p-1 text-xs font-bold uppercase w-full min-w-0 overflow-visible">
+          {showTabs && <div lang="en" className="ao-news-tabs ao-fixed-ui grid grid-cols-2 sm:grid-cols-4 bg-slate-50 dark:bg-slate-950 border dark:border-slate-800 rounded-lg p-1 text-xs font-bold uppercase w-full min-w-0 overflow-visible">
             <button
               type="button"
               aria-pressed={activeCategoryTab === "all"}
@@ -148,7 +150,7 @@ export default function LatestNews({
             >
               Daily Updates
             </button>
-          </div>
+          </div>}
 
         <div lang="en" className={`ao-fixed-ui grid min-w-0 gap-2 ${archiveList && onRegionChange
           ? "grid-cols-2 sm:grid-cols-[minmax(0,1fr)_minmax(7rem,0.75fr)_minmax(8rem,0.9fr)]"

@@ -1,14 +1,13 @@
-import { noticePath } from "./utils/noticeLinks";
 import { articleLocation, articleShareUrl, findLinkedArticle, withoutArticleLink, type ArticleLanguage } from "./utils/articleLinks";
 import { getInternationalDay } from "./utils/internationalDays";
-import { isNewsOnDay, newsDay, newsSectionForTab, NEWS_TIME_ZONE, type NewsTab } from "./utils/newsDay";
+import { isNewsOnDay, newsDay, NEWS_TIME_ZONE } from "./utils/newsDay";
 import { archiveNews } from "./utils/newsArchive";
 import { articleCardLabel } from "./utils/articleTopics";
 import React, { useState, useEffect, useRef, useLayoutEffect } from "react";
 import { 
   Globe, Languages, Eye, Calendar as CalendarIcon, MapPin, Menu, 
   Settings, ChevronLeft, ChevronRight, X, CloudSun, Phone, Clock, Search, Share2,
-  Bookmark, Sun, Moon, Newspaper, Zap, Bus, Car, ShoppingBag, Utensils
+  Bookmark, Sun, Moon, Newspaper, Bus, Car, ShoppingBag, Utensils
 } from "lucide-react";
 import { motion, AnimatePresence } from "motion/react";
 import { NewsPost, EventItem, DirectoryItem, EmergencyContact, NoticeItem } from "./types";
@@ -54,7 +53,6 @@ export default function App() {
     "news" | "latest-updates" | "events" | "photos" | "videos" | "explore" | "column" | "readers-column" | "local-services" | "bookmarks" | "busTimings" | "autorikshaw" | "shopping" | "travelFood"
   >("latest-updates");
   const isNewsSection = activeSection === "news" || activeSection === "latest-updates";
-  const [newsTab, setNewsTab] = useState<NewsTab>("latest");
 
   // Bookmarking storage state
   const [bookmarks, setBookmarks] = useState<string[]>(() => {
@@ -102,7 +100,6 @@ export default function App() {
   // Explicit URL-only visual test; never inserts demo items into the news database.
   const tickerDemo = typeof window !== "undefined" && new URLSearchParams(window.location.search).get("tickerDemo") === "1";
   const demoBreaking = { id: "ticker-demo-breaking", titleEn: "DEMO ONLY — Breaking news ticker test", titleMl: "പരീക്ഷണം മാത്രം — ബ്രേക്കിങ് ന്യൂസ് ടിക്കർ പരിശോധന", titleTa: "சோதனை மட்டும் — முக்கியச் செய்தி ஓட்டச் சோதனை" };
-  const demoNotice = { id: "ticker-demo-notice", titleEn: "DEMO ONLY — Public notice and alert ticker test", titleMl: "പരീക്ഷണം മാത്രം — അറിയിപ്പ്, മുന്നറിയിപ്പ് ടിക്കർ പരിശോധന", titleTa: "சோதனை மட்டும் — அறிவிப்பு மற்றும் எச்சரிக்கை ஓட்டச் சோதனை" };
   const [tickerIndex, setTickerIndex] = useState(0);
   const tamilMode = lang === "ta";
   const selectLanguage = (next: ArticleLanguage) => {
@@ -126,9 +123,6 @@ export default function App() {
   const [news, setNews] = useState<NewsPost[]>([]);
   const [newsFailed, setNewsFailed] = useState(false);
   const todayNewsDay = newsDay(currentTime);
-  const todaysUpdates = activeSection === "latest-updates"
-    ? news.filter(post => post.category === "updates" && isNewsOnDay(post.publishedAt, todayNewsDay))
-    : [];
   const [breakingPosts, setBreakingPosts] = useState<Array<Pick<NewsPost, "id" | "titleEn" | "titleMl" | "titleTa">>>([]);
   const sliderPosts = news.filter(post => post.isSlide);
   const [announcements, setAnnouncements] = useState<NoticeItem[]>([]);
@@ -136,17 +130,14 @@ export default function App() {
   const [noticesRefresh, setNoticesRefresh] = useState(0);
   const [quickBreakingItems, setQuickBreakingItems] = useState<Array<{id:string; titleEn:string; titleMl:string; titleTa:string; contentEn:string; contentMl:string; contentTa:string}>>([]);
   const tickerBreakingItems = tickerDemo ? [demoBreaking] : breakingPosts;
-  const tickerNoticeItems = tickerDemo ? [demoNotice] : announcements;
   const tickerSlides = [
-    ...tickerBreakingItems.map(item => ({ kind: "article" as const, mode: "breaking" as const, item, slide: 0 })),
+    ...tickerBreakingItems.map(item => ({ kind: "article" as const, item, slide: 0 })),
     ...(!tickerDemo ? quickBreakingItems.flatMap(item => {
       const contentSlides = Math.min(2, Math.max(1, Math.ceil(Math.max(...[item.contentMl, item.contentEn, item.contentTa].map(text => text.split(/\n/).length)) / 2)));
-      return Array.from({ length: 1 + contentSlides }, (_, slide) => ({ kind: "quick" as const, mode: "breaking" as const, item, slide }));
-    }) : []),
-    ...tickerNoticeItems.map(item => ({ kind: "notice" as const, mode: "notice" as const, item, slide: 0 }))
+      return Array.from({ length: 1 + contentSlides }, (_, slide) => ({ kind: "quick" as const, item, slide }));
+    }) : [])
   ];
   const activeTickerSlide = tickerSlides[tickerIndex % Math.max(1, tickerSlides.length)];
-  const tickerMode = activeTickerSlide?.mode || "breaking";
   const currentTickerItem = activeTickerSlide?.item;
   useEffect(() => {
     if (!tickerSlides.length) return;
@@ -213,18 +204,16 @@ export default function App() {
 
   // Selected region filter state
   const [activeRegion, setActiveRegion] = useState("all");
-  const openNewsTab = (tab: NewsTab, reset = false) => {
-    const nextSection = newsSectionForTab(tab);
-    setNewsTab(tab);
-    setActiveSection(nextSection);
+  const openNewsTab = (tab: "latest" | "all", reset = false) => {
+    setActiveSection(tab === "latest" ? "latest-updates" : "news");
     if (reset) setActiveRegion("all");
-    if (reset || nextSection !== activeSection) setSearchQuery("");
+    setSearchQuery("");
   };
 
   // Handler for geographical desk clicks that switches view to home page news and smoothly scrolls to it
   const handleRegionClick = (regionKey: string) => {
     setActiveRegion(regionKey);
-    if (!isNewsSection || (activeSection === "latest-updates" && newsTab === "latest")) openNewsTab("all");
+    if (activeSection !== "news") openNewsTab("all");
     setTimeout(() => {
       const el = document.getElementById("latest-news-section");
       if (el) {
@@ -324,7 +313,7 @@ export default function App() {
   const feedDay = newsEndpoint === "/api/news/today" ? todayNewsDay : "";
   const feedKey = newsEndpoint + feedDay;
   const [loadedFeedKey, setLoadedFeedKey] = useState("");
-  const isHomepage = activeSection === "latest-updates" && newsTab === "latest" && !isSearching;
+  const isHomepage = activeSection === "latest-updates" && !isSearching;
   const showHomepageReports = viewMode === "news" && homeMounted && !linkedArticleId && isHomepage;
   const [recentPosts, setRecentPosts] = useState<NewsPost[]>([]);
   const [recentStatus, setRecentStatus] = useState<"loading" | "ready" | "error">("loading");
@@ -388,8 +377,8 @@ export default function App() {
     if (viewMode === "news" && homeMounted) void fetchAdConfig();
   }, [viewMode, homeMounted]);
 
-  // Both news views use the same small, cached alert feeds, not the whole news archive.
-  const showNewsTicker = viewMode === "news" && homeMounted && !linkedArticleId && isNewsSection;
+  // Breaking news is a separate, cached homepage feed, not the archive.
+  const showNewsTicker = showHomepageReports;
   useEffect(() => {
     if (!showNewsTicker) return;
     const controller = new AbortController();
@@ -410,7 +399,7 @@ export default function App() {
     return () => controller.abort();
   }, [showNewsTicker]);
 
-  // The homepage panel and ticker share one notices request.
+  // Notices remain a separate panel from breaking news.
   useEffect(() => {
     if (!showNewsTicker) return;
     const controller = new AbortController();
@@ -827,7 +816,7 @@ export default function App() {
               onClick={() => openNewsTab("latest", true)}
               className={`pb-1 hover:text-[#ffe500] transition duration-200 ${activeSection === "latest-updates" ? "text-[#ffe500] border-b-4 border-[#ffe500] font-extrabold" : "text-white"}`}
             >
-              Latest
+              Home
             </button>
             <button
               type="button"
@@ -835,7 +824,7 @@ export default function App() {
               onClick={() => openNewsTab("all", true)}
               className={`pb-1 hover:text-[#ffe500] transition duration-200 ${activeSection === "news" ? "text-[#ffe500] border-b-4 border-[#ffe500] font-extrabold" : "text-white"}`}
             >
-              News
+              All News
             </button>
             <button 
               onClick={() => { setActiveSection("events"); setSearchQuery(""); }} 
@@ -917,30 +906,30 @@ export default function App() {
 
       {/* Broadcast-style news channel ticker: one alternating slot below the header. */}
       {showNewsTicker && tickerSlides.length > 0 && (
-        <section aria-label="Live news and alerts" className="relative flex h-[82px] min-[380px]:h-[88px] sm:h-[106px] overflow-hidden border-y-2 border-white/20 shadow-lg bg-[#052962]">
+        <section aria-label="Breaking News" className="relative flex h-[82px] min-[380px]:h-[88px] sm:h-[106px] overflow-hidden border-y-2 border-white/20 shadow-lg bg-[#052962]">
           <div className="relative z-20 flex w-[54px] min-[380px]:w-[66px] sm:w-[130px] shrink-0 flex-col items-center justify-center gap-0.5 bg-white px-1 py-1.5 sm:gap-1 sm:px-2 sm:py-2 shadow-[5px_0_15px_rgba(0,0,0,0.25)]">
             <img src="/attappadi-mark.svg" alt="Attappadi Online" className="h-7 w-7 min-[380px]:h-8 min-[380px]:w-8 sm:h-12 sm:w-12 object-contain" />
             <span className="font-anek-english text-[7px] min-[380px]:text-[8px] sm:text-[11px] font-black tracking-tight text-[#052962] text-center leading-tight">ATTAPPADI ONLINE</span>
           </div>
           <AnimatePresence mode="wait" initial={false}>
             <motion.div
-              key={tickerMode + "-" + (activeTickerSlide?.kind || "") + "-" + (activeTickerSlide?.slide || 0)}
+              key={(activeTickerSlide?.kind || "") + "-" + (activeTickerSlide?.slide || 0)}
               initial={{ opacity: 0, y: 18 }}
               animate={{ opacity: 1, y: 0 }}
               exit={{ opacity: 0, y: -18 }}
               transition={{ duration: 0.45, ease: "easeInOut" }}
-              className={`relative flex min-w-0 flex-1 items-stretch ${activeTickerSlide?.kind === "quick" && activeTickerSlide.slide > 0 ? "bg-[#ffe4e6] text-[#b00018]" : tickerMode === "breaking" ? "bg-[#d60016] text-white" : "bg-[#0754aa] text-white"}`}
+              className={`relative flex min-w-0 flex-1 items-stretch ${activeTickerSlide?.kind === "quick" && activeTickerSlide.slide > 0 ? "bg-[#ffe4e6] text-[#b00018]" : "bg-[#d60016] text-white"}`}
             >
               <div className="z-10 flex w-[76px] min-[380px]:w-[94px] sm:w-[205px] shrink-0 items-center justify-center border-r border-white/25 px-1 min-[380px]:px-2 sm:px-4 text-center shadow-[4px_0_12px_rgba(0,0,0,0.16)] bg-[#d60016] text-white">
                 <span lang="en" className="font-anek-english text-[11px] min-[380px]:text-[13px] sm:text-2xl md:text-[27px] font-black uppercase tracking-tight leading-none">
-                  {tickerMode === "breaking" ? "BREAKING NEWS" : "NOTICE & ALERT"}
+                  BREAKING NEWS
                 </span>
               </div>
               <div className="relative flex flex-1 min-w-0 items-center overflow-hidden">
                 <AnimatePresence mode="wait" initial={false}>
                   {currentTickerItem && (
                     <motion.button
-                      key={`${tickerMode}-${currentTickerItem.id}-${tickerIndex}`}
+                      key={`${currentTickerItem.id}-${tickerIndex}`}
                       type="button"
                       initial={{ y: "75%", opacity: 0, filter: "blur(5px)" }}
                       animate={{ y: "0%", opacity: 1, filter: "blur(0px)" }}
@@ -952,13 +941,13 @@ export default function App() {
                           const story = news.find(item => item.id === currentTickerItem.id);
                           if (story) handleArticleClick(story);
                           else window.location.assign(articleShareUrl(window.location.origin, currentTickerItem.id, lang));
-                        } else if (activeTickerSlide?.kind === "notice") window.location.assign(noticePath(activeTickerSlide.item.id, lang));
+                        }
                       }}
                       lang={lang}
                       disabled={activeTickerSlide?.kind === "quick"}
                       className={`w-full px-2 min-[380px]:px-3 sm:px-7 py-2 text-left text-[13px] min-[380px]:text-[15px] sm:text-xl md:text-2xl font-bold leading-snug ${activeTickerSlide?.kind === "quick" ? "cursor-default hover:no-underline" : "hover:underline"} focus-visible:outline-2 focus-visible:outline-white ${lang === "ta" ? "font-anek-tamil" : lang === "ml" ? "font-anek-malayalam" : "font-anek-english"}`}
                     >
-                      <span className={activeTickerSlide?.kind === "quick" ? "block whitespace-pre-line line-clamp-2" : "block overflow-hidden text-ellipsis line-clamp-2"}>
+                      <span className={activeTickerSlide?.kind === "quick" ? "block whitespace-pre-line line-clamp-4 sm:line-clamp-2" : "block overflow-hidden text-ellipsis line-clamp-2"}>
                         {activeTickerSlide?.kind === "quick" ? quickTickerDisplayedText : (lang === "ta" ? (currentTickerItem.titleTa || currentTickerItem.titleEn || currentTickerItem.titleMl) : lang === "ml" ? (currentTickerItem.titleMl || currentTickerItem.titleEn || currentTickerItem.titleTa) : (currentTickerItem.titleEn || currentTickerItem.titleMl || currentTickerItem.titleTa))}
                       </span>
                     </motion.button>
@@ -972,7 +961,16 @@ export default function App() {
 
       {/* 4. MAIN THREE-COLUMN LAYOUT CONTEXT */}
       <main lang={lang} id="main-content" className="max-w-7xl mx-auto p-4 md:p-8 grid grid-cols-1 lg:grid-cols-12 gap-6 lg:gap-8 min-w-0">
-      {showNewsTicker && !isSearching && (
+      {isHomepage && homepageToday.length > 0 && (
+        <section className="lg:col-span-12 space-y-3" aria-labelledby="homepage-daily-heading">
+          <h2 className="ao-home-section-heading" id="homepage-daily-heading">
+            {{ en: "Daily Updates", ml: "ദിവസത്തെ വാർത്താ തലക്കെട്ടുകൾ", ta: "தினசரி செய்திகள்" }[lang]}
+          </h2>
+          <LatestNews news={homepageToday} today={todayNewsDay} tab="updates" todayOnly showControls={false}
+            lang={lang} activeRegion="all" onPostSelect={handleArticleClick} />
+        </section>
+      )}
+      {showNewsTicker && (
         <NoticesWidget
           lang={lang}
           notices={announcements}
@@ -1292,9 +1290,10 @@ export default function App() {
                   <h2 className="ao-home-section-heading" id="homepage-news-heading">
                     {{ en: "News", ml: "വാർത്തകൾ", ta: "செய்திகள்" }[lang]}
                   </h2>
-                  <nav lang="en" aria-label="More news" className="ao-home-news-nav">
-                    <button type="button" onClick={() => openNewsTab("updates")}>Daily Updates</button>
-                    <button type="button" onClick={() => openNewsTab("all")}>All News</button>
+                  <nav aria-label="More news" className="ao-home-news-nav">
+                    <button type="button" onClick={() => openNewsTab("all", true)}>
+                      {{ en: "All News", ml: "എല്ലാ വാർത്തകളും", ta: "அனைத்துச் செய்திகளும்" }[lang]}
+                    </button>
                   </nav>
                 </div>
                 {(newsFailed || recentStatus === "error") && <p role="status" className="rounded-lg border border-[#dce7d8] bg-white p-3 text-sm">
@@ -1307,63 +1306,6 @@ export default function App() {
                     bookmarks={bookmarks} onToggleBookmark={toggleBookmark} />
                 )}
               </section>
-            </div>
-          ) : activeSection === "latest-updates" ? (
-            <div className="space-y-6 animate-fade-in">
-              <div id="latest-news-section" lang={lang} className="grid grid-cols-2 items-center gap-3 rounded border border-gray-100 bg-slate-50 p-2.5 font-serif-guardian text-lg font-black uppercase leading-tight tracking-tight text-[#052962]">
-                <h3 className="flex min-w-0 items-center gap-2">
-                  <span aria-hidden="true" className="h-2 w-2 shrink-0 animate-pulse rounded-full bg-emerald-600"></span>
-                  <span>{lang === "en" ? "Today’s News" : lang === "ta" ? "இன்றைய செய்திகள்" : "ഇന്നത്തെ വാർത്തകൾ"}</span>
-                </h3>
-                <button
-                  type="button"
-                  onClick={() => openNewsTab("all")}
-                  className="min-w-0 cursor-pointer justify-self-end rounded text-right hover:underline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#052962]"
-                >
-                  {lang === "en" ? "Browse all news" : lang === "ta" ? "அனைத்துச் செய்திகளும்" : "എല്ലാ വാർത്തകളും"}
-                </button>
-              </div>
-              
-              {todaysUpdates.length > 0 && (
-                <div className="bg-[#052962] text-white px-4 py-2 text-xs font-bold rounded flex items-center gap-2 overflow-hidden select-none">
-                  <span className="bg-red-600 text-white px-1.5 py-0.5 text-[8px] rounded uppercase font-black shrink-0 animate-bounce">LIVE</span>
-                  <div className="relative flex-1 w-full overflow-hidden whitespace-nowrap">
-                    <div className="inline-block animate-marquee pl-[100%] hover:pause">
-                      {todaysUpdates.map((up) => (
-                        <button
-                          key={up.id}
-                          onClick={() => handleArticleClick(up)}
-                          className="mr-10 hover:underline hover:text-yellow-200 transition text-left inline-block"
-                        >
-                          <span className="text-[#ffe500] mr-1.5 font-bold inline-flex items-center gap-1">
-                            <Zap className="w-3.5 h-3.5 fill-[#ffe500] text-[#ffe500]" /> {lang === "ta" ? up.titleTa || up.titleEn : lang === "ml" ? up.titleMl || up.titleEn : up.titleEn}
-                          </span>
-                        </button>
-                      ))}
-                    </div>
-                  </div>
-                </div>
-              )}
-
-              {newsFailed && <p role="status" className="rounded border border-amber-200 bg-amber-50 p-3 text-sm text-slate-700">
-                {lang === "en" ? "News is temporarily unavailable. Please try again later." : lang === "ta" ? "செய்திகள் தற்காலிகமாகக் கிடைக்கவில்லை. பிறகு மீண்டும் முயலுங்கள்." : "വാർത്തകൾ താൽക്കാലികമായി ലഭ്യമല്ല. പിന്നീട് വീണ്ടും ശ്രമിക്കുക."}
-              </p>}
-              <LatestNews 
-                news={currentNews}
-                today={todayNewsDay}
-                todayOnly
-                tab={newsTab === "updates" ? "updates" : "latest"}
-                onTabChange={openNewsTab}
-                loading={loadingNewsList}
-                failed={newsFailed}
-                lang={lang}
-                activeRegion={activeRegion}
-                onRegionChange={setActiveRegion}
-                onPostSelect={handleArticleClick}
-                onDownloadCard={setShareCardTarget}
-                bookmarks={bookmarks}
-                onToggleBookmark={toggleBookmark}
-              />
             </div>
           ) : activeSection === "events" ? (
             <div lang={lang} className={`bg-white border border-gray-100 rounded-lg shadow-xs p-5 md:p-6 space-y-6 animate-fade-in ${lang === "ta" ? "font-anek-tamil" : lang === "ml" ? "font-anek-malayalam" : "font-anek-english"}`}>
@@ -1524,7 +1466,7 @@ export default function App() {
             <>
               <div id="latest-news-section" className="border-b border-[#052962] pb-2 mb-4 flex justify-between items-center bg-slate-50 p-2.5 rounded border border-gray-100">
                 <h3 lang={lang} className="ao-localized-content font-serif-guardian font-black text-[#052962] text-lg uppercase tracking-tight">
-                  NEWS
+                  {{ en: "All News", ml: "എല്ലാ വാർത്തകളും", ta: "அனைத்துச் செய்திகளும்" }[lang]}
                 </h3>
                 
               </div>
@@ -1535,8 +1477,8 @@ export default function App() {
               <LatestNews 
                 news={currentNews}
                 today={todayNewsDay}
-                tab={newsTab === "breaking" ? "breaking" : "all"}
-                onTabChange={openNewsTab}
+                tab="all"
+                showTabs={false}
                 loading={loadingNewsList}
                 failed={newsFailed}
                 lang={lang}
