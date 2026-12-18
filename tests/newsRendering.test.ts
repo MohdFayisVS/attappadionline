@@ -124,3 +124,19 @@ test("homepage reuses news cards and compact rows without duplicate archive cont
   assert.equal((recent.match(/ao-news-archive-row/g) ?? []).length, 2);
   assert.doesNotMatch(current + recent, /Search news|All Sections|Daily Updates|<select/);
 });
+
+test("the full archive has no homepage tabs and does not stop at ten results", () => {
+  const news = Array.from({length: 12}, (_, index) => ({
+    ...past, id: "archive-" + index, titleEn: "Archive story " + index,
+    category: (["latest", "breaking", "updates"] as const)[index % 3],
+    publishedAt: new Date(Date.parse(past.publishedAt) - index * 1000).toISOString(),
+  }));
+  const markup = renderToStaticMarkup(React.createElement(LatestNews, {
+    news, lang: "en", today: day, tab: "all", showTabs: false, activeRegion: "all",
+    onRegionChange() {}, onPostSelect() {},
+  }));
+  assert.equal((markup.match(/<li class="ao-news-archive-row/g) ?? []).length, 12);
+  assert(markup.indexOf("/news/en/archive-0") < markup.indexOf("/news/en/archive-11"));
+  assert.doesNotMatch(markup, />Latest News<|>Daily Updates<|>Breaking<|>All Sections</);
+  assert.match(markup, /Region<\/span><select.*Category<\/span><select/);
+});
