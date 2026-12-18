@@ -2,6 +2,7 @@ import { noticePath } from "./utils/noticeLinks";
 import { articleLocation, articleShareUrl, findLinkedArticle, withoutArticleLink, type ArticleLanguage } from "./utils/articleLinks";
 import { getInternationalDay } from "./utils/internationalDays";
 import { isNewsOnDay, newsDay, newsSectionForTab, NEWS_TIME_ZONE, type NewsTab } from "./utils/newsDay";
+import { archiveNews } from "./utils/newsArchive";
 import { articleCardLabel } from "./utils/articleTopics";
 import React, { useState, useEffect, useRef, useLayoutEffect } from "react";
 import { 
@@ -83,7 +84,6 @@ export default function App() {
     });
   };
   
-  const theme: "light" = "light"; // Keep WeatherWidget theme prop defined while dark mode is disabled.
   // Dark mode is temporarily disabled. Reset persisted preference to light on every visit.
   useEffect(() => {
     try { localStorage.setItem("attappadi_theme", "light"); } catch (_) {}
@@ -224,7 +224,7 @@ export default function App() {
   // Handler for geographical desk clicks that switches view to home page news and smoothly scrolls to it
   const handleRegionClick = (regionKey: string) => {
     setActiveRegion(regionKey);
-    if (!isNewsSection) openNewsTab("all");
+    if (!isNewsSection || (activeSection === "latest-updates" && newsTab === "latest")) openNewsTab("all");
     setTimeout(() => {
       const el = document.getElementById("latest-news-section");
       if (el) {
@@ -324,8 +324,29 @@ export default function App() {
   const feedDay = newsEndpoint === "/api/news/today" ? todayNewsDay : "";
   const feedKey = newsEndpoint + feedDay;
   const [loadedFeedKey, setLoadedFeedKey] = useState("");
+  const isHomepage = activeSection === "latest-updates" && newsTab === "latest" && !isSearching;
+  const showHomepageReports = viewMode === "news" && homeMounted && !linkedArticleId && isHomepage;
+  const [recentPosts, setRecentPosts] = useState<NewsPost[]>([]);
+  const [recentStatus, setRecentStatus] = useState<"loading" | "ready" | "error">("loading");
+  useEffect(() => {
+    if (!showHomepageReports) return;
+    const controller = new AbortController();
+    setRecentStatus("loading");
+    fetch("/api/news/recent", { signal: controller.signal }).then(async response => {
+      if (!response.ok) throw new Error("Recent news unavailable");
+      const posts = await response.json();
+      if (!Array.isArray(posts)) throw new Error("Invalid recent news");
+      if (!controller.signal.aborted) {
+        setRecentPosts(archiveNews(posts, "all").slice(0, 10));
+        setRecentStatus("ready");
+      }
+    }).catch(() => { if (!controller.signal.aborted) setRecentStatus("error"); });
+    return () => controller.abort();
+  }, [showHomepageReports, todayNewsDay]);
+
   const currentNews = loadedFeedKey === feedKey ? news : [];
   const loadingNewsList = !newsFailed && (loading || loadedFeedKey !== feedKey);
+  const homepageToday = isHomepage ? archiveNews(currentNews.filter(post => isNewsOnDay(post.publishedAt, todayNewsDay)), "all") : [];
   useEffect(() => {
     if (viewMode !== "news") return;
     const controller = new AbortController();
@@ -676,6 +697,7 @@ export default function App() {
               <span className="ao-masthead-calendar-clock">
                 {currentTime.toLocaleTimeString("en-IN", { hour: "2-digit", minute: "2-digit", second: "2-digit", hour12: false, timeZone: NEWS_TIME_ZONE })} <abbr title="India Standard Time">IST</abbr>
               </span>
+              <WeatherWidget lang={lang} />
             </div>
             <div className="ao-masthead-brand">
               <img src="/attappadi-mark.svg" alt="Attappadi Online brand mark" className="ao-brand-mark object-contain" />
@@ -1253,6 +1275,39 @@ export default function App() {
             <ExploreAttappadi lang={lang} initialTab={exploreTab} />
           ) : activeSection === "photos" ? (
             <ExploreAttappadi lang={lang} initialTab="photos" />
+          ) : isHomepage ? (
+            <div id="latest-news-section" className="space-y-6">
+              {homepageToday.length > 0 && (
+                <section aria-labelledby="homepage-latest-heading" className="space-y-3">
+                  <h2 className="ao-home-section-heading" id="homepage-latest-heading">
+                    {{ en: "Latest News", ml: "ഇന്നത്തെ വാർത്തകൾ", ta: "இன்றைய செய்திகள்" }[lang]}
+                  </h2>
+                  <LatestNews news={homepageToday} today={todayNewsDay} tab="latest" todayOnly showControls={false}
+                    lang={lang} activeRegion="all" onPostSelect={handleArticleClick} onDownloadCard={setShareCardTarget}
+                    bookmarks={bookmarks} onToggleBookmark={toggleBookmark} />
+                </section>
+              )}
+              <section aria-labelledby="homepage-news-heading" className="space-y-3">
+                <div className="flex flex-wrap items-center justify-between gap-2">
+                  <h2 className="ao-home-section-heading" id="homepage-news-heading">
+                    {{ en: "News", ml: "വാർത്തകൾ", ta: "செய்திகள்" }[lang]}
+                  </h2>
+                  <nav lang="en" aria-label="More news" className="ao-home-news-nav">
+                    <button type="button" onClick={() => openNewsTab("updates")}>Daily Updates</button>
+                    <button type="button" onClick={() => openNewsTab("all")}>All News</button>
+                  </nav>
+                </div>
+                {(newsFailed || recentStatus === "error") && <p role="status" className="rounded-lg border border-[#dce7d8] bg-white p-3 text-sm">
+                  {{ en: "Some news is temporarily unavailable.", ml: "ചില വാർത്തകൾ ഇപ്പോൾ ലഭ്യമല്ല.", ta: "சில செய்திகள் தற்காலிகமாகக் கிடைக்கவில்லை." }[lang]}
+                </p>}
+                {(recentPosts.length > 0 || recentStatus !== "error") && (
+                  <LatestNews news={recentPosts} today={todayNewsDay} tab="all" showControls={false}
+                    loading={recentStatus === "loading" && recentPosts.length === 0}
+                    lang={lang} activeRegion="all" onPostSelect={handleArticleClick} onDownloadCard={setShareCardTarget}
+                    bookmarks={bookmarks} onToggleBookmark={toggleBookmark} />
+                )}
+              </section>
+            </div>
           ) : activeSection === "latest-updates" ? (
             <div className="space-y-6 animate-fade-in">
               <div id="latest-news-section" lang={lang} className="grid grid-cols-2 items-center gap-3 rounded border border-gray-100 bg-slate-50 p-2.5 font-serif-guardian text-lg font-black uppercase leading-tight tracking-tight text-[#052962]">
@@ -1379,7 +1434,7 @@ export default function App() {
                 </p>
               </div>
 
-              <OpinionsWidget lang={lang} />
+              <OpinionsWidget lang={lang}><CitizenJournalism lang={lang} /></OpinionsWidget>
             </div>
           ) : activeSection === "local-services" ? (
             <div lang={lang} className={`bg-white border border-gray-100 rounded-lg shadow-xs p-5 md:p-6 space-y-6 animate-fade-in ${lang === "ta" ? "font-anek-tamil" : lang === "ml" ? "font-anek-malayalam" : "font-anek-english"}`}>
@@ -1568,28 +1623,25 @@ export default function App() {
               )}
             </div>
 
-            <WeatherWidget lang={lang} theme={theme} />
+
           </aside>
         )}
 
       </main>
 
       {/* 5. USER OPINIONS BROAD BOARD */}
-      {(isNewsSection || activeSection === "readers-column") && (
-        <section className="bg-gray-100/50 border-t border-b border-gray-200 mt-12 py-12 px-4 md:px-8">
+      {isNewsSection && (
+        <section className="bg-[#f4f8ef] border-y border-[#dce7d8] mt-5 py-8 px-4 md:py-12 md:px-8">
           <div className="max-w-7xl mx-auto">
             <div className="border-b border-gray-200 pb-3 mb-8">
-              <h3 lang="en" className="text-xl font-anek-english font-extrabold text-[#052962] uppercase tracking-wider">
+              <h3 lang="en" className="ao-home-section-heading font-anek-english uppercase">
                 READERS' COLUMN
               </h3>
               <p lang={lang} className={`text-xs text-gray-500 mt-1 ${lang === "ta" ? "font-anek-tamil" : lang === "ml" ? "font-anek-malayalam" : "font-anek-english"}`}>
                 {lang === "ta" ? "உள்ளூர் அறிஞர்கள், விவசாயிகள் மற்றும் சமூக ஆர்வலர்கள் பகிரும் சமூகக் கருத்துகள், சீர்திருத்தச் சிந்தனைகள் மற்றும் பொதுநலப் பார்வைகள்." : lang === "ml" ? "പ്രാദേശിക പണ്ഡിതർ, കർഷകർ, സാമൂഹിക പ്രവർത്തകർ എന്നിവർ പങ്കുവയ്ക്കുന്ന സാമൂഹിക ചർച്ചകളും വികസന കാഴ്ചപ്പാടുകളും അഭിപ്രായങ്ങളും." : "Community discussions, reform outlooks, and civil insights submitted directly by local scholars, farmers, and social activists."}
               </p>
             </div>
-            <div className="grid grid-cols-1 xl:grid-cols-2 gap-6 items-start">
-              <OpinionsWidget lang={lang} />
-              <CitizenJournalism lang={lang} />
-            </div>
+            <OpinionsWidget lang={lang}><CitizenJournalism lang={lang} /></OpinionsWidget>
           </div>
         </section>
       )}

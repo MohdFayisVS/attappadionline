@@ -25,3 +25,10 @@ test("specific public submissions and view counts are exempt", () => {
   assert.equal(requiresAdmin("POST", "/lostfound"), false);
   assert.equal(requiresAdmin("POST", "/news/123/modify"), true);
 });
+
+test("reader submissions cannot use the editor's publishing or moderation routes", () => {
+  assert.equal(requiresAdmin("POST", "/opinions/submit"), false);
+  assert.equal(requiresAdmin("POST", "/opinions"), true);
+  assert.equal(requiresAdmin("POST", "/opinions/approve/example"), true);
+  assert.equal(requiresAdmin("GET", "/admin/opinions"), true);
+});
