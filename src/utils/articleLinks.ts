@@ -25,9 +25,12 @@ export function articleHash(id: string): string {
 
 export function findLinkedArticle<T extends { id: string }>(
   articles: readonly T[],
-  id: string
+  id: string,
+  recentArticles: readonly T[] = []
 ): T | null {
-  return articles.find(article => article.id === id) ?? null;
+  return articles.find(article => article.id === id)
+    ?? recentArticles.find(article => article.id === id)
+    ?? null;
 }
 
 export function articleLocation(location: Pick<Location, "pathname" | "search" | "hash">):
