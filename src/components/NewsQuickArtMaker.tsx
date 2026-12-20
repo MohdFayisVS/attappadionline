@@ -3,7 +3,7 @@ import React, { useEffect, useRef, useState } from "react";
 type Props = { defaultHeadline?: string; onApply: (image: string) => void };
 const themes = [
   { name: "Breaking", bg: "#981b1b", accent: "#facc15", fg: "#ffffff" },
-  { name: "Community", bg: "#123f64", accent: "#75d4d4", fg: "#ffffff" },
+  { name: "Community", bg: "#363636", accent: "#75d4d4", fg: "#ffffff" },
   { name: "Nature", bg: "#155e43", accent: "#bbf7d0", fg: "#ffffff" },
   { name: "Notice", bg: "#1d4ed8", accent: "#fef08a", fg: "#ffffff" },
   { name: "Minimal", bg: "#f1f5f9", accent: "#0f172a", fg: "#0f172a" }
@@ -36,7 +36,7 @@ export default function NewsQuickArtMaker({ defaultHeadline = "", onApply }: Pro
     if (!ctx) return;
     const w = canvas.width, h = canvas.height;
     const bg = style === "solid" ? background : ctx.createLinearGradient(0, 0, w, h);
-    if (typeof bg !== "string") { bg.addColorStop(0, background); bg.addColorStop(1, "#091827"); }
+    if (typeof bg !== "string") { bg.addColorStop(0, background); bg.addColorStop(1, "#202020"); }
     ctx.fillStyle = bg; ctx.fillRect(0, 0, w, h);
     if (style === "shapes") {
       ctx.globalAlpha = .16; ctx.fillStyle = accent;
@@ -89,7 +89,7 @@ export default function NewsQuickArtMaker({ defaultHeadline = "", onApply }: Pro
     if (image) { onApply(image); setStatus("Image added to news. Publish the article to save it."); }
   };
   return <div className="rounded-lg border border-blue-200 bg-white p-4 space-y-4">
-    <div><h4 className="font-bold text-[#0a3060]">Quick News Image Designer</h4><p className="text-xs text-slate-500">Create a news illustration without an external photo. Exported as 1200 × 675 PNG.</p></div>
+    <div><h4 className="font-bold text-[#282828]">Quick News Image Designer</h4><p className="text-xs text-slate-500">Create a news illustration without an external photo. Exported as 1200 × 675 PNG.</p></div>
     <div className="grid grid-cols-1 lg:grid-cols-2 gap-4">
       <div className="space-y-3">
         <label className="block text-sm font-semibold">Theme<select value={themeIndex} onChange={e => { const index = Number(e.target.value); setThemeIndex(index); setBackground(themes[index].bg); setForeground(themes[index].fg); setAccent(themes[index].accent); }} className="w-full border rounded p-2">{themes.map((t, i) => <option key={t.name} value={i}>{t.name}</option>)}</select></label>
@@ -104,7 +104,7 @@ export default function NewsQuickArtMaker({ defaultHeadline = "", onApply }: Pro
       </div>
       <div className="space-y-3">
         <canvas ref={canvasRef} width={1200} height={675} className="w-full rounded border bg-slate-100" aria-label="News image preview" />
-        <button type="button" onClick={apply} className="w-full bg-[#0a3060] text-white rounded px-4 py-3 font-bold">Use This Image for News</button>
+        <button type="button" onClick={apply} className="w-full bg-[#282828] text-white rounded px-4 py-3 font-bold">Use This Image for News</button>
         {status && <p role="status" className="text-sm text-emerald-700">{status}</p>}
       </div>
     </div>

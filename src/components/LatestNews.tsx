@@ -122,7 +122,7 @@ export default function LatestNews({
               type="button"
               aria-pressed={activeCategoryTab === "all"}
               onClick={() => selectTab("all")}
-              className={`min-w-0 px-2 sm:px-3 py-2 rounded-md transition cursor-pointer ${activeCategoryTab === "all" ? "bg-[#052962] dark:bg-blue-600 text-white shadow-xs" : "text-gray-600 dark:text-slate-300 hover:bg-white dark:hover:bg-slate-850"}`}
+              className={`min-w-0 px-2 sm:px-3 py-2 rounded-md transition cursor-pointer ${activeCategoryTab === "all" ? "bg-[#202020] dark:bg-blue-600 text-white shadow-xs" : "text-gray-600 dark:text-slate-300 hover:bg-white dark:hover:bg-slate-850"}`}
             >
               All Sections
             </button>
@@ -138,7 +138,7 @@ export default function LatestNews({
               type="button"
               aria-pressed={activeCategoryTab === "latest"}
               onClick={() => selectTab("latest")}
-              className={`min-w-0 px-2 sm:px-3 py-2 rounded-md transition cursor-pointer ${activeCategoryTab === "latest" ? "bg-[#052962]/90 dark:bg-blue-500/90 text-white shadow-xs" : "text-gray-600 dark:text-slate-300 hover:bg-white dark:hover:bg-slate-850"}`}
+              className={`min-w-0 px-2 sm:px-3 py-2 rounded-md transition cursor-pointer ${activeCategoryTab === "latest" ? "bg-[#202020]/90 dark:bg-blue-500/90 text-white shadow-xs" : "text-gray-600 dark:text-slate-300 hover:bg-white dark:hover:bg-slate-850"}`}
             >
               Latest News
             </button>
@@ -164,7 +164,7 @@ export default function LatestNews({
                 placeholder="Search news"
                 value={newsSearch}
                 onChange={(e) => setNewsSearch(e.target.value)}
-                className="min-h-11 w-full min-w-0 rounded-lg border border-slate-300 bg-white pl-9 pr-2 text-sm text-slate-800 focus:outline-none focus:ring-2 focus:ring-[#052962] dark:border-slate-700 dark:bg-slate-950 dark:text-white"
+                className="min-h-11 w-full min-w-0 rounded-lg border border-slate-300 bg-white pl-9 pr-2 text-sm text-slate-800 focus:outline-none focus:ring-2 focus:ring-[#202020] dark:border-slate-700 dark:bg-slate-950 dark:text-white"
               />
             </span>
           </label>
@@ -174,7 +174,7 @@ export default function LatestNews({
               <select
                 value={activeRegion}
                 onChange={(e) => onRegionChange(e.target.value)}
-                className="min-h-11 w-full min-w-0 cursor-pointer rounded-lg border border-slate-300 bg-white px-2 text-sm font-semibold text-[#052962] focus:outline-none focus:ring-2 focus:ring-[#052962] dark:border-slate-700 dark:bg-slate-950 dark:text-white"
+                className="min-h-11 w-full min-w-0 cursor-pointer rounded-lg border border-slate-300 bg-white px-2 text-sm font-semibold text-[#202020] focus:outline-none focus:ring-2 focus:ring-[#202020] dark:border-slate-700 dark:bg-slate-950 dark:text-white"
               >
                 {Object.entries(regionNames).map(([key, label]) => (
                   <option key={key} value={key}>{label}</option>
@@ -190,7 +190,7 @@ export default function LatestNews({
                 lang="en"
                 value={archiveCategory}
                 onChange={(e) => setArchiveCategory(e.target.value)}
-                className="min-h-11 w-full min-w-0 cursor-pointer rounded-lg border border-slate-300 bg-white px-2 text-sm font-semibold text-[#052962] focus:outline-none focus:ring-2 focus:ring-[#052962] dark:border-slate-700 dark:bg-slate-950 dark:text-white"
+                className="min-h-11 w-full min-w-0 cursor-pointer rounded-lg border border-slate-300 bg-white px-2 text-sm font-semibold text-[#202020] focus:outline-none focus:ring-2 focus:ring-[#202020] dark:border-slate-700 dark:bg-slate-950 dark:text-white"
               >
                 {archiveCategoryOptions().map(({ value, label }) => (
                   <option key={value} value={value}>{label}</option>
@@ -206,10 +206,10 @@ export default function LatestNews({
           {{ en: "Loading news…", ml: "വാർത്തകൾ ലോഡ് ചെയ്യുന്നു…", ta: "செய்திகள் ஏற்றப்படுகின்றன…" }[lang]}
         </p>
       ) : failed ? null : dailyUpdates && filteredPosts.length > 0 ? (
-        <ul aria-label={lang === "ml" ? "ഇന്നത്തെ വാർത്താ തലക്കെട്ടുകൾ" : lang === "ta" ? "இன்றைய செய்தித் தலைப்புகள்" : "Today’s headlines"} className="list-disc space-y-3 rounded-lg border border-gray-100 bg-white py-5 pl-9 pr-5 shadow-sm marker:text-[#005689] dark:border-slate-800 dark:bg-slate-900 dark:marker:text-sky-400">
+        <ul aria-label={lang === "ml" ? "ഇന്നത്തെ വാർത്താ തലക്കെട്ടുകൾ" : lang === "ta" ? "இன்றைய செய்தித் தலைப்புகள்" : "Today’s headlines"} className="list-disc space-y-3 rounded-lg border border-gray-100 bg-white py-5 pl-9 pr-5 shadow-sm marker:text-[#3a3a3a] dark:border-slate-800 dark:bg-slate-900 dark:marker:text-sky-400">
           {[...filteredPosts].sort((a, b) => Date.parse(b.publishedAt) - Date.parse(a.publishedAt)).map(post => (
             <li key={post.id} className="pl-1">
-              <a href={storyUrl(post.id)} onClick={event => followArticleLink(event, () => onPostSelect(post))} className="cursor-pointer rounded-sm text-left font-semibold leading-snug text-[#052962] hover:underline focus-visible:outline focus-visible:outline-2 dark:text-sky-200">
+              <a href={storyUrl(post.id)} onClick={event => followArticleLink(event, () => onPostSelect(post))} className="cursor-pointer rounded-sm text-left font-semibold leading-snug text-[#202020] hover:underline focus-visible:outline focus-visible:outline-2 dark:text-sky-200">
                 {newsTitle(post)}
               </a>
             </li>
@@ -229,12 +229,12 @@ export default function LatestNews({
               <li key={post.id} className="ao-news-archive-row flex min-w-0 items-center gap-1 px-2 py-2 first:rounded-t-lg last:rounded-b-lg hover:bg-slate-50 dark:hover:bg-slate-800/60 sm:gap-3 sm:px-3">
                 <a href={storyUrl(post.id)}
                   onClick={event => followArticleLink(event, () => onPostSelect(post))}
-                  className="group flex min-w-0 flex-1 items-center gap-2 rounded-sm focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#005689] sm:gap-4">
+                  className="group flex min-w-0 flex-1 items-center gap-2 rounded-sm focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#3a3a3a] sm:gap-4">
                   <div className="aspect-video w-[4.5rem] shrink-0 overflow-hidden rounded bg-slate-100 dark:bg-slate-800 min-[380px]:w-[5.25rem] sm:w-28">
                     {post.image && <img src={post.image} alt="" loading="lazy" decoding="async" referrerPolicy="no-referrer" className="block size-full object-cover" />}
                   </div>
                   <div className="ao-localized-content min-w-0 [overflow-wrap:anywhere]">
-                    <h4 className="text-sm font-extrabold leading-snug text-[#052962] group-hover:underline sm:text-base dark:text-slate-100">
+                    <h4 className="text-sm font-extrabold leading-snug text-[#202020] group-hover:underline sm:text-base dark:text-slate-100">
                       {newsTitle(post)}
                     </h4>
                     <p className="mt-0.5 flex flex-wrap items-baseline gap-x-2 text-xs text-slate-500 dark:text-slate-400">
@@ -327,7 +327,7 @@ export default function LatestNews({
                   {articleCardLabel(post, lang) && <p lang={lang} className="text-xs font-bold text-[#b51820]">{articleCardLabel(post, lang)}</p>}
 
                   {/* Headline */}
-                  <h4 className="font-serif-guardian font-extrabold text-[#052962] dark:text-slate-100 leading-snug group-hover:text-[#005689] dark:group-hover:text-blue-400 transition-colors text-lg sm:text-xl line-clamp-3">
+                  <h4 className="font-serif-guardian font-extrabold text-[#202020] dark:text-slate-100 leading-snug group-hover:text-[#3a3a3a] dark:group-hover:text-blue-400 transition-colors text-lg sm:text-xl line-clamp-3">
                     {newsTitle(post)}
                   </h4>
 
@@ -344,7 +344,7 @@ export default function LatestNews({
               <div className="p-4 sm:px-5 border-t border-gray-100 dark:border-slate-800 flex flex-wrap justify-between items-center gap-3 bg-gray-50/50 dark:bg-slate-900/50">
                 <div className="flex flex-wrap gap-1">
                   {(post.regions || []).map(r => (
-                    <span key={r} className="flex items-center gap-0.5 text-[10px] text-[#005689] dark:text-sky-300 font-bold bg-sky-50 dark:bg-sky-950/40 px-1.5 py-0.5 rounded border border-sky-100 dark:border-sky-900/30 capitalize">
+                    <span key={r} className="flex items-center gap-0.5 text-[10px] text-[#3a3a3a] dark:text-sky-300 font-bold bg-sky-50 dark:bg-sky-950/40 px-1.5 py-0.5 rounded border border-sky-100 dark:border-sky-900/30 capitalize">
                       <MapPin className="w-2.5 h-2.5" />
                       {r}
                     </span>
@@ -358,7 +358,7 @@ export default function LatestNews({
                         e.stopPropagation();
                         onDownloadCard(post);
                       }}
-                      className="px-2 py-0.5 bg-amber-500/10 hover:bg-amber-100 text-[#052962] hover:text-amber-800 border border-[#ffe500]/30 rounded text-[10px] font-black uppercase tracking-wider transition flex items-center gap-1 cursor-pointer select-none"
+                      className="px-2 py-0.5 bg-amber-500/10 hover:bg-amber-100 text-[#202020] hover:text-amber-800 border border-[#ffe500]/30 rounded text-[10px] font-black uppercase tracking-wider transition flex items-center gap-1 cursor-pointer select-none"
                       title={lang === "en" ? "Card Preview & Download" : "കാർഡ് രൂപത്തിൽ ഡൗൺലോഡ് ചെയ്യുക"}
                     >
                       <IdCard className="w-3 h-3 text-amber-500 shrink-0" /> Card
@@ -366,7 +366,7 @@ export default function LatestNews({
                   )}
                   <a href={storyUrl(post.id)}
                     onClick={event => { event.stopPropagation(); followArticleLink(event, () => onPostSelect(post)); }}
-                    className="text-xs font-bold text-[#052962] hover:underline flex items-center gap-0.5">
+                    className="text-xs font-bold text-[#202020] hover:underline flex items-center gap-0.5">
                     Read article <ChevronRight className="w-3.5 h-3.5" />
                   </a>
                 </div>

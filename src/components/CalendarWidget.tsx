@@ -138,7 +138,7 @@ export default function CalendarWidget({ lang, onDownloadCard }: { lang: "en" | 
   if (loading) {
     return (
       <div id="calendar-widget-wrapper" className="bg-white border p-6 text-center rounded-xl shadow-xs">
-        <span className="animate-spin text-[#052962] rounded-full h-5 w-5 border-2 border-current border-t-transparent inline-block mr-2"></span>
+        <span className="animate-spin text-[#202020] rounded-full h-5 w-5 border-2 border-current border-t-transparent inline-block mr-2"></span>
         <span className="text-xs text-gray-400 ao-localized-content font-bold">
           {lang === "ta" ? "நிகழ்வு நாட்காட்டி ஏற்றப்படுகிறது..." : lang === "ml" ? "കലണ്ടർ വിവരങ്ങൾ ലഭ്യമാക്കുന്നു..." : "Syncing Community Calendar..."}
         </span>
@@ -150,7 +150,7 @@ export default function CalendarWidget({ lang, onDownloadCard }: { lang: "en" | 
     <div id="calendar-widget" lang={lang} className={`bg-white border border-slate-200 rounded-2xl shadow-xs overflow-hidden flex flex-col ${lang === "ta" ? "font-anek-tamil" : lang === "ml" ? "font-anek-malayalam" : "font-anek-english"}`}>
       
       {/* 1. Header with dynamic month focus indicator & navigation */}
-      <div className="bg-linear-to-r from-[#052962] to-[#003980] text-white p-4.5 relative overflow-hidden select-none">
+      <div className="bg-linear-to-r from-[#202020] to-[#3a3a3a] text-white p-4.5 relative overflow-hidden select-none">
         <div className="absolute right-0 bottom-0 top-0 w-1/3 opacity-15 bg-[radial-gradient(circle_at_bottom_right,yellow_1%_20%,transparent_60%)] pointer-events-none" />
         
         <div className="flex items-center justify-between">
@@ -240,9 +240,9 @@ export default function CalendarWidget({ lang, onDownloadCard }: { lang: "en" | 
                 }}
                 className={`flex flex-col items-center justify-between py-2.5 px-2.5 rounded-xl transition-all duration-200 cursor-pointer text-center relative min-w-[45px] shrink-0 border ${
                   isSelected
-                    ? "bg-[#052962] text-white border-[#052962] shadow-sm scale-110 z-10"
+                    ? "bg-[#202020] text-white border-[#202020] shadow-sm scale-110 z-10"
                     : isToday
-                      ? "bg-[#ffe500]/15 border-[#ffe500] text-[#052962]"
+                      ? "bg-[#ffe500]/15 border-[#ffe500] text-[#202020]"
                       : "bg-white hover:bg-slate-100 border-slate-200 text-slate-800"
                 }`}
               >
@@ -255,7 +255,7 @@ export default function CalendarWidget({ lang, onDownloadCard }: { lang: "en" | 
 
                 {/* Day number */}
                 <span className={`text-sm font-black block mt-0.5 leading-none ${
-                  isSelected ? "text-white" : isToday ? "text-[#052962]" : "text-slate-900"
+                  isSelected ? "text-white" : isToday ? "text-[#202020]" : "text-slate-900"
                 }`}>
                   {dayObj.getDate()}
                 </span>
@@ -263,7 +263,7 @@ export default function CalendarWidget({ lang, onDownloadCard }: { lang: "en" | 
                 {/* Indicator dot or count of events */}
                 {hasEvents && (
                   <span className={`w-1.5 h-1.5 rounded-full mt-1.5 block ${
-                    isSelected ? "bg-[#ffe500]" : "bg-[#052962]/90"
+                    isSelected ? "bg-[#ffe500]" : "bg-[#202020]/90"
                   }`} />
                 )}
               </button>
@@ -284,7 +284,7 @@ export default function CalendarWidget({ lang, onDownloadCard }: { lang: "en" | 
       {/* 3. Filter Status Area */}
       <div className="px-4.5 py-3 bg-slate-100/60 border-b border-slate-200 flex items-center justify-between text-xs font-bold text-slate-500 select-none">
         <div className="flex items-center gap-1.5">
-          <Filter className="w-3.5 h-3.5 text-[#052962]" />
+          <Filter className="w-3.5 h-3.5 text-[#202020]" />
           <span>
             {selectedDateFilter ? (
               <>
@@ -344,12 +344,12 @@ export default function CalendarWidget({ lang, onDownloadCard }: { lang: "en" | 
                     animate={{ opacity: 1, y: 0 }}
                     exit={{ opacity: 0, scale: 0.95 }}
                     key={ev.id} 
-                    className="flex gap-3 bg-white p-3.5 rounded-xl border border-slate-200/80 hover:border-[#052962]/50 hover:shadow-xs transition duration-200"
+                    className="flex gap-3 bg-white p-3.5 rounded-xl border border-slate-200/80 hover:border-[#202020]/50 hover:shadow-xs transition duration-200"
                   >
                     {/* Compact Date Box */}
                     <div className="flex flex-col justify-center items-center bg-slate-50 rounded-lg border border-slate-200 text-slate-800 h-12 w-12 shrink-0 text-center select-none shadow-inner">
                       <span className="text-base font-black leading-none text-slate-900">{dateObj.day}</span>
-                      <span className="text-[9px] font-black uppercase tracking-wider leading-none mt-1 text-[#052962]">{dateObj.month}</span>
+                      <span className="text-[9px] font-black uppercase tracking-wider leading-none mt-1 text-[#202020]">{dateObj.month}</span>
                     </div>
 
                     {/* Content Section */}
@@ -365,7 +365,7 @@ export default function CalendarWidget({ lang, onDownloadCard }: { lang: "en" | 
                           <span>{ev.time}</span>
                         </span>
                         <span className="flex items-center gap-0.5 max-w-[145px] truncate text-slate-700">
-                          <MapPin className="w-3.5 h-3.5 text-[#052962] shrink-0" />
+                          <MapPin className="w-3.5 h-3.5 text-[#202020] shrink-0" />
                           <span>{eventText(ev, "location")}</span>
                         </span>
                       </div>
@@ -380,7 +380,7 @@ export default function CalendarWidget({ lang, onDownloadCard }: { lang: "en" | 
                         {onDownloadCard && (
                           <button
                             onClick={() => onDownloadCard(ev)}
-                            className="px-2.5 py-1 hover:bg-amber-100 text-[#052962] hover:text-amber-800 rounded-md bg-[#ffe500]/15 border border-[#ffe500]/40 text-[9px] font-black uppercase tracking-wider transition duration-200 flex items-center gap-1 cursor-pointer select-none"
+                            className="px-2.5 py-1 hover:bg-amber-100 text-[#202020] hover:text-amber-800 rounded-md bg-[#ffe500]/15 border border-[#ffe500]/40 text-[9px] font-black uppercase tracking-wider transition duration-200 flex items-center gap-1 cursor-pointer select-none"
                             title={lang === "ta" ? "பகிரக்கூடிய அட்டையை உருவாக்கு" : lang === "ml" ? "പങ്കിടാവുന്ന കാർഡ് തയ്യാറാക്കുക" : "Generate Shareable Graphic Card"}
                           >
                             <IdCard className="w-3.5 h-3.5 text-amber-600 shrink-0" /> {lang === "ta" ? "அட்டையைப் பார்க்க" : lang === "ml" ? "കാർഡ്" : "Card Preview"}
@@ -403,8 +403,8 @@ export default function CalendarWidget({ lang, onDownloadCard }: { lang: "en" | 
         </div>
 
         {/* Info Tip block */}
-        <div className="bg-[#052962]/5 border border-[#052962]/10 p-2.5 rounded-xl flex items-start gap-2 text-[10.5px] text-slate-600 select-none">
-          <Info className="w-3.5 h-3.5 text-[#052962] shrink-0 mt-0.5" />
+        <div className="bg-[#202020]/5 border border-[#202020]/10 p-2.5 rounded-xl flex items-start gap-2 text-[10.5px] text-slate-600 select-none">
+          <Info className="w-3.5 h-3.5 text-[#202020] shrink-0 mt-0.5" />
           <p className="font-semibold leading-relaxed">
             {lang === "ta" ? "ஊராட்சி அறிவிப்புகளின் அடிப்படையில் நிகழ்வு நாட்காட்டி புதுப்பிக்கப்படுகிறது." : lang === "ml" ? "പഞ്ചായത്ത് വിവരങ്ങൾ പ്രകാരം പരിപാടികളുടെ കലണ്ടർ അപ്ഡേറ്റ് ചെയ്യുന്നതാണ്." : "Citizen Events Desk is updated live based on panchayat bulletins."}
           </p>

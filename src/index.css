@@ -13,9 +13,9 @@
   --font-anek-english: "Anek Latin", "Anek Malayalam", sans-serif;
   --font-serif-guardian: "Playfair Display", "Anek Malayalam", Georgia, serif;
   
-  /* Sleek Interface Theme Color Palette */
-  --color-guardian-navy: #005689;
-  --color-guardian-dark-navy: #052962;
+  /* Attappadi Online brand palette */
+  --color-guardian-charcoal: #3a3a3a;
+  --color-guardian-dark-charcoal: #202020;
   --color-guardian-cream: #dcdcdc;
   --color-guardian-cream-light: #F3F3F3;
   --color-guardian-crimson: #c70000;
@@ -49,7 +49,7 @@
   --color-guardian-text-main: #f8fafc;
   --color-guardian-text-muted: #94a3b8;
   --color-guardian-cream: #1e293b;
-  --color-guardian-dark-navy: #0b1528;
+  --color-guardian-dark-charcoal: #202020;
 }
 
 /* Comprehensive dark mode theme class mappings */
@@ -58,8 +58,8 @@
   color: #f8fafc !important;
 }
 
-.dark .text-\[\#052962\],
-.dark [class*="text-[#052962]"],
+.dark .text-\[\#202020\],
+.dark [class*="text-[#202020]"],
 .dark .text-slate-900,
 .dark .text-slate-800,
 .dark .text-gray-900,
@@ -141,11 +141,11 @@ body {
   background: #f4f3ec;
 }
 ::-webkit-scrollbar-thumb {
-  background: #0a3060;
+  background: #282828;
   border-radius: 4px;
 }
 ::-webkit-scrollbar-thumb:hover {
-  background: #005689;
+  background: #3a3a3a;
 }
 
 /* Responsive editorial navigation and accessibility */
@@ -172,7 +172,7 @@ body {
   z-index: 1000;
   padding: 10px 16px;
   background: #ffe500;
-  color: #052962;
+  color: #202020;
   border-radius: 6px;
   font-weight: 800;
 }
@@ -220,7 +220,7 @@ body {
   position: relative;
   color-scheme: light;
   background: #f8f7f3;
-  border-top: 3px solid #052962;
+  border-top: 3px solid #202020;
   border-bottom: 1px solid #dce4ee;
 }
 .ao-masthead-row {
@@ -267,15 +267,15 @@ body {
   border-left: 3px solid #83c900;
   border-radius: 8px;
   background: #fff;
-  color: #052962;
+  color: #202020;
   font-family: "Anek Latin", sans-serif;
   font-variant-numeric: tabular-nums;
   line-height: 1.2;
   white-space: nowrap;
 }
-.ao-masthead-calendar-day { color: #496583; font-size: .6rem; font-weight: 700; letter-spacing: .08em; text-transform: uppercase; }
+.ao-masthead-calendar-day { color: #525952; font-size: .6rem; font-weight: 700; letter-spacing: .08em; text-transform: uppercase; }
 .ao-masthead-calendar-date { font-size: .85rem; font-weight: 800; }
-.ao-masthead-calendar-clock { color: #496583; font-size: .65rem; font-weight: 700; }
+.ao-masthead-calendar-clock { color: #525952; font-size: .65rem; font-weight: 700; }
 .ao-masthead-calendar-clock abbr { text-decoration: none; }
 .ao-header-languages {
   grid-column: 2;
@@ -288,7 +288,7 @@ body {
   border: 1px solid #cbd7e6;
   border-radius: 8px;
   background: #fff;
-  color: #052962;
+  color: #202020;
 }
 .ao-header-languages > button {
   min-height: 40px;
@@ -297,11 +297,11 @@ body {
   white-space: nowrap;
   font-size: .75rem;
 }
-.ao-header-languages > button:hover { background: #eaf1f8; }
-.ao-header-languages > button[aria-pressed="true"] { background: #052962; color: #fff; }
+.ao-header-languages > button:hover { background: #edf5e4; }
+.ao-header-languages > button[aria-pressed="true"] { background: #202020; color: #fff; }
 .ao-brand-home:focus-visible,
 .ao-header-languages > button:focus-visible {
-  outline: 2px solid #2467a7;
+  outline: 2px solid #507c17;
   outline-offset: 2px;
 }
 .ao-header-core { display: grid; gap: 8px; padding-block: 10px; }

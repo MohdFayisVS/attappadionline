@@ -1,4 +1,4 @@
-import { ChevronRight, Megaphone, RefreshCw } from "lucide-react";
+import { ChevronRight, RefreshCw } from "lucide-react";
 import type { NoticeItem } from "../types";
 import { noticePath } from "../utils/noticeLinks";
 
@@ -22,17 +22,16 @@ export default function NoticesWidget({ lang, notices, status, onRefresh }: Prop
     : ["titleEn", "titleMl", "titleTa"] as const;
 
   return (
-    <section id="notices-and-alerts" aria-labelledby="notices-heading" className="min-w-0 scroll-mt-5 overflow-hidden rounded-2xl border border-[#dce7d8] bg-[#f4f8ef] shadow-sm lg:col-span-12">
-      <div className="flex items-center justify-between gap-3 border-t-4 border-[#83c900] bg-[#202020] px-4 py-2.5 text-white sm:px-6">
-        <h2 id="notices-heading" lang="en" className="ao-fixed-ui flex items-center gap-2.5 text-lg leading-tight font-extrabold tracking-wide sm:text-2xl">
-          <Megaphone aria-hidden="true" className="h-5 w-5 shrink-0 text-[#a6dc42] sm:h-6 sm:w-6" />
+    <section id="notices-and-alerts" aria-labelledby="notices-heading" className="min-w-0 scroll-mt-5 space-y-3 lg:col-span-12">
+      <div className="flex flex-wrap items-center justify-between gap-2">
+        <h2 id="notices-heading" lang="en" className="ao-home-section-heading ao-fixed-ui">
           NOTICES &amp; ALERTS
         </h2>
-        <button type="button" onClick={onRefresh} disabled={status === "loading"} aria-label={t.refresh} title={t.refresh} className="grid h-11 w-11 shrink-0 cursor-pointer place-items-center rounded-lg border border-white/30 hover:bg-white/15 focus-visible:outline-2 focus-visible:outline-white disabled:cursor-default">
+        <button type="button" onClick={onRefresh} disabled={status === "loading"} aria-label={t.refresh} title={t.refresh} className="grid h-11 w-11 shrink-0 cursor-pointer place-items-center rounded-lg border border-[#dce7d8] bg-white text-[#202020] hover:bg-[#edf5e4] focus-visible:outline-2 focus-visible:outline-[#507c17] disabled:cursor-default">
           <RefreshCw aria-hidden="true" className={`h-4 w-4 ${status === "loading" ? "motion-safe:animate-spin" : ""}`} />
         </button>
       </div>
-      <div lang={lang} className="ao-localized-content p-3 sm:p-5">
+      <div lang={lang} className="ao-localized-content rounded-2xl border border-[#dce7d8] bg-[#f4f8ef] p-3 shadow-sm sm:p-5">
         {status === "error" && <p role="status" className="px-2 pb-2 text-base text-amber-900">{t.error}</p>}
         {notices.length === 0 ? (
           status !== "error" && <p role="status" className="px-2 py-1 text-base text-[#465447]">{status === "loading" ? t.loading : t.empty}</p>

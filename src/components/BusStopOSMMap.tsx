@@ -224,7 +224,7 @@ export default function BusStopOSMMap({ stops, selectedStop, onSelectStop, lang,
       const draggable = isAdmin && editMode;
       const marker = draggable ? window.L!.marker([point.lat, point.lon], { draggable: true }) : window.L!.circleMarker([point.lat, point.lon], {
         radius: selected ? 10 : 7, weight: 3,
-        color: selected ? "#052962" : "#d97706",
+        color: selected ? "#202020" : "#d97706",
         fillColor: selected ? "#ffe500" : "#ffffff", fillOpacity: 1
       });
       marker.addTo(layer).bindTooltip(title + (!override && point.kind === "place" ? " (town center)" : ""), { direction: "top" })
@@ -240,7 +240,7 @@ export default function BusStopOSMMap({ stops, selectedStop, onSelectStop, lang,
 
   return <section className="space-y-2" aria-label="OpenStreetMap bus stops">
     {isAdmin && <div className="rounded-lg border border-slate-300 p-3 space-y-3 bg-slate-50">
-      <button type="button" onClick={() => { setEditMode(!editMode); setPlacing(false); }} className="rounded bg-[#052962] px-3 py-2 text-white text-sm font-bold">{editMode ? "Close Map Editor" : "Manage Map Locations"}</button>
+      <button type="button" onClick={() => { setEditMode(!editMode); setPlacing(false); }} className="rounded bg-[#202020] px-3 py-2 text-white text-sm font-bold">{editMode ? "Close Map Editor" : "Manage Map Locations"}</button>
       {editMode && <div className="space-y-2 text-sm">
         <p>Select a station, then click Place on Map or drag its marker. Changes are saved in this browser.</p>
         <select value={editStop} onChange={e => setEditStop(e.target.value)} className="w-full border rounded p-2"><option value="">Select station</option>{stops.map(stop => <option key={stop.id} value={stop.id}>{lang === "ta" ? (manual[stop.id]?.nameTa || stop.ta || stop.en) : lang === "ml" ? (manual[stop.id]?.nameMl || stop.ml) : stop.en}</option>)}</select>

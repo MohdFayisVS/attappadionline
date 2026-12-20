@@ -35,7 +35,7 @@ export default function ArticlePage({ story, lang, origin, loading, failed, rela
   const categoryLabel = story ? articleCategoryLabel(story, lang) : "";
   return (
     <div className={`min-h-screen bg-[#fcfcfb] text-slate-900 ${font}`} lang={lang}>
-      <header className="border-b-4 border-[#94d900] bg-[#052962] text-white">
+      <header className="border-b-4 border-[#94d900] bg-[#202020] text-white">
         <div className="mx-auto flex max-w-6xl flex-wrap items-center justify-between gap-4 px-4 py-3 sm:px-7">
           <a href="/" className="flex min-h-11 items-center gap-2" onClick={onBack} lang="en">
             <img src="/attappadi-mark.svg" alt="" className="size-10 rounded-full bg-white p-1" />
@@ -45,7 +45,7 @@ export default function ArticlePage({ story, lang, origin, loading, failed, rela
             {articleLanguages.map(language => <a key={language} href={link(story.id, language)} lang={language}
               aria-current={language === lang ? "page" : undefined}
               onClick={event => followArticleLink(event, () => onLanguage(language))}
-              className={`inline-flex min-h-11 items-center rounded-lg px-3 text-sm font-semibold ${language === lang ? "bg-[#ffe500] text-[#052962]" : "text-white hover:bg-white/15"}`}>
+              className={`inline-flex min-h-11 items-center rounded-lg px-3 text-sm font-semibold ${language === lang ? "bg-[#ffe500] text-[#202020]" : "text-white hover:bg-white/15"}`}>
               {languageLabel[language]}
             </a>)}
           </nav>}
@@ -53,11 +53,11 @@ export default function ArticlePage({ story, lang, origin, loading, failed, rela
       </header>
 
       <main className="mx-auto w-full max-w-[52rem] px-4 pb-12 pt-5 sm:px-8 sm:pt-8">
-        <a href="/" onClick={onBack} className="mb-6 inline-flex min-h-11 items-center gap-2 text-sm font-bold text-[#005689] hover:underline"><ArrowLeft className="size-4" />{labels.back}</a>
+        <a href="/" onClick={onBack} className="mb-6 inline-flex min-h-11 items-center gap-2 text-sm font-bold text-[#3a3a3a] hover:underline"><ArrowLeft className="size-4" />{labels.back}</a>
         {story && content ? <>
           <article aria-labelledby="article-heading" className="min-w-0">
             {categoryLabel && <p className="mb-2 text-sm font-bold text-[#b51820]">{categoryLabel}</p>}
-            <h1 id="article-heading" tabIndex={-1} className="break-words text-3xl font-extrabold leading-tight text-[#052962] focus:outline-none sm:text-5xl">{content.title}</h1>
+            <h1 id="article-heading" tabIndex={-1} className="break-words text-3xl font-extrabold leading-tight text-[#202020] focus:outline-none sm:text-5xl">{content.title}</h1>
             <div className="mt-3 flex flex-wrap items-center gap-x-3 gap-y-1 text-sm text-slate-600">
               <span lang="en" className="font-semibold">Attappadi Online</span>
               <time dateTime={story.publishedAt}>{articleDate(story.publishedAt, lang)}</time>
@@ -67,8 +67,8 @@ export default function ArticlePage({ story, lang, origin, loading, failed, rela
             <div className="my-5 flex flex-wrap items-center justify-between gap-3 border-y border-slate-200 py-3">
               <ShareButtons lang={lang} title={content.title} url={link(story.id)} showCopyLink layout="row" />
               <div className="flex flex-wrap gap-2">
-                <button type="button" onClick={onCard} className="inline-flex min-h-10 items-center gap-1.5 rounded border border-slate-200 px-3 text-sm font-bold text-[#052962] hover:bg-slate-100"><IdCard className="size-4" />{labels.card}</button>
-                <button type="button" onClick={onBookmark} aria-pressed={bookmarked} className="inline-flex min-h-10 items-center gap-1.5 rounded border border-slate-200 px-3 text-sm font-bold text-[#052962] hover:bg-slate-100"><Bookmark className={`size-4 ${bookmarked ? "fill-current" : ""}`} />{bookmarked ? labels.saved : labels.save}</button>
+                <button type="button" onClick={onCard} className="inline-flex min-h-10 items-center gap-1.5 rounded border border-slate-200 px-3 text-sm font-bold text-[#202020] hover:bg-slate-100"><IdCard className="size-4" />{labels.card}</button>
+                <button type="button" onClick={onBookmark} aria-pressed={bookmarked} className="inline-flex min-h-10 items-center gap-1.5 rounded border border-slate-200 px-3 text-sm font-bold text-[#202020] hover:bg-slate-100"><Bookmark className={`size-4 ${bookmarked ? "fill-current" : ""}`} />{bookmarked ? labels.saved : labels.save}</button>
               </div>
             </div>
             <div className="max-w-[68ch] space-y-4 break-words text-[1.1rem] leading-[1.8] sm:text-xl">
@@ -76,18 +76,18 @@ export default function ArticlePage({ story, lang, origin, loading, failed, rela
             </div>
           </article>
           {related.length > 0 && <section aria-labelledby="more-stories" className="mt-10 border-t border-slate-200 pt-5">
-            <h2 id="more-stories" className="mb-4 text-xl font-extrabold text-[#052962]">{labels.related}</h2>
+            <h2 id="more-stories" className="mb-4 text-xl font-extrabold text-[#202020]">{labels.related}</h2>
             <ul className="grid gap-3 sm:grid-cols-2">
               {related.map(other => <li key={other.id}>
                 <a href={link(other.id)} onClick={event => followArticleLink(event, () => onRead(other))}
-                  className="flex h-full items-center gap-3 rounded-lg border border-slate-200 bg-white p-3 font-bold leading-snug text-[#052962] hover:border-[#005689] hover:underline">
+                  className="flex h-full items-center gap-3 rounded-lg border border-slate-200 bg-white p-3 font-bold leading-snug text-[#202020] hover:border-[#3a3a3a] hover:underline">
                   {other.image && <img src={other.image} alt="" className="aspect-video w-20 shrink-0 rounded object-cover" loading="lazy" />}
                   <span className="flex-1 break-words">{articleContent(other, lang).title}</span><ArrowUpRight className="size-4 shrink-0" />
                 </a>
               </li>)}
             </ul>
           </section>}
-        </> : <h1 id="article-heading" tabIndex={-1} className="text-2xl font-bold text-[#052962]">{loading ? labels.loading : failed ? labels.unavailable : labels.missing}</h1>}
+        </> : <h1 id="article-heading" tabIndex={-1} className="text-2xl font-bold text-[#202020]">{loading ? labels.loading : failed ? labels.unavailable : labels.missing}</h1>}
       </main>
       <footer lang="en" className="border-t border-slate-200 px-4 py-6 text-center text-sm text-slate-600">Attappadi Online · Local news and community</footer>
     </div>

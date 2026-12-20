@@ -1029,7 +1029,7 @@ export default function SocialCardGenerator({
 
   return (
     <div className="bg-[#f8fafc] rounded-xl border border-slate-200/80 p-6 space-y-6 shadow-sm">
-      <div className="flex flex-wrap gap-2"><button type="button" onClick={()=>setAdvancedMode(true)} className={`rounded px-4 py-2 text-sm font-bold ${advancedMode?"bg-[#052962] text-white":"bg-slate-200 text-slate-800"}`}>Advanced Design Studio</button><button type="button" onClick={()=>setAdvancedMode(false)} className={`rounded px-4 py-2 text-sm font-bold ${!advancedMode?"bg-[#052962] text-white":"bg-slate-200 text-slate-800"}`}>Classic Card Maker</button></div>
+      <div className="flex flex-wrap gap-2"><button type="button" onClick={()=>setAdvancedMode(true)} className={`rounded px-4 py-2 text-sm font-bold ${advancedMode?"bg-[#202020] text-white":"bg-slate-200 text-slate-800"}`}>Advanced Design Studio</button><button type="button" onClick={()=>setAdvancedMode(false)} className={`rounded px-4 py-2 text-sm font-bold ${!advancedMode?"bg-[#202020] text-white":"bg-slate-200 text-slate-800"}`}>Classic Card Maker</button></div>
       {proof && <CardExportProof proof={proof} close={() => setProof(null)} />}
       {advancedMode ? <AdvancedNewsDesignStudio images={newsList.map(n=>n.image).filter((v):v is string=>Boolean(v))} /> : <React.Fragment>
 
@@ -1037,10 +1037,10 @@ export default function SocialCardGenerator({
       {/* Upper header section */}
       <div className="flex flex-col md:flex-row md:items-center justify-between border-b border-slate-100 pb-4 gap-4">
         <div>
-          <span className="text-[10px] bg-[#005689] text-[#ffe500] uppercase tracking-wider px-2 py-0.5 rounded font-extrabold flex items-center gap-1 w-fit mb-1.5">
+          <span className="text-[10px] bg-[#3a3a3a] text-[#ffe500] uppercase tracking-wider px-2 py-0.5 rounded font-extrabold flex items-center gap-1 w-fit mb-1.5">
             <Sparkles className="w-3 h-3 text-yellow-300 animate-pulse" /> New Feature Release
           </span>
-          <h2 className="text-xl font-serif font-bold text-[#0a3060]">Social Media Card Designer</h2>
+          <h2 className="text-xl font-serif font-bold text-[#282828]">Social Media Card Designer</h2>
           <p className="text-xs text-slate-500 max-w-xl">
             Design, format, and download ready-made graphics for WhatsApp Status, Instagram, and Facebook posts. Populate directly from live portal announcements or composer custom articles manually!
           </p>
@@ -1051,7 +1051,7 @@ export default function SocialCardGenerator({
           <button
             type="button"
             onClick={() => setIsPreviewModalOpen(true)}
-            className="px-4 py-2.5 bg-sky-50 text-[#005689] hover:bg-sky-100 border border-sky-200 text-xs font-bold rounded-lg shadow-xs hover:shadow-sm transition flex items-center gap-2 cursor-pointer"
+            className="px-4 py-2.5 bg-sky-50 text-[#3a3a3a] hover:bg-sky-100 border border-sky-200 text-xs font-bold rounded-lg shadow-xs hover:shadow-sm transition flex items-center gap-2 cursor-pointer"
           >
             <Eye className="w-4 h-4 text-sky-600 animate-pulse" />
             <span>Preview & Analyse</span>
@@ -1060,7 +1060,7 @@ export default function SocialCardGenerator({
           <button
             onClick={handleDownloadCard}
             disabled={isGenerating}
-            className="px-5 py-2.5 bg-[#0a3060] hover:bg-[#005689] disabled:bg-slate-400 text-white text-xs font-bold rounded-lg shadow-md hover:shadow-lg transition flex items-center gap-2 cursor-pointer"
+            className="px-5 py-2.5 bg-[#282828] hover:bg-[#3a3a3a] disabled:bg-slate-400 text-white text-xs font-bold rounded-lg shadow-md hover:shadow-lg transition flex items-center gap-2 cursor-pointer"
           >
             {isGenerating ? (
               <>
@@ -1086,7 +1086,7 @@ export default function SocialCardGenerator({
           {/* STEP 1: Select Source */}
           <div className="bg-white p-4 rounded-lg border border-slate-200 shadow-2xs space-y-3">
             <h3 className="text-xs font-bold text-slate-700 flex items-center gap-1.5 uppercase tracking-wide border-b pb-1.5">
-              <Sliders className="w-4 h-4 text-[#005689]" /> 1. Select Published Item / Draft Source
+              <Sliders className="w-4 h-4 text-[#3a3a3a]" /> 1. Select Published Item / Draft Source
             </h3>
 
             <div className="flex flex-col sm:flex-row gap-3">
@@ -1096,7 +1096,7 @@ export default function SocialCardGenerator({
                 onClick={handleManualReset}
                 className={`py-2 px-3 text-xs font-bold rounded-lg border transition cursor-pointer flex items-center justify-center gap-1.5 ${
                   selectedSourceId === "manual"
-                    ? "bg-[#005689] text-white border-transparent"
+                    ? "bg-[#3a3a3a] text-white border-transparent"
                     : "bg-slate-50 text-slate-700 border-slate-200 hover:bg-slate-100"
                 }`}
               >
@@ -1160,7 +1160,7 @@ export default function SocialCardGenerator({
           {/* STEP 2: Custom Text Fields */}
           <div className="bg-white p-4 rounded-lg border border-slate-200 shadow-2xs space-y-4">
             <h3 className="text-xs font-bold text-slate-700 flex items-center gap-1.5 uppercase tracking-wide border-b pb-1.5">
-              <AlignLeft className="w-4 h-4 text-[#005689]" /> 2. Content Customization
+              <AlignLeft className="w-4 h-4 text-[#3a3a3a]" /> 2. Content Customization
             </h3>
 
             <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
@@ -1208,7 +1208,7 @@ export default function SocialCardGenerator({
                   rows={2}
                   value={headlineMl}
                   onChange={(e) => setHeadlineMl(e.target.value)}
-                  className="w-full border border-slate-200 rounded p-2 text-xs font-bold font-anek-malayalam focus:outline-sky-600 text-[#005689]"
+                  className="w-full border border-slate-200 rounded p-2 text-xs font-bold font-anek-malayalam focus:outline-sky-600 text-[#3a3a3a]"
                 />
               </div>
             </div>
@@ -1240,7 +1240,7 @@ export default function SocialCardGenerator({
           {/* STEP 3: Images & Layout */}
           <div className="bg-white p-4 rounded-lg border border-slate-200 shadow-2xs space-y-4">
             <h3 className="text-xs font-bold text-slate-700 flex items-center gap-1.5 uppercase tracking-wide border-b pb-1.5">
-              <FileImage className="w-4 h-4 text-[#005689]" /> 3. Layout & Graphic Asset Customizations
+              <FileImage className="w-4 h-4 text-[#3a3a3a]" /> 3. Layout & Graphic Asset Customizations
             </h3>
 
             <p className="text-xs font-semibold text-slate-600">Portrait card · 1080 × 1350 px (4:5)</p>
@@ -1261,7 +1261,7 @@ export default function SocialCardGenerator({
                     onClick={() => setLangMode(f.id as any)}
                     className={`py-2 px-3 text-xs font-bold rounded-lg border text-center cursor-pointer transition ${
                       langMode === f.id 
-                        ? "bg-[#005689] text-[#ffe500] border-transparent" 
+                        ? "bg-[#3a3a3a] text-[#ffe500] border-transparent"
                         : "bg-slate-50 text-slate-700 border-slate-200 hover:bg-slate-100"
                     }`}
                   >
@@ -1352,7 +1352,7 @@ export default function SocialCardGenerator({
                     value={overlayOpacity}
                     onChange={(e) => setOverlayOpacity(Number(e.target.value))}
                     disabled={!showImage}
-                    className="w-full h-1 bg-slate-200 rounded-lg appearance-none cursor-pointer accent-[#005689] my-2"
+                    className="w-full h-1 bg-slate-200 rounded-lg appearance-none cursor-pointer accent-[#3a3a3a] my-2"
                   />
                 </div>
 
@@ -1362,7 +1362,7 @@ export default function SocialCardGenerator({
                       type="checkbox"
                       checked={watermarkToggle}
                       onChange={(e) => setWatermarkToggle(e.target.checked)}
-                      className="rounded text-[#005689] focus:ring-0 focus:outline-none"
+                      className="rounded text-[#3a3a3a] focus:ring-0 focus:outline-none"
                     />
                     <span>Show Footer Link</span>
                   </label>
@@ -1372,7 +1372,7 @@ export default function SocialCardGenerator({
                       type="checkbox"
                       checked={logoToggle}
                       onChange={(e) => setLogoToggle(e.target.checked)}
-                      className="rounded text-[#005689] focus:ring-0"
+                      className="rounded text-[#3a3a3a] focus:ring-0"
                     />
                     <span>Website Header Brand Text</span>
                   </label>
@@ -1382,7 +1382,7 @@ export default function SocialCardGenerator({
                       type="checkbox"
                       checked={accentRibbon}
                       onChange={(e) => setAccentRibbon(e.target.checked)}
-                      className="rounded text-[#005689] focus:ring-0"
+                      className="rounded text-[#3a3a3a] focus:ring-0"
                     />
                     <span>Accent Ribbon border</span>
                   </label>
@@ -1394,7 +1394,7 @@ export default function SocialCardGenerator({
           {/* STEP 4: Typography & Color Presets */}
           <div className="bg-white p-4 rounded-lg border border-slate-200 shadow-2xs space-y-4">
             <h3 className="text-xs font-bold text-slate-700 flex items-center gap-1.5 uppercase tracking-wide border-b pb-1.5">
-              <Palette className="w-4 h-4 text-[#005689]" /> 4. Typography & Color Themes
+              <Palette className="w-4 h-4 text-[#3a3a3a]" /> 4. Typography & Color Themes
             </h3>
 
             {/* Palette Presets selector */}
@@ -1408,7 +1408,7 @@ export default function SocialCardGenerator({
                     onClick={() => handlePresetSelect(p)}
                     className={`p-2 rounded-lg border text-left cursor-pointer transition flex items-center gap-2 ${
                       selectedPresetId === p.id 
-                        ? "border-[#005689] ring-2 ring-sky-100" 
+                        ? "border-[#3a3a3a] ring-2 ring-sky-100"
                         : "border-slate-200 hover:bg-slate-50"
                     }`}
                   >
@@ -1644,7 +1644,7 @@ export default function SocialCardGenerator({
                     <div className="flex items-center justify-between mt-1">
                       <div className="flex items-center gap-2">
                         <button className="text-white hover:opacity-85 text-xs mr-1">←</button>
-                        <div className="w-6 h-6 rounded-full bg-[#0a3060] border border-white/40 flex items-center justify-center font-black text-[#ffe500] text-[8px]">
+                        <div className="w-6 h-6 rounded-full bg-[#282828] border border-white/40 flex items-center justify-center font-black text-[#ffe500] text-[8px]">
                           AO
                         </div>
                         <div>
@@ -1695,7 +1695,7 @@ export default function SocialCardGenerator({
                     <div className="flex items-center gap-2">
                       <div className="w-7 h-7 rounded-full bg-gradient-to-tr from-yellow-500 via-red-500 to-purple-600 p-0.5">
                         <div className="w-full h-full rounded-full bg-white p-0.5">
-                          <div className="w-full h-full rounded-full bg-[#0a3060] flex items-center justify-center font-bold text-[#ffe500] text-[8px]">
+                          <div className="w-full h-full rounded-full bg-[#282828] flex items-center justify-center font-bold text-[#ffe500] text-[8px]">
                             AO
                           </div>
                         </div>

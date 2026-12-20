@@ -63,17 +63,17 @@ export function articleHtml(template: string, story: NewsPost, lang: ArticleLang
   const font = lang === "ml" ? "font-anek-malayalam" : lang === "ta" ? "font-anek-tamil" : "font-anek-english";
   const copy = storyLabels[lang];
   const sourceArticle = `<div class="min-h-screen bg-[#fcfcfb] text-slate-900 ${font}">
-    <header class="border-b-4 border-[#94d900] bg-[#052962] px-4 py-4 text-white">
+    <header class="border-b-4 border-[#94d900] bg-[#202020] px-4 py-4 text-white">
       <div class="mx-auto flex max-w-6xl flex-wrap items-center justify-between gap-4">
         <a href="/" lang="en" class="ao-brand-wordmark text-xl font-bold">attappadi <span class="text-[#b4ed23]">online</span></a>
         <nav aria-label="Article language" class="flex gap-3">${articleLanguages.map(language => `<a lang="${language}" href="${e(new URL(articleShareUrl(origin, story.id, language)).pathname)}">${languageLabel[language]}</a>`).join("")}</nav>
       </div>
     </header>
     <main class="mx-auto w-full max-w-[52rem] px-4 pb-12 pt-5 sm:px-8">
-      <a href="/" class="mb-6 inline-flex text-sm font-bold text-[#005689]">← ${copy.back}</a>
+      <a href="/" class="mb-6 inline-flex text-sm font-bold text-[#3a3a3a]">← ${copy.back}</a>
       <article>
         ${categoryLabel ? `<p class="mb-2 text-sm font-bold text-[#b51820]">${e(categoryLabel)}</p>` : ""}
-        <h1 class="break-words text-3xl font-extrabold leading-tight text-[#052962] sm:text-5xl">${e(title)}</h1>
+        <h1 class="break-words text-3xl font-extrabold leading-tight text-[#202020] sm:text-5xl">${e(title)}</h1>
         <p class="mt-3 text-sm text-slate-600">Attappadi Online · <time datetime="${e(story.publishedAt)}">${e(articleDate(story.publishedAt, lang))}</time></p>
         ${image ? `<img class="my-5 block h-auto w-full rounded-lg" src="${e(image)}" alt="${e(title)}" width="1000" height="562" fetchpriority="high" referrerpolicy="no-referrer">` : ""}
         <div class="mt-5 max-w-[68ch] space-y-4 break-words text-[1.1rem] leading-[1.8] sm:text-xl">

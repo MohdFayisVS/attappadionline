@@ -50,7 +50,7 @@ export default function ShareButtons({ url, title, summary = "", layout = "row",
 
   return (
     <div className={`flex flex-wrap items-center gap-1.5 ${isBubble ? "justify-end pt-1" : "py-2"}`} id="social-share-strip">
-      <span className="text-[10px] font-black tracking-widest text-[#052962] uppercase mr-1 select-none">
+      <span className="text-[10px] font-black tracking-widest text-[#202020] uppercase mr-1 select-none">
         {shareLabel}
       </span>
       
@@ -99,7 +99,7 @@ export default function ShareButtons({ url, title, summary = "", layout = "row",
         {!isBubble && <span className="hidden sm:inline">WhatsApp</span>}
       </a>
       {showCopyLink && (
-        <button type="button" onClick={handleCopyArticle} className="cursor-pointer rounded border border-slate-300 bg-white px-2 py-1 text-xs font-bold text-[#052962] hover:bg-slate-100">
+        <button type="button" onClick={handleCopyArticle} className="cursor-pointer rounded border border-slate-300 bg-white px-2 py-1 text-xs font-bold text-[#202020] hover:bg-slate-100">
           {copyText.label}
         </button>
       )}
