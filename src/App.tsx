@@ -33,6 +33,12 @@ function initialStory(): NewsPost | null {
   }
 }
 
+const readersColumnSubtitle = {
+  en: "Readers’ opinions on Attappadi.",
+  ml: "അട്ടപ്പാടിയെ കുറിച്ചുള്ള വായനക്കാരുടെ അഭിപ്രായങ്ങൾ.",
+  ta: "அட்டப்பாடி பற்றிய வாசகர்களின் கருத்துகள்.",
+};
+
 export default function App() {
   const [mobileHeaderExpanded, setMobileHeaderExpanded] = useState(false);
   // Navigation & URL Routing state: news vs admin-dashboard
@@ -1371,9 +1377,7 @@ export default function App() {
                   Beyond The Desk: Readers' Columns
                 </h2>
                 <p className="text-xs text-gray-400 mt-1">
-                  {lang === "en" 
-                    ? "Readers’ opinions on Attappadi."
-                    : lang === "ta" ? "அட்டப்பாடி பற்றிய வாசகர்களின் கருத்துகள்." : "അട്ടപ്പാടിയെ കുറിച്ചുള്ള വായനക്കാരുടെ അഭിപ്രായങ്ങൾ."}
+                  {readersColumnSubtitle[lang]}
                 </p>
               </div>
 
@@ -1581,7 +1585,7 @@ export default function App() {
                 READERS' COLUMN
               </h3>
               <p lang={lang} className={`text-xs text-gray-500 mt-1 ${lang === "ta" ? "font-anek-tamil" : lang === "ml" ? "font-anek-malayalam" : "font-anek-english"}`}>
-                {lang === "ta" ? "உள்ளூர் அறிஞர்கள், விவசாயிகள் மற்றும் சமூக ஆர்வலர்கள் பகிரும் சமூகக் கருத்துகள், சீர்திருத்தச் சிந்தனைகள் மற்றும் பொதுநலப் பார்வைகள்." : lang === "ml" ? "പ്രാദേശിക പണ്ഡിതർ, കർഷകർ, സാമൂഹിക പ്രവർത്തകർ എന്നിവർ പങ്കുവയ്ക്കുന്ന സാമൂഹിക ചർച്ചകളും വികസന കാഴ്ചപ്പാടുകളും അഭിപ്രായങ്ങളും." : "Community discussions, reform outlooks, and civil insights submitted directly by local scholars, farmers, and social activists."}
+                {readersColumnSubtitle[lang]}
               </p>
             </div>
             <OpinionsWidget lang={lang}><CitizenJournalism lang={lang} /></OpinionsWidget>
