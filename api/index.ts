@@ -95,20 +95,20 @@ const defaultAdConfig = {
   leftAd: {
     titleEn: "Contact for Ads",
     titleMl: "പരസ്യങ്ങൾക്ക് ബന്ധപ്പെടുക",
-    subtitleEn: "Enquire Now",
-    subtitleMl: "വിശദവിവരങ്ങൾക്ക്",
-    contact: "+91 9447471224",
-    actionType: "share",
+    subtitleEn: "attappadi.online@gmail.com",
+    subtitleMl: "attappadi.online@gmail.com",
+    contact: "attappadi.online@gmail.com",
+    actionType: "email",
     externalUrl: "",
     image: ""
   },
   rightAd: {
     titleEn: "Attappadi Online Ads",
-    titleMl: "പരസ്യങ്ങൾക്ക് വിളിക്കുക",
-    subtitleEn: "Contact: +91 9447471224",
-    subtitleMl: "ബന്ധപ്പെടുക: +91 9447471224",
-    contact: "+91 9447471224",
-    actionType: "phone",
+    titleMl: "പരസ്യങ്ങൾക്ക് ബന്ധപ്പെടുക",
+    subtitleEn: "attappadi.online@gmail.com",
+    subtitleMl: "attappadi.online@gmail.com",
+    contact: "attappadi.online@gmail.com",
+    actionType: "email",
     externalUrl: "",
     image: ""
   }
@@ -833,10 +833,20 @@ app.delete("/api/news/:id", async (req, res) => {
   res.json({ success: true, id });
 });
 
+// Repair only the original generic text banners, not paid/custom ads or their links.
+function withAdEnquiryEmail(config: any) {
+  const normalize = (ad: any, side: "leftAd" | "rightAd") =>
+    !ad?.image && String(ad?.contact ?? "").replace(/[^0-9]/g, "") === "919447471224" &&
+    ad?.titleEn === defaultAdConfig[side].titleEn
+      ? { ...ad, ...defaultAdConfig[side] }
+      : ad;
+  return { ...config, leftAd: normalize(config.leftAd, "leftAd"), rightAd: normalize(config.rightAd, "rightAd") };
+}
+
 app.get("/api/adconfig", async (req, res) => {
   await ensureDbInitialized().catch(() => {});
   if (!firestoreDb) {
-    return res.json(database.adConfig || defaultAdConfig);
+    return res.json(withAdEnquiryEmail(database.adConfig || defaultAdConfig));
   }
   const { doc, getDoc } = await import("./serverFirestore.js");
   try {
@@ -844,12 +854,12 @@ app.get("/api/adconfig", async (req, res) => {
     if (configSnap.exists) {
       database.adConfig = configSnap.data();
       publicCache(req, res);
-      return res.json(database.adConfig);
+      return res.json(withAdEnquiryEmail(database.adConfig));
     }
   } catch (err) {
     console.error("❌ Failed to fetch adConfig directly:", err);
   }
-  res.json(database.adConfig || defaultAdConfig);
+  res.json(withAdEnquiryEmail(database.adConfig || defaultAdConfig));
 });
 
 type CarouselAdSlide = { type: "image" | "text"; image: string; titleEn: string; titleMl: string; titleTa: string; subtitleEn: string; subtitleMl: string; subtitleTa: string; actionType: "none" | "phone" | "whatsapp" | "website"; contact: string; externalUrl: string };

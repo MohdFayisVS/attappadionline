@@ -308,13 +308,13 @@ export default function AdminDashboard({ onBack }: { onBack: () => void }) {
     leftAd: {
       titleEn: "", titleMl: "", titleTa: "",
       subtitleEn: "", subtitleMl: "", subtitleTa: "",
-      contact: "", actionType: "share" as "phone" | "website" | "whatsapp" | "share",
+      contact: "", actionType: "share" as "phone" | "website" | "whatsapp" | "share" | "email",
       externalUrl: "", image: ""
     },
     rightAd: {
       titleEn: "", titleMl: "", titleTa: "",
       subtitleEn: "", subtitleMl: "", subtitleTa: "",
-      contact: "", actionType: "phone" as "phone" | "website" | "whatsapp" | "share",
+      contact: "", actionType: "phone" as "phone" | "website" | "whatsapp" | "share" | "email",
       externalUrl: "", image: ""
     }
   });
@@ -5093,7 +5093,7 @@ export default function AdminDashboard({ onBack }: { onBack: () => void }) {
                   {/* Lead contact and action style */}
                   <div className="grid grid-cols-2 gap-4">
                     <div>
-                      <label className="block text-[10px] uppercase font-bold text-slate-505 mb-1">Lead Contact Number</label>
+                      <label className="block text-[10px] uppercase font-bold text-slate-505 mb-1">Contact number or email</label>
                       <input 
                         type="text" 
                         value={adForm.leftAd.contact} 
@@ -5102,7 +5102,7 @@ export default function AdminDashboard({ onBack }: { onBack: () => void }) {
                           leftAd: { ...adForm.leftAd, contact: e.target.value }
                         })}
                         className="w-full border rounded p-2 text-xs font-mono" 
-                        placeholder="e.g. +91 9447471224"
+                        placeholder="Phone number or email address"
                       />
                     </div>
                     <div>
@@ -5119,6 +5119,7 @@ export default function AdminDashboard({ onBack }: { onBack: () => void }) {
                         <option value="phone">Dial Directly (Phone Link)</option>
                         <option value="whatsapp">Direct WhatsApp Chat</option>
                         <option value="website">Custom Web URL Redirect</option>
+                        <option value="email">Open email app</option>
                       </select>
                     </div>
                   </div>
@@ -5256,7 +5257,7 @@ export default function AdminDashboard({ onBack }: { onBack: () => void }) {
                   {/* Lead contact and action style */}
                   <div className="grid grid-cols-2 gap-4">
                     <div>
-                      <label className="block text-[10px] uppercase font-bold text-slate-505 mb-1">Lead Contact Number</label>
+                      <label className="block text-[10px] uppercase font-bold text-slate-505 mb-1">Contact number or email</label>
                       <input 
                         type="text" 
                         value={adForm.rightAd.contact} 
@@ -5265,7 +5266,7 @@ export default function AdminDashboard({ onBack }: { onBack: () => void }) {
                           rightAd: { ...adForm.rightAd, contact: e.target.value }
                         })}
                         className="w-full border rounded p-2 text-xs font-mono" 
-                        placeholder="e.g. +91 9447471224"
+                        placeholder="Phone number or email address"
                       />
                     </div>
                     <div>
@@ -5281,6 +5282,7 @@ export default function AdminDashboard({ onBack }: { onBack: () => void }) {
                         <option value="phone">Dial Directly (Phone Link)</option>
                         <option value="whatsapp">Direct WhatsApp Chat</option>
                         <option value="website">Custom Web URL Redirect</option>
+                        <option value="email">Open email app</option>
                         <option value="share">Popup Contact Dial Card</option>
                       </select>
                     </div>
