@@ -433,7 +433,7 @@ export default function DirectoryWidget({
   });
 
   return (
-    <div lang={lang} className={`${lang === "ta" ? "font-anek-tamil" : lang === "ml" ? "font-anek-malayalam" : "font-anek-english"} ${hideHeaderTabs ? "bg-white text-gray-800" : "bg-white border-t-2 border-[#052962] rounded-lg shadow overflow-hidden text-gray-800"}`}>
+    <div lang={lang} className={`${lang === "ta" ? "font-anek-tamil" : lang === "ml" ? "font-anek-malayalam" : "font-anek-english"} ${hideHeaderTabs ? "bg-white text-gray-800" : "bg-white border-t-2 border-[#202020] rounded-lg shadow overflow-hidden text-gray-800"}`}>
       
       {/* Consistent English-only tab headings in every language; localized panel content below. */}
       {!hideHeaderTabs && (
@@ -450,7 +450,7 @@ export default function DirectoryWidget({
               role="tab"
               aria-selected={currTab === id}
               onClick={() => setCurrTab(id)}
-              className={`relative flex min-h-[86px] sm:min-h-[94px] flex-col sm:flex-row items-center justify-center gap-2 sm:gap-3 px-2 sm:px-3 py-3 text-center transition-colors border-b-[3px] cursor-pointer focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-[-3px] focus-visible:outline-[#052962] ${currTab === id ? active + " shadow-inner" : "bg-white text-[#052962] border-transparent hover:bg-slate-50"}`}
+              className={`relative flex min-h-[86px] sm:min-h-[94px] flex-col sm:flex-row items-center justify-center gap-2 sm:gap-3 px-2 sm:px-3 py-3 text-center transition-colors border-b-[3px] cursor-pointer focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-[-3px] focus-visible:outline-[#202020] ${currTab === id ? active + " shadow-inner" : "bg-white text-[#202020] border-transparent hover:bg-slate-50"}`}
             >
               <span className={`inline-flex h-10 w-10 shrink-0 items-center justify-center rounded-xl ${icon}`}><Icon aria-hidden="true" className="h-5 w-5" strokeWidth={2.2} /></span>
               <span className="text-[13px] sm:text-[14px] lg:text-[15px] font-extrabold leading-tight tracking-[0.01em]" style={{ fontFamily: "'Montserrat', sans-serif" }}>{title}</span>
@@ -584,7 +584,7 @@ export default function DirectoryWidget({
                 placeholder={lang === "ta" ? "பிளம்பர், வாகன சேவை, மருத்துவமனையைத் தேடுங்கள்..." : lang === "ml" ? "ഡയറക്ടറിയിൽ തിരയുക..." : "Search plumber, jeep operators, hospital..."}
                 value={searchQuery}
                 onChange={(e) => setSearchQuery(e.target.value)}
-                className="w-full border border-gray-200 pl-8 pr-3 py-1.5 rounded text-xs focus:ring-1 focus:ring-[#005689] focus:outline-none placeholder-gray-400"
+                className="w-full border border-gray-200 pl-8 pr-3 py-1.5 rounded text-xs focus:ring-1 focus:ring-[#3a3a3a] focus:outline-none placeholder-gray-400"
               />
             </div>
 
@@ -592,31 +592,31 @@ export default function DirectoryWidget({
             <div className="flex gap-1 overflow-x-auto pb-1 max-w-full text-[10px] pr-1">
               <button
                 onClick={() => setCategoryFilter("all")}
-                className={`px-2.5 py-1 rounded-full shrink-0 border transition ${categoryFilter === "all" ? "bg-[#052962] text-white font-bold" : "bg-gray-100 text-gray-600 hover:bg-gray-200"}`}
+                className={`px-2.5 py-1 rounded-full shrink-0 border transition ${categoryFilter === "all" ? "bg-[#202020] text-white font-bold" : "bg-gray-100 text-gray-600 hover:bg-gray-200"}`}
               >
                 All
               </button>
               <button
                 onClick={() => setCategoryFilter("hospital")}
-                className={`px-2.5 py-1 rounded-full shrink-0 border transition ${categoryFilter === "hospital" ? "bg-[#052962] text-white font-bold" : "bg-gray-100 text-gray-600 hover:bg-gray-200"}`}
+                className={`px-2.5 py-1 rounded-full shrink-0 border transition ${categoryFilter === "hospital" ? "bg-[#202020] text-white font-bold" : "bg-gray-100 text-gray-600 hover:bg-gray-200"}`}
               >
                 Clinical Medical
               </button>
               <button
                 onClick={() => setCategoryFilter("taxi")}
-                className={`px-2.5 py-1 rounded-full shrink-0 border transition ${categoryFilter === "taxi" ? "bg-[#052962] text-white font-bold" : "bg-gray-100 text-gray-600 hover:bg-gray-200"}`}
+                className={`px-2.5 py-1 rounded-full shrink-0 border transition ${categoryFilter === "taxi" ? "bg-[#202020] text-white font-bold" : "bg-gray-100 text-gray-600 hover:bg-gray-200"}`}
               >
                 Jeeps & Eco Cabs
               </button>
               <button
                 onClick={() => setCategoryFilter("plumber")}
-                className={`px-2.5 py-1 rounded-full shrink-0 border transition ${categoryFilter === "plumber" ? "bg-[#052962] text-white font-bold" : "bg-gray-100 text-gray-600 hover:bg-gray-200"}`}
+                className={`px-2.5 py-1 rounded-full shrink-0 border transition ${categoryFilter === "plumber" ? "bg-[#202020] text-white font-bold" : "bg-gray-100 text-gray-600 hover:bg-gray-200"}`}
               >
                 Repair & Plumbing
               </button>
               <button
                 onClick={() => setCategoryFilter("government")}
-                className={`px-2.5 py-1 rounded-full shrink-0 border transition ${categoryFilter === "government" ? "bg-[#052962] text-white font-bold" : "bg-gray-100 text-gray-600 hover:bg-gray-200"}`}
+                className={`px-2.5 py-1 rounded-full shrink-0 border transition ${categoryFilter === "government" ? "bg-[#202020] text-white font-bold" : "bg-gray-100 text-gray-600 hover:bg-gray-200"}`}
               >
                 Government Info Desk
               </button>
@@ -635,7 +635,7 @@ export default function DirectoryWidget({
                     className="flex justify-between items-center text-xs p-2.5 bg-slate-50 hover:bg-sky-50/20 border border-gray-100 rounded transition"
                   >
                     <div>
-                      <h4 className="font-bold text-[#052962] leading-tight mb-0.5">
+                      <h4 className="font-bold text-[#202020] leading-tight mb-0.5">
                         {lang === "ta" ? (item.nameTa || item.nameEn) : lang === "ml" ? (item.nameMl || item.nameEn) : item.nameEn}
                       </h4>
                       <p className="text-[9px] text-gray-400 uppercase font-semibold">
@@ -645,7 +645,7 @@ export default function DirectoryWidget({
                     
                     <a
                       href={`tel:${item.contact}`}
-                      className="p-1 px-2 border hover:bg-[#052962] group text-[#052962] hover:text-white rounded flex items-center gap-1 text-[11px] font-bold transition shrink-0"
+                      className="p-1 px-2 border hover:bg-[#202020] group text-[#202020] hover:text-white rounded flex items-center gap-1 text-[11px] font-bold transition shrink-0"
                     >
                       <Phone className="w-3 h-3 group-hover:animate-shake" />
                       <span>{item.contact}</span>
@@ -747,7 +747,7 @@ export default function DirectoryWidget({
                 </button>
 
                 <div>
-                  <h4 lang="en" className="font-anek-english font-extrabold text-[#052962] text-sm">
+                  <h4 lang="en" className="font-anek-english font-extrabold text-[#202020] text-sm">
                     Register Your Autorikshaw Taxi
                   </h4>
                   <p className="text-[10px] text-gray-400">
@@ -925,7 +925,7 @@ export default function DirectoryWidget({
                             )}
                           </div>
 
-                          <h4 className="font-extrabold text-[#052962] text-sm leading-tight truncate">
+                          <h4 className="font-extrabold text-[#202020] text-sm leading-tight truncate">
                             {lang === "ta" ? (auto.driverNameTa || auto.driverNameEn) : lang === "ml" ? (auto.driverNameMl || auto.driverNameEn) : auto.driverNameEn}
                           </h4>
 
@@ -1122,7 +1122,7 @@ export default function DirectoryWidget({
                         </div>
 
                         <div>
-                          <h4 className="font-extrabold text-[#052962] text-sm leading-tight">
+                          <h4 className="font-extrabold text-[#202020] text-sm leading-tight">
                             {localizedField(shop, "name")}
                           </h4>
                           <p className="text-[10px] text-emerald-800 bg-emerald-50 border border-emerald-100 font-bold px-2 py-0.5 rounded inline-block mt-1">
@@ -1217,7 +1217,7 @@ export default function DirectoryWidget({
             {/* REPORT FORM COMPONENT */}
             {isReportingItem && (
               <div className="bg-slate-50 border border-slate-200 rounded-lg p-4 space-y-3 shadow-xs">
-                <h4 className="text-xs font-black text-[#052962] uppercase tracking-wider flex items-center justify-between border-b pb-1.5 mb-2">
+                <h4 className="text-xs font-black text-[#202020] uppercase tracking-wider flex items-center justify-between border-b pb-1.5 mb-2">
                   <span>{lang === "ta" ? "தொலைந்த / கண்டெடுத்த பொருளைப் பதிவு செய்" : lang !== "ml" ? "Report Lost / Found Item" : "നഷ്ടപ്പെട്ടതോ ലഭിച്ചതോ ആയ വിവരം ചേർക്കുക"}</span>
                   <button onClick={() => { setIsReportingItem(false); setRegError(""); setRegSuccess(""); }} className="text-gray-400 hover:text-red-500 font-black cursor-pointer">X</button>
                 </h4>
@@ -1396,7 +1396,7 @@ export default function DirectoryWidget({
                         </div>
 
                         <div>
-                          <h4 className="font-extrabold text-[#052962] text-sm leading-tight">
+                          <h4 className="font-extrabold text-[#202020] text-sm leading-tight">
                             {lang === "ta" ? (item.itemTitleTa || item.itemTitleEn) : lang === "ml" ? (item.itemTitleMl || item.itemTitleEn) : item.itemTitleEn}
                           </h4>
                           <p className="text-slate-500 text-[11px] leading-relaxed mt-1 font-semibold">
@@ -1419,7 +1419,7 @@ export default function DirectoryWidget({
                         <div className="flex gap-2">
                           <a
                             href={`tel:${item.contactNumber}`}
-                            className="flex-1 py-1.5 bg-[#052962] hover:bg-[#005689] text-white rounded text-[11px] font-black flex items-center justify-center gap-1 cursor-pointer transition select-none"
+                            className="flex-1 py-1.5 bg-[#202020] hover:bg-[#3a3a3a] text-white rounded text-[11px] font-black flex items-center justify-center gap-1 cursor-pointer transition select-none"
                           >
                             <Phone className="w-3.5 h-3.5 shrink-0" />
                             <span>{lang === "ta" ? "தகவல் அளித்தவரை அழைக்கவும்" : lang !== "ml" ? "CALL REPORTER" : "ബന്ധപ്പെടുക"}</span>
@@ -1457,7 +1457,7 @@ export default function DirectoryWidget({
       {resolvingItem && (
         <div className="fixed inset-0 bg-black/60 backdrop-blur-xs flex items-center justify-center p-4 z-[9999] animate-fade-in">
           <div className="bg-white rounded-lg border border-slate-200 shadow-lg p-5 max-w-sm w-full space-y-4 text-slate-800">
-            <h4 className="font-serif-guardian font-extrabold text-sm md:text-base text-[#052962] border-b pb-2 flex justify-between items-center select-none">
+            <h4 className="font-serif-guardian font-extrabold text-sm md:text-base text-[#202020] border-b pb-2 flex justify-between items-center select-none">
               <span>{lang === "ta" ? "தீர்வு கண்டதை உறுதிப்படுத்தவும்" : lang !== "ml" ? "Verify to Resolve Item" : "റിപ്പോർട്ട് ഒഴിവാക്കാൻ സ്ഥിരീകരിക്കുക"}</span>
               <button onClick={() => { setResolvingItem(null); setResolveError(""); setResolveContactInput(""); }} className="text-gray-400 hover:text-red-500 font-black cursor-pointer">X</button>
             </h4>

@@ -2143,7 +2143,7 @@ export default function AdminDashboard({ onBack }: { onBack: () => void }) {
   // LOGIN SCREEN
   if (!isAuthenticated) {
     return (
-      <div className="min-h-screen bg-[#101d34] flex flex-col justify-center py-12 px-4 sm:px-6 lg:px-8 relative overflow-hidden font-anek-english">
+      <div className="min-h-screen bg-[#202020] flex flex-col justify-center py-12 px-4 sm:px-6 lg:px-8 relative overflow-hidden font-anek-english">
         <div className="sm:mx-auto sm:w-full sm:max-w-md space-y-4">
           <div className="flex justify-center">
             <span className="p-3 bg-[#ffe500] rounded-full text-slate-950 shadow-lg">
@@ -2209,7 +2209,7 @@ export default function AdminDashboard({ onBack }: { onBack: () => void }) {
                 <button
                   type="button"
                   onClick={onBack}
-                  className="text-xs text-[#005689] hover:underline font-bold"
+                  className="text-xs text-[#3a3a3a] hover:underline font-bold"
                 >
                   ← Leave Command
                 </button>
@@ -2247,7 +2247,7 @@ export default function AdminDashboard({ onBack }: { onBack: () => void }) {
             initial={{ opacity: 0, y: -50 }}
             animate={{ opacity: 1, y: 0 }}
             exit={{ opacity: 0, y: -50 }}
-            role="status" aria-live="polite" className="fixed top-5 left-1/2 -translate-x-1/2 z-[999] max-w-[calc(100vw-2rem)] bg-[#101d34] text-emerald-300 border border-emerald-500/40 px-5 py-3.5 rounded-xl shadow-2xl flex items-center gap-3 text-sm font-semibold"
+            role="status" aria-live="polite" className="fixed top-5 left-1/2 -translate-x-1/2 z-[999] max-w-[calc(100vw-2rem)] bg-[#202020] text-emerald-300 border border-emerald-500/40 px-5 py-3.5 rounded-xl shadow-2xl flex items-center gap-3 text-sm font-semibold"
           >
             <Check className="w-5 h-5 text-emerald-400" />
             <span>{successMessage}</span>
@@ -2258,7 +2258,7 @@ export default function AdminDashboard({ onBack }: { onBack: () => void }) {
       {/* Mobile navigation scrim */}
       {sidebarOpen && <button aria-label="Close navigation" className="fixed inset-0 z-40 bg-slate-950/60 backdrop-blur-sm lg:hidden" onClick={() => setSidebarOpen(false)} />}
       {/* Command center navigation: retains every existing module */}
-      <aside className={`fixed inset-y-0 left-0 z-50 flex flex-col bg-[#101d34] text-white shadow-2xl transition-all duration-300 lg:sticky lg:top-0 lg:h-screen ${sidebarCollapsed ? "lg:w-[76px]" : "lg:w-[280px]"} w-[280px] ${sidebarOpen ? "translate-x-0" : "-translate-x-full lg:translate-x-0"}`}>
+      <aside className={`fixed inset-y-0 left-0 z-50 flex flex-col bg-[#202020] text-white shadow-2xl transition-all duration-300 lg:sticky lg:top-0 lg:h-screen ${sidebarCollapsed ? "lg:w-[76px]" : "lg:w-[280px]"} w-[280px] ${sidebarOpen ? "translate-x-0" : "-translate-x-full lg:translate-x-0"}`}>
         <div className="flex items-center justify-between gap-3 border-b border-white/10 px-5 py-5">
           <div className={`min-w-0 ${sidebarCollapsed ? "lg:hidden" : ""}`}>
             <span className="text-[10px] font-bold uppercase tracking-[0.22em] text-[#ffe500]">ATTAPPADI ONLINE</span>
@@ -2284,7 +2284,7 @@ export default function AdminDashboard({ onBack }: { onBack: () => void }) {
             if (!items.length) return null;
             return <div key={section.group}>
               <p className={`mb-2 px-3 text-[10px] font-bold uppercase tracking-[0.16em] text-slate-500 ${sidebarCollapsed ? "lg:hidden" : ""}`}>{section.group}</p>
-              <div className="space-y-1">{items.map(item => {const Icon = item.icon; return <button type="button" key={item.id} title={item.label} onClick={() => {setActiveTab(item.id as typeof activeTab);setSidebarOpen(false);}} aria-current={activeTab === item.id ? "page" : undefined} className={`flex w-full items-center gap-3 rounded-xl px-3 py-3 text-left text-sm font-semibold transition-colors focus-visible:outline focus-visible:outline-2 focus-visible:outline-[#ffe500] ${activeTab === item.id ? "bg-[#ffe500] text-[#101d34] shadow-md" : "text-slate-300 hover:bg-white/10 hover:text-white"}`}><Icon className="h-[18px] w-[18px] shrink-0"/><span className={`flex-1 ${sidebarCollapsed ? "lg:hidden" : ""}`}>{item.label}</span>{activeTab === item.id && <ChevronRight className={`h-4 w-4 ${sidebarCollapsed ? "lg:hidden" : ""}`}/>}</button>})}</div>
+              <div className="space-y-1">{items.map(item => {const Icon = item.icon; return <button type="button" key={item.id} title={item.label} onClick={() => {setActiveTab(item.id as typeof activeTab);setSidebarOpen(false);}} aria-current={activeTab === item.id ? "page" : undefined} className={`flex w-full items-center gap-3 rounded-xl px-3 py-3 text-left text-sm font-semibold transition-colors focus-visible:outline focus-visible:outline-2 focus-visible:outline-[#ffe500] ${activeTab === item.id ? "bg-[#ffe500] text-[#202020] shadow-md" : "text-slate-300 hover:bg-white/10 hover:text-white"}`}><Icon className="h-[18px] w-[18px] shrink-0"/><span className={`flex-1 ${sidebarCollapsed ? "lg:hidden" : ""}`}>{item.label}</span>{activeTab === item.id && <ChevronRight className={`h-4 w-4 ${sidebarCollapsed ? "lg:hidden" : ""}`}/>}</button>})}</div>
             </div>;
           })}
         </nav>
@@ -2300,17 +2300,17 @@ export default function AdminDashboard({ onBack }: { onBack: () => void }) {
           <div className="flex flex-wrap items-start justify-between gap-4">
             <div className="flex min-w-0 items-start gap-3">
               <button type="button" onClick={() => setSidebarOpen(true)} aria-label="Open navigation" className="rounded-xl border border-slate-200 p-2.5 text-slate-700 lg:hidden"><Menu size={21}/></button>
-              <div><p className="mb-1 text-xs font-bold uppercase tracking-[0.16em] text-[#005689]">Admin Studio / Workspace</p><h2 className="text-2xl font-extrabold tracking-tight text-[#101d34] sm:text-3xl font-anek-english">{({news:"Newsroom",tickers:"Breaking & Live Tickers",opinions:"Opinions & Columns",events:"Events Calendar",explore:"Explore Attappadi",buses:"Bus Timetable",directory:"Phone Directory",emergency:"Emergency Numbers",notices:"Notices & Alerts",lpg:"LPG Delivery",lostfound:"Lost & Found",shops:"Local Shopping",ads:"Advertising", "card-generator":"Social Card Maker"} as Record<typeof activeTab,string>)[activeTab]}</h2><p className="mt-2 text-sm text-slate-500">Manage and publish content to Attappadi Online.</p></div>
+              <div><p className="mb-1 text-xs font-bold uppercase tracking-[0.16em] text-[#3a3a3a]">Admin Studio / Workspace</p><h2 className="text-2xl font-extrabold tracking-tight text-[#202020] sm:text-3xl font-anek-english">{({news:"Newsroom",tickers:"Breaking & Live Tickers",opinions:"Opinions & Columns",events:"Events Calendar",explore:"Explore Attappadi",buses:"Bus Timetable",directory:"Phone Directory",emergency:"Emergency Numbers",notices:"Notices & Alerts",lpg:"LPG Delivery",lostfound:"Lost & Found",shops:"Local Shopping",ads:"Advertising", "card-generator":"Social Card Maker"} as Record<typeof activeTab,string>)[activeTab]}</h2><p className="mt-2 text-sm text-slate-500">Manage and publish content to Attappadi Online.</p></div>
             </div>
             <div className="flex flex-wrap items-center gap-2">
               <button type="button" onClick={refreshPanel} className="inline-flex items-center gap-2 rounded-xl border border-slate-200 bg-white px-4 py-2.5 text-xs font-bold text-slate-700 hover:bg-slate-50"><RefreshCw size={15}/> Refresh data</button>
-              <button type="button" onClick={onBack} className="inline-flex items-center gap-2 rounded-xl bg-[#101d34] px-4 py-2.5 text-xs font-bold text-white hover:bg-[#005689]"><Globe size={15}/> View site <ArrowUpRight size={14}/></button>
+              <button type="button" onClick={onBack} className="inline-flex items-center gap-2 rounded-xl bg-[#202020] px-4 py-2.5 text-xs font-bold text-white hover:bg-[#3a3a3a]"><Globe size={15}/> View site <ArrowUpRight size={14}/></button>
             </div>
           </div>
           <div className="mt-5 flex flex-wrap items-center gap-3 border-t border-slate-100 pt-4 text-xs">
             <span className="inline-flex items-center gap-2 rounded-full bg-emerald-50 px-3 py-1.5 font-bold text-emerald-700"><Check size={13}/> Authenticated session</span>
             <span className="text-slate-500">Automatic translation (EN / ML / TA)</span>
-            <button type="button" role="switch" aria-checked={autoTranslateOnSubmit} onClick={() => setAutoTranslateOnSubmit(v => !v)} className={`rounded-full px-3 py-1.5 font-bold ${autoTranslateOnSubmit ? "bg-[#ffe500] text-[#101d34]" : "bg-slate-200 text-slate-600"}`}>{autoTranslateOnSubmit ? "Enabled" : "Disabled"}</button>
+            <button type="button" role="switch" aria-checked={autoTranslateOnSubmit} onClick={() => setAutoTranslateOnSubmit(v => !v)} className={`rounded-full px-3 py-1.5 font-bold ${autoTranslateOnSubmit ? "bg-[#ffe500] text-[#202020]" : "bg-slate-200 text-slate-600"}`}>{autoTranslateOnSubmit ? "Enabled" : "Disabled"}</button>
             {activeLiveTranslationsCount > 0 && <span className="font-bold text-blue-700">Translating {activeLiveTranslationsCount} item(s)…</span>}
           </div>
         </header>
@@ -2325,7 +2325,7 @@ export default function AdminDashboard({ onBack }: { onBack: () => void }) {
                 <span className="text-[10px] bg-red-650 text-white font-extrabold px-2.5 py-0.5 rounded uppercase tracking-wider">
                   Real-time Display Center
                 </span>
-                <h2 className="font-serif font-extrabold text-[#052962] text-xl mt-1">
+                <h2 className="font-serif font-extrabold text-[#202020] text-xl mt-1">
                   Scrolling Ticker Control Desk (സ്ക്രോളിങ് ടിക്കറുകൾ)
                 </h2>
                 <p className="text-[11.5px] text-slate-500 mt-1">
@@ -2492,7 +2492,7 @@ export default function AdminDashboard({ onBack }: { onBack: () => void }) {
                     </div>
                     {([{heading:"Notice headline",prefix:"title",multiline:false},{heading:"Announcement details",prefix:"content",multiline:true}] as const).map(group => (
                       <section key={group.prefix} className="space-y-2 rounded-xl border border-slate-200 bg-slate-50 p-3">
-                        <h4 className="text-sm font-extrabold text-[#092b58]">{group.heading}</h4>
+                        <h4 className="text-sm font-extrabold text-[#242424]">{group.heading}</h4>
                         <div className="grid grid-cols-1 gap-3 lg:grid-cols-3">
                           {([{suffix:"Ml",lang:"ml",label:"Malayalam",font:"font-anek-malayalam"},{suffix:"En",lang:"en",label:"English",font:"font-anek-latin"},{suffix:"Ta",lang:"ta",label:"Tamil",font:"font-anek-tamil"}] as const).map(item => {
                             const key = `${group.prefix}${item.suffix}` as const;
@@ -2835,8 +2835,8 @@ export default function AdminDashboard({ onBack }: { onBack: () => void }) {
 
             {/* News composition Form */}
             <section className="bg-white rounded-lg shadow-xs p-6 space-y-4 border border-slate-200/50">
-              <h3 className="font-serif font-bold text-[#0a3060] text-sm border-b pb-2 flex items-center gap-2">
-                <PlusCircle className="w-5 h-5 text-[#005689]" /> {editingId && editingType === "news" ? "Edit News Article" : "Publish Live News Article (വാർത്ത നൽകുക)"}
+              <h3 className="font-serif font-bold text-[#282828] text-sm border-b pb-2 flex items-center gap-2">
+                <PlusCircle className="w-5 h-5 text-[#3a3a3a]" /> {editingId && editingType === "news" ? "Edit News Article" : "Publish Live News Article (വാർത്ത നൽകുക)"}
               </h3>
 
               {editingId && editingType === "news" && (
@@ -2855,7 +2855,7 @@ export default function AdminDashboard({ onBack }: { onBack: () => void }) {
                     <select
                       value={newsForm.category}
                       onChange={(e) => setNewsForm({...newsForm, category: e.target.value as any})}
-                      className="w-full border rounded p-2 focus:ring-1 focus:ring-[#005689] bg-white cursor-pointer"
+                      className="w-full border rounded p-2 focus:ring-1 focus:ring-[#3a3a3a] bg-white cursor-pointer"
                     >
                       <option value="breaking">Breaking News</option>
                       <option value="latest">Latest News</option>
@@ -2866,7 +2866,7 @@ export default function AdminDashboard({ onBack }: { onBack: () => void }) {
                     <label htmlFor="news-article-topic" className="block text-slate-500 font-semibold mb-1">Article Topic</label>
                     <select id="news-article-topic" value={newsForm.topic}
                       onChange={(e) => setNewsForm({ ...newsForm, topic: e.target.value })}
-                      className="w-full border rounded p-2 focus:ring-1 focus:ring-[#005689] bg-white cursor-pointer">
+                      className="w-full border rounded p-2 focus:ring-1 focus:ring-[#3a3a3a] bg-white cursor-pointer">
                       <option value="">Use news section</option>
                       {Object.entries(articleTopics).map(([key, label]) => <option key={key} value={key}>{label.en}</option>)}
                     </select>
@@ -2879,7 +2879,7 @@ export default function AdminDashboard({ onBack }: { onBack: () => void }) {
                           type="checkbox" 
                           checked={newsForm.isSlide} 
                           onChange={(e) => setNewsForm({...newsForm, isSlide: e.target.checked})}
-                          className="rounded text-[#052962]"
+                          className="rounded text-[#202020]"
                         />
                         <span>Slide-carousel Showcase</span>
                       </label>
@@ -2889,7 +2889,7 @@ export default function AdminDashboard({ onBack }: { onBack: () => void }) {
 
                 {/* Geotagging Regions */}
                 <div className="bg-slate-50 border border-slate-200 rounded-lg p-3 space-y-2">
-                  <span className="block text-xs font-bold text-[#0a3060] uppercase tracking-wider">Geotag News Regions (വാർത്താ മേഖലകൾ തരംതിരിക്കുക)</span>
+                  <span className="block text-xs font-bold text-[#282828] uppercase tracking-wider">Geotag News Regions (വാർത്താ മേഖലകൾ തരംതിരിക്കുക)</span>
                   <div className="flex flex-wrap gap-x-5 gap-y-2.5">
                     {[
                       { key: "agali", name: "Agali (അഗളി)" },
@@ -2915,9 +2915,9 @@ export default function AdminDashboard({ onBack }: { onBack: () => void }) {
                                 : [...currentRegs, reg.key];
                               setNewsForm({ ...newsForm, regions: updatedRegs });
                             }}
-                            className="rounded text-[#052962] cursor-pointer focus:ring-[#052962]"
+                            className="rounded text-[#202020] cursor-pointer focus:ring-[#202020]"
                           />
-                          <span className={isChecked ? "text-[#052962] font-black" : "text-slate-600 font-semibold"}>{reg.name}</span>
+                          <span className={isChecked ? "text-[#202020] font-black" : "text-slate-600 font-semibold"}>{reg.name}</span>
                         </label>
                       );
                     })}
@@ -2926,7 +2926,7 @@ export default function AdminDashboard({ onBack }: { onBack: () => void }) {
 
                 <section className="space-y-3 rounded-xl border border-slate-200 bg-slate-50/70 p-4">
                   <div className="flex flex-wrap items-center justify-between gap-2">
-                    <h3 className="text-base font-bold text-[#0a3060]">News Headlines</h3>
+                    <h3 className="text-base font-bold text-[#282828]">News Headlines</h3>
                     <span className="text-xs text-slate-500">Malayalam → English → Tamil · Auto-translate ${autoTranslateOnSubmit ? 'ON' : 'OFF'}</span>
                   </div>
                   <div className="rounded-lg border border-slate-200 bg-white p-3 space-y-2">
@@ -2964,8 +2964,8 @@ export default function AdminDashboard({ onBack }: { onBack: () => void }) {
                 {/* News Photo Upload Selection directly targeting local files */}
                 <div className="bg-slate-50 rounded-lg p-4 border border-slate-200/50 space-y-3.5">
                   <div className="flex items-center justify-between">
-                    <label className="block text-xs font-bold text-[#0a3060] uppercase tracking-wider flex items-center gap-1.5">
-                      <ImageIcon className="w-4 h-4 text-[#005689]" /> News Photo Selection (വാർത്ത ചിത്രം)
+                    <label className="block text-xs font-bold text-[#282828] uppercase tracking-wider flex items-center gap-1.5">
+                      <ImageIcon className="w-4 h-4 text-[#3a3a3a]" /> News Photo Selection (വാർത്ത ചിത്രം)
                     </label>
                     <div className="flex gap-2">
                       <button
@@ -2973,7 +2973,7 @@ export default function AdminDashboard({ onBack }: { onBack: () => void }) {
                         onClick={() => setImgSourceMode("upload")}
                         className={`px-3 py-1 text-[10px] font-black rounded transition ${
                           imgSourceMode === "upload" 
-                            ? "bg-[#0a3060] text-white" 
+                            ? "bg-[#282828] text-white"
                             : "bg-white text-slate-650 border hover:bg-slate-100"
                         }`}
                       >
@@ -2984,13 +2984,13 @@ export default function AdminDashboard({ onBack }: { onBack: () => void }) {
                         onClick={() => setImgSourceMode("url")}
                         className={`px-3 py-1 text-[10px] font-black rounded transition ${
                           imgSourceMode === "url" 
-                            ? "bg-[#0a3060] text-white" 
+                            ? "bg-[#282828] text-white"
                             : "bg-white text-slate-650 border hover:bg-slate-100"
                         }`}
                       >
                         Provide Web Link URL
                       </button>
-                      <button type="button" onClick={() => setImgSourceMode("design")} className={`px-3 py-1 text-[10px] font-black rounded transition ${imgSourceMode === "design" ? "bg-[#0a3060] text-white" : "bg-white text-slate-650 border hover:bg-slate-100"}`}>Design Quick Image</button>
+                      <button type="button" onClick={() => setImgSourceMode("design")} className={`px-3 py-1 text-[10px] font-black rounded transition ${imgSourceMode === "design" ? "bg-[#282828] text-white" : "bg-white text-slate-650 border hover:bg-slate-100"}`}>Design Quick Image</button>
                     </div>
                   </div>
 
@@ -3003,14 +3003,14 @@ export default function AdminDashboard({ onBack }: { onBack: () => void }) {
                       onDragLeave={() => setIsDragging(false)}
                       onDrop={(e) => { e.preventDefault(); setIsDragging(false); const f = e.dataTransfer.files[0]; if (f) handleFileProcess(f); }}
                     >
-                      <Upload className="w-8 h-8 text-[#005689] shrink-0 mb-2 animate-bounce" />
+                      <Upload className="w-8 h-8 text-[#3a3a3a] shrink-0 mb-2 animate-bounce" />
                       <p className="text-[11px] font-bold text-slate-700">Drag & Drop photo here, or select click link</p>
                       <p className="text-[9px] text-slate-400 mt-1">JPEG/PNG/WebP format supported, up to 12MB size limit</p>
                       <input 
                         type="file" 
                         accept="image/*"
                         onChange={(e) => { if (e.target.files?.[0]) handleFileProcess(e.target.files[0]); }}
-                        className="mt-3 text-xs w-full max-w-xs block text-slate-500 file:mr-4 file:py-1.5 file:px-3 file:rounded file:border-0 file:text-[10px] file:font-semibold file:bg-[#0a3060]/10 file:text-[#0a3060] hover:file:bg-[#0a3060]/20 cursor-pointer"
+                        className="mt-3 text-xs w-full max-w-xs block text-slate-500 file:mr-4 file:py-1.5 file:px-3 file:rounded file:border-0 file:text-[10px] file:font-semibold file:bg-[#282828]/10 file:text-[#282828] hover:file:bg-[#282828]/20 cursor-pointer"
                       />
                     </div>
                   ) : (
@@ -3020,7 +3020,7 @@ export default function AdminDashboard({ onBack }: { onBack: () => void }) {
                         value={newsForm.image}
                         onChange={(e) => setNewsForm({...newsForm, image: e.target.value})}
                         placeholder="https://images.unsplash.com/photo-... or custom site link url" 
-                        className="w-full border rounded p-2 focus:ring-1 focus:ring-[#005689]"
+                        className="w-full border rounded p-2 focus:ring-1 focus:ring-[#3a3a3a]"
                       />
                     </div>
                   )}
@@ -3051,7 +3051,7 @@ export default function AdminDashboard({ onBack }: { onBack: () => void }) {
 
                 <section className="space-y-3 rounded-xl border border-slate-200 bg-slate-50/70 p-4">
                   <div className="flex flex-wrap items-center justify-between gap-2">
-                    <h3 className="text-base font-bold text-[#0a3060]">News Article Content</h3>
+                    <h3 className="text-base font-bold text-[#282828]">News Article Content</h3>
                     <span className="text-xs text-slate-500">Write in any language; translate to the other two</span>
                   </div>
                   <div className="rounded-lg border border-slate-200 bg-white p-3 space-y-2">
@@ -3101,7 +3101,7 @@ export default function AdminDashboard({ onBack }: { onBack: () => void }) {
                   )}
                   <button
                     type="submit"
-                    className="px-8 py-3 bg-[#0a3060] hover:bg-[#005689] text-white font-bold rounded text-sm transition shadow-md flex items-center gap-2 cursor-pointer"
+                    className="px-8 py-3 bg-[#282828] hover:bg-[#3a3a3a] text-white font-bold rounded text-sm transition shadow-md flex items-center gap-2 cursor-pointer"
                   >
                     <Check className="w-5 h-5 text-[#ffe500]" /> 
                     {editingId && editingType === "news" ? "Save Changes (സേവ് ചെയ്യുക)" : "Publish News Story (വാർത്ത പ്രസിദ്ധീകരിക്കുക)"}
@@ -3112,8 +3112,8 @@ export default function AdminDashboard({ onBack }: { onBack: () => void }) {
 
             {/* Published list */}
             <section className="bg-white rounded-lg shadow-xs p-6 space-y-4 border">
-              <h3 className="font-serif font-bold text-[#0a3060] text-sm flex items-center gap-1.5">
-                <FileText className="w-5 h-5 text-[#005689]" /> Published News Articles ({newsList.length})
+              <h3 className="font-serif font-bold text-[#282828] text-sm flex items-center gap-1.5">
+                <FileText className="w-5 h-5 text-[#3a3a3a]" /> Published News Articles ({newsList.length})
               </h3>
               <div className="space-y-2 max-h-[500px] overflow-y-auto pr-2">
                 {newsList.length === 0 ? (
@@ -3135,7 +3135,7 @@ export default function AdminDashboard({ onBack }: { onBack: () => void }) {
                           <span className="text-[10px] text-gray-400">{new Date(item.publishedAt).toLocaleDateString()} • {item.views || 0} views</span>
                         </div>
                         <h4 className="font-bold text-slate-800 text-sm truncate">{item.titleEn}</h4>
-                        <p className="text-[10px] text-[#005689] truncate font-anek-malayalam font-bold">{item.titleMl}</p>
+                        <p className="text-[10px] text-[#3a3a3a] truncate font-anek-malayalam font-bold">{item.titleMl}</p>
                       </div>
                       <div className="flex w-full sm:w-auto items-center justify-end gap-2 shrink-0">
                         <button
@@ -3169,8 +3169,8 @@ export default function AdminDashboard({ onBack }: { onBack: () => void }) {
               
               {/* Creator block */}
               <div className="bg-white rounded-lg p-6 border shadow-xs space-y-4">
-                <h3 className="font-serif font-bold text-[#0a3060] text-sm border-b pb-2 flex items-center gap-1.5">
-                  <PlusCircle className="w-5 h-5 text-[#005689]" /> {editingId && editingType === "opinions" ? "Edit Opinion Column" : "Publish Expert Column / Opinion"}
+                <h3 className="font-serif font-bold text-[#282828] text-sm border-b pb-2 flex items-center gap-1.5">
+                  <PlusCircle className="w-5 h-5 text-[#3a3a3a]" /> {editingId && editingType === "opinions" ? "Edit Opinion Column" : "Publish Expert Column / Opinion"}
                 </h3>
 
                 {editingId && editingType === "opinions" && (
@@ -3198,12 +3198,12 @@ export default function AdminDashboard({ onBack }: { onBack: () => void }) {
 
                   <label className="flex items-center gap-2 text-sm font-semibold text-slate-700"><input type="checkbox" checked={autoTranslateOnSubmit} onChange={e => setAutoTranslateOnSubmit(e.target.checked)} /> Auto Translate missing languages (Malayalam / English / Tamil)</label>
                   <p className="text-xs text-slate-500">Enter text in any language. Empty translations are generated automatically; existing entries are preserved.</p>
-                  <div className="space-y-3"><h4 className="text-sm font-bold text-[#0a3060]">Column title</h4>
+                  <div className="space-y-3"><h4 className="text-sm font-bold text-[#282828]">Column title</h4>
                     <div><label className="block mb-1 font-semibold text-slate-600">Malayalam</label><input type="text" lang="ml" value={opinionForm.titleMl} onChange={e => { const value=e.target.value; setOpinionForm(prev => ({...prev, titleMl:value})); autoTranslateField(value,"titleMl","titleMl",setOpinionForm,"ml"); }} className="w-full min-w-0 rounded-md border border-slate-300 p-3 text-sm font-anek-malayalam focus:ring-2 focus:ring-blue-500" /> </div>
                     <div><label className="block mb-1 font-semibold text-slate-600">English</label><input type="text" lang="en" value={opinionForm.titleEn} onChange={e => { const value=e.target.value; setOpinionForm(prev => ({...prev, titleEn:value})); autoTranslateField(value,"titleEn","titleEn",setOpinionForm,"en"); }} className="w-full min-w-0 rounded-md border border-slate-300 p-3 text-sm font-anek-latin focus:ring-2 focus:ring-blue-500" /> </div>
                     <div><label className="block mb-1 font-semibold text-slate-600">Tamil</label><input type="text" lang="ta" value={opinionForm.titleTa} onChange={e => { const value=e.target.value; setOpinionForm(prev => ({...prev, titleTa:value})); autoTranslateField(value,"titleTa","titleTa",setOpinionForm,"ta"); }} className="w-full min-w-0 rounded-md border border-slate-300 p-3 text-sm font-anek-tamil focus:ring-2 focus:ring-blue-500" /> </div>
                   </div>
-                  <div className="space-y-3"><h4 className="text-sm font-bold text-[#0a3060]">Column narrative</h4>
+                  <div className="space-y-3"><h4 className="text-sm font-bold text-[#282828]">Column narrative</h4>
                     <div><label className="block mb-1 font-semibold text-slate-600">Malayalam</label><textarea rows={5} lang="ml" value={opinionForm.contentMl} onChange={e => { const value=e.target.value; setOpinionForm(prev => ({...prev, contentMl:value})); autoTranslateField(value,"contentMl","contentMl",setOpinionForm,"ml"); }} className="w-full min-w-0 rounded-md border border-slate-300 p-3 text-sm font-anek-malayalam focus:ring-2 focus:ring-blue-500" /> </div>
                     <div><label className="block mb-1 font-semibold text-slate-600">English</label><textarea rows={5} lang="en" value={opinionForm.contentEn} onChange={e => { const value=e.target.value; setOpinionForm(prev => ({...prev, contentEn:value})); autoTranslateField(value,"contentEn","contentEn",setOpinionForm,"en"); }} className="w-full min-w-0 rounded-md border border-slate-300 p-3 text-sm font-anek-latin focus:ring-2 focus:ring-blue-500" /> </div>
                     <div><label className="block mb-1 font-semibold text-slate-600">Tamil</label><textarea rows={5} lang="ta" value={opinionForm.contentTa} onChange={e => { const value=e.target.value; setOpinionForm(prev => ({...prev, contentTa:value})); autoTranslateField(value,"contentTa","contentTa",setOpinionForm,"ta"); }} className="w-full min-w-0 rounded-md border border-slate-300 p-3 text-sm font-anek-tamil focus:ring-2 focus:ring-blue-500" /> </div>
@@ -3221,7 +3221,7 @@ export default function AdminDashboard({ onBack }: { onBack: () => void }) {
                     <button
                       type="submit"
                       className={`py-2 text-white font-bold rounded transition shadow cursor-pointer text-center ${
-                        editingId && editingType === "opinions" ? "w-2/3 bg-amber-600 hover:bg-amber-700" : "w-full bg-[#005689] hover:bg-[#0a3060]"
+                        editingId && editingType === "opinions" ? "w-2/3 bg-amber-600 hover:bg-amber-700" : "w-full bg-[#3a3a3a] hover:bg-[#282828]"
                       }`}
                     >
                       {editingId && editingType === "opinions" ? "Save Column Changes" : "Publish live Column (പ്രസിദ്ധീകരിക്കുക)"}
@@ -3232,14 +3232,14 @@ export default function AdminDashboard({ onBack }: { onBack: () => void }) {
 
               {/* Review and Moderation block */}
               <div className="bg-white rounded-lg p-6 border shadow-xs space-y-4">
-                <h3 className="font-serif font-bold text-[#0a3060] text-sm border-b pb-2 flex items-center gap-1.5">
-                  <BookOpen className="w-5 h-5 text-[#005689]" /> Opinion Moderations ({opinionsList.length})
+                <h3 className="font-serif font-bold text-[#282828] text-sm border-b pb-2 flex items-center gap-1.5">
+                  <BookOpen className="w-5 h-5 text-[#3a3a3a]" /> Opinion Moderations ({opinionsList.length})
                 </h3>
                 <div className="space-y-3 max-h-[500px] overflow-y-auto pr-2">
                   {opinionsList.map((op) => (
                     <div key={op.id} className="p-3 border rounded bg-slate-50 space-y-1">
                       <div className="flex justify-between items-center">
-                        <span className="font-bold text-[#0a3060]">{op.authorName}</span>
+                        <span className="font-bold text-[#282828]">{op.authorName}</span>
                         <div className="flex gap-1 items-center">
                           {!op.approved && (
                             <button
@@ -3283,15 +3283,15 @@ export default function AdminDashboard({ onBack }: { onBack: () => void }) {
               
               {/* Creator block */}
               <div className="bg-white rounded-lg p-6 border shadow-xs space-y-4">
-                <h3 className="font-serif font-bold text-[#0a3060] text-sm border-b pb-2 flex items-center gap-1.5">
-                  <Calendar className="w-5 h-5 text-[#005689]" /> Register/Schedule Event
+                <h3 className="font-serif font-bold text-[#282828] text-sm border-b pb-2 flex items-center gap-1.5">
+                  <Calendar className="w-5 h-5 text-[#3a3a3a]" /> Register/Schedule Event
                 </h3>
                 <form onSubmit={handleCreateEvent} className="space-y-5">
                   <div className="flex flex-wrap items-center justify-between gap-2 rounded-lg border border-blue-100 bg-blue-50/60 p-3">
-                    <label className="flex items-center gap-2 text-xs font-bold text-[#052962]"><input type="checkbox" checked={autoTranslateOnSubmit} onChange={e => setAutoTranslateOnSubmit(e.target.checked)} /> Auto Translate · Malayalam / English / Tamil</label><button type="button" disabled={isTranslatingForm} onClick={()=>void performAutoTranslationForForm(eventForm, setEventForm, [], true)} className="rounded-md border border-blue-300 bg-white px-3 py-1.5 text-xs font-bold text-[#052962] hover:bg-blue-100 disabled:opacity-50">{isTranslatingForm ? "Translating…" : "↻ Translate Now"}</button>
+                    <label className="flex items-center gap-2 text-xs font-bold text-[#202020]"><input type="checkbox" checked={autoTranslateOnSubmit} onChange={e => setAutoTranslateOnSubmit(e.target.checked)} /> Auto Translate · Malayalam / English / Tamil</label><button type="button" disabled={isTranslatingForm} onClick={()=>void performAutoTranslationForForm(eventForm, setEventForm, [], true)} className="rounded-md border border-blue-300 bg-white px-3 py-1.5 text-xs font-bold text-[#202020] hover:bg-blue-100 disabled:opacity-50">{isTranslatingForm ? "Translating…" : "↻ Translate Now"}</button>
                     <span className="text-xs text-slate-500">{activeLiveTranslationsCount ? "Translating…" : "Enter any language; existing text is preserved."}</span>
                   </div>
-                  <section className="space-y-2"><h4 className="text-sm font-bold text-[#052962]">Event Name</h4><div className="grid grid-cols-1 md:grid-cols-3 gap-3">
+                  <section className="space-y-2"><h4 className="text-sm font-bold text-[#202020]">Event Name</h4><div className="grid grid-cols-1 md:grid-cols-3 gap-3">
                     <label className="block min-w-0 text-xs font-bold text-slate-600">Malayalam<input lang="ml" type="text" required={!autoTranslateOnSubmit} value={eventForm.titleMl} onChange={e => { const value = e.target.value; setEventForm(prev => ({...prev, titleMl: value})); autoTranslateField(value, "titleMl", "titleMl", setEventForm, "ml"); }} className="block mt-1 w-full min-w-0 rounded-md border border-slate-300 bg-white p-2 text-sm font-anek-malayalam focus:ring-2 focus:ring-blue-500" /></label>
                     <label className="block min-w-0 text-xs font-bold text-slate-600">English<input lang="en" type="text" required={!autoTranslateOnSubmit} value={eventForm.titleEn} onChange={e => { const value = e.target.value; setEventForm(prev => ({...prev, titleEn: value})); autoTranslateField(value, "titleEn", "titleEn", setEventForm, "en"); }} className="block mt-1 w-full min-w-0 rounded-md border border-slate-300 bg-white p-2 text-sm font-anek-latin focus:ring-2 focus:ring-blue-500" /></label>
                     <label className="block min-w-0 text-xs font-bold text-slate-600">Tamil<input lang="ta" type="text" required={!autoTranslateOnSubmit} value={eventForm.titleTa} onChange={e => { const value = e.target.value; setEventForm(prev => ({...prev, titleTa: value})); autoTranslateField(value, "titleTa", "titleTa", setEventForm, "ta"); }} className="block mt-1 w-full min-w-0 rounded-md border border-slate-300 bg-white p-2 text-sm font-anek-tamil focus:ring-2 focus:ring-blue-500" /></label>
@@ -3300,24 +3300,24 @@ export default function AdminDashboard({ onBack }: { onBack: () => void }) {
                     <label className="block text-xs font-bold text-slate-600">Event Date<input type="date" required value={eventForm.date} onChange={e => setEventForm(prev => ({...prev, date:e.target.value}))} className="block w-full mt-1 rounded-md border border-slate-300 p-2 text-sm font-anek-latin" /></label>
                     <label className="block text-xs font-bold text-slate-600">Scheduled Time<input type="text" value={eventForm.time} onChange={e => setEventForm(prev => ({...prev, time:e.target.value}))} placeholder="11:00 AM - 04:00 PM" className="block w-full mt-1 rounded-md border border-slate-300 p-2 text-sm font-anek-latin" /></label>
                   </div>
-                  <section className="space-y-2"><h4 className="text-sm font-bold text-[#052962]">Event Venue</h4><div className="grid grid-cols-1 md:grid-cols-3 gap-3">
+                  <section className="space-y-2"><h4 className="text-sm font-bold text-[#202020]">Event Venue</h4><div className="grid grid-cols-1 md:grid-cols-3 gap-3">
                     <label className="block min-w-0 text-xs font-bold text-slate-600">Malayalam<input lang="ml" type="text" required={!autoTranslateOnSubmit} value={eventForm.locationMl} onChange={e => { const value = e.target.value; setEventForm(prev => ({...prev, locationMl: value})); autoTranslateField(value, "locationMl", "locationMl", setEventForm, "ml"); }} className="block mt-1 w-full min-w-0 rounded-md border border-slate-300 bg-white p-2 text-sm font-anek-malayalam focus:ring-2 focus:ring-blue-500" /></label>
                     <label className="block min-w-0 text-xs font-bold text-slate-600">English<input lang="en" type="text" required={!autoTranslateOnSubmit} value={eventForm.locationEn} onChange={e => { const value = e.target.value; setEventForm(prev => ({...prev, locationEn: value})); autoTranslateField(value, "locationEn", "locationEn", setEventForm, "en"); }} className="block mt-1 w-full min-w-0 rounded-md border border-slate-300 bg-white p-2 text-sm font-anek-latin focus:ring-2 focus:ring-blue-500" /></label>
                     <label className="block min-w-0 text-xs font-bold text-slate-600">Tamil<input lang="ta" type="text" required={!autoTranslateOnSubmit} value={eventForm.locationTa} onChange={e => { const value = e.target.value; setEventForm(prev => ({...prev, locationTa: value})); autoTranslateField(value, "locationTa", "locationTa", setEventForm, "ta"); }} className="block mt-1 w-full min-w-0 rounded-md border border-slate-300 bg-white p-2 text-sm font-anek-tamil focus:ring-2 focus:ring-blue-500" /></label>
                   </div></section>
-                  <section className="space-y-2"><h4 className="text-sm font-bold text-[#052962]">Event Description</h4><div className="grid grid-cols-1 md:grid-cols-3 gap-3">
+                  <section className="space-y-2"><h4 className="text-sm font-bold text-[#202020]">Event Description</h4><div className="grid grid-cols-1 md:grid-cols-3 gap-3">
                     <label className="block min-w-0 text-xs font-bold text-slate-600">Malayalam<textarea lang="ml" rows={4} required={false} value={eventForm.descriptionMl} onChange={e => { const value = e.target.value; setEventForm(prev => ({...prev, descriptionMl: value})); autoTranslateField(value, "descriptionMl", "descriptionMl", setEventForm, "ml"); }} className="block mt-1 w-full min-w-0 rounded-md border border-slate-300 bg-white p-2 text-sm font-anek-malayalam focus:ring-2 focus:ring-blue-500" ></textarea></label>
                     <label className="block min-w-0 text-xs font-bold text-slate-600">English<textarea lang="en" rows={4} required={false} value={eventForm.descriptionEn} onChange={e => { const value = e.target.value; setEventForm(prev => ({...prev, descriptionEn: value})); autoTranslateField(value, "descriptionEn", "descriptionEn", setEventForm, "en"); }} className="block mt-1 w-full min-w-0 rounded-md border border-slate-300 bg-white p-2 text-sm font-anek-latin focus:ring-2 focus:ring-blue-500" ></textarea></label>
                     <label className="block min-w-0 text-xs font-bold text-slate-600">Tamil<textarea lang="ta" rows={4} required={false} value={eventForm.descriptionTa} onChange={e => { const value = e.target.value; setEventForm(prev => ({...prev, descriptionTa: value})); autoTranslateField(value, "descriptionTa", "descriptionTa", setEventForm, "ta"); }} className="block mt-1 w-full min-w-0 rounded-md border border-slate-300 bg-white p-2 text-sm font-anek-tamil focus:ring-2 focus:ring-blue-500" ></textarea></label>
                   </div></section>
-                  <button type="submit" className="w-full rounded-md bg-[#005689] px-4 py-3 font-bold text-white hover:bg-[#0a3060]">Schedule Live Event</button>
+                  <button type="submit" className="w-full rounded-md bg-[#3a3a3a] px-4 py-3 font-bold text-white hover:bg-[#282828]">Schedule Live Event</button>
                 </form>
               </div>
 
               {/* Event grid list */}
               <div className="bg-white rounded-lg p-6 border shadow-xs space-y-4">
-                <h3 className="font-serif font-bold text-[#0a3060] text-sm border-b pb-2 flex items-center gap-1.5">
-                  <Calendar className="w-5 h-5 text-[#005689]" /> Active scheduled calendar events ({eventsList.length})
+                <h3 className="font-serif font-bold text-[#282828] text-sm border-b pb-2 flex items-center gap-1.5">
+                  <Calendar className="w-5 h-5 text-[#3a3a3a]" /> Active scheduled calendar events ({eventsList.length})
                 </h3>
                 <div className="space-y-2.5 max-h-[500px] overflow-y-auto pr-2">
                   {eventsList.map((ev) => (
@@ -3362,7 +3362,7 @@ export default function AdminDashboard({ onBack }: { onBack: () => void }) {
                   onClick={() => setExploreSubTab(sub.id as any)}
                   className={`px-4 py-2 border-b-2 font-bold cursor-pointer text-xs ${
                     exploreSubTab === sub.id 
-                      ? "border-[#0a3060] text-[#0a3060]" 
+                      ? "border-[#282828] text-[#282828]"
                       : "border-transparent text-gray-400 hover:text-gray-700"
                   }`}
                 >
@@ -3374,21 +3374,21 @@ export default function AdminDashboard({ onBack }: { onBack: () => void }) {
             {/* Sub-tab 1: DESTINATIONS */}
             {exploreSubTab === "destinations" && (
               <div className="grid grid-cols-1 lg:grid-cols-1 md:grid-cols-3 gap-8">
-                <form onSubmit={handleCreateDestination} className="bg-white p-6 border rounded-lg shadow-xs space-y-3.5"><div className="flex flex-wrap items-center justify-between gap-2 rounded-md border border-blue-100 bg-blue-50/60 p-3"><label className="flex items-center gap-2 text-xs font-bold text-[#052962]"><input type="checkbox" checked={autoTranslateOnSubmit} onChange={e=>setAutoTranslateOnSubmit(e.target.checked)} /> Auto Translate · Malayalam / English / Tamil</label><button type="button" disabled={isTranslatingForm} onClick={()=>void performAutoTranslationForForm(destForm, setDestForm, [], true)} className="rounded-md border border-blue-300 bg-white px-3 py-1.5 text-xs font-bold text-[#052962] hover:bg-blue-100 disabled:opacity-50">{isTranslatingForm ? "Translating…" : "↻ Translate Now"}</button><span className="text-xs text-slate-500">{isTranslatingForm ? "Translating…" : "Fill missing translations automatically"}</span></div>
+                <form onSubmit={handleCreateDestination} className="bg-white p-6 border rounded-lg shadow-xs space-y-3.5"><div className="flex flex-wrap items-center justify-between gap-2 rounded-md border border-blue-100 bg-blue-50/60 p-3"><label className="flex items-center gap-2 text-xs font-bold text-[#202020]"><input type="checkbox" checked={autoTranslateOnSubmit} onChange={e=>setAutoTranslateOnSubmit(e.target.checked)} /> Auto Translate · Malayalam / English / Tamil</label><button type="button" disabled={isTranslatingForm} onClick={()=>void performAutoTranslationForForm(destForm, setDestForm, [], true)} className="rounded-md border border-blue-300 bg-white px-3 py-1.5 text-xs font-bold text-[#202020] hover:bg-blue-100 disabled:opacity-50">{isTranslatingForm ? "Translating…" : "↻ Translate Now"}</button><span className="text-xs text-slate-500">{isTranslatingForm ? "Translating…" : "Fill missing translations automatically"}</span></div>
                   
 
 
 
-                  <h3 className="font-serif font-bold text-[#0a3060] text-sm border-b pb-1.5 flex items-center gap-1.1">
-                    <PlusCircle className="w-4 h-4 text-[#005689]" /> {editingType === "destinations" ? "Edit Tourist Destination" : "Add Tourist Destination"}
+                  <h3 className="font-serif font-bold text-[#282828] text-sm border-b pb-1.5 flex items-center gap-1.1">
+                    <PlusCircle className="w-4 h-4 text-[#3a3a3a]" /> {editingType === "destinations" ? "Edit Tourist Destination" : "Add Tourist Destination"}
                   </h3>
-                  <section className="space-y-2"><h4 className="font-bold text-sm text-[#052962]">Destination Name</h4><div className="grid grid-cols-1 md:grid-cols-3 gap-3"><label className="block min-w-0 text-xs font-bold text-slate-600">Malayalam<input lang="ml" type="text" value={destForm.nameMl} onChange={e => { const value=e.target.value; setDestForm(prev=>({...prev,nameMl:value})); if(autoTranslateOnSubmit) autoTranslateField(value,"nameMl","nameMl",setDestForm,"ml"); }} className="mt-1 block w-full min-w-0 rounded-md border border-slate-300 bg-white p-2 text-sm font-anek-malayalam" /> </label><label className="block min-w-0 text-xs font-bold text-slate-600">English<input lang="en" type="text" value={destForm.nameEn} onChange={e => { const value=e.target.value; setDestForm(prev=>({...prev,nameEn:value})); if(autoTranslateOnSubmit) autoTranslateField(value,"nameEn","nameEn",setDestForm,"en"); }} className="mt-1 block w-full min-w-0 rounded-md border border-slate-300 bg-white p-2 text-sm font-anek-latin" /> </label><label className="block min-w-0 text-xs font-bold text-slate-600">Tamil<input lang="ta" type="text" value={destForm.nameTa} onChange={e => { const value=e.target.value; setDestForm(prev=>({...prev,nameTa:value})); if(autoTranslateOnSubmit) autoTranslateField(value,"nameTa","nameTa",setDestForm,"ta"); }} className="mt-1 block w-full min-w-0 rounded-md border border-slate-300 bg-white p-2 text-sm font-anek-tamil" /> </label></div></section>
-                  <section className="space-y-2"><h4 className="font-bold text-sm text-[#052962]">Location</h4><div className="grid grid-cols-1 md:grid-cols-3 gap-3"><label className="block min-w-0 text-xs font-bold text-slate-600">Malayalam<input lang="ml" type="text" value={destForm.locationMl} onChange={e => { const value=e.target.value; setDestForm(prev=>({...prev,locationMl:value})); if(autoTranslateOnSubmit) autoTranslateField(value,"locationMl","locationMl",setDestForm,"ml"); }} className="mt-1 block w-full min-w-0 rounded-md border border-slate-300 bg-white p-2 text-sm font-anek-malayalam" /> </label><label className="block min-w-0 text-xs font-bold text-slate-600">English<input lang="en" type="text" value={destForm.locationEn} onChange={e => { const value=e.target.value; setDestForm(prev=>({...prev,locationEn:value})); if(autoTranslateOnSubmit) autoTranslateField(value,"locationEn","locationEn",setDestForm,"en"); }} className="mt-1 block w-full min-w-0 rounded-md border border-slate-300 bg-white p-2 text-sm font-anek-latin" /> </label><label className="block min-w-0 text-xs font-bold text-slate-600">Tamil<input lang="ta" type="text" value={destForm.locationTa} onChange={e => { const value=e.target.value; setDestForm(prev=>({...prev,locationTa:value})); if(autoTranslateOnSubmit) autoTranslateField(value,"locationTa","locationTa",setDestForm,"ta"); }} className="mt-1 block w-full min-w-0 rounded-md border border-slate-300 bg-white p-2 text-sm font-anek-tamil" /> </label></div></section>
+                  <section className="space-y-2"><h4 className="font-bold text-sm text-[#202020]">Destination Name</h4><div className="grid grid-cols-1 md:grid-cols-3 gap-3"><label className="block min-w-0 text-xs font-bold text-slate-600">Malayalam<input lang="ml" type="text" value={destForm.nameMl} onChange={e => { const value=e.target.value; setDestForm(prev=>({...prev,nameMl:value})); if(autoTranslateOnSubmit) autoTranslateField(value,"nameMl","nameMl",setDestForm,"ml"); }} className="mt-1 block w-full min-w-0 rounded-md border border-slate-300 bg-white p-2 text-sm font-anek-malayalam" /> </label><label className="block min-w-0 text-xs font-bold text-slate-600">English<input lang="en" type="text" value={destForm.nameEn} onChange={e => { const value=e.target.value; setDestForm(prev=>({...prev,nameEn:value})); if(autoTranslateOnSubmit) autoTranslateField(value,"nameEn","nameEn",setDestForm,"en"); }} className="mt-1 block w-full min-w-0 rounded-md border border-slate-300 bg-white p-2 text-sm font-anek-latin" /> </label><label className="block min-w-0 text-xs font-bold text-slate-600">Tamil<input lang="ta" type="text" value={destForm.nameTa} onChange={e => { const value=e.target.value; setDestForm(prev=>({...prev,nameTa:value})); if(autoTranslateOnSubmit) autoTranslateField(value,"nameTa","nameTa",setDestForm,"ta"); }} className="mt-1 block w-full min-w-0 rounded-md border border-slate-300 bg-white p-2 text-sm font-anek-tamil" /> </label></div></section>
+                  <section className="space-y-2"><h4 className="font-bold text-sm text-[#202020]">Location</h4><div className="grid grid-cols-1 md:grid-cols-3 gap-3"><label className="block min-w-0 text-xs font-bold text-slate-600">Malayalam<input lang="ml" type="text" value={destForm.locationMl} onChange={e => { const value=e.target.value; setDestForm(prev=>({...prev,locationMl:value})); if(autoTranslateOnSubmit) autoTranslateField(value,"locationMl","locationMl",setDestForm,"ml"); }} className="mt-1 block w-full min-w-0 rounded-md border border-slate-300 bg-white p-2 text-sm font-anek-malayalam" /> </label><label className="block min-w-0 text-xs font-bold text-slate-600">English<input lang="en" type="text" value={destForm.locationEn} onChange={e => { const value=e.target.value; setDestForm(prev=>({...prev,locationEn:value})); if(autoTranslateOnSubmit) autoTranslateField(value,"locationEn","locationEn",setDestForm,"en"); }} className="mt-1 block w-full min-w-0 rounded-md border border-slate-300 bg-white p-2 text-sm font-anek-latin" /> </label><label className="block min-w-0 text-xs font-bold text-slate-600">Tamil<input lang="ta" type="text" value={destForm.locationTa} onChange={e => { const value=e.target.value; setDestForm(prev=>({...prev,locationTa:value})); if(autoTranslateOnSubmit) autoTranslateField(value,"locationTa","locationTa",setDestForm,"ta"); }} className="mt-1 block w-full min-w-0 rounded-md border border-slate-300 bg-white p-2 text-sm font-anek-tamil" /> </label></div></section>
                   <section className="space-y-3 rounded-lg border border-blue-100 bg-blue-50/40 p-3">
-                    <label className="block text-sm font-bold text-[#052962]">Booking URL (optional)
+                    <label className="block text-sm font-bold text-[#202020]">Booking URL (optional)
                       <input type="url" placeholder="https://property-website.com/book" value={destForm.bookingUrl} onChange={e=>setDestForm(prev=>({...prev,bookingUrl:e.target.value}))} className="mt-1 w-full rounded-md border border-slate-300 bg-white p-2 text-sm" />
                     </label>
-                    <label className="block text-sm font-bold text-[#052962]">Contact mobile number (optional)
+                    <label className="block text-sm font-bold text-[#202020]">Contact mobile number (optional)
                       <input type="tel" placeholder="+919876543210" value={destForm.contactPhone} onChange={e=>setDestForm(prev=>({...prev,contactPhone:e.target.value}))} className="mt-1 w-full rounded-md border border-slate-300 bg-white p-2 text-sm" />
                     </label>
                     <p className="text-xs text-slate-500">The contact button calls this number. Booking opens the external URL in a new tab. Each button appears only when its field is filled.</p>
@@ -3396,8 +3396,8 @@ export default function AdminDashboard({ onBack }: { onBack: () => void }) {
                   {/* Photo selection targeting local files or links */}
                   <div className="bg-slate-50 rounded-lg p-3 border border-slate-200/50 space-y-2">
                     <div className="flex items-center justify-between">
-                      <label className="block text-xs font-bold text-[#0a3060] uppercase tracking-wider flex items-center gap-1.5">
-                        <ImageIcon className="w-3.5 h-3.5 text-[#005689]" /> Cover Photo Selection
+                      <label className="block text-xs font-bold text-[#282828] uppercase tracking-wider flex items-center gap-1.5">
+                        <ImageIcon className="w-3.5 h-3.5 text-[#3a3a3a]" /> Cover Photo Selection
                       </label>
                       <div className="flex gap-1.5">
                         <button
@@ -3405,7 +3405,7 @@ export default function AdminDashboard({ onBack }: { onBack: () => void }) {
                           onClick={() => setDestImgSourceMode("upload")}
                           className={`px-2 py-0.5 text-[9px] font-black rounded transition ${
                             destImgSourceMode === "upload" 
-                              ? "bg-[#0a3060] text-white" 
+                              ? "bg-[#282828] text-white"
                               : "bg-white text-slate-600 border hover:bg-slate-100"
                           }`}
                         >
@@ -3416,7 +3416,7 @@ export default function AdminDashboard({ onBack }: { onBack: () => void }) {
                           onClick={() => setDestImgSourceMode("url")}
                           className={`px-2 py-0.5 text-[9px] font-black rounded transition ${
                             destImgSourceMode === "url" 
-                              ? "bg-[#0a3060] text-white" 
+                              ? "bg-[#282828] text-white"
                               : "bg-white text-slate-600 border hover:bg-slate-100"
                           }`}
                         >
@@ -3434,13 +3434,13 @@ export default function AdminDashboard({ onBack }: { onBack: () => void }) {
                         onDragLeave={() => setDestDragging(false)}
                         onDrop={(e) => { e.preventDefault(); setDestDragging(false); const f = e.dataTransfer.files[0]; if (f) handleDestFileProcess(f); }}
                       >
-                        <Upload className="w-6 h-6 text-[#005689] shrink-0 mb-1 animate-bounce" />
+                        <Upload className="w-6 h-6 text-[#3a3a3a] shrink-0 mb-1 animate-bounce" />
                         <p className="text-[10px] font-bold text-slate-700">Drag & Drop photo, or click to upload</p>
                         <input 
                           type="file" 
                           accept="image/*"
                           onChange={(e) => { if (e.target.files?.[0]) handleDestFileProcess(e.target.files[0]); }}
-                          className="mt-2 text-[10px] w-full max-w-xs block text-slate-500 file:mr-2 file:py-1 file:px-2 file:rounded file:border-0 file:text-[9px] file:font-semibold file:bg-[#0a3060]/10 file:text-[#0a3060] hover:file:bg-[#0a3060]/20 cursor-pointer"
+                          className="mt-2 text-[10px] w-full max-w-xs block text-slate-500 file:mr-2 file:py-1 file:px-2 file:rounded file:border-0 file:text-[9px] file:font-semibold file:bg-[#282828]/10 file:text-[#282828] hover:file:bg-[#282828]/20 cursor-pointer"
                         />
                       </div>
                     ) : (
@@ -3450,7 +3450,7 @@ export default function AdminDashboard({ onBack }: { onBack: () => void }) {
                           value={destForm.image}
                           onChange={(e) => setDestForm({...destForm, image: e.target.value})}
                           placeholder="https://images.unsplash.com/photo-... absolute link" 
-                          className="w-full border rounded p-1.5 focus:ring-1 focus:ring-[#005689] bg-white text-xs"
+                          className="w-full border rounded p-1.5 focus:ring-1 focus:ring-[#3a3a3a] bg-white text-xs"
                         />
                       </div>
                     )}
@@ -3478,18 +3478,18 @@ export default function AdminDashboard({ onBack }: { onBack: () => void }) {
                     )}
                   </div>
                   <section className="space-y-3 rounded-xl border border-blue-200 bg-blue-50 p-4">
-                    <h4 className="font-bold text-sm text-[#052962]">Special Instructions (Malayalam / English / Tamil)</h4>
+                    <h4 className="font-bold text-sm text-[#202020]">Special Instructions (Malayalam / English / Tamil)</h4>
                     <div className="grid grid-cols-1 md:grid-cols-3 gap-3">{(["ml","en","ta"] as const).map(code=>{const field=(`instructions${code[0].toUpperCase()}${code.slice(1)}`) as "instructionsMl"|"instructionsEn"|"instructionsTa";return <label key={code} className="text-xs font-bold">{code==="ml"?"Malayalam":code==="en"?"English":"Tamil"}<textarea lang={code} rows={3} value={destForm[field]} onChange={ev=>setDestForm(prev=>({...prev,[field]:ev.target.value}))} className="mt-1 w-full rounded-lg border p-2 text-sm"/></label>})}</div>
                     <button type="button" disabled={isTranslatingForm} onClick={()=>void performAutoTranslationForForm(destForm,setDestForm,[],true)} className="rounded-lg bg-blue-700 px-3 py-2 text-xs font-bold text-white">Translate missing text</button>
                   </section>
-                  <section className="space-y-2"><h4 className="text-sm font-bold text-[#052962]">Description</h4><div className="grid grid-cols-1 md:grid-cols-3 gap-3"><label className="block min-w-0 text-xs font-bold text-slate-600">Malayalam<textarea lang="ml" rows={4} value={destForm.descriptionMl} onChange={e=>{const value=e.target.value;setDestForm(prev=>({...prev,descriptionMl:value}));if(autoTranslateOnSubmit)autoTranslateField(value,"descriptionMl","descriptionMl",setDestForm,"ml");}} className="mt-1 block w-full min-w-0 rounded-md border border-slate-300 p-2 text-sm font-anek-malayalam" /></label><label className="block min-w-0 text-xs font-bold text-slate-600">English<textarea lang="en" rows={4} value={destForm.descriptionEn} onChange={e=>{const value=e.target.value;setDestForm(prev=>({...prev,descriptionEn:value}));if(autoTranslateOnSubmit)autoTranslateField(value,"descriptionEn","descriptionEn",setDestForm,"en");}} className="mt-1 block w-full min-w-0 rounded-md border border-slate-300 p-2 text-sm font-anek-latin" /></label><label className="block min-w-0 text-xs font-bold text-slate-600">Tamil<textarea lang="ta" rows={4} value={destForm.descriptionTa} onChange={e=>{const value=e.target.value;setDestForm(prev=>({...prev,descriptionTa:value}));if(autoTranslateOnSubmit)autoTranslateField(value,"descriptionTa","descriptionTa",setDestForm,"ta");}} className="mt-1 block w-full min-w-0 rounded-md border border-slate-300 p-2 text-sm font-anek-tamil" /></label></div></section>
-                  <section className="space-y-2"><h4 className="font-bold text-sm text-[#052962]">Highlights</h4><div className="grid grid-cols-1 md:grid-cols-3 gap-3"><label className="block min-w-0 text-xs font-bold text-slate-600">Malayalam<textarea lang="ml" rows={4} value={destForm.highlightsMl} onChange={e => { const value=e.target.value; setDestForm(prev=>({...prev,highlightsMl:value})); if(autoTranslateOnSubmit) autoTranslateField(value,"highlightsMl","highlightsMl",setDestForm,"ml"); }} className="mt-1 block w-full min-w-0 rounded-md border border-slate-300 bg-white p-2 text-sm font-anek-malayalam" ></textarea> </label><label className="block min-w-0 text-xs font-bold text-slate-600">English<textarea lang="en" rows={4} value={destForm.highlightsEn} onChange={e => { const value=e.target.value; setDestForm(prev=>({...prev,highlightsEn:value})); if(autoTranslateOnSubmit) autoTranslateField(value,"highlightsEn","highlightsEn",setDestForm,"en"); }} className="mt-1 block w-full min-w-0 rounded-md border border-slate-300 bg-white p-2 text-sm font-anek-latin" ></textarea> </label><label className="block min-w-0 text-xs font-bold text-slate-600">Tamil<textarea lang="ta" rows={4} value={destForm.highlightsTa} onChange={e => { const value=e.target.value; setDestForm(prev=>({...prev,highlightsTa:value})); if(autoTranslateOnSubmit) autoTranslateField(value,"highlightsTa","highlightsTa",setDestForm,"ta"); }} className="mt-1 block w-full min-w-0 rounded-md border border-slate-300 bg-white p-2 text-sm font-anek-tamil" ></textarea> </label></div></section>
-                  <button type="submit" className="w-full py-2 bg-slate-900 hover:bg-[#0a3060] text-[#ffe500] font-bold rounded cursor-pointer">Register Destination</button>
+                  <section className="space-y-2"><h4 className="text-sm font-bold text-[#202020]">Description</h4><div className="grid grid-cols-1 md:grid-cols-3 gap-3"><label className="block min-w-0 text-xs font-bold text-slate-600">Malayalam<textarea lang="ml" rows={4} value={destForm.descriptionMl} onChange={e=>{const value=e.target.value;setDestForm(prev=>({...prev,descriptionMl:value}));if(autoTranslateOnSubmit)autoTranslateField(value,"descriptionMl","descriptionMl",setDestForm,"ml");}} className="mt-1 block w-full min-w-0 rounded-md border border-slate-300 p-2 text-sm font-anek-malayalam" /></label><label className="block min-w-0 text-xs font-bold text-slate-600">English<textarea lang="en" rows={4} value={destForm.descriptionEn} onChange={e=>{const value=e.target.value;setDestForm(prev=>({...prev,descriptionEn:value}));if(autoTranslateOnSubmit)autoTranslateField(value,"descriptionEn","descriptionEn",setDestForm,"en");}} className="mt-1 block w-full min-w-0 rounded-md border border-slate-300 p-2 text-sm font-anek-latin" /></label><label className="block min-w-0 text-xs font-bold text-slate-600">Tamil<textarea lang="ta" rows={4} value={destForm.descriptionTa} onChange={e=>{const value=e.target.value;setDestForm(prev=>({...prev,descriptionTa:value}));if(autoTranslateOnSubmit)autoTranslateField(value,"descriptionTa","descriptionTa",setDestForm,"ta");}} className="mt-1 block w-full min-w-0 rounded-md border border-slate-300 p-2 text-sm font-anek-tamil" /></label></div></section>
+                  <section className="space-y-2"><h4 className="font-bold text-sm text-[#202020]">Highlights</h4><div className="grid grid-cols-1 md:grid-cols-3 gap-3"><label className="block min-w-0 text-xs font-bold text-slate-600">Malayalam<textarea lang="ml" rows={4} value={destForm.highlightsMl} onChange={e => { const value=e.target.value; setDestForm(prev=>({...prev,highlightsMl:value})); if(autoTranslateOnSubmit) autoTranslateField(value,"highlightsMl","highlightsMl",setDestForm,"ml"); }} className="mt-1 block w-full min-w-0 rounded-md border border-slate-300 bg-white p-2 text-sm font-anek-malayalam" ></textarea> </label><label className="block min-w-0 text-xs font-bold text-slate-600">English<textarea lang="en" rows={4} value={destForm.highlightsEn} onChange={e => { const value=e.target.value; setDestForm(prev=>({...prev,highlightsEn:value})); if(autoTranslateOnSubmit) autoTranslateField(value,"highlightsEn","highlightsEn",setDestForm,"en"); }} className="mt-1 block w-full min-w-0 rounded-md border border-slate-300 bg-white p-2 text-sm font-anek-latin" ></textarea> </label><label className="block min-w-0 text-xs font-bold text-slate-600">Tamil<textarea lang="ta" rows={4} value={destForm.highlightsTa} onChange={e => { const value=e.target.value; setDestForm(prev=>({...prev,highlightsTa:value})); if(autoTranslateOnSubmit) autoTranslateField(value,"highlightsTa","highlightsTa",setDestForm,"ta"); }} className="mt-1 block w-full min-w-0 rounded-md border border-slate-300 bg-white p-2 text-sm font-anek-tamil" ></textarea> </label></div></section>
+                  <button type="submit" className="w-full py-2 bg-slate-900 hover:bg-[#282828] text-[#ffe500] font-bold rounded cursor-pointer">Register Destination</button>
                 </form>
 
                 <div className="bg-white p-6 border rounded-lg shadow-xs space-y-4">
-                  <h3 className="font-serif font-bold text-[#0a3060] text-sm flex items-center gap-1.5">
-                    <Compass className="w-5 h-5 text-[#005689]" /> Registered places ({destinationsList.length})
+                  <h3 className="font-serif font-bold text-[#282828] text-sm flex items-center gap-1.5">
+                    <Compass className="w-5 h-5 text-[#3a3a3a]" /> Registered places ({destinationsList.length})
                   </h3>
                   <div className="space-y-2 max-h-[500px] overflow-y-auto pr-2">
                     {destinationsList.map((dest) => (
@@ -3513,13 +3513,13 @@ export default function AdminDashboard({ onBack }: { onBack: () => void }) {
             {/* Sub-tab 2: CULTURE & HERITAGE */}
             {exploreSubTab === "cultures" && (
               <div className="grid grid-cols-1 lg:grid-cols-1 md:grid-cols-3 gap-8">
-                <form onSubmit={handleCreateCulture} className="bg-white p-6 border rounded-lg shadow-xs space-y-3.5"><div className="flex flex-wrap items-center justify-between gap-2 rounded-md border border-blue-100 bg-blue-50/60 p-3"><label className="flex items-center gap-2 text-xs font-bold text-[#052962]"><input type="checkbox" checked={autoTranslateOnSubmit} onChange={e=>setAutoTranslateOnSubmit(e.target.checked)} /> Auto Translate · Malayalam / English / Tamil</label><button type="button" disabled={isTranslatingForm} onClick={()=>void performAutoTranslationForForm(cultureForm, setCultureForm, [], true)} className="rounded-md border border-blue-300 bg-white px-3 py-1.5 text-xs font-bold text-[#052962] hover:bg-blue-100 disabled:opacity-50">{isTranslatingForm ? "Translating…" : "↻ Translate Now"}</button><span className="text-xs text-slate-500">{isTranslatingForm ? "Translating…" : "Fill missing translations automatically"}</span></div>
+                <form onSubmit={handleCreateCulture} className="bg-white p-6 border rounded-lg shadow-xs space-y-3.5"><div className="flex flex-wrap items-center justify-between gap-2 rounded-md border border-blue-100 bg-blue-50/60 p-3"><label className="flex items-center gap-2 text-xs font-bold text-[#202020]"><input type="checkbox" checked={autoTranslateOnSubmit} onChange={e=>setAutoTranslateOnSubmit(e.target.checked)} /> Auto Translate · Malayalam / English / Tamil</label><button type="button" disabled={isTranslatingForm} onClick={()=>void performAutoTranslationForForm(cultureForm, setCultureForm, [], true)} className="rounded-md border border-blue-300 bg-white px-3 py-1.5 text-xs font-bold text-[#202020] hover:bg-blue-100 disabled:opacity-50">{isTranslatingForm ? "Translating…" : "↻ Translate Now"}</button><span className="text-xs text-slate-500">{isTranslatingForm ? "Translating…" : "Fill missing translations automatically"}</span></div>
                   
 
 
 
-                  <h3 className="font-serif font-bold text-[#0a3060] text-sm border-b pb-1.5 flex items-center gap-1.1">
-                    <PlusCircle className="w-4 h-4 text-[#005689]" /> Add Culture / Food Entry
+                  <h3 className="font-serif font-bold text-[#282828] text-sm border-b pb-1.5 flex items-center gap-1.1">
+                    <PlusCircle className="w-4 h-4 text-[#3a3a3a]" /> Add Culture / Food Entry
                   </h3>
                   <div>
                     <label className="block text-slate-500 font-semibold mb-0.5">Category Type</label>
@@ -3528,13 +3528,13 @@ export default function AdminDashboard({ onBack }: { onBack: () => void }) {
                       <option value="food">Tribal Gastronomy & Forest Food</option>
                     </select>
                   </div>
-                  <section className="space-y-2"><h4 className="font-bold text-sm text-[#052962]">Title</h4><div className="grid grid-cols-1 md:grid-cols-3 gap-3"><label className="block min-w-0 text-xs font-bold text-slate-600">Malayalam<textarea lang="ml" rows={4} value={cultureForm.titleMl} onChange={e => { const value=e.target.value; setCultureForm(prev=>({...prev,titleMl:value})); if(autoTranslateOnSubmit) autoTranslateField(value,"titleMl","titleMl",setCultureForm,"ml"); }} className="mt-1 block w-full min-w-0 rounded-md border border-slate-300 bg-white p-2 text-sm font-anek-malayalam" ></textarea> </label><label className="block min-w-0 text-xs font-bold text-slate-600">English<textarea lang="en" rows={4} value={cultureForm.titleEn} onChange={e => { const value=e.target.value; setCultureForm(prev=>({...prev,titleEn:value})); if(autoTranslateOnSubmit) autoTranslateField(value,"titleEn","titleEn",setCultureForm,"en"); }} className="mt-1 block w-full min-w-0 rounded-md border border-slate-300 bg-white p-2 text-sm font-anek-latin" ></textarea> </label><label className="block min-w-0 text-xs font-bold text-slate-600">Tamil<textarea lang="ta" rows={4} value={cultureForm.titleTa} onChange={e => { const value=e.target.value; setCultureForm(prev=>({...prev,titleTa:value})); if(autoTranslateOnSubmit) autoTranslateField(value,"titleTa","titleTa",setCultureForm,"ta"); }} className="mt-1 block w-full min-w-0 rounded-md border border-slate-300 bg-white p-2 text-sm font-anek-tamil" ></textarea> </label></div></section>
-                  <section className="space-y-2"><h4 className="font-bold text-sm text-[#052962]">Subtitle</h4><div className="grid grid-cols-1 md:grid-cols-3 gap-3"><label className="block min-w-0 text-xs font-bold text-slate-600">Malayalam<textarea lang="ml" rows={4} value={cultureForm.subtitleMl} onChange={e => { const value=e.target.value; setCultureForm(prev=>({...prev,subtitleMl:value})); if(autoTranslateOnSubmit) autoTranslateField(value,"subtitleMl","subtitleMl",setCultureForm,"ml"); }} className="mt-1 block w-full min-w-0 rounded-md border border-slate-300 bg-white p-2 text-sm font-anek-malayalam" ></textarea> </label><label className="block min-w-0 text-xs font-bold text-slate-600">English<textarea lang="en" rows={4} value={cultureForm.subtitleEn} onChange={e => { const value=e.target.value; setCultureForm(prev=>({...prev,subtitleEn:value})); if(autoTranslateOnSubmit) autoTranslateField(value,"subtitleEn","subtitleEn",setCultureForm,"en"); }} className="mt-1 block w-full min-w-0 rounded-md border border-slate-300 bg-white p-2 text-sm font-anek-latin" ></textarea> </label><label className="block min-w-0 text-xs font-bold text-slate-600">Tamil<textarea lang="ta" rows={4} value={cultureForm.subtitleTa} onChange={e => { const value=e.target.value; setCultureForm(prev=>({...prev,subtitleTa:value})); if(autoTranslateOnSubmit) autoTranslateField(value,"subtitleTa","subtitleTa",setCultureForm,"ta"); }} className="mt-1 block w-full min-w-0 rounded-md border border-slate-300 bg-white p-2 text-sm font-anek-tamil" ></textarea> </label></div></section>
+                  <section className="space-y-2"><h4 className="font-bold text-sm text-[#202020]">Title</h4><div className="grid grid-cols-1 md:grid-cols-3 gap-3"><label className="block min-w-0 text-xs font-bold text-slate-600">Malayalam<textarea lang="ml" rows={4} value={cultureForm.titleMl} onChange={e => { const value=e.target.value; setCultureForm(prev=>({...prev,titleMl:value})); if(autoTranslateOnSubmit) autoTranslateField(value,"titleMl","titleMl",setCultureForm,"ml"); }} className="mt-1 block w-full min-w-0 rounded-md border border-slate-300 bg-white p-2 text-sm font-anek-malayalam" ></textarea> </label><label className="block min-w-0 text-xs font-bold text-slate-600">English<textarea lang="en" rows={4} value={cultureForm.titleEn} onChange={e => { const value=e.target.value; setCultureForm(prev=>({...prev,titleEn:value})); if(autoTranslateOnSubmit) autoTranslateField(value,"titleEn","titleEn",setCultureForm,"en"); }} className="mt-1 block w-full min-w-0 rounded-md border border-slate-300 bg-white p-2 text-sm font-anek-latin" ></textarea> </label><label className="block min-w-0 text-xs font-bold text-slate-600">Tamil<textarea lang="ta" rows={4} value={cultureForm.titleTa} onChange={e => { const value=e.target.value; setCultureForm(prev=>({...prev,titleTa:value})); if(autoTranslateOnSubmit) autoTranslateField(value,"titleTa","titleTa",setCultureForm,"ta"); }} className="mt-1 block w-full min-w-0 rounded-md border border-slate-300 bg-white p-2 text-sm font-anek-tamil" ></textarea> </label></div></section>
+                  <section className="space-y-2"><h4 className="font-bold text-sm text-[#202020]">Subtitle</h4><div className="grid grid-cols-1 md:grid-cols-3 gap-3"><label className="block min-w-0 text-xs font-bold text-slate-600">Malayalam<textarea lang="ml" rows={4} value={cultureForm.subtitleMl} onChange={e => { const value=e.target.value; setCultureForm(prev=>({...prev,subtitleMl:value})); if(autoTranslateOnSubmit) autoTranslateField(value,"subtitleMl","subtitleMl",setCultureForm,"ml"); }} className="mt-1 block w-full min-w-0 rounded-md border border-slate-300 bg-white p-2 text-sm font-anek-malayalam" ></textarea> </label><label className="block min-w-0 text-xs font-bold text-slate-600">English<textarea lang="en" rows={4} value={cultureForm.subtitleEn} onChange={e => { const value=e.target.value; setCultureForm(prev=>({...prev,subtitleEn:value})); if(autoTranslateOnSubmit) autoTranslateField(value,"subtitleEn","subtitleEn",setCultureForm,"en"); }} className="mt-1 block w-full min-w-0 rounded-md border border-slate-300 bg-white p-2 text-sm font-anek-latin" ></textarea> </label><label className="block min-w-0 text-xs font-bold text-slate-600">Tamil<textarea lang="ta" rows={4} value={cultureForm.subtitleTa} onChange={e => { const value=e.target.value; setCultureForm(prev=>({...prev,subtitleTa:value})); if(autoTranslateOnSubmit) autoTranslateField(value,"subtitleTa","subtitleTa",setCultureForm,"ta"); }} className="mt-1 block w-full min-w-0 rounded-md border border-slate-300 bg-white p-2 text-sm font-anek-tamil" ></textarea> </label></div></section>
                   {/* Photo selection targeting local files or links */}
                   <div className="bg-slate-50 rounded-lg p-3 border border-slate-200/50 space-y-2">
                     <div className="flex items-center justify-between">
-                      <label className="block text-xs font-bold text-[#0a3060] uppercase tracking-wider flex items-center gap-1.5">
-                        <ImageIcon className="w-3.5 h-3.5 text-[#005689]" /> Photo Selection
+                      <label className="block text-xs font-bold text-[#282828] uppercase tracking-wider flex items-center gap-1.5">
+                        <ImageIcon className="w-3.5 h-3.5 text-[#3a3a3a]" /> Photo Selection
                       </label>
                       <div className="flex gap-1.5">
                         <button
@@ -3542,7 +3542,7 @@ export default function AdminDashboard({ onBack }: { onBack: () => void }) {
                           onClick={() => setCultureImgSourceMode("upload")}
                           className={`px-2 py-0.5 text-[9px] font-black rounded transition ${
                             cultureImgSourceMode === "upload" 
-                              ? "bg-[#0a3060] text-white" 
+                              ? "bg-[#282828] text-white"
                               : "bg-white text-slate-600 border hover:bg-slate-100"
                           }`}
                         >
@@ -3553,7 +3553,7 @@ export default function AdminDashboard({ onBack }: { onBack: () => void }) {
                           onClick={() => setCultureImgSourceMode("url")}
                           className={`px-2 py-0.5 text-[9px] font-black rounded transition ${
                             cultureImgSourceMode === "url" 
-                              ? "bg-[#0a3060] text-white" 
+                              ? "bg-[#282828] text-white"
                               : "bg-white text-slate-600 border hover:bg-slate-100"
                           }`}
                         >
@@ -3571,13 +3571,13 @@ export default function AdminDashboard({ onBack }: { onBack: () => void }) {
                         onDragLeave={() => setCultureDragging(false)}
                         onDrop={(e) => { e.preventDefault(); setCultureDragging(false); const f = e.dataTransfer.files[0]; if (f) handleCultureFileProcess(f); }}
                       >
-                        <Upload className="w-6 h-6 text-[#005689] shrink-0 mb-1 animate-bounce" />
+                        <Upload className="w-6 h-6 text-[#3a3a3a] shrink-0 mb-1 animate-bounce" />
                         <p className="text-[10px] font-bold text-slate-700">Drag & Drop photo, or click to upload</p>
                         <input 
                           type="file" 
                           accept="image/*"
                           onChange={(e) => { if (e.target.files?.[0]) handleCultureFileProcess(e.target.files[0]); }}
-                          className="mt-2 text-[10px] w-full max-w-xs block text-slate-500 file:mr-2 file:py-1 file:px-2 file:rounded file:border-0 file:text-[9px] file:font-semibold file:bg-[#0a3060]/10 file:text-[#0a3060] hover:file:bg-[#0a3060]/20 cursor-pointer"
+                          className="mt-2 text-[10px] w-full max-w-xs block text-slate-500 file:mr-2 file:py-1 file:px-2 file:rounded file:border-0 file:text-[9px] file:font-semibold file:bg-[#282828]/10 file:text-[#282828] hover:file:bg-[#282828]/20 cursor-pointer"
                         />
                       </div>
                     ) : (
@@ -3587,7 +3587,7 @@ export default function AdminDashboard({ onBack }: { onBack: () => void }) {
                           value={cultureForm.image}
                           onChange={(e) => setCultureForm({...cultureForm, image: e.target.value})}
                           placeholder="https://images.unsplash.com/photo-... absolute link" 
-                          className="w-full border rounded p-1.5 focus:ring-1 focus:ring-[#005689] bg-white text-xs"
+                          className="w-full border rounded p-1.5 focus:ring-1 focus:ring-[#3a3a3a] bg-white text-xs"
                         />
                       </div>
                     )}
@@ -3614,14 +3614,14 @@ export default function AdminDashboard({ onBack }: { onBack: () => void }) {
                       </div>
                     )}
                   </div>
-                  <section className="space-y-2"><h4 className="text-sm font-bold text-[#052962]">Description</h4><div className="grid grid-cols-1 md:grid-cols-3 gap-3"><label className="block min-w-0 text-xs font-bold text-slate-600">Malayalam<textarea lang="ml" rows={4} value={cultureForm.descMl} onChange={e=>{const value=e.target.value;setCultureForm(prev=>({...prev,descMl:value}));if(autoTranslateOnSubmit)autoTranslateField(value,"descMl","descMl",setCultureForm,"ml");}} className="mt-1 block w-full min-w-0 rounded-md border border-slate-300 p-2 text-sm font-anek-malayalam" /></label><label className="block min-w-0 text-xs font-bold text-slate-600">English<textarea lang="en" rows={4} value={cultureForm.descEn} onChange={e=>{const value=e.target.value;setCultureForm(prev=>({...prev,descEn:value}));if(autoTranslateOnSubmit)autoTranslateField(value,"descEn","descEn",setCultureForm,"en");}} className="mt-1 block w-full min-w-0 rounded-md border border-slate-300 p-2 text-sm font-anek-latin" /></label><label className="block min-w-0 text-xs font-bold text-slate-600">Tamil<textarea lang="ta" rows={4} value={cultureForm.descTa} onChange={e=>{const value=e.target.value;setCultureForm(prev=>({...prev,descTa:value}));if(autoTranslateOnSubmit)autoTranslateField(value,"descTa","descTa",setCultureForm,"ta");}} className="mt-1 block w-full min-w-0 rounded-md border border-slate-300 p-2 text-sm font-anek-tamil" /></label></div></section>
-                  <section className="space-y-2"><h4 className="font-bold text-sm text-[#052962]">Cultural Details</h4><div className="grid grid-cols-1 md:grid-cols-3 gap-3"><label className="block min-w-0 text-xs font-bold text-slate-600">Malayalam<textarea lang="ml" rows={4} value={cultureForm.elementMl} onChange={e => { const value=e.target.value; setCultureForm(prev=>({...prev,elementMl:value})); if(autoTranslateOnSubmit) autoTranslateField(value,"elementMl","elementMl",setCultureForm,"ml"); }} className="mt-1 block w-full min-w-0 rounded-md border border-slate-300 bg-white p-2 text-sm font-anek-malayalam" ></textarea> </label><label className="block min-w-0 text-xs font-bold text-slate-600">English<textarea lang="en" rows={4} value={cultureForm.elementEn} onChange={e => { const value=e.target.value; setCultureForm(prev=>({...prev,elementEn:value})); if(autoTranslateOnSubmit) autoTranslateField(value,"elementEn","elementEn",setCultureForm,"en"); }} className="mt-1 block w-full min-w-0 rounded-md border border-slate-300 bg-white p-2 text-sm font-anek-latin" ></textarea> </label><label className="block min-w-0 text-xs font-bold text-slate-600">Tamil<textarea lang="ta" rows={4} value={cultureForm.elementTa} onChange={e => { const value=e.target.value; setCultureForm(prev=>({...prev,elementTa:value})); if(autoTranslateOnSubmit) autoTranslateField(value,"elementTa","elementTa",setCultureForm,"ta"); }} className="mt-1 block w-full min-w-0 rounded-md border border-slate-300 bg-white p-2 text-sm font-anek-tamil" ></textarea> </label></div></section>
+                  <section className="space-y-2"><h4 className="text-sm font-bold text-[#202020]">Description</h4><div className="grid grid-cols-1 md:grid-cols-3 gap-3"><label className="block min-w-0 text-xs font-bold text-slate-600">Malayalam<textarea lang="ml" rows={4} value={cultureForm.descMl} onChange={e=>{const value=e.target.value;setCultureForm(prev=>({...prev,descMl:value}));if(autoTranslateOnSubmit)autoTranslateField(value,"descMl","descMl",setCultureForm,"ml");}} className="mt-1 block w-full min-w-0 rounded-md border border-slate-300 p-2 text-sm font-anek-malayalam" /></label><label className="block min-w-0 text-xs font-bold text-slate-600">English<textarea lang="en" rows={4} value={cultureForm.descEn} onChange={e=>{const value=e.target.value;setCultureForm(prev=>({...prev,descEn:value}));if(autoTranslateOnSubmit)autoTranslateField(value,"descEn","descEn",setCultureForm,"en");}} className="mt-1 block w-full min-w-0 rounded-md border border-slate-300 p-2 text-sm font-anek-latin" /></label><label className="block min-w-0 text-xs font-bold text-slate-600">Tamil<textarea lang="ta" rows={4} value={cultureForm.descTa} onChange={e=>{const value=e.target.value;setCultureForm(prev=>({...prev,descTa:value}));if(autoTranslateOnSubmit)autoTranslateField(value,"descTa","descTa",setCultureForm,"ta");}} className="mt-1 block w-full min-w-0 rounded-md border border-slate-300 p-2 text-sm font-anek-tamil" /></label></div></section>
+                  <section className="space-y-2"><h4 className="font-bold text-sm text-[#202020]">Cultural Details</h4><div className="grid grid-cols-1 md:grid-cols-3 gap-3"><label className="block min-w-0 text-xs font-bold text-slate-600">Malayalam<textarea lang="ml" rows={4} value={cultureForm.elementMl} onChange={e => { const value=e.target.value; setCultureForm(prev=>({...prev,elementMl:value})); if(autoTranslateOnSubmit) autoTranslateField(value,"elementMl","elementMl",setCultureForm,"ml"); }} className="mt-1 block w-full min-w-0 rounded-md border border-slate-300 bg-white p-2 text-sm font-anek-malayalam" ></textarea> </label><label className="block min-w-0 text-xs font-bold text-slate-600">English<textarea lang="en" rows={4} value={cultureForm.elementEn} onChange={e => { const value=e.target.value; setCultureForm(prev=>({...prev,elementEn:value})); if(autoTranslateOnSubmit) autoTranslateField(value,"elementEn","elementEn",setCultureForm,"en"); }} className="mt-1 block w-full min-w-0 rounded-md border border-slate-300 bg-white p-2 text-sm font-anek-latin" ></textarea> </label><label className="block min-w-0 text-xs font-bold text-slate-600">Tamil<textarea lang="ta" rows={4} value={cultureForm.elementTa} onChange={e => { const value=e.target.value; setCultureForm(prev=>({...prev,elementTa:value})); if(autoTranslateOnSubmit) autoTranslateField(value,"elementTa","elementTa",setCultureForm,"ta"); }} className="mt-1 block w-full min-w-0 rounded-md border border-slate-300 bg-white p-2 text-sm font-anek-tamil" ></textarea> </label></div></section>
                   <button type="submit" className="w-full py-2 bg-slate-900 text-[#ffe500] font-bold rounded cursor-pointer">Add Culture Segment</button>
                 </form>
 
                 <div className="bg-white p-6 border rounded-lg shadow-xs space-y-4">
-                  <h3 className="font-serif font-bold text-[#0a3060] text-sm flex items-center gap-1.5">
-                    <UtensilsCrossed className="w-5 h-5 text-[#005689]" /> Culture segments ({culturesList.length})
+                  <h3 className="font-serif font-bold text-[#282828] text-sm flex items-center gap-1.5">
+                    <UtensilsCrossed className="w-5 h-5 text-[#3a3a3a]" /> Culture segments ({culturesList.length})
                   </h3>
                   <div className="space-y-2 max-h-[500px] overflow-y-auto pr-2">
                     {culturesList.map((cult) => (
@@ -3641,24 +3641,24 @@ export default function AdminDashboard({ onBack }: { onBack: () => void }) {
             {/* Sub-tab 3: NATURE STAYS */}
             {exploreSubTab === "stays" && (
               <div className="grid grid-cols-1 lg:grid-cols-1 md:grid-cols-3 gap-8">
-                <form onSubmit={handleCreateStay} className="bg-white p-6 border rounded-lg shadow-xs space-y-3.5"><div className="flex flex-wrap items-center justify-between gap-2 rounded-md border border-blue-100 bg-blue-50/60 p-3"><label className="flex items-center gap-2 text-xs font-bold text-[#052962]"><input type="checkbox" checked={autoTranslateOnSubmit} onChange={e=>setAutoTranslateOnSubmit(e.target.checked)} /> Auto Translate · Malayalam / English / Tamil</label><button type="button" disabled={isTranslatingForm} onClick={()=>void performAutoTranslationForForm(stayForm, setStayForm, [], true)} className="rounded-md border border-blue-300 bg-white px-3 py-1.5 text-xs font-bold text-[#052962] hover:bg-blue-100 disabled:opacity-50">{isTranslatingForm ? "Translating…" : "↻ Translate Now"}</button><span className="text-xs text-slate-500">{isTranslatingForm ? "Translating…" : "Fill missing translations automatically"}</span></div>
+                <form onSubmit={handleCreateStay} className="bg-white p-6 border rounded-lg shadow-xs space-y-3.5"><div className="flex flex-wrap items-center justify-between gap-2 rounded-md border border-blue-100 bg-blue-50/60 p-3"><label className="flex items-center gap-2 text-xs font-bold text-[#202020]"><input type="checkbox" checked={autoTranslateOnSubmit} onChange={e=>setAutoTranslateOnSubmit(e.target.checked)} /> Auto Translate · Malayalam / English / Tamil</label><button type="button" disabled={isTranslatingForm} onClick={()=>void performAutoTranslationForForm(stayForm, setStayForm, [], true)} className="rounded-md border border-blue-300 bg-white px-3 py-1.5 text-xs font-bold text-[#202020] hover:bg-blue-100 disabled:opacity-50">{isTranslatingForm ? "Translating…" : "↻ Translate Now"}</button><span className="text-xs text-slate-500">{isTranslatingForm ? "Translating…" : "Fill missing translations automatically"}</span></div>
                   
 
 
 
 
-                  <h3 className="font-serif font-bold text-[#0a3060] text-sm border-b pb-1.5 flex items-center gap-1.1">
-                    <PlusCircle className="w-4 h-4 text-[#005689]" /> {editingType === "stays" ? "Edit Eco Lodging stay option" : "Add Eco Lodging stay option"}
+                  <h3 className="font-serif font-bold text-[#282828] text-sm border-b pb-1.5 flex items-center gap-1.1">
+                    <PlusCircle className="w-4 h-4 text-[#3a3a3a]" /> {editingType === "stays" ? "Edit Eco Lodging stay option" : "Add Eco Lodging stay option"}
                   </h3>
-                  <section className="space-y-2"><h4 className="font-bold text-sm text-[#052962]">Stay Name</h4><div className="grid grid-cols-1 md:grid-cols-3 gap-3"><label className="block min-w-0 text-xs font-bold text-slate-600">Malayalam<input lang="ml" type="text" value={stayForm.nameMl} onChange={e => { const value=e.target.value; setStayForm(prev=>({...prev,nameMl:value})); if(autoTranslateOnSubmit) autoTranslateField(value,"nameMl","nameMl",setStayForm,"ml"); }} className="mt-1 block w-full min-w-0 rounded-md border border-slate-300 bg-white p-2 text-sm font-anek-malayalam" /> </label><label className="block min-w-0 text-xs font-bold text-slate-600">English<input lang="en" type="text" value={stayForm.nameEn} onChange={e => { const value=e.target.value; setStayForm(prev=>({...prev,nameEn:value})); if(autoTranslateOnSubmit) autoTranslateField(value,"nameEn","nameEn",setStayForm,"en"); }} className="mt-1 block w-full min-w-0 rounded-md border border-slate-300 bg-white p-2 text-sm font-anek-latin" /> </label><label className="block min-w-0 text-xs font-bold text-slate-600">Tamil<input lang="ta" type="text" value={stayForm.nameTa} onChange={e => { const value=e.target.value; setStayForm(prev=>({...prev,nameTa:value})); if(autoTranslateOnSubmit) autoTranslateField(value,"nameTa","nameTa",setStayForm,"ta"); }} className="mt-1 block w-full min-w-0 rounded-md border border-slate-300 bg-white p-2 text-sm font-anek-tamil" /> </label></div></section>
-                  <section className="space-y-2"><h4 className="font-bold text-sm text-[#052962]">Stay Type</h4><div className="grid grid-cols-1 md:grid-cols-3 gap-3"><label className="block min-w-0 text-xs font-bold text-slate-600">Malayalam<input lang="ml" type="text" value={stayForm.typeMl} onChange={e => { const value=e.target.value; setStayForm(prev=>({...prev,typeMl:value})); if(autoTranslateOnSubmit) autoTranslateField(value,"typeMl","typeMl",setStayForm,"ml"); }} className="mt-1 block w-full min-w-0 rounded-md border border-slate-300 bg-white p-2 text-sm font-anek-malayalam" /> </label><label className="block min-w-0 text-xs font-bold text-slate-600">English<input lang="en" type="text" value={stayForm.typeEn} onChange={e => { const value=e.target.value; setStayForm(prev=>({...prev,typeEn:value})); if(autoTranslateOnSubmit) autoTranslateField(value,"typeEn","typeEn",setStayForm,"en"); }} className="mt-1 block w-full min-w-0 rounded-md border border-slate-300 bg-white p-2 text-sm font-anek-latin" /> </label><label className="block min-w-0 text-xs font-bold text-slate-600">Tamil<input lang="ta" type="text" value={stayForm.typeTa} onChange={e => { const value=e.target.value; setStayForm(prev=>({...prev,typeTa:value})); if(autoTranslateOnSubmit) autoTranslateField(value,"typeTa","typeTa",setStayForm,"ta"); }} className="mt-1 block w-full min-w-0 rounded-md border border-slate-300 bg-white p-2 text-sm font-anek-tamil" /> </label></div></section>
-                  <section className="space-y-2"><h4 className="font-bold text-sm text-[#052962]">Location</h4><div className="grid grid-cols-1 md:grid-cols-3 gap-3"><label className="block min-w-0 text-xs font-bold text-slate-600">Malayalam<input lang="ml" type="text" value={stayForm.locationMl} onChange={e => { const value=e.target.value; setStayForm(prev=>({...prev,locationMl:value})); if(autoTranslateOnSubmit) autoTranslateField(value,"locationMl","locationMl",setStayForm,"ml"); }} className="mt-1 block w-full min-w-0 rounded-md border border-slate-300 bg-white p-2 text-sm font-anek-malayalam" /> </label><label className="block min-w-0 text-xs font-bold text-slate-600">English<input lang="en" type="text" value={stayForm.locationEn} onChange={e => { const value=e.target.value; setStayForm(prev=>({...prev,locationEn:value})); if(autoTranslateOnSubmit) autoTranslateField(value,"locationEn","locationEn",setStayForm,"en"); }} className="mt-1 block w-full min-w-0 rounded-md border border-slate-300 bg-white p-2 text-sm font-anek-latin" /> </label><label className="block min-w-0 text-xs font-bold text-slate-600">Tamil<input lang="ta" type="text" value={stayForm.locationTa} onChange={e => { const value=e.target.value; setStayForm(prev=>({...prev,locationTa:value})); if(autoTranslateOnSubmit) autoTranslateField(value,"locationTa","locationTa",setStayForm,"ta"); }} className="mt-1 block w-full min-w-0 rounded-md border border-slate-300 bg-white p-2 text-sm font-anek-tamil" /> </label></div></section>
-                  <section className="space-y-2"><h4 className="font-bold text-sm text-[#052962]">Price Details</h4><div className="grid grid-cols-1 md:grid-cols-3 gap-3"><label className="block min-w-0 text-xs font-bold text-slate-600">Malayalam<input lang="ml" type="text" value={stayForm.priceMl} onChange={e => { const value=e.target.value; setStayForm(prev=>({...prev,priceMl:value})); if(autoTranslateOnSubmit) autoTranslateField(value,"priceMl","priceMl",setStayForm,"ml"); }} className="mt-1 block w-full min-w-0 rounded-md border border-slate-300 bg-white p-2 text-sm font-anek-malayalam" /> </label><label className="block min-w-0 text-xs font-bold text-slate-600">English<input lang="en" type="text" value={stayForm.priceEn} onChange={e => { const value=e.target.value; setStayForm(prev=>({...prev,priceEn:value})); if(autoTranslateOnSubmit) autoTranslateField(value,"priceEn","priceEn",setStayForm,"en"); }} className="mt-1 block w-full min-w-0 rounded-md border border-slate-300 bg-white p-2 text-sm font-anek-latin" /> </label><label className="block min-w-0 text-xs font-bold text-slate-600">Tamil<input lang="ta" type="text" value={stayForm.priceTa} onChange={e => { const value=e.target.value; setStayForm(prev=>({...prev,priceTa:value})); if(autoTranslateOnSubmit) autoTranslateField(value,"priceTa","priceTa",setStayForm,"ta"); }} className="mt-1 block w-full min-w-0 rounded-md border border-slate-300 bg-white p-2 text-sm font-anek-tamil" /> </label></div></section>
+                  <section className="space-y-2"><h4 className="font-bold text-sm text-[#202020]">Stay Name</h4><div className="grid grid-cols-1 md:grid-cols-3 gap-3"><label className="block min-w-0 text-xs font-bold text-slate-600">Malayalam<input lang="ml" type="text" value={stayForm.nameMl} onChange={e => { const value=e.target.value; setStayForm(prev=>({...prev,nameMl:value})); if(autoTranslateOnSubmit) autoTranslateField(value,"nameMl","nameMl",setStayForm,"ml"); }} className="mt-1 block w-full min-w-0 rounded-md border border-slate-300 bg-white p-2 text-sm font-anek-malayalam" /> </label><label className="block min-w-0 text-xs font-bold text-slate-600">English<input lang="en" type="text" value={stayForm.nameEn} onChange={e => { const value=e.target.value; setStayForm(prev=>({...prev,nameEn:value})); if(autoTranslateOnSubmit) autoTranslateField(value,"nameEn","nameEn",setStayForm,"en"); }} className="mt-1 block w-full min-w-0 rounded-md border border-slate-300 bg-white p-2 text-sm font-anek-latin" /> </label><label className="block min-w-0 text-xs font-bold text-slate-600">Tamil<input lang="ta" type="text" value={stayForm.nameTa} onChange={e => { const value=e.target.value; setStayForm(prev=>({...prev,nameTa:value})); if(autoTranslateOnSubmit) autoTranslateField(value,"nameTa","nameTa",setStayForm,"ta"); }} className="mt-1 block w-full min-w-0 rounded-md border border-slate-300 bg-white p-2 text-sm font-anek-tamil" /> </label></div></section>
+                  <section className="space-y-2"><h4 className="font-bold text-sm text-[#202020]">Stay Type</h4><div className="grid grid-cols-1 md:grid-cols-3 gap-3"><label className="block min-w-0 text-xs font-bold text-slate-600">Malayalam<input lang="ml" type="text" value={stayForm.typeMl} onChange={e => { const value=e.target.value; setStayForm(prev=>({...prev,typeMl:value})); if(autoTranslateOnSubmit) autoTranslateField(value,"typeMl","typeMl",setStayForm,"ml"); }} className="mt-1 block w-full min-w-0 rounded-md border border-slate-300 bg-white p-2 text-sm font-anek-malayalam" /> </label><label className="block min-w-0 text-xs font-bold text-slate-600">English<input lang="en" type="text" value={stayForm.typeEn} onChange={e => { const value=e.target.value; setStayForm(prev=>({...prev,typeEn:value})); if(autoTranslateOnSubmit) autoTranslateField(value,"typeEn","typeEn",setStayForm,"en"); }} className="mt-1 block w-full min-w-0 rounded-md border border-slate-300 bg-white p-2 text-sm font-anek-latin" /> </label><label className="block min-w-0 text-xs font-bold text-slate-600">Tamil<input lang="ta" type="text" value={stayForm.typeTa} onChange={e => { const value=e.target.value; setStayForm(prev=>({...prev,typeTa:value})); if(autoTranslateOnSubmit) autoTranslateField(value,"typeTa","typeTa",setStayForm,"ta"); }} className="mt-1 block w-full min-w-0 rounded-md border border-slate-300 bg-white p-2 text-sm font-anek-tamil" /> </label></div></section>
+                  <section className="space-y-2"><h4 className="font-bold text-sm text-[#202020]">Location</h4><div className="grid grid-cols-1 md:grid-cols-3 gap-3"><label className="block min-w-0 text-xs font-bold text-slate-600">Malayalam<input lang="ml" type="text" value={stayForm.locationMl} onChange={e => { const value=e.target.value; setStayForm(prev=>({...prev,locationMl:value})); if(autoTranslateOnSubmit) autoTranslateField(value,"locationMl","locationMl",setStayForm,"ml"); }} className="mt-1 block w-full min-w-0 rounded-md border border-slate-300 bg-white p-2 text-sm font-anek-malayalam" /> </label><label className="block min-w-0 text-xs font-bold text-slate-600">English<input lang="en" type="text" value={stayForm.locationEn} onChange={e => { const value=e.target.value; setStayForm(prev=>({...prev,locationEn:value})); if(autoTranslateOnSubmit) autoTranslateField(value,"locationEn","locationEn",setStayForm,"en"); }} className="mt-1 block w-full min-w-0 rounded-md border border-slate-300 bg-white p-2 text-sm font-anek-latin" /> </label><label className="block min-w-0 text-xs font-bold text-slate-600">Tamil<input lang="ta" type="text" value={stayForm.locationTa} onChange={e => { const value=e.target.value; setStayForm(prev=>({...prev,locationTa:value})); if(autoTranslateOnSubmit) autoTranslateField(value,"locationTa","locationTa",setStayForm,"ta"); }} className="mt-1 block w-full min-w-0 rounded-md border border-slate-300 bg-white p-2 text-sm font-anek-tamil" /> </label></div></section>
+                  <section className="space-y-2"><h4 className="font-bold text-sm text-[#202020]">Price Details</h4><div className="grid grid-cols-1 md:grid-cols-3 gap-3"><label className="block min-w-0 text-xs font-bold text-slate-600">Malayalam<input lang="ml" type="text" value={stayForm.priceMl} onChange={e => { const value=e.target.value; setStayForm(prev=>({...prev,priceMl:value})); if(autoTranslateOnSubmit) autoTranslateField(value,"priceMl","priceMl",setStayForm,"ml"); }} className="mt-1 block w-full min-w-0 rounded-md border border-slate-300 bg-white p-2 text-sm font-anek-malayalam" /> </label><label className="block min-w-0 text-xs font-bold text-slate-600">English<input lang="en" type="text" value={stayForm.priceEn} onChange={e => { const value=e.target.value; setStayForm(prev=>({...prev,priceEn:value})); if(autoTranslateOnSubmit) autoTranslateField(value,"priceEn","priceEn",setStayForm,"en"); }} className="mt-1 block w-full min-w-0 rounded-md border border-slate-300 bg-white p-2 text-sm font-anek-latin" /> </label><label className="block min-w-0 text-xs font-bold text-slate-600">Tamil<input lang="ta" type="text" value={stayForm.priceTa} onChange={e => { const value=e.target.value; setStayForm(prev=>({...prev,priceTa:value})); if(autoTranslateOnSubmit) autoTranslateField(value,"priceTa","priceTa",setStayForm,"ta"); }} className="mt-1 block w-full min-w-0 rounded-md border border-slate-300 bg-white p-2 text-sm font-anek-tamil" /> </label></div></section>
                   <section className="space-y-3 rounded-lg border border-blue-100 bg-blue-50/40 p-3">
-                    <label className="block text-sm font-bold text-[#052962]">Booking URL (optional)
+                    <label className="block text-sm font-bold text-[#202020]">Booking URL (optional)
                       <input type="url" placeholder="https://property-website.com/book" value={stayForm.bookingUrl} onChange={e=>setStayForm(prev=>({...prev,bookingUrl:e.target.value}))} className="mt-1 w-full rounded-md border border-slate-300 bg-white p-2 text-sm" />
                     </label>
-                    <label className="block text-sm font-bold text-[#052962]">Contact mobile number (optional)
+                    <label className="block text-sm font-bold text-[#202020]">Contact mobile number (optional)
                       <input type="tel" placeholder="+919876543210" value={stayForm.contactPhone} onChange={e=>setStayForm(prev=>({...prev,contactPhone:e.target.value}))} className="mt-1 w-full rounded-md border border-slate-300 bg-white p-2 text-sm" />
                     </label>
                     <p className="text-xs text-slate-500">The contact button calls this number. Booking opens the external URL in a new tab. Each button appears only when its field is filled.</p>
@@ -3666,8 +3666,8 @@ export default function AdminDashboard({ onBack }: { onBack: () => void }) {
                   {/* Photo selection targeting local files or links */}
                   <div className="bg-slate-50 rounded-lg p-3 border border-slate-200/50 space-y-2">
                     <div className="flex items-center justify-between">
-                      <label className="block text-xs font-bold text-[#0a3060] uppercase tracking-wider flex items-center gap-1.5">
-                        <ImageIcon className="w-3.5 h-3.5 text-[#005689]" /> Cover image selection
+                      <label className="block text-xs font-bold text-[#282828] uppercase tracking-wider flex items-center gap-1.5">
+                        <ImageIcon className="w-3.5 h-3.5 text-[#3a3a3a]" /> Cover image selection
                       </label>
                       <div className="flex gap-1.5">
                         <button
@@ -3675,7 +3675,7 @@ export default function AdminDashboard({ onBack }: { onBack: () => void }) {
                           onClick={() => setStayImgSourceMode("upload")}
                           className={`px-2 py-0.5 text-[9px] font-black rounded transition ${
                             stayImgSourceMode === "upload" 
-                              ? "bg-[#0a3060] text-white" 
+                              ? "bg-[#282828] text-white"
                               : "bg-white text-slate-600 border hover:bg-slate-100"
                           }`}
                         >
@@ -3686,7 +3686,7 @@ export default function AdminDashboard({ onBack }: { onBack: () => void }) {
                           onClick={() => setStayImgSourceMode("url")}
                           className={`px-2 py-0.5 text-[9px] font-black rounded transition ${
                             stayImgSourceMode === "url" 
-                              ? "bg-[#0a3060] text-white" 
+                              ? "bg-[#282828] text-white"
                               : "bg-white text-slate-600 border hover:bg-slate-100"
                           }`}
                         >
@@ -3704,13 +3704,13 @@ export default function AdminDashboard({ onBack }: { onBack: () => void }) {
                         onDragLeave={() => setStayDragging(false)}
                         onDrop={(e) => { e.preventDefault(); setStayDragging(false); const f = e.dataTransfer.files[0]; if (f) handleStayFileProcess(f); }}
                       >
-                        <Upload className="w-6 h-6 text-[#005689] shrink-0 mb-1 animate-bounce" />
+                        <Upload className="w-6 h-6 text-[#3a3a3a] shrink-0 mb-1 animate-bounce" />
                         <p className="text-[10px] font-bold text-slate-700">Drag & Drop photo, or click to upload</p>
                         <input 
                           type="file" 
                           accept="image/*"
                           onChange={(e) => { if (e.target.files?.[0]) handleStayFileProcess(e.target.files[0]); }}
-                          className="mt-2 text-[10px] w-full max-w-xs block text-slate-500 file:mr-2 file:py-1 file:px-2 file:rounded file:border-0 file:text-[9px] file:font-semibold file:bg-[#0a3060]/10 file:text-[#0a3060] hover:file:bg-[#0a3060]/20 cursor-pointer"
+                          className="mt-2 text-[10px] w-full max-w-xs block text-slate-500 file:mr-2 file:py-1 file:px-2 file:rounded file:border-0 file:text-[9px] file:font-semibold file:bg-[#282828]/10 file:text-[#282828] hover:file:bg-[#282828]/20 cursor-pointer"
                         />
                       </div>
                     ) : (
@@ -3720,7 +3720,7 @@ export default function AdminDashboard({ onBack }: { onBack: () => void }) {
                           value={stayForm.image}
                           onChange={(e) => setStayForm({...stayForm, image: e.target.value})}
                           placeholder="https://images.unsplash.com/photo-... absolute link" 
-                          className="w-full border rounded p-1.5 focus:ring-1 focus:ring-[#005689] bg-white text-xs"
+                          className="w-full border rounded p-1.5 focus:ring-1 focus:ring-[#3a3a3a] bg-white text-xs"
                         />
                       </div>
                     )}
@@ -3747,13 +3747,13 @@ export default function AdminDashboard({ onBack }: { onBack: () => void }) {
                       </div>
                     )}
                   </div>
-                  <section className="space-y-2"><h4 className="font-bold text-sm text-[#052962]">Facilities</h4><div className="grid grid-cols-1 md:grid-cols-3 gap-3"><label className="block min-w-0 text-xs font-bold text-slate-600">Malayalam<input lang="ml" type="text" value={stayForm.featuresMl} onChange={e => { const value=e.target.value; setStayForm(prev=>({...prev,featuresMl:value})); if(autoTranslateOnSubmit) autoTranslateField(value,"featuresMl","featuresMl",setStayForm,"ml"); }} className="mt-1 block w-full min-w-0 rounded-md border border-slate-300 bg-white p-2 text-sm font-anek-malayalam" /> </label><label className="block min-w-0 text-xs font-bold text-slate-600">English<input lang="en" type="text" value={stayForm.featuresEn} onChange={e => { const value=e.target.value; setStayForm(prev=>({...prev,featuresEn:value})); if(autoTranslateOnSubmit) autoTranslateField(value,"featuresEn","featuresEn",setStayForm,"en"); }} className="mt-1 block w-full min-w-0 rounded-md border border-slate-300 bg-white p-2 text-sm font-anek-latin" /> </label><label className="block min-w-0 text-xs font-bold text-slate-600">Tamil<input lang="ta" type="text" value={stayForm.featuresTa} onChange={e => { const value=e.target.value; setStayForm(prev=>({...prev,featuresTa:value})); if(autoTranslateOnSubmit) autoTranslateField(value,"featuresTa","featuresTa",setStayForm,"ta"); }} className="mt-1 block w-full min-w-0 rounded-md border border-slate-300 bg-white p-2 text-sm font-anek-tamil" /> </label></div></section>
+                  <section className="space-y-2"><h4 className="font-bold text-sm text-[#202020]">Facilities</h4><div className="grid grid-cols-1 md:grid-cols-3 gap-3"><label className="block min-w-0 text-xs font-bold text-slate-600">Malayalam<input lang="ml" type="text" value={stayForm.featuresMl} onChange={e => { const value=e.target.value; setStayForm(prev=>({...prev,featuresMl:value})); if(autoTranslateOnSubmit) autoTranslateField(value,"featuresMl","featuresMl",setStayForm,"ml"); }} className="mt-1 block w-full min-w-0 rounded-md border border-slate-300 bg-white p-2 text-sm font-anek-malayalam" /> </label><label className="block min-w-0 text-xs font-bold text-slate-600">English<input lang="en" type="text" value={stayForm.featuresEn} onChange={e => { const value=e.target.value; setStayForm(prev=>({...prev,featuresEn:value})); if(autoTranslateOnSubmit) autoTranslateField(value,"featuresEn","featuresEn",setStayForm,"en"); }} className="mt-1 block w-full min-w-0 rounded-md border border-slate-300 bg-white p-2 text-sm font-anek-latin" /> </label><label className="block min-w-0 text-xs font-bold text-slate-600">Tamil<input lang="ta" type="text" value={stayForm.featuresTa} onChange={e => { const value=e.target.value; setStayForm(prev=>({...prev,featuresTa:value})); if(autoTranslateOnSubmit) autoTranslateField(value,"featuresTa","featuresTa",setStayForm,"ta"); }} className="mt-1 block w-full min-w-0 rounded-md border border-slate-300 bg-white p-2 text-sm font-anek-tamil" /> </label></div></section>
                   <button type="submit" className="w-full py-2 bg-slate-900 text-[#ffe500] font-bold rounded cursor-pointer">Register Eco-lodging stay</button>
                 </form>
 
                 <div className="bg-white p-6 border rounded-lg shadow-xs space-y-4">
-                  <h3 className="font-serif font-bold text-[#0a3060] text-sm flex items-center gap-1.5">
-                    <Hotel className="w-5 h-5 text-[#005689]" /> Verified nature locations ({staysList.length})
+                  <h3 className="font-serif font-bold text-[#282828] text-sm flex items-center gap-1.5">
+                    <Hotel className="w-5 h-5 text-[#3a3a3a]" /> Verified nature locations ({staysList.length})
                   </h3>
                   <div className="space-y-2 max-h-[500px] overflow-y-auto pr-2">
                     {staysList.map((stay) => (
@@ -3773,28 +3773,28 @@ export default function AdminDashboard({ onBack }: { onBack: () => void }) {
             {/* Sub-tab 4: TRAVELOGUES */}
             {exploreSubTab === "travelogues" && (
               <div className="grid grid-cols-1 lg:grid-cols-1 md:grid-cols-3 gap-8">
-                <form onSubmit={handleCreateTravelogue} className="bg-white p-6 border rounded-lg shadow-xs space-y-3.5"><div className="flex flex-wrap items-center justify-between gap-2 rounded-md border border-blue-100 bg-blue-50/60 p-3"><label className="flex items-center gap-2 text-xs font-bold text-[#052962]"><input type="checkbox" checked={autoTranslateOnSubmit} onChange={e=>setAutoTranslateOnSubmit(e.target.checked)} /> Auto Translate · Malayalam / English / Tamil</label><button type="button" disabled={isTranslatingForm} onClick={()=>void performAutoTranslationForForm(travelogueForm, setTravelogueForm, [], true)} className="rounded-md border border-blue-300 bg-white px-3 py-1.5 text-xs font-bold text-[#052962] hover:bg-blue-100 disabled:opacity-50">{isTranslatingForm ? "Translating…" : "↻ Translate Now"}</button><span className="text-xs text-slate-500">{isTranslatingForm ? "Translating…" : "Fill missing translations automatically"}</span></div>
+                <form onSubmit={handleCreateTravelogue} className="bg-white p-6 border rounded-lg shadow-xs space-y-3.5"><div className="flex flex-wrap items-center justify-between gap-2 rounded-md border border-blue-100 bg-blue-50/60 p-3"><label className="flex items-center gap-2 text-xs font-bold text-[#202020]"><input type="checkbox" checked={autoTranslateOnSubmit} onChange={e=>setAutoTranslateOnSubmit(e.target.checked)} /> Auto Translate · Malayalam / English / Tamil</label><button type="button" disabled={isTranslatingForm} onClick={()=>void performAutoTranslationForForm(travelogueForm, setTravelogueForm, [], true)} className="rounded-md border border-blue-300 bg-white px-3 py-1.5 text-xs font-bold text-[#202020] hover:bg-blue-100 disabled:opacity-50">{isTranslatingForm ? "Translating…" : "↻ Translate Now"}</button><span className="text-xs text-slate-500">{isTranslatingForm ? "Translating…" : "Fill missing translations automatically"}</span></div>
                   
                   
                   
                   
-                  <h3 className="font-serif font-bold text-[#0a3060] text-sm border-b pb-1.5 flex items-center gap-1.1">
-                    <PlusCircle className="w-4 h-4 text-[#005689]" /> Publish travel blog story / Column
+                  <h3 className="font-serif font-bold text-[#282828] text-sm border-b pb-1.5 flex items-center gap-1.1">
+                    <PlusCircle className="w-4 h-4 text-[#3a3a3a]" /> Publish travel blog story / Column
                   </h3>
-                  <section className="space-y-2"><h4 className="font-bold text-sm text-[#052962]">Author</h4><div className="grid grid-cols-1 md:grid-cols-3 gap-3"><label className="block min-w-0 text-xs font-bold text-slate-600">Malayalam<input lang="ml" type="text" value={travelogueForm.authorMl} onChange={e => { const value=e.target.value; setTravelogueForm(prev=>({...prev,authorMl:value})); if(autoTranslateOnSubmit) autoTranslateField(value,"authorMl","authorMl",setTravelogueForm,"ml"); }} className="mt-1 block w-full min-w-0 rounded-md border border-slate-300 bg-white p-2 text-sm font-anek-malayalam" /> </label><label className="block min-w-0 text-xs font-bold text-slate-600">English<input lang="en" type="text" value={travelogueForm.authorEn} onChange={e => { const value=e.target.value; setTravelogueForm(prev=>({...prev,authorEn:value})); if(autoTranslateOnSubmit) autoTranslateField(value,"authorEn","authorEn",setTravelogueForm,"en"); }} className="mt-1 block w-full min-w-0 rounded-md border border-slate-300 bg-white p-2 text-sm font-anek-latin" /> </label><label className="block min-w-0 text-xs font-bold text-slate-600">Tamil<input lang="ta" type="text" value={travelogueForm.authorTa} onChange={e => { const value=e.target.value; setTravelogueForm(prev=>({...prev,authorTa:value})); if(autoTranslateOnSubmit) autoTranslateField(value,"authorTa","authorTa",setTravelogueForm,"ta"); }} className="mt-1 block w-full min-w-0 rounded-md border border-slate-300 bg-white p-2 text-sm font-anek-tamil" /> </label></div></section>
-                  <section className="space-y-2"><h4 className="font-bold text-sm text-[#052962]">Story Title</h4><div className="grid grid-cols-1 md:grid-cols-3 gap-3"><label className="block min-w-0 text-xs font-bold text-slate-600">Malayalam<input lang="ml" type="text" value={travelogueForm.titleMl} onChange={e => { const value=e.target.value; setTravelogueForm(prev=>({...prev,titleMl:value})); if(autoTranslateOnSubmit) autoTranslateField(value,"titleMl","titleMl",setTravelogueForm,"ml"); }} className="mt-1 block w-full min-w-0 rounded-md border border-slate-300 bg-white p-2 text-sm font-anek-malayalam" /> </label><label className="block min-w-0 text-xs font-bold text-slate-600">English<input lang="en" type="text" value={travelogueForm.titleEn} onChange={e => { const value=e.target.value; setTravelogueForm(prev=>({...prev,titleEn:value})); if(autoTranslateOnSubmit) autoTranslateField(value,"titleEn","titleEn",setTravelogueForm,"en"); }} className="mt-1 block w-full min-w-0 rounded-md border border-slate-300 bg-white p-2 text-sm font-anek-latin" /> </label><label className="block min-w-0 text-xs font-bold text-slate-600">Tamil<input lang="ta" type="text" value={travelogueForm.titleTa} onChange={e => { const value=e.target.value; setTravelogueForm(prev=>({...prev,titleTa:value})); if(autoTranslateOnSubmit) autoTranslateField(value,"titleTa","titleTa",setTravelogueForm,"ta"); }} className="mt-1 block w-full min-w-0 rounded-md border border-slate-300 bg-white p-2 text-sm font-anek-tamil" /> </label></div></section>
+                  <section className="space-y-2"><h4 className="font-bold text-sm text-[#202020]">Author</h4><div className="grid grid-cols-1 md:grid-cols-3 gap-3"><label className="block min-w-0 text-xs font-bold text-slate-600">Malayalam<input lang="ml" type="text" value={travelogueForm.authorMl} onChange={e => { const value=e.target.value; setTravelogueForm(prev=>({...prev,authorMl:value})); if(autoTranslateOnSubmit) autoTranslateField(value,"authorMl","authorMl",setTravelogueForm,"ml"); }} className="mt-1 block w-full min-w-0 rounded-md border border-slate-300 bg-white p-2 text-sm font-anek-malayalam" /> </label><label className="block min-w-0 text-xs font-bold text-slate-600">English<input lang="en" type="text" value={travelogueForm.authorEn} onChange={e => { const value=e.target.value; setTravelogueForm(prev=>({...prev,authorEn:value})); if(autoTranslateOnSubmit) autoTranslateField(value,"authorEn","authorEn",setTravelogueForm,"en"); }} className="mt-1 block w-full min-w-0 rounded-md border border-slate-300 bg-white p-2 text-sm font-anek-latin" /> </label><label className="block min-w-0 text-xs font-bold text-slate-600">Tamil<input lang="ta" type="text" value={travelogueForm.authorTa} onChange={e => { const value=e.target.value; setTravelogueForm(prev=>({...prev,authorTa:value})); if(autoTranslateOnSubmit) autoTranslateField(value,"authorTa","authorTa",setTravelogueForm,"ta"); }} className="mt-1 block w-full min-w-0 rounded-md border border-slate-300 bg-white p-2 text-sm font-anek-tamil" /> </label></div></section>
+                  <section className="space-y-2"><h4 className="font-bold text-sm text-[#202020]">Story Title</h4><div className="grid grid-cols-1 md:grid-cols-3 gap-3"><label className="block min-w-0 text-xs font-bold text-slate-600">Malayalam<input lang="ml" type="text" value={travelogueForm.titleMl} onChange={e => { const value=e.target.value; setTravelogueForm(prev=>({...prev,titleMl:value})); if(autoTranslateOnSubmit) autoTranslateField(value,"titleMl","titleMl",setTravelogueForm,"ml"); }} className="mt-1 block w-full min-w-0 rounded-md border border-slate-300 bg-white p-2 text-sm font-anek-malayalam" /> </label><label className="block min-w-0 text-xs font-bold text-slate-600">English<input lang="en" type="text" value={travelogueForm.titleEn} onChange={e => { const value=e.target.value; setTravelogueForm(prev=>({...prev,titleEn:value})); if(autoTranslateOnSubmit) autoTranslateField(value,"titleEn","titleEn",setTravelogueForm,"en"); }} className="mt-1 block w-full min-w-0 rounded-md border border-slate-300 bg-white p-2 text-sm font-anek-latin" /> </label><label className="block min-w-0 text-xs font-bold text-slate-600">Tamil<input lang="ta" type="text" value={travelogueForm.titleTa} onChange={e => { const value=e.target.value; setTravelogueForm(prev=>({...prev,titleTa:value})); if(autoTranslateOnSubmit) autoTranslateField(value,"titleTa","titleTa",setTravelogueForm,"ta"); }} className="mt-1 block w-full min-w-0 rounded-md border border-slate-300 bg-white p-2 text-sm font-anek-tamil" /> </label></div></section>
                   <div>
                     <label className="block text-slate-500 font-semibold mb-0.5">Date of travel</label>
                     <input type="text" value={travelogueForm.date} onChange={e => setTravelogueForm({...travelogueForm, date: e.target.value})} className="w-full border rounded p-1.5" placeholder="June 2026" />
                   </div>
-                  <section className="space-y-2"><h4 className="text-sm font-bold text-[#052962]">Story Summary</h4><div className="grid grid-cols-1 md:grid-cols-3 gap-3"><label className="block min-w-0 text-xs font-bold text-slate-600">Malayalam<textarea lang="ml" rows={4} value={travelogueForm.snippetMl} onChange={e=>{const value=e.target.value;setTravelogueForm(prev=>({...prev,snippetMl:value}));if(autoTranslateOnSubmit)autoTranslateField(value,"snippetMl","snippetMl",setTravelogueForm,"ml");}} className="mt-1 block w-full min-w-0 rounded-md border border-slate-300 p-2 text-sm font-anek-malayalam" /></label><label className="block min-w-0 text-xs font-bold text-slate-600">English<textarea lang="en" rows={4} value={travelogueForm.snippetEn} onChange={e=>{const value=e.target.value;setTravelogueForm(prev=>({...prev,snippetEn:value}));if(autoTranslateOnSubmit)autoTranslateField(value,"snippetEn","snippetEn",setTravelogueForm,"en");}} className="mt-1 block w-full min-w-0 rounded-md border border-slate-300 p-2 text-sm font-anek-latin" /></label><label className="block min-w-0 text-xs font-bold text-slate-600">Tamil<textarea lang="ta" rows={4} value={travelogueForm.snippetTa} onChange={e=>{const value=e.target.value;setTravelogueForm(prev=>({...prev,snippetTa:value}));if(autoTranslateOnSubmit)autoTranslateField(value,"snippetTa","snippetTa",setTravelogueForm,"ta");}} className="mt-1 block w-full min-w-0 rounded-md border border-slate-300 p-2 text-sm font-anek-tamil" /></label></div></section>
-                  <section className="space-y-2"><h4 className="font-bold text-sm text-[#052962]">Reading Time</h4><div className="grid grid-cols-1 md:grid-cols-3 gap-3"><label className="block min-w-0 text-xs font-bold text-slate-600">Malayalam<input lang="ml" type="text" value={travelogueForm.readTimeMl} onChange={e => { const value=e.target.value; setTravelogueForm(prev=>({...prev,readTimeMl:value})); if(autoTranslateOnSubmit) autoTranslateField(value,"readTimeMl","readTimeMl",setTravelogueForm,"ml"); }} className="mt-1 block w-full min-w-0 rounded-md border border-slate-300 bg-white p-2 text-sm font-anek-malayalam" /> </label><label className="block min-w-0 text-xs font-bold text-slate-600">English<input lang="en" type="text" value={travelogueForm.readTimeEn} onChange={e => { const value=e.target.value; setTravelogueForm(prev=>({...prev,readTimeEn:value})); if(autoTranslateOnSubmit) autoTranslateField(value,"readTimeEn","readTimeEn",setTravelogueForm,"en"); }} className="mt-1 block w-full min-w-0 rounded-md border border-slate-300 bg-white p-2 text-sm font-anek-latin" /> </label><label className="block min-w-0 text-xs font-bold text-slate-600">Tamil<input lang="ta" type="text" value={travelogueForm.readTimeTa} onChange={e => { const value=e.target.value; setTravelogueForm(prev=>({...prev,readTimeTa:value})); if(autoTranslateOnSubmit) autoTranslateField(value,"readTimeTa","readTimeTa",setTravelogueForm,"ta"); }} className="mt-1 block w-full min-w-0 rounded-md border border-slate-300 bg-white p-2 text-sm font-anek-tamil" /> </label></div></section>
+                  <section className="space-y-2"><h4 className="text-sm font-bold text-[#202020]">Story Summary</h4><div className="grid grid-cols-1 md:grid-cols-3 gap-3"><label className="block min-w-0 text-xs font-bold text-slate-600">Malayalam<textarea lang="ml" rows={4} value={travelogueForm.snippetMl} onChange={e=>{const value=e.target.value;setTravelogueForm(prev=>({...prev,snippetMl:value}));if(autoTranslateOnSubmit)autoTranslateField(value,"snippetMl","snippetMl",setTravelogueForm,"ml");}} className="mt-1 block w-full min-w-0 rounded-md border border-slate-300 p-2 text-sm font-anek-malayalam" /></label><label className="block min-w-0 text-xs font-bold text-slate-600">English<textarea lang="en" rows={4} value={travelogueForm.snippetEn} onChange={e=>{const value=e.target.value;setTravelogueForm(prev=>({...prev,snippetEn:value}));if(autoTranslateOnSubmit)autoTranslateField(value,"snippetEn","snippetEn",setTravelogueForm,"en");}} className="mt-1 block w-full min-w-0 rounded-md border border-slate-300 p-2 text-sm font-anek-latin" /></label><label className="block min-w-0 text-xs font-bold text-slate-600">Tamil<textarea lang="ta" rows={4} value={travelogueForm.snippetTa} onChange={e=>{const value=e.target.value;setTravelogueForm(prev=>({...prev,snippetTa:value}));if(autoTranslateOnSubmit)autoTranslateField(value,"snippetTa","snippetTa",setTravelogueForm,"ta");}} className="mt-1 block w-full min-w-0 rounded-md border border-slate-300 p-2 text-sm font-anek-tamil" /></label></div></section>
+                  <section className="space-y-2"><h4 className="font-bold text-sm text-[#202020]">Reading Time</h4><div className="grid grid-cols-1 md:grid-cols-3 gap-3"><label className="block min-w-0 text-xs font-bold text-slate-600">Malayalam<input lang="ml" type="text" value={travelogueForm.readTimeMl} onChange={e => { const value=e.target.value; setTravelogueForm(prev=>({...prev,readTimeMl:value})); if(autoTranslateOnSubmit) autoTranslateField(value,"readTimeMl","readTimeMl",setTravelogueForm,"ml"); }} className="mt-1 block w-full min-w-0 rounded-md border border-slate-300 bg-white p-2 text-sm font-anek-malayalam" /> </label><label className="block min-w-0 text-xs font-bold text-slate-600">English<input lang="en" type="text" value={travelogueForm.readTimeEn} onChange={e => { const value=e.target.value; setTravelogueForm(prev=>({...prev,readTimeEn:value})); if(autoTranslateOnSubmit) autoTranslateField(value,"readTimeEn","readTimeEn",setTravelogueForm,"en"); }} className="mt-1 block w-full min-w-0 rounded-md border border-slate-300 bg-white p-2 text-sm font-anek-latin" /> </label><label className="block min-w-0 text-xs font-bold text-slate-600">Tamil<input lang="ta" type="text" value={travelogueForm.readTimeTa} onChange={e => { const value=e.target.value; setTravelogueForm(prev=>({...prev,readTimeTa:value})); if(autoTranslateOnSubmit) autoTranslateField(value,"readTimeTa","readTimeTa",setTravelogueForm,"ta"); }} className="mt-1 block w-full min-w-0 rounded-md border border-slate-300 bg-white p-2 text-sm font-anek-tamil" /> </label></div></section>
                   <button type="submit" className="w-full py-2 bg-slate-900 text-[#ffe500] font-bold rounded cursor-pointer">Register story</button>
                 </form>
 
                 <div className="bg-white p-6 border rounded-lg shadow-xs space-y-4">
-                  <h3 className="font-serif font-bold text-[#0a3060] text-sm flex items-center gap-1.5">
-                    <BookOpen className="w-5 h-5 text-[#005689]" /> Travelogues ({traveloguesList.length})
+                  <h3 className="font-serif font-bold text-[#282828] text-sm flex items-center gap-1.5">
+                    <BookOpen className="w-5 h-5 text-[#3a3a3a]" /> Travelogues ({traveloguesList.length})
                   </h3>
                   <div className="space-y-2 max-h-[500px] overflow-y-auto pr-2">
                     {traveloguesList.map((tr) => (
@@ -3814,17 +3814,17 @@ export default function AdminDashboard({ onBack }: { onBack: () => void }) {
             {/* Sub-tab 5: PHOTO GALLERY */}
             {exploreSubTab === "photos" && (
               <div className="grid grid-cols-1 lg:grid-cols-1 md:grid-cols-3 gap-8">
-                <form onSubmit={handleCreatePhoto} className="bg-white p-6 border rounded-lg shadow-xs space-y-3.5"><div className="flex flex-wrap items-center justify-between gap-2 rounded-md border border-blue-100 bg-blue-50/60 p-3"><label className="flex items-center gap-2 text-xs font-bold text-[#052962]"><input type="checkbox" checked={autoTranslateOnSubmit} onChange={e=>setAutoTranslateOnSubmit(e.target.checked)} /> Auto Translate · Malayalam / English / Tamil</label><button type="button" disabled={isTranslatingForm} onClick={()=>void performAutoTranslationForForm(photoForm, setPhotoForm, [], true)} className="rounded-md border border-blue-300 bg-white px-3 py-1.5 text-xs font-bold text-[#052962] hover:bg-blue-100 disabled:opacity-50">{isTranslatingForm ? "Translating…" : "↻ Translate Now"}</button><span className="text-xs text-slate-500">{isTranslatingForm ? "Translating…" : "Fill missing translations automatically"}</span></div>
+                <form onSubmit={handleCreatePhoto} className="bg-white p-6 border rounded-lg shadow-xs space-y-3.5"><div className="flex flex-wrap items-center justify-between gap-2 rounded-md border border-blue-100 bg-blue-50/60 p-3"><label className="flex items-center gap-2 text-xs font-bold text-[#202020]"><input type="checkbox" checked={autoTranslateOnSubmit} onChange={e=>setAutoTranslateOnSubmit(e.target.checked)} /> Auto Translate · Malayalam / English / Tamil</label><button type="button" disabled={isTranslatingForm} onClick={()=>void performAutoTranslationForForm(photoForm, setPhotoForm, [], true)} className="rounded-md border border-blue-300 bg-white px-3 py-1.5 text-xs font-bold text-[#202020] hover:bg-blue-100 disabled:opacity-50">{isTranslatingForm ? "Translating…" : "↻ Translate Now"}</button><span className="text-xs text-slate-500">{isTranslatingForm ? "Translating…" : "Fill missing translations automatically"}</span></div>
                   
                   
-                  <h3 className="font-serif font-bold text-[#0a3060] text-sm border-b pb-1.5 flex items-center gap-1.1">
-                    <PlusCircle className="w-4 h-4 text-[#005689]" /> Register/Add Photo to Hub Frame
+                  <h3 className="font-serif font-bold text-[#282828] text-sm border-b pb-1.5 flex items-center gap-1.1">
+                    <PlusCircle className="w-4 h-4 text-[#3a3a3a]" /> Register/Add Photo to Hub Frame
                   </h3>
                   {/* Photo selection targeting local files or links */}
                   <div className="bg-slate-50 rounded-lg p-3 border border-slate-200/50 space-y-2">
                     <div className="flex items-center justify-between">
-                      <label className="block text-xs font-bold text-[#0a3060] uppercase tracking-wider flex items-center gap-1.5">
-                        <ImageIcon className="w-3.5 h-3.5 text-[#005689]" /> Photo Selection
+                      <label className="block text-xs font-bold text-[#282828] uppercase tracking-wider flex items-center gap-1.5">
+                        <ImageIcon className="w-3.5 h-3.5 text-[#3a3a3a]" /> Photo Selection
                       </label>
                       <div className="flex gap-1.5">
                         <button
@@ -3832,7 +3832,7 @@ export default function AdminDashboard({ onBack }: { onBack: () => void }) {
                           onClick={() => setPhotoImgSourceMode("upload")}
                           className={`px-2 py-0.5 text-[9px] font-black rounded transition ${
                             photoImgSourceMode === "upload" 
-                              ? "bg-[#0a3060] text-white" 
+                              ? "bg-[#282828] text-white"
                               : "bg-white text-slate-600 border hover:bg-slate-100"
                           }`}
                         >
@@ -3843,7 +3843,7 @@ export default function AdminDashboard({ onBack }: { onBack: () => void }) {
                           onClick={() => setPhotoImgSourceMode("url")}
                           className={`px-2 py-0.5 text-[9px] font-black rounded transition ${
                             photoImgSourceMode === "url" 
-                              ? "bg-[#0a3060] text-white" 
+                              ? "bg-[#282828] text-white"
                               : "bg-white text-slate-600 border hover:bg-slate-100"
                           }`}
                         >
@@ -3861,13 +3861,13 @@ export default function AdminDashboard({ onBack }: { onBack: () => void }) {
                         onDragLeave={() => setPhotoDragging(false)}
                         onDrop={(e) => { e.preventDefault(); setPhotoDragging(false); const f = e.dataTransfer.files[0]; if (f) handlePhotoHubFileProcess(f); }}
                       >
-                        <Upload className="w-6 h-6 text-[#005689] shrink-0 mb-1 animate-bounce" />
+                        <Upload className="w-6 h-6 text-[#3a3a3a] shrink-0 mb-1 animate-bounce" />
                         <p className="text-[10px] font-bold text-slate-700">Drag & Drop photo, or click to upload</p>
                         <input 
                           type="file" 
                           accept="image/*"
                           onChange={(e) => { if (e.target.files?.[0]) handlePhotoHubFileProcess(e.target.files[0]); }}
-                          className="mt-2 text-[10px] w-full max-w-xs block text-slate-500 file:mr-2 file:py-1 file:px-2 file:rounded file:border-0 file:text-[9px] file:font-semibold file:bg-[#0a3060]/10 file:text-[#0a3060] hover:file:bg-[#0a3060]/20 cursor-pointer"
+                          className="mt-2 text-[10px] w-full max-w-xs block text-slate-500 file:mr-2 file:py-1 file:px-2 file:rounded file:border-0 file:text-[9px] file:font-semibold file:bg-[#282828]/10 file:text-[#282828] hover:file:bg-[#282828]/20 cursor-pointer"
                         />
                       </div>
                     ) : (
@@ -3878,7 +3878,7 @@ export default function AdminDashboard({ onBack }: { onBack: () => void }) {
                           value={photoForm.url} 
                           onChange={e => setPhotoForm({...photoForm, url: e.target.value})} 
                           placeholder="https://images.unsplash.com/photo-... absolute link" 
-                          className="w-full border rounded p-1.5 focus:ring-1 focus:ring-[#005689] bg-white text-xs"
+                          className="w-full border rounded p-1.5 focus:ring-1 focus:ring-[#3a3a3a] bg-white text-xs"
                         />
                       </div>
                     )}
@@ -3905,14 +3905,14 @@ export default function AdminDashboard({ onBack }: { onBack: () => void }) {
                       </div>
                     )}
                   </div>
-                  <section className="space-y-2"><h4 className="font-bold text-sm text-[#052962]">Photo Title</h4><div className="grid grid-cols-1 md:grid-cols-3 gap-3"><label className="block min-w-0 text-xs font-bold text-slate-600">Malayalam<input lang="ml" type="text" value={photoForm.titleMl} onChange={e => { const value=e.target.value; setPhotoForm(prev=>({...prev,titleMl:value})); if(autoTranslateOnSubmit) autoTranslateField(value,"titleMl","titleMl",setPhotoForm,"ml"); }} className="mt-1 block w-full min-w-0 rounded-md border border-slate-300 bg-white p-2 text-sm font-anek-malayalam" /> </label><label className="block min-w-0 text-xs font-bold text-slate-600">English<input lang="en" type="text" value={photoForm.titleEn} onChange={e => { const value=e.target.value; setPhotoForm(prev=>({...prev,titleEn:value})); if(autoTranslateOnSubmit) autoTranslateField(value,"titleEn","titleEn",setPhotoForm,"en"); }} className="mt-1 block w-full min-w-0 rounded-md border border-slate-300 bg-white p-2 text-sm font-anek-latin" /> </label><label className="block min-w-0 text-xs font-bold text-slate-600">Tamil<input lang="ta" type="text" value={photoForm.titleTa} onChange={e => { const value=e.target.value; setPhotoForm(prev=>({...prev,titleTa:value})); if(autoTranslateOnSubmit) autoTranslateField(value,"titleTa","titleTa",setPhotoForm,"ta"); }} className="mt-1 block w-full min-w-0 rounded-md border border-slate-300 bg-white p-2 text-sm font-anek-tamil" /> </label></div></section>
-                  <section className="space-y-2"><h4 className="font-bold text-sm text-[#052962]">Description</h4><div className="grid grid-cols-1 md:grid-cols-3 gap-3"><label className="block min-w-0 text-xs font-bold text-slate-600">Malayalam<textarea lang="ml" rows={4} value={photoForm.descMl} onChange={e => { const value=e.target.value; setPhotoForm(prev=>({...prev,descMl:value})); if(autoTranslateOnSubmit) autoTranslateField(value,"descMl","descMl",setPhotoForm,"ml"); }} className="mt-1 block w-full min-w-0 rounded-md border border-slate-300 bg-white p-2 text-sm font-anek-malayalam" ></textarea> </label><label className="block min-w-0 text-xs font-bold text-slate-600">English<textarea lang="en" rows={4} value={photoForm.descEn} onChange={e => { const value=e.target.value; setPhotoForm(prev=>({...prev,descEn:value})); if(autoTranslateOnSubmit) autoTranslateField(value,"descEn","descEn",setPhotoForm,"en"); }} className="mt-1 block w-full min-w-0 rounded-md border border-slate-300 bg-white p-2 text-sm font-anek-latin" ></textarea> </label><label className="block min-w-0 text-xs font-bold text-slate-600">Tamil<textarea lang="ta" rows={4} value={photoForm.descTa} onChange={e => { const value=e.target.value; setPhotoForm(prev=>({...prev,descTa:value})); if(autoTranslateOnSubmit) autoTranslateField(value,"descTa","descTa",setPhotoForm,"ta"); }} className="mt-1 block w-full min-w-0 rounded-md border border-slate-300 bg-white p-2 text-sm font-anek-tamil" ></textarea> </label></div></section>
+                  <section className="space-y-2"><h4 className="font-bold text-sm text-[#202020]">Photo Title</h4><div className="grid grid-cols-1 md:grid-cols-3 gap-3"><label className="block min-w-0 text-xs font-bold text-slate-600">Malayalam<input lang="ml" type="text" value={photoForm.titleMl} onChange={e => { const value=e.target.value; setPhotoForm(prev=>({...prev,titleMl:value})); if(autoTranslateOnSubmit) autoTranslateField(value,"titleMl","titleMl",setPhotoForm,"ml"); }} className="mt-1 block w-full min-w-0 rounded-md border border-slate-300 bg-white p-2 text-sm font-anek-malayalam" /> </label><label className="block min-w-0 text-xs font-bold text-slate-600">English<input lang="en" type="text" value={photoForm.titleEn} onChange={e => { const value=e.target.value; setPhotoForm(prev=>({...prev,titleEn:value})); if(autoTranslateOnSubmit) autoTranslateField(value,"titleEn","titleEn",setPhotoForm,"en"); }} className="mt-1 block w-full min-w-0 rounded-md border border-slate-300 bg-white p-2 text-sm font-anek-latin" /> </label><label className="block min-w-0 text-xs font-bold text-slate-600">Tamil<input lang="ta" type="text" value={photoForm.titleTa} onChange={e => { const value=e.target.value; setPhotoForm(prev=>({...prev,titleTa:value})); if(autoTranslateOnSubmit) autoTranslateField(value,"titleTa","titleTa",setPhotoForm,"ta"); }} className="mt-1 block w-full min-w-0 rounded-md border border-slate-300 bg-white p-2 text-sm font-anek-tamil" /> </label></div></section>
+                  <section className="space-y-2"><h4 className="font-bold text-sm text-[#202020]">Description</h4><div className="grid grid-cols-1 md:grid-cols-3 gap-3"><label className="block min-w-0 text-xs font-bold text-slate-600">Malayalam<textarea lang="ml" rows={4} value={photoForm.descMl} onChange={e => { const value=e.target.value; setPhotoForm(prev=>({...prev,descMl:value})); if(autoTranslateOnSubmit) autoTranslateField(value,"descMl","descMl",setPhotoForm,"ml"); }} className="mt-1 block w-full min-w-0 rounded-md border border-slate-300 bg-white p-2 text-sm font-anek-malayalam" ></textarea> </label><label className="block min-w-0 text-xs font-bold text-slate-600">English<textarea lang="en" rows={4} value={photoForm.descEn} onChange={e => { const value=e.target.value; setPhotoForm(prev=>({...prev,descEn:value})); if(autoTranslateOnSubmit) autoTranslateField(value,"descEn","descEn",setPhotoForm,"en"); }} className="mt-1 block w-full min-w-0 rounded-md border border-slate-300 bg-white p-2 text-sm font-anek-latin" ></textarea> </label><label className="block min-w-0 text-xs font-bold text-slate-600">Tamil<textarea lang="ta" rows={4} value={photoForm.descTa} onChange={e => { const value=e.target.value; setPhotoForm(prev=>({...prev,descTa:value})); if(autoTranslateOnSubmit) autoTranslateField(value,"descTa","descTa",setPhotoForm,"ta"); }} className="mt-1 block w-full min-w-0 rounded-md border border-slate-300 bg-white p-2 text-sm font-anek-tamil" ></textarea> </label></div></section>
                   <button type="submit" className="w-full py-2 bg-slate-900 text-[#ffe500] font-bold rounded cursor-pointer">Register Frame</button>
                 </form>
 
                 <div className="bg-white p-6 border rounded-lg shadow-xs space-y-4">
-                  <h3 className="font-serif font-bold text-[#0a3060] text-sm flex items-center gap-1.5">
-                    <ImageIcon className="w-5 h-5 text-[#005689]" /> Live frame captures ({photosList.length})
+                  <h3 className="font-serif font-bold text-[#282828] text-sm flex items-center gap-1.5">
+                    <ImageIcon className="w-5 h-5 text-[#3a3a3a]" /> Live frame captures ({photosList.length})
                   </h3>
                   <div className="grid grid-cols-3 gap-2.5 max-h-[500px] overflow-y-auto pr-2">
                     {photosList.map((ph) => (
@@ -3931,17 +3931,17 @@ export default function AdminDashboard({ onBack }: { onBack: () => void }) {
         {/* ==================== 5. BUS TIME TABLE CMS ==================== */}
         {activeTab === "buses" && (
           <div className="space-y-5 animate-fade-in text-sm">
-            <div className="rounded-2xl border border-slate-200 bg-gradient-to-r from-[#092b58] to-[#125e93] p-5 text-white shadow-sm">
+            <div className="rounded-2xl border border-slate-200 bg-gradient-to-r from-[#242424] to-[#3a3a3a] p-5 text-white shadow-sm">
               <p className="text-xs font-bold uppercase tracking-[0.18em] text-blue-200">Transport administration</p>
               <h2 className="mt-1 text-2xl font-black tracking-tight">Bus Timings & Route Management</h2>
               <p className="mt-1 text-sm text-blue-100">Manage route paths, bus schedules and the public transit map in one organized workspace.</p>
               <div className="mt-3 flex flex-wrap gap-2">
-                <button type="button" onClick={() => { setBusAdminView("tourism"); fetchExploreDestinations(); }} className="inline-flex items-center gap-2 rounded-lg border border-white/30 bg-white px-3 py-2 text-xs font-bold text-[#092b58] hover:bg-blue-50"><Compass className="h-4 w-4" /> Link Explore Destinations to Bus Stops</button>
+                <button type="button" onClick={() => { setBusAdminView("tourism"); fetchExploreDestinations(); }} className="inline-flex items-center gap-2 rounded-lg border border-white/30 bg-white px-3 py-2 text-xs font-bold text-[#242424] hover:bg-blue-50"><Compass className="h-4 w-4" /> Link Explore Destinations to Bus Stops</button>
               </div>
               <div className="mt-4 flex flex-wrap gap-2"><span className="rounded-lg bg-white/15 px-3 py-2 font-semibold">{routesList.length} Routes</span><span className="rounded-lg bg-white/15 px-3 py-2 font-semibold">{busRoutesList.length} Bus schedules</span></div>
             </div>
             <section className="rounded-2xl border border-blue-200 bg-blue-50/70 p-5 space-y-4">
-              <div className="flex items-center gap-2 text-[#0757a6]"><Info className="h-5 w-5" /><h3 className="text-lg font-black font-anek-english">BUS INFORMATION TICKER</h3></div>
+              <div className="flex items-center gap-2 text-[#303030]"><Info className="h-5 w-5" /><h3 className="text-lg font-black font-anek-english">BUS INFORMATION TICKER</h3></div>
               <p className="text-xs text-slate-600">Publish blue scrolling notices on the public Bus Timings page. Enter text in Malayalam, English or Tamil; translate automatically or edit each language manually. Nothing appears until published.</p>
               <div className="grid grid-cols-1 md:grid-cols-3 gap-3">
                 {(["ml","en","ta"] as const).map(code => {
@@ -3954,7 +3954,7 @@ export default function AdminDashboard({ onBack }: { onBack: () => void }) {
               </div>
               <div className="flex flex-wrap items-center gap-3">
                 <label className="flex items-center gap-2 text-sm font-bold"><input type="checkbox" checked={busInfoForm.active} onChange={e => setBusInfoForm(prev => ({ ...prev, active: e.target.checked }))} /> Active / visible</label>
-                <button type="button" disabled={busInfoBusy} onClick={saveBusInfo} className="rounded-lg bg-[#0757a6] px-5 py-2.5 font-bold text-white disabled:opacity-50">{busInfoBusy ? "Working…" : busInfoEditId ? "Update information" : "Publish information"}</button>
+                <button type="button" disabled={busInfoBusy} onClick={saveBusInfo} className="rounded-lg bg-[#303030] px-5 py-2.5 font-bold text-white disabled:opacity-50">{busInfoBusy ? "Working…" : busInfoEditId ? "Update information" : "Publish information"}</button>
                 {busInfoEditId && <button type="button" onClick={() => { setBusInfoEditId(null); setBusInfoForm({ contentMl:"",contentEn:"",contentTa:"",active:true }); }} className="text-sm text-slate-600 underline">Cancel editing</button>}
               </div>
               {busInfoItems.map(item => <div key={item.id} className="flex flex-wrap items-center justify-between gap-3 rounded-lg border border-blue-100 bg-white p-3">
@@ -3964,15 +3964,15 @@ export default function AdminDashboard({ onBack }: { onBack: () => void }) {
               </div>)}
             </section>
             <div className="grid grid-cols-1 gap-2 rounded-xl border border-slate-200 bg-white p-2 sm:grid-cols-4">
-              {([{id:"timetables",label:"Bus Timetables",icon:Bus},{id:"routes",label:"Route Registry",icon:Compass},{id:"map",label:"Transit Map",icon:MapPin},{id:"tourism",label:"Tourist Destinations",icon:Compass}] as const).map(tab => <button key={tab.id} type="button" onClick={() => setBusAdminView(tab.id)} className={`flex items-center justify-center gap-2 rounded-lg px-4 py-3 text-sm font-extrabold transition ${busAdminView === tab.id ? "bg-[#092b58] text-white shadow-sm" : "text-slate-600 hover:bg-slate-100"}`}><tab.icon className="h-4 w-4"/>{tab.label}</button>)}
+              {([{id:"timetables",label:"Bus Timetables",icon:Bus},{id:"routes",label:"Route Registry",icon:Compass},{id:"map",label:"Transit Map",icon:MapPin},{id:"tourism",label:"Tourist Destinations",icon:Compass}] as const).map(tab => <button key={tab.id} type="button" onClick={() => setBusAdminView(tab.id)} className={`flex items-center justify-center gap-2 rounded-lg px-4 py-3 text-sm font-extrabold transition ${busAdminView === tab.id ? "bg-[#242424] text-white shadow-sm" : "text-slate-600 hover:bg-slate-100"}`}><tab.icon className="h-4 w-4"/>{tab.label}</button>)}
             </div>
             
             {busAdminView === "routes" && (<>
             {/* ====== SUB MODULE 1: INDEPENDENT ROUTE REGISTRY ====== */}
             <div className="bg-slate-50 rounded-xl p-6 border border-slate-200 shadow-xs space-y-4">
               <div className="border-b pb-3">
-                <h3 className="font-serif font-bold text-[#0a3060] text-sm flex items-center gap-2">
-                  <Compass className="w-5 h-5 text-[#005689]" /> 
+                <h3 className="font-serif font-bold text-[#282828] text-sm flex items-center gap-2">
+                  <Compass className="w-5 h-5 text-[#3a3a3a]" />
                   1. Independent Route Registry
                 </h3>
                 <p className="text-[10px] text-slate-500 mt-1">
@@ -3983,14 +3983,14 @@ export default function AdminDashboard({ onBack }: { onBack: () => void }) {
               <div className="grid grid-cols-1 lg:grid-cols-12 gap-6">
                 {/* Create Route Form */}
                 <form onSubmit={handleCreateRoute} className="lg:col-span-5 bg-white p-4 rounded-lg border shadow-xs space-y-4">
-                  <h4 className="font-bold text-[#0a3060] text-sm border-b pb-2">New Route Generator</h4>
-                  <label className="flex flex-wrap items-center gap-2 text-xs font-semibold text-[#052962]"><input type="checkbox" checked={autoTranslateOnSubmit} onChange={e=>setAutoTranslateOnSubmit(e.target.checked)} /> Auto Translate · Malayalam / English / Tamil</label><button type="button" disabled={isTranslatingForm} onClick={()=>void performAutoTranslationForForm(routeForm, setRouteForm, [], true)} className="rounded-md border border-blue-300 bg-white px-3 py-1.5 text-xs font-bold text-[#052962] hover:bg-blue-100 disabled:opacity-50">{isTranslatingForm ? "Translating…" : "↻ Translate Now"}</button>
+                  <h4 className="font-bold text-[#282828] text-sm border-b pb-2">New Route Generator</h4>
+                  <label className="flex flex-wrap items-center gap-2 text-xs font-semibold text-[#202020]"><input type="checkbox" checked={autoTranslateOnSubmit} onChange={e=>setAutoTranslateOnSubmit(e.target.checked)} /> Auto Translate · Malayalam / English / Tamil</label><button type="button" disabled={isTranslatingForm} onClick={()=>void performAutoTranslationForForm(routeForm, setRouteForm, [], true)} className="rounded-md border border-blue-300 bg-white px-3 py-1.5 text-xs font-bold text-[#202020] hover:bg-blue-100 disabled:opacity-50">{isTranslatingForm ? "Translating…" : "↻ Translate Now"}</button>
                   <p className="text-xs text-slate-500">{isTranslatingForm ? "Translating…" : "Enter a route in any language; missing translations will be filled on registration."}</p>
                   <div className="grid grid-cols-1 gap-3">
                     <label className="block text-xs font-bold text-slate-600">Malayalam<input lang="ml" type="text" value={routeForm.routeMl} placeholder="കോയമ്പത്തൂർ - ആനക്കട്ടി - അഗളി" onChange={e=>{const value=e.target.value;setRouteForm(prev=>({...prev,routeMl:value}));if(autoTranslateOnSubmit)autoTranslateField(value,"routeMl","routeMl",setRouteForm,"ml");}} className="mt-1 w-full min-w-0 rounded-md border border-slate-300 p-2 text-sm font-anek-malayalam" /></label>
                     <label className="block text-xs font-bold text-slate-600">English<input lang="en" type="text" value={routeForm.routeEn} placeholder="Coimbatore - Anaikatty - Agali" onChange={e=>{const value=e.target.value;setRouteForm(prev=>({...prev,routeEn:value}));if(autoTranslateOnSubmit)autoTranslateField(value,"routeEn","routeEn",setRouteForm,"en");}} className="mt-1 w-full min-w-0 rounded-md border border-slate-300 p-2 text-sm font-anek-latin" /></label>
                     <label className="block text-xs font-bold text-slate-600">Tamil<input lang="ta" type="text" value={routeForm.routeTa} placeholder="கோயம்புத்தூர் - ஆனைகட்டி - அகளி" onChange={e=>{const value=e.target.value;setRouteForm(prev=>({...prev,routeTa:value}));if(autoTranslateOnSubmit)autoTranslateField(value,"routeTa","routeTa",setRouteForm,"ta");}} className="mt-1 w-full min-w-0 rounded-md border border-slate-300 p-2 text-sm font-anek-tamil" /></label>
-                  </div><button type="submit" className="w-full rounded-md bg-[#005689] py-2.5 font-bold text-white hover:bg-[#052962]">Register New Route</button>
+                  </div><button type="submit" className="w-full rounded-md bg-[#3a3a3a] py-2.5 font-bold text-white hover:bg-[#202020]">Register New Route</button>
                 </form>
 
                 {/* List of Registered Routes */}
@@ -4030,19 +4030,19 @@ export default function AdminDashboard({ onBack }: { onBack: () => void }) {
               {/* Bus Form block */}
               <div className="bg-white rounded-lg p-6 border shadow-xs space-y-4">
                 <div className="border-b pb-2">
-                  <h3 className="font-serif font-bold text-[#0a3060] text-sm flex items-center gap-1.5">
-                    <Bus className="w-5 h-5 text-[#005689]" /> 2. Register Bus Route Transit Schedule
+                  <h3 className="font-serif font-bold text-[#282828] text-sm flex items-center gap-1.5">
+                    <Bus className="w-5 h-5 text-[#3a3a3a]" /> 2. Register Bus Route Transit Schedule
                   </h3>
                   <p className="text-[10px] text-slate-400 mt-0.5">Select a pre-registered route path and supply authority, timing points & other frequencies.</p>
                 </div>
 
                 {busEditorNotice && <div className="rounded-lg border border-blue-200 bg-blue-50 px-3 py-2 text-sm font-bold text-blue-900">{busEditorNotice}</div>}
                 <form onSubmit={handleCreateBusRoute} className="space-y-3">
-                  <div className="rounded-lg border border-blue-100 bg-blue-50 px-4 py-3 text-xs text-[#0a3060]">Start by choosing a registered route. Complete the service details below in Malayalam, English and Tamil. Required translations are checked before publishing.</div>
+                  <div className="rounded-lg border border-blue-100 bg-blue-50 px-4 py-3 text-xs text-[#282828]">Start by choosing a registered route. Complete the service details below in Malayalam, English and Tamil. Required translations are checked before publishing.</div>
                   {/* ROUTE SELECT FROM REGISTRY */}
                   <div className="bg-blue-50/50 p-3 rounded-lg border border-blue-100/50 space-y-2">
                     <div>
-                      <label className="block text-[#0a3060] font-bold mb-1">Select Registered Route (രജിസ്റ്റർ ചെയ്ത റൂട്ട് തെരഞ്ഞെടുക്കുക) *</label>
+                      <label className="block text-[#282828] font-bold mb-1">Select Registered Route (രജിസ്റ്റർ ചെയ്ത റൂട്ട് തെരഞ്ഞെടുക്കുക) *</label>
                       <select 
                         required
                         value={routesList.find(r => r.routeEn === busForm.routeEn)?.id || ""}
@@ -4067,7 +4067,7 @@ export default function AdminDashboard({ onBack }: { onBack: () => void }) {
                             });
                           }
                         }}
-                        className="w-full border rounded p-2 bg-white font-semibold cursor-pointer text-[#0a3060] select-none"
+                        className="w-full border rounded p-2 bg-white font-semibold cursor-pointer text-[#282828] select-none"
                       >
                         <option value="">-- Choose Registered Route --</option>
                         {routesList.map(r => (
@@ -4088,7 +4088,7 @@ export default function AdminDashboard({ onBack }: { onBack: () => void }) {
                   </div>
 
                   <section className="space-y-3 rounded-xl border border-slate-200 bg-slate-50 p-4">
-                    <div><h4 className="text-sm font-extrabold text-[#0a3060]">Service details · 3 languages</h4><p className="text-xs text-slate-500">Language order: Malayalam → English → Tamil. Select the route above; its Malayalam and English names are filled automatically.</p></div>
+                    <div><h4 className="text-sm font-extrabold text-[#282828]">Service details · 3 languages</h4><p className="text-xs text-slate-500">Language order: Malayalam → English → Tamil. Select the route above; its Malayalam and English names are filled automatically.</p></div>
                     {([
                       {label:"Route name",ml:"routeMl",en:"routeEn",ta:"routeTa"},
                       {label:"Bus category",ml:"busTypeMl",en:"busTypeEn",ta:"busTypeTa"},
@@ -4096,7 +4096,7 @@ export default function AdminDashboard({ onBack }: { onBack: () => void }) {
                       {label:"Service frequency",ml:"frequencyMl",en:"frequencyEn",ta:"frequencyTa"},
                       {label:"Operating hours",ml:"timingsMl",en:"timingsEn",ta:"timingsTa"}
                     ] as const).map(field => <div key={field.label} className="rounded-lg border border-slate-200 bg-white p-3">
-                      <h5 className="mb-2 text-xs font-extrabold text-[#092b58]">{field.label}</h5>
+                      <h5 className="mb-2 text-xs font-extrabold text-[#242424]">{field.label}</h5>
                       <div className="grid grid-cols-1 gap-2 xl:grid-cols-3">
                         {([{key:field.ml,lang:"ml",label:"Malayalam",font:"font-anek-malayalam"},{key:field.en,lang:"en",label:"English",font:"font-anek-latin"},{key:field.ta,lang:"ta",label:"Tamil",font:"font-anek-tamil"}] as const).map(item => <label key={item.key} className="block min-w-0 text-xs font-bold text-slate-600">{item.label}
                           <input lang={item.lang} value={busForm[item.key] || ""} readOnly={field.label === "Route name" && item.lang !== "ta"} onChange={e => { const value = e.target.value; setBusForm(prev => ({...prev,[item.key]:value})); if (autoTranslateOnSubmit) autoTranslateField(value, item.key, item.key, setBusForm, item.lang); }} placeholder={field.label === "Route name" && item.lang !== "ta" ? "Select route above" : `Enter ${item.label}`} className={`mt-1 block h-11 w-full min-w-0 rounded-lg border border-slate-300 px-3 py-2 text-sm font-medium focus:border-blue-500 focus:outline-none focus:ring-2 focus:ring-blue-100 ${item.font} ${field.label === "Route name" && item.lang !== "ta" ? "bg-slate-100" : "bg-white"}`} />
@@ -4121,7 +4121,7 @@ export default function AdminDashboard({ onBack }: { onBack: () => void }) {
                             privateBusName: selectedType === "PRIVATE" ? (busForm.privateBusName || "") : ""
                           });
                         }} 
-                        className="w-full border rounded p-1.5 bg-white cursor-pointer select-none text-xs font-bold text-[#0a3060]"
+                        className="w-full border rounded p-1.5 bg-white cursor-pointer select-none text-xs font-bold text-[#282828]"
                       >
                         <option value="KSRTC">KSRTC (State Government)</option>
                         <option value="PRIVATE">PRIVATE Local Bus</option>
@@ -4280,13 +4280,13 @@ export default function AdminDashboard({ onBack }: { onBack: () => void }) {
 
                   {/* Editable stop sequence for each saved bus timetable */}
                   <section className="space-y-3 rounded-xl border border-blue-200 bg-blue-50/50 p-4">
-                    <div><h4 className="text-sm font-extrabold text-[#092b58]">Trip stops & arrival times ({busTransitList.length})</h4><p className="text-xs text-slate-600">Select Edit on any stop to correct its name or time. Delete removes only that stop from this trip; save the timetable to publish changes.</p></div>
+                    <div><h4 className="text-sm font-extrabold text-[#242424]">Trip stops & arrival times ({busTransitList.length})</h4><p className="text-xs text-slate-600">Select Edit on any stop to correct its name or time. Delete removes only that stop from this trip; save the timetable to publish changes.</p></div>
                     {busTransitList.map((stop, index) => <div key={index} className="flex flex-col gap-2 rounded-lg border bg-white p-3 sm:flex-row sm:items-center sm:justify-between">
-                      <div className="min-w-0"><span className="font-extrabold text-[#092b58]">{index + 1}. {stop.time}</span><p className="font-anek-malayalam text-sm font-bold">{stop.typeMl}</p><p className="font-anek-latin text-xs text-slate-600">{stop.typeEn}</p><p className="font-anek-tamil text-xs text-slate-500">{stop.typeTa}</p></div>
+                      <div className="min-w-0"><span className="font-extrabold text-[#242424]">{index + 1}. {stop.time}</span><p className="font-anek-malayalam text-sm font-bold">{stop.typeMl}</p><p className="font-anek-latin text-xs text-slate-600">{stop.typeEn}</p><p className="font-anek-tamil text-xs text-slate-500">{stop.typeTa}</p></div>
                       <div className="flex shrink-0 gap-2"><button type="button" onClick={() => {setTransitInput({...stop});setEditingTransitStopIndex(index);}} className="rounded-lg bg-blue-100 px-3 py-2 text-xs font-bold text-blue-900">Edit stop</button><button type="button" onClick={() => {setBusTransitList(prev=>prev.filter((_,i)=>i!==index));if(editingTransitStopIndex===index)setEditingTransitStopIndex(null);}} className="rounded-lg bg-red-100 px-3 py-2 text-xs font-bold text-red-800">Delete stop</button></div>
                     </div>)}
                     <div className="rounded-lg border bg-white p-3">
-                      <h5 className="mb-2 text-xs font-extrabold text-[#092b58]">{editingTransitStopIndex === null ? "Add a new stop" : `Edit stop ${editingTransitStopIndex + 1}`}</h5>
+                      <h5 className="mb-2 text-xs font-extrabold text-[#242424]">{editingTransitStopIndex === null ? "Add a new stop" : `Edit stop ${editingTransitStopIndex + 1}`}</h5>
                       <div className="grid grid-cols-1 gap-2 sm:grid-cols-2">
                         <label className="text-xs font-bold">Arrival / departure time<input type="time" value={transitInput.time} onChange={e=>setTransitInput(prev=>({...prev,time:e.target.value}))} className="mt-1 block w-full rounded-lg border p-2" /></label>
                         <label className="text-xs font-bold">Select registered stop
@@ -4326,7 +4326,7 @@ export default function AdminDashboard({ onBack }: { onBack: () => void }) {
                         </div>
                         {registeredStopsError && <p className="text-xs text-red-700">{registeredStopsError}</p>}
                       </div>
-                      <div className="mt-3 flex gap-2"><button type="button" onClick={handleAddTransitStop} className="rounded-lg bg-[#092b58] px-4 py-2 text-xs font-bold text-white">{editingTransitStopIndex === null ? "Add stop" : "Save stop changes"}</button>{editingTransitStopIndex !== null && <button type="button" onClick={()=>{setEditingTransitStopIndex(null);setTransitInput({time:"",typeEn:"",typeMl:"",typeTa:"",viaCodeEn:"",viaCodeMl:"",viaCodeTa:""});}} className="rounded-lg border px-3 py-2 text-xs font-bold">Cancel edit</button>}</div>
+                      <div className="mt-3 flex gap-2"><button type="button" onClick={handleAddTransitStop} className="rounded-lg bg-[#242424] px-4 py-2 text-xs font-bold text-white">{editingTransitStopIndex === null ? "Add stop" : "Save stop changes"}</button>{editingTransitStopIndex !== null && <button type="button" onClick={()=>{setEditingTransitStopIndex(null);setTransitInput({time:"",typeEn:"",typeMl:"",typeTa:"",viaCodeEn:"",viaCodeMl:"",viaCodeTa:""});}} className="rounded-lg border px-3 py-2 text-xs font-bold">Cancel edit</button>}</div>
                     </div>
                   </section>
                   <button
@@ -4340,15 +4340,15 @@ export default function AdminDashboard({ onBack }: { onBack: () => void }) {
 
               {/* Transit list display */}
               <div className="bg-white rounded-lg p-6 border shadow-xs space-y-4">
-                <h3 className="font-serif font-bold text-[#0a3060] text-sm border-b pb-2 flex items-center gap-1.5">
-                  <Clock className="w-5 h-5 text-[#005689]" /> Trans-valley timetables ({busRoutesList.length})
+                <h3 className="font-serif font-bold text-[#282828] text-sm border-b pb-2 flex items-center gap-1.5">
+                  <Clock className="w-5 h-5 text-[#3a3a3a]" /> Trans-valley timetables ({busRoutesList.length})
                 </h3>
                 <input type="search" value={busAdminSearch} onChange={e => setBusAdminSearch(e.target.value)} placeholder="Search bus name, route or operator..." aria-label="Search bus schedules" className="w-full rounded-lg border border-slate-300 bg-slate-50 px-4 py-3 text-sm focus:border-blue-500 focus:outline-none" />
                 <div className="space-y-3 max-h-[650px] overflow-y-auto pr-2">
                   {busRoutesList.filter(route => !busAdminSearch.trim() || [route.routeEn,route.routeMl,route.privateBusName,route.type].some(value => String(value || "").toLowerCase().includes(busAdminSearch.toLowerCase()))).map((route) => (
                     <div key={route.id} className="p-4 border border-slate-200 rounded-xl bg-white hover:border-blue-200 hover:shadow-sm transition flex flex-col sm:flex-row sm:items-center justify-between gap-3">
                       <div className="space-y-0.5 truncate flex-1">
-                        <span className="text-[8px] bg-[#0a3060] text-white px-1.5 py-0.2 rounded font-black">
+                        <span className="text-[8px] bg-[#282828] text-white px-1.5 py-0.2 rounded font-black">
                           {route.type === "PRIVATE" && route.privateBusName ? `PRIVATE - ${route.privateBusName.toUpperCase()}` : route.type}
                         </span>
                         <h4 className="font-extrabold text-slate-800 pt-0.5 font-anek-malayalam">{route.routeMl}</h4>
@@ -4365,7 +4365,7 @@ export default function AdminDashboard({ onBack }: { onBack: () => void }) {
               </div>
 
               </>)}
-              {busAdminView === "tourism" && (<div className="space-y-4"><h3 className="text-xl font-black text-[#052962]">TOURIST DESTINATIONS · BUS TIMETABLE</h3>
+              {busAdminView === "tourism" && (<div className="space-y-4"><h3 className="text-xl font-black text-[#202020]">TOURIST DESTINATIONS · BUS TIMETABLE</h3>
             <p className="text-sm text-slate-600">Select a destination already published in Explore Attappadi, then assign its nearest bus stop. Destination names and multilingual descriptions are managed only in Explore Attappadi.</p>
             <div className="rounded-xl border bg-white p-5 space-y-4">
               <label className="block text-sm font-bold text-slate-700">Explore Attappadi destination
@@ -4394,7 +4394,7 @@ export default function AdminDashboard({ onBack }: { onBack: () => void }) {
                       triggerToast("Bus Timings destination updated.");
                     }catch(error){alert(error instanceof Error?error.message:"Save failed");}
                     finally{setBusTourismSaving(false);}
-                  }} className="rounded-lg bg-[#052962] px-5 py-3 text-sm font-bold text-white disabled:opacity-50">{busTourismSaving?"Saving…":"Save bus stop assignment"}</button>
+                  }} className="rounded-lg bg-[#202020] px-5 py-3 text-sm font-bold text-white disabled:opacity-50">{busTourismSaving?"Saving…":"Save bus stop assignment"}</button>
                   <p className="text-xs text-slate-500">Available direct buses will be calculated automatically from the published Bus Timetables database. No separate timetable entry is needed.</p>
                 </div>;
               })()}
@@ -4409,8 +4409,8 @@ export default function AdminDashboard({ onBack }: { onBack: () => void }) {
               {/* Interactive Transport Map & Transit Layout Editor Module */}
               <div className="bg-white rounded-xl p-6 border shadow-xs space-y-4 col-span-1 lg:col-span-12">
                 <div className="border-b pb-3">
-                  <h3 className="font-serif font-bold text-[#0a3060] text-sm flex items-center gap-2">
-                    <Compass className="w-5 h-5 text-[#005689]" /> 
+                  <h3 className="font-serif font-bold text-[#282828] text-sm flex items-center gap-2">
+                    <Compass className="w-5 h-5 text-[#3a3a3a]" />
                     3. Interactive Transit Chart & Branch Editor (ബസ് റൂട്ട് മാപ്പ് എഡിറ്റർ)
                   </h3>
                   <p className="text-[10px] text-slate-500 mt-1">
@@ -4445,18 +4445,18 @@ export default function AdminDashboard({ onBack }: { onBack: () => void }) {
               
               {/* Creator block */}
               <div className="bg-white rounded-lg p-6 border shadow-xs space-y-4">
-                <h3 className="font-serif font-bold text-[#0a3060] text-sm border-b pb-2 flex items-center gap-1.5">
-                  <Phone className="w-5 h-5 text-[#005689]" /> Register business / local service directory card
+                <h3 className="font-serif font-bold text-[#282828] text-sm border-b pb-2 flex items-center gap-1.5">
+                  <Phone className="w-5 h-5 text-[#3a3a3a]" /> Register business / local service directory card
                 </h3>
                 <form onSubmit={handleCreateDirectory} className="space-y-4">
-                  <div className="rounded-md border border-blue-100 bg-blue-50/60 p-3 flex flex-wrap items-center justify-between gap-2"><label className="flex items-center gap-2 text-xs font-bold text-[#052962]"><input type="checkbox" checked={autoTranslateOnSubmit} onChange={e => setAutoTranslateOnSubmit(e.target.checked)} /> Auto Translate · Malayalam / English / Tamil</label><button type="button" disabled={isTranslatingForm} onClick={()=>void performAutoTranslationForForm(dirForm, setDirForm, [], true)} className="rounded-md border border-blue-300 bg-white px-3 py-1.5 text-xs font-bold text-[#052962] hover:bg-blue-100 disabled:opacity-50">{isTranslatingForm ? "Translating…" : "↻ Translate Now"}</button><span className="text-xs text-slate-500">{activeLiveTranslationsCount ? "Translating…" : "Fill missing translations automatically"}</span></div>
-                  <section className="space-y-2"><h4 className="text-sm font-bold text-[#052962]">Vendor / Service Name</h4><div className="grid grid-cols-1 md:grid-cols-3 gap-3">
+                  <div className="rounded-md border border-blue-100 bg-blue-50/60 p-3 flex flex-wrap items-center justify-between gap-2"><label className="flex items-center gap-2 text-xs font-bold text-[#202020]"><input type="checkbox" checked={autoTranslateOnSubmit} onChange={e => setAutoTranslateOnSubmit(e.target.checked)} /> Auto Translate · Malayalam / English / Tamil</label><button type="button" disabled={isTranslatingForm} onClick={()=>void performAutoTranslationForForm(dirForm, setDirForm, [], true)} className="rounded-md border border-blue-300 bg-white px-3 py-1.5 text-xs font-bold text-[#202020] hover:bg-blue-100 disabled:opacity-50">{isTranslatingForm ? "Translating…" : "↻ Translate Now"}</button><span className="text-xs text-slate-500">{activeLiveTranslationsCount ? "Translating…" : "Fill missing translations automatically"}</span></div>
+                  <section className="space-y-2"><h4 className="text-sm font-bold text-[#202020]">Vendor / Service Name</h4><div className="grid grid-cols-1 md:grid-cols-3 gap-3">
                     <label className="block min-w-0 text-xs font-bold text-slate-600">Malayalam<input type="text" lang="ml" required={!autoTranslateOnSubmit} value={dirForm.nameMl} onChange={e => { const value=e.target.value; setDirForm(prev=>({...prev,nameMl:value})); autoTranslateField(value,"nameMl","nameMl",setDirForm,"ml"); }} className="block mt-1 w-full min-w-0 rounded-md border border-slate-300 bg-white p-2 text-sm font-anek-malayalam" /></label>
                     <label className="block min-w-0 text-xs font-bold text-slate-600">English<input type="text" lang="en" required={!autoTranslateOnSubmit} value={dirForm.nameEn} onChange={e => { const value=e.target.value; setDirForm(prev=>({...prev,nameEn:value})); autoTranslateField(value,"nameEn","nameEn",setDirForm,"en"); }} className="block mt-1 w-full min-w-0 rounded-md border border-slate-300 bg-white p-2 text-sm font-anek-latin" /></label>
                     <label className="block min-w-0 text-xs font-bold text-slate-600">Tamil<input type="text" lang="ta" required={!autoTranslateOnSubmit} value={dirForm.nameTa} onChange={e => { const value=e.target.value; setDirForm(prev=>({...prev,nameTa:value})); autoTranslateField(value,"nameTa","nameTa",setDirForm,"ta"); }} className="block mt-1 w-full min-w-0 rounded-md border border-slate-300 bg-white p-2 text-sm font-anek-tamil" /></label>
                   </div></section>
                   <div className="grid grid-cols-1 sm:grid-cols-2 gap-3"><label className="text-xs font-bold text-slate-600">Service Category<select value={dirForm.category} onChange={e=>setDirForm(prev=>({...prev,category:e.target.value as any}))} className="block mt-1 w-full rounded-md border border-slate-300 p-2 text-sm font-anek-latin"><option value="hospital">Hospitals / Emergency Healthcare</option><option value="taxi">Jeep / Taxi / Auto</option><option value="plumber">Plumber</option><option value="electrician">Electrician</option><option value="government">Government / KSEB</option><option value="schools">Schools / Colleges</option><option value="police">Police</option><option value="fire">Fire Services</option><option value="others_services">Other Local Services</option></select></label><label className="text-xs font-bold text-slate-600">Contact Number<input type="tel" required value={dirForm.contact} onChange={e=>setDirForm(prev=>({...prev,contact:e.target.value}))} className="block mt-1 w-full rounded-md border border-slate-300 p-2 text-sm font-anek-latin" placeholder="04924-254XXX" /></label></div>
-                  <section className="space-y-2"><h4 className="text-sm font-bold text-[#052962]">Service Area / Location</h4><div className="grid grid-cols-1 md:grid-cols-3 gap-3">
+                  <section className="space-y-2"><h4 className="text-sm font-bold text-[#202020]">Service Area / Location</h4><div className="grid grid-cols-1 md:grid-cols-3 gap-3">
                     <label className="block min-w-0 text-xs font-bold text-slate-600">Malayalam<input type="text" lang="ml" required={!autoTranslateOnSubmit} value={dirForm.locationMl} onChange={e => { const value=e.target.value; setDirForm(prev=>({...prev,locationMl:value})); autoTranslateField(value,"locationMl","locationMl",setDirForm,"ml"); }} className="block mt-1 w-full min-w-0 rounded-md border border-slate-300 bg-white p-2 text-sm font-anek-malayalam" /></label>
                     <label className="block min-w-0 text-xs font-bold text-slate-600">English<input type="text" lang="en" required={!autoTranslateOnSubmit} value={dirForm.locationEn} onChange={e => { const value=e.target.value; setDirForm(prev=>({...prev,locationEn:value})); autoTranslateField(value,"locationEn","locationEn",setDirForm,"en"); }} className="block mt-1 w-full min-w-0 rounded-md border border-slate-300 bg-white p-2 text-sm font-anek-latin" /></label>
                     <label className="block min-w-0 text-xs font-bold text-slate-600">Tamil<input type="text" lang="ta" required={!autoTranslateOnSubmit} value={dirForm.locationTa} onChange={e => { const value=e.target.value; setDirForm(prev=>({...prev,locationTa:value})); autoTranslateField(value,"locationTa","locationTa",setDirForm,"ta"); }} className="block mt-1 w-full min-w-0 rounded-md border border-slate-300 bg-white p-2 text-sm font-anek-tamil" /></label>
@@ -4467,8 +4467,8 @@ export default function AdminDashboard({ onBack }: { onBack: () => void }) {
 
               {/* View directory array */}
               <div className="bg-white rounded-lg p-6 border shadow-xs space-y-4">
-                <h3 className="font-serif font-bold text-[#0a3060] text-sm border-b pb-2 flex items-center gap-1.5">
-                  <ListOrdered className="w-5 h-5 text-[#005689]" /> Verified listings ({dirList.length})
+                <h3 className="font-serif font-bold text-[#282828] text-sm border-b pb-2 flex items-center gap-1.5">
+                  <ListOrdered className="w-5 h-5 text-[#3a3a3a]" /> Verified listings ({dirList.length})
                 </h3>
                 <div className="space-y-2 max-h-[500px] overflow-y-auto pr-2">
                   {dirList.map((dir) => (
@@ -4495,12 +4495,12 @@ export default function AdminDashboard({ onBack }: { onBack: () => void }) {
               
               {/* Creator block */}
               <div className="bg-white rounded-lg p-6 border shadow-xs space-y-4">
-                <h3 className="font-serif font-bold text-[#0a3060] text-sm border-b pb-2 flex items-center gap-1.5">
+                <h3 className="font-serif font-bold text-[#282828] text-sm border-b pb-2 flex items-center gap-1.5">
                   <AlertCircle className="w-5 h-5 text-red-650 shrink-0" /> Publish critical emergency helpline number
                 </h3>
                 <form onSubmit={handleCreateEmergency} className="space-y-4">
-                  <div className="flex flex-wrap items-center justify-between gap-2 rounded-md border border-blue-100 bg-blue-50/60 p-3"><label className="flex items-center gap-2 text-xs font-bold text-[#052962]"><input type="checkbox" checked={autoTranslateOnSubmit} onChange={e=>setAutoTranslateOnSubmit(e.target.checked)} /> Auto Translate · Malayalam / English / Tamil</label><button type="button" disabled={isTranslatingForm} onClick={()=>void performAutoTranslationForForm(emergForm, setEmergForm, [], true)} className="rounded-md border border-blue-300 bg-white px-3 py-1.5 text-xs font-bold text-[#052962] hover:bg-blue-100 disabled:opacity-50">{isTranslatingForm ? "Translating…" : "↻ Translate Now"}</button><span className="text-xs text-slate-500">{activeLiveTranslationsCount ? "Translating…" : "Missing translations filled automatically"}</span></div>
-                  <section className="space-y-2"><h4 className="text-sm font-bold text-[#052962]">Emergency Service / Agency Name</h4><div className="grid grid-cols-1 md:grid-cols-3 gap-3">
+                  <div className="flex flex-wrap items-center justify-between gap-2 rounded-md border border-blue-100 bg-blue-50/60 p-3"><label className="flex items-center gap-2 text-xs font-bold text-[#202020]"><input type="checkbox" checked={autoTranslateOnSubmit} onChange={e=>setAutoTranslateOnSubmit(e.target.checked)} /> Auto Translate · Malayalam / English / Tamil</label><button type="button" disabled={isTranslatingForm} onClick={()=>void performAutoTranslationForForm(emergForm, setEmergForm, [], true)} className="rounded-md border border-blue-300 bg-white px-3 py-1.5 text-xs font-bold text-[#202020] hover:bg-blue-100 disabled:opacity-50">{isTranslatingForm ? "Translating…" : "↻ Translate Now"}</button><span className="text-xs text-slate-500">{activeLiveTranslationsCount ? "Translating…" : "Missing translations filled automatically"}</span></div>
+                  <section className="space-y-2"><h4 className="text-sm font-bold text-[#202020]">Emergency Service / Agency Name</h4><div className="grid grid-cols-1 md:grid-cols-3 gap-3">
                     <label className="block min-w-0 text-xs font-bold text-slate-600">Malayalam<input type="text" lang="ml" required={!autoTranslateOnSubmit} value={emergForm.nameMl} onChange={e=>{const value=e.target.value;setEmergForm(prev=>({...prev,nameMl:value}));autoTranslateField(value,"nameMl","nameMl",setEmergForm,"ml");}} className="mt-1 block w-full min-w-0 rounded-md border border-slate-300 bg-white p-2 text-sm font-anek-malayalam" /></label>
                     <label className="block min-w-0 text-xs font-bold text-slate-600">English<input type="text" lang="en" required={!autoTranslateOnSubmit} value={emergForm.nameEn} onChange={e=>{const value=e.target.value;setEmergForm(prev=>({...prev,nameEn:value}));autoTranslateField(value,"nameEn","nameEn",setEmergForm,"en");}} className="mt-1 block w-full min-w-0 rounded-md border border-slate-300 bg-white p-2 text-sm font-anek-latin" /></label>
                     <label className="block min-w-0 text-xs font-bold text-slate-600">Tamil<input type="text" lang="ta" required={!autoTranslateOnSubmit} value={emergForm.nameTa} onChange={e=>{const value=e.target.value;setEmergForm(prev=>({...prev,nameTa:value}));autoTranslateField(value,"nameTa","nameTa",setEmergForm,"ta");}} className="mt-1 block w-full min-w-0 rounded-md border border-slate-300 bg-white p-2 text-sm font-anek-tamil" /></label>
@@ -4512,7 +4512,7 @@ export default function AdminDashboard({ onBack }: { onBack: () => void }) {
 
               {/* View Emergency Contacts list */}
               <div className="bg-white rounded-lg p-6 border shadow-xs space-y-4">
-                <h3 className="font-serif font-bold text-[#0a3060] text-sm border-b pb-2 flex items-center gap-1.5">
+                <h3 className="font-serif font-bold text-[#282828] text-sm border-b pb-2 flex items-center gap-1.5">
                   <Activity className="w-5 h-5 text-red-650" /> Live critical lines ({emergencyList.length})
                 </h3>
                 <div className="space-y-2 max-h-[500px] overflow-y-auto pr-2 font-mono">
@@ -4538,10 +4538,10 @@ export default function AdminDashboard({ onBack }: { onBack: () => void }) {
           <div className="space-y-6 animate-fade-in text-xs">
             <div className="border-b pb-4 flex justify-between items-center bg-white p-4 rounded-lg shadow-2xs border">
               <div>
-                <span className="text-[10px] bg-[#052962] text-white font-extrabold px-2 py-0.5 rounded uppercase tracking-wider">
+                <span className="text-[10px] bg-[#202020] text-white font-extrabold px-2 py-0.5 rounded uppercase tracking-wider">
                   Official Communication Unit
                 </span>
-                <h2 className="font-serif font-extrabold text-[#052962] text-xl mt-1">
+                <h2 className="font-serif font-extrabold text-[#202020] text-xl mt-1">
                   Notices, Warnings & Cautions (അറിയിപ്പുകൾ & അലാറങ്ങൾ)
                 </h2>
                 <p className="text-[10px] text-slate-500 mt-1">
@@ -4567,23 +4567,23 @@ export default function AdminDashboard({ onBack }: { onBack: () => void }) {
               
               {/* Creator block */}
               <div className="bg-white rounded-lg p-6 border shadow-xs space-y-4">
-                <h3 className="font-serif font-bold text-[#0a3060] text-sm border-b pb-2 flex items-center gap-1.5">
-                  <PlusCircle className="w-5 h-5 text-[#005689] shrink-0" /> 
+                <h3 className="font-serif font-bold text-[#282828] text-sm border-b pb-2 flex items-center gap-1.5">
+                  <PlusCircle className="w-5 h-5 text-[#3a3a3a] shrink-0" />
                   {editingId && editingType === "notice" ? "Modify existing notice announcement" : "Publish new notice announcement"}
                 </h3>
                 <form onSubmit={handleCreateNotice} className="space-y-4">
                   
 
                   <div className="rounded-md border border-blue-100 bg-blue-50/60 px-3 py-2 flex flex-wrap items-center justify-between gap-2">
-                    <label className="flex items-center gap-2 text-xs font-bold text-[#052962]"><input type="checkbox" checked={autoTranslateOnSubmit} onChange={e => setAutoTranslateOnSubmit(e.target.checked)} /> Auto Translate (Malayalam / English / Tamil)</label>
+                    <label className="flex items-center gap-2 text-xs font-bold text-[#202020]"><input type="checkbox" checked={autoTranslateOnSubmit} onChange={e => setAutoTranslateOnSubmit(e.target.checked)} /> Auto Translate (Malayalam / English / Tamil)</label>
                     <span className="text-[11px] text-slate-500">{activeLiveTranslationsCount > 0 ? "Translating…" : "Enter any language; existing translations are preserved."}</span>
                   </div>
-                  <section className="space-y-2"><h4 className="font-bold text-sm text-[#052962]">Notice Title</h4><div className="grid grid-cols-1 md:grid-cols-3 gap-3">
+                  <section className="space-y-2"><h4 className="font-bold text-sm text-[#202020]">Notice Title</h4><div className="grid grid-cols-1 md:grid-cols-3 gap-3">
                     <div className="min-w-0"><label htmlFor="notice-titleMl" className="block text-xs font-bold text-slate-600 mb-1">Malayalam</label><input id="notice-titleMl" lang="ml" type="text" required={!autoTranslateOnSubmit} value={noticeForm.titleMl} onChange={e => { const value = e.target.value; setNoticeForm(prev => ({ ...prev, titleMl: value })); autoTranslateField(value, "titleMl", "titleMl", setNoticeForm, "ml"); }} className="w-full min-w-0 rounded-md border border-slate-300 bg-white p-2 text-sm font-anek-malayalam focus:ring-2 focus:ring-blue-500" /> </div>
                     <div className="min-w-0"><label htmlFor="notice-titleEn" className="block text-xs font-bold text-slate-600 mb-1">English</label><input id="notice-titleEn" lang="en" type="text" required={!autoTranslateOnSubmit} value={noticeForm.titleEn} onChange={e => { const value = e.target.value; setNoticeForm(prev => ({ ...prev, titleEn: value })); autoTranslateField(value, "titleEn", "titleEn", setNoticeForm, "en"); }} className="w-full min-w-0 rounded-md border border-slate-300 bg-white p-2 text-sm font-anek-latin focus:ring-2 focus:ring-blue-500" /> </div>
                     <div className="min-w-0"><label htmlFor="notice-titleTa" className="block text-xs font-bold text-slate-600 mb-1">Tamil</label><input id="notice-titleTa" lang="ta" type="text" required={!autoTranslateOnSubmit} value={noticeForm.titleTa} onChange={e => { const value = e.target.value; setNoticeForm(prev => ({ ...prev, titleTa: value })); autoTranslateField(value, "titleTa", "titleTa", setNoticeForm, "ta"); }} className="w-full min-w-0 rounded-md border border-slate-300 bg-white p-2 text-sm font-anek-tamil focus:ring-2 focus:ring-blue-500" /> </div>
                   </div></section>
-                  <section className="space-y-2"><h4 className="font-bold text-sm text-[#052962]">Notice Content</h4><div className="grid grid-cols-1 md:grid-cols-3 gap-3">
+                  <section className="space-y-2"><h4 className="font-bold text-sm text-[#202020]">Notice Content</h4><div className="grid grid-cols-1 md:grid-cols-3 gap-3">
                     <div className="min-w-0"><label htmlFor="notice-contentMl" className="block text-xs font-bold text-slate-600 mb-1">Malayalam</label><textarea id="notice-contentMl" lang="ml" rows={4} required={!autoTranslateOnSubmit} value={noticeForm.contentMl} onChange={e => { const value = e.target.value; setNoticeForm(prev => ({ ...prev, contentMl: value })); autoTranslateField(value, "contentMl", "contentMl", setNoticeForm, "ml"); }} className="w-full min-w-0 rounded-md border border-slate-300 bg-white p-2 text-sm font-anek-malayalam focus:ring-2 focus:ring-blue-500" ></textarea> </div>
                     <div className="min-w-0"><label htmlFor="notice-contentEn" className="block text-xs font-bold text-slate-600 mb-1">English</label><textarea id="notice-contentEn" lang="en" rows={4} required={!autoTranslateOnSubmit} value={noticeForm.contentEn} onChange={e => { const value = e.target.value; setNoticeForm(prev => ({ ...prev, contentEn: value })); autoTranslateField(value, "contentEn", "contentEn", setNoticeForm, "en"); }} className="w-full min-w-0 rounded-md border border-slate-300 bg-white p-2 text-sm font-anek-latin focus:ring-2 focus:ring-blue-500" ></textarea> </div>
                     <div className="min-w-0"><label htmlFor="notice-contentTa" className="block text-xs font-bold text-slate-600 mb-1">Tamil</label><textarea id="notice-contentTa" lang="ta" rows={4} required={!autoTranslateOnSubmit} value={noticeForm.contentTa} onChange={e => { const value = e.target.value; setNoticeForm(prev => ({ ...prev, contentTa: value })); autoTranslateField(value, "contentTa", "contentTa", setNoticeForm, "ta"); }} className="w-full min-w-0 rounded-md border border-slate-300 bg-white p-2 text-sm font-anek-tamil focus:ring-2 focus:ring-blue-500" ></textarea> </div>
@@ -4629,8 +4629,8 @@ export default function AdminDashboard({ onBack }: { onBack: () => void }) {
                   {/* Notice Image Selection */}
                   <div className="bg-slate-50 rounded-lg p-4 border border-slate-200/50 space-y-3">
                     <div className="flex items-center justify-between">
-                      <label className="block text-xs font-bold text-[#0a3060] uppercase tracking-wider flex items-center gap-1.5">
-                        <ImageIcon className="w-4 h-4 text-[#005689]" /> Notice Image Attachment (ചിത്ര ലിങ്ക് / ഫയൽ)
+                      <label className="block text-xs font-bold text-[#282828] uppercase tracking-wider flex items-center gap-1.5">
+                        <ImageIcon className="w-4 h-4 text-[#3a3a3a]" /> Notice Image Attachment (ചിത്ര ലിങ്ക് / ഫയൽ)
                       </label>
                       <div className="flex gap-2">
                         <button
@@ -4638,7 +4638,7 @@ export default function AdminDashboard({ onBack }: { onBack: () => void }) {
                           onClick={() => setNoticeImgSourceMode("upload")}
                           className={`px-3 py-1 text-[10px] font-black rounded transition ${
                             noticeImgSourceMode === "upload" 
-                              ? "bg-[#0a3060] text-white" 
+                              ? "bg-[#282828] text-white"
                               : "bg-white text-slate-650 border hover:bg-slate-100"
                           }`}
                         >
@@ -4649,7 +4649,7 @@ export default function AdminDashboard({ onBack }: { onBack: () => void }) {
                           onClick={() => setNoticeImgSourceMode("url")}
                           className={`px-3 py-1 text-[10px] font-black rounded transition ${
                             noticeImgSourceMode === "url" 
-                              ? "bg-[#0a3060] text-white" 
+                              ? "bg-[#282828] text-white"
                               : "bg-white text-slate-650 border hover:bg-slate-100"
                           }`}
                         >
@@ -4667,14 +4667,14 @@ export default function AdminDashboard({ onBack }: { onBack: () => void }) {
                         onDragLeave={() => setNoticeDragging(false)}
                         onDrop={(e) => { e.preventDefault(); setNoticeDragging(false); const f = e.dataTransfer.files[0]; if (f) handleNoticeFileProcess(f); }}
                       >
-                        <Upload className="w-8 h-8 text-[#005689] shrink-0 mb-2 animate-bounce" />
+                        <Upload className="w-8 h-8 text-[#3a3a3a] shrink-0 mb-2 animate-bounce" />
                         <p className="text-[11px] font-bold text-slate-700">Drag & Drop photo here, or select click link</p>
                         <p className="text-[9px] text-slate-400 mt-1">JPEG/PNG/WebP format supported, up to 12MB size limit</p>
                         <input 
                           type="file" 
                           accept="image/*"
                           onChange={(e) => { if (e.target.files?.[0]) handleNoticeFileProcess(e.target.files[0]); }}
-                          className="mt-3 text-xs w-full max-w-xs block text-slate-500 file:mr-4 file:py-1.5 file:px-3 file:rounded file:border-0 file:text-[10px] file:font-semibold file:bg-[#0a3060]/10 file:text-[#0a3060] hover:file:bg-[#0a3060]/20 cursor-pointer"
+                          className="mt-3 text-xs w-full max-w-xs block text-slate-500 file:mr-4 file:py-1.5 file:px-3 file:rounded file:border-0 file:text-[10px] file:font-semibold file:bg-[#282828]/10 file:text-[#282828] hover:file:bg-[#282828]/20 cursor-pointer"
                         />
                       </div>
                     ) : (
@@ -4733,8 +4733,8 @@ export default function AdminDashboard({ onBack }: { onBack: () => void }) {
 
               {/* View Notices Announcements list */}
               <div className="bg-white rounded-lg p-6 border shadow-xs space-y-4">
-                <h3 className="font-serif font-bold text-[#0a3060] text-sm border-b pb-2 flex items-center gap-1.5">
-                  <Megaphone className="w-5 h-5 text-[#005689]" /> Current Notices & Directives ({noticesList.length})
+                <h3 className="font-serif font-bold text-[#282828] text-sm border-b pb-2 flex items-center gap-1.5">
+                  <Megaphone className="w-5 h-5 text-[#3a3a3a]" /> Current Notices & Directives ({noticesList.length})
                 </h3>
                 <div className="space-y-2 max-h-[500px] overflow-y-auto pr-2">
                   {noticesList.length === 0 ? (
@@ -4769,7 +4769,7 @@ export default function AdminDashboard({ onBack }: { onBack: () => void }) {
                                   ? "bg-rose-600 text-white" 
                                   : not.type === "caution" 
                                     ? "bg-amber-500 text-slate-950" 
-                                    : "bg-[#052962] text-white"
+                                    : "bg-[#202020] text-white"
                               }`}>
                                 {not.type || "notice"}
                               </span>
@@ -4789,7 +4789,7 @@ export default function AdminDashboard({ onBack }: { onBack: () => void }) {
                         <div className="flex flex-col gap-1.5 shrink-0">
                           <button 
                             onClick={() => handleStartEditNotice(not)} 
-                            className="p-1.5 bg-slate-50 text-slate-700 rounded-lg hover:bg-[#ffe500] hover:text-[#052962] border transition cursor-pointer"
+                            className="p-1.5 bg-slate-50 text-slate-700 rounded-lg hover:bg-[#ffe500] hover:text-[#202020] border transition cursor-pointer"
                             title="Edit Notice"
                           >
                             <Pencil className="w-3.5 h-3.5" />
@@ -4820,7 +4820,7 @@ export default function AdminDashboard({ onBack }: { onBack: () => void }) {
                 <span className="text-[10px] bg-amber-500 text-amber-950 font-extrabold px-2 py-0.5 rounded uppercase tracking-wider">
                   Local Services & Deliveries
                 </span>
-                <h2 className="font-serif font-extrabold text-[#052962] text-xl mt-1">
+                <h2 className="font-serif font-extrabold text-[#202020] text-xl mt-1">
                   LPG Gas Delivery Today
                 </h2>
                 <p className="text-[10px] text-slate-500 mt-1">
@@ -4852,16 +4852,16 @@ export default function AdminDashboard({ onBack }: { onBack: () => void }) {
               
               {/* Creator block */}
               <div className="bg-white rounded-lg p-6 border shadow-xs space-y-4">
-                <h3 className="font-serif font-bold text-[#0a3060] text-sm border-b pb-2 flex items-center gap-1.5">
+                <h3 className="font-serif font-bold text-[#282828] text-sm border-b pb-2 flex items-center gap-1.5">
                   <PlusCircle className="w-5 h-5 text-amber-600 shrink-0" /> 
                   {editingId && editingType === "lpg" ? "Modify LPG scheduling details" : "Schedule new gas delivery route"}
                 </h3>
-                <form onSubmit={handleCreateLpg} className="space-y-5"><div className="flex flex-wrap items-center justify-between gap-2 rounded-lg border border-blue-100 bg-blue-50/60 p-3"><label className="flex items-center gap-2 text-xs font-bold text-[#052962]"><input type="checkbox" checked={autoTranslateOnSubmit} onChange={e=>setAutoTranslateOnSubmit(e.target.checked)} /> Auto Translation · Malayalam / English / Tamil</label><button type="button" disabled={isTranslatingForm} onClick={() => void performAutoTranslationForForm(lpgForm, setLpgForm, [], true)} className="rounded-md border border-blue-300 bg-white px-3 py-1.5 text-xs font-bold text-[#052962] hover:bg-blue-100 disabled:opacity-50">{isTranslatingForm ? "Translating…" : "↻ Translate Now"}</button><span className="text-xs text-slate-500">{isTranslatingForm ? "Translating…" : "Fill missing translations before publishing"}</span></div><section className="space-y-2"><h4 className="text-sm font-bold text-[#052962]">Agency Name</h4><div className="grid grid-cols-1 md:grid-cols-3 gap-3"><label className="block min-w-0 text-xs font-bold text-slate-600">Malayalam<input lang="ml" type="text" value={lpgForm.agencyNameMl} onChange={e=>{const value=e.target.value;setLpgForm(prev=>({...prev,agencyNameMl:value}));}} className="mt-1 block w-full min-w-0 rounded-md border border-slate-300 bg-white p-2 text-sm font-anek-malayalam" /></label><label className="block min-w-0 text-xs font-bold text-slate-600">English<input lang="en" type="text" value={lpgForm.agencyNameEn} onChange={e=>{const value=e.target.value;setLpgForm(prev=>({...prev,agencyNameEn:value}));}} className="mt-1 block w-full min-w-0 rounded-md border border-slate-300 bg-white p-2 text-sm font-anek-latin" /></label><label className="block min-w-0 text-xs font-bold text-slate-600">Tamil<input lang="ta" type="text" value={lpgForm.agencyNameTa} onChange={e=>{const value=e.target.value;setLpgForm(prev=>({...prev,agencyNameTa:value}));}} className="mt-1 block w-full min-w-0 rounded-md border border-slate-300 bg-white p-2 text-sm font-anek-tamil" /></label></div></section><section className="space-y-2"><h4 className="text-sm font-bold text-[#052962]">Delivery Areas</h4><div className="grid grid-cols-1 md:grid-cols-3 gap-3"><label className="block min-w-0 text-xs font-bold text-slate-600">Malayalam<textarea lang="ml" rows={3} value={lpgForm.areasMl} onChange={e=>{const value=e.target.value;setLpgForm(prev=>({...prev,areasMl:value}));}} className="mt-1 block w-full min-w-0 rounded-md border border-slate-300 bg-white p-2 text-sm font-anek-malayalam" /></label><label className="block min-w-0 text-xs font-bold text-slate-600">English<textarea lang="en" rows={3} value={lpgForm.areasEn} onChange={e=>{const value=e.target.value;setLpgForm(prev=>({...prev,areasEn:value}));}} className="mt-1 block w-full min-w-0 rounded-md border border-slate-300 bg-white p-2 text-sm font-anek-latin" /></label><label className="block min-w-0 text-xs font-bold text-slate-600">Tamil<textarea lang="ta" rows={3} value={lpgForm.areasTa} onChange={e=>{const value=e.target.value;setLpgForm(prev=>({...prev,areasTa:value}));}} className="mt-1 block w-full min-w-0 rounded-md border border-slate-300 bg-white p-2 text-sm font-anek-tamil" /></label></div></section><section className="space-y-2"><h4 className="text-sm font-bold text-[#052962]">Delivery Status</h4><div className="grid grid-cols-1 md:grid-cols-3 gap-3"><label className="block text-xs font-bold text-slate-600">Malayalam<input lang="ml" value={lpgForm.statusMl} onChange={e=>setLpgForm(prev=>({...prev,statusMl:e.target.value}))} className="mt-1 w-full rounded border border-slate-300 p-2 text-sm font-anek-malayalam" /></label><label className="block text-xs font-bold text-slate-600">English<input lang="en" value={lpgForm.statusEn} onChange={e=>setLpgForm(prev=>({...prev,statusEn:e.target.value}))} className="mt-1 w-full rounded border border-slate-300 p-2 text-sm font-anek-latin" /></label><label className="block text-xs font-bold text-slate-600">Tamil<input lang="ta" value={lpgForm.statusTa} onChange={e=>setLpgForm(prev=>({...prev,statusTa:e.target.value}))} className="mt-1 w-full rounded border border-slate-300 p-2 text-sm font-anek-tamil" /></label></div></section><section className="space-y-2"><h4 className="text-sm font-bold text-[#052962]">Additional Notes</h4><div className="grid grid-cols-1 md:grid-cols-3 gap-3"><label className="block min-w-0 text-xs font-bold text-slate-600">Malayalam<textarea lang="ml" rows={3} value={lpgForm.notesMl} onChange={e=>{const value=e.target.value;setLpgForm(prev=>({...prev,notesMl:value}));}} className="mt-1 block w-full min-w-0 rounded-md border border-slate-300 bg-white p-2 text-sm font-anek-malayalam" /></label><label className="block min-w-0 text-xs font-bold text-slate-600">English<textarea lang="en" rows={3} value={lpgForm.notesEn} onChange={e=>{const value=e.target.value;setLpgForm(prev=>({...prev,notesEn:value}));}} className="mt-1 block w-full min-w-0 rounded-md border border-slate-300 bg-white p-2 text-sm font-anek-latin" /></label><label className="block min-w-0 text-xs font-bold text-slate-600">Tamil<textarea lang="ta" rows={3} value={lpgForm.notesTa} onChange={e=>{const value=e.target.value;setLpgForm(prev=>({...prev,notesTa:value}));}} className="mt-1 block w-full min-w-0 rounded-md border border-slate-300 bg-white p-2 text-sm font-anek-tamil" /></label></div></section><div className="grid grid-cols-1 md:grid-cols-2 gap-3"><label className="block text-xs font-bold text-slate-600">Delivery Date / Day<input type="text" value={lpgForm.date} onChange={e=>setLpgForm(prev=>({...prev,date:e.target.value}))} className="mt-1 w-full rounded border border-slate-300 p-2 text-sm" /></label><label className="block text-xs font-bold text-slate-600">Contact Hotline (optional)<input type="tel" value={lpgForm.contact} onChange={e=>setLpgForm(prev=>({...prev,contact:e.target.value}))} className="mt-1 w-full rounded border border-slate-300 p-2 text-sm" /></label></div><button type="submit" disabled={isTranslatingForm} className="w-full rounded-lg bg-amber-500 px-4 py-3 font-bold text-slate-950 hover:bg-amber-600 disabled:opacity-50">{isTranslatingForm?"Translating…":editingId&&editingType==="lpg"?"Update LPG Schedule":"Publish LPG Schedule"}</button></form>
+                <form onSubmit={handleCreateLpg} className="space-y-5"><div className="flex flex-wrap items-center justify-between gap-2 rounded-lg border border-blue-100 bg-blue-50/60 p-3"><label className="flex items-center gap-2 text-xs font-bold text-[#202020]"><input type="checkbox" checked={autoTranslateOnSubmit} onChange={e=>setAutoTranslateOnSubmit(e.target.checked)} /> Auto Translation · Malayalam / English / Tamil</label><button type="button" disabled={isTranslatingForm} onClick={() => void performAutoTranslationForForm(lpgForm, setLpgForm, [], true)} className="rounded-md border border-blue-300 bg-white px-3 py-1.5 text-xs font-bold text-[#202020] hover:bg-blue-100 disabled:opacity-50">{isTranslatingForm ? "Translating…" : "↻ Translate Now"}</button><span className="text-xs text-slate-500">{isTranslatingForm ? "Translating…" : "Fill missing translations before publishing"}</span></div><section className="space-y-2"><h4 className="text-sm font-bold text-[#202020]">Agency Name</h4><div className="grid grid-cols-1 md:grid-cols-3 gap-3"><label className="block min-w-0 text-xs font-bold text-slate-600">Malayalam<input lang="ml" type="text" value={lpgForm.agencyNameMl} onChange={e=>{const value=e.target.value;setLpgForm(prev=>({...prev,agencyNameMl:value}));}} className="mt-1 block w-full min-w-0 rounded-md border border-slate-300 bg-white p-2 text-sm font-anek-malayalam" /></label><label className="block min-w-0 text-xs font-bold text-slate-600">English<input lang="en" type="text" value={lpgForm.agencyNameEn} onChange={e=>{const value=e.target.value;setLpgForm(prev=>({...prev,agencyNameEn:value}));}} className="mt-1 block w-full min-w-0 rounded-md border border-slate-300 bg-white p-2 text-sm font-anek-latin" /></label><label className="block min-w-0 text-xs font-bold text-slate-600">Tamil<input lang="ta" type="text" value={lpgForm.agencyNameTa} onChange={e=>{const value=e.target.value;setLpgForm(prev=>({...prev,agencyNameTa:value}));}} className="mt-1 block w-full min-w-0 rounded-md border border-slate-300 bg-white p-2 text-sm font-anek-tamil" /></label></div></section><section className="space-y-2"><h4 className="text-sm font-bold text-[#202020]">Delivery Areas</h4><div className="grid grid-cols-1 md:grid-cols-3 gap-3"><label className="block min-w-0 text-xs font-bold text-slate-600">Malayalam<textarea lang="ml" rows={3} value={lpgForm.areasMl} onChange={e=>{const value=e.target.value;setLpgForm(prev=>({...prev,areasMl:value}));}} className="mt-1 block w-full min-w-0 rounded-md border border-slate-300 bg-white p-2 text-sm font-anek-malayalam" /></label><label className="block min-w-0 text-xs font-bold text-slate-600">English<textarea lang="en" rows={3} value={lpgForm.areasEn} onChange={e=>{const value=e.target.value;setLpgForm(prev=>({...prev,areasEn:value}));}} className="mt-1 block w-full min-w-0 rounded-md border border-slate-300 bg-white p-2 text-sm font-anek-latin" /></label><label className="block min-w-0 text-xs font-bold text-slate-600">Tamil<textarea lang="ta" rows={3} value={lpgForm.areasTa} onChange={e=>{const value=e.target.value;setLpgForm(prev=>({...prev,areasTa:value}));}} className="mt-1 block w-full min-w-0 rounded-md border border-slate-300 bg-white p-2 text-sm font-anek-tamil" /></label></div></section><section className="space-y-2"><h4 className="text-sm font-bold text-[#202020]">Delivery Status</h4><div className="grid grid-cols-1 md:grid-cols-3 gap-3"><label className="block text-xs font-bold text-slate-600">Malayalam<input lang="ml" value={lpgForm.statusMl} onChange={e=>setLpgForm(prev=>({...prev,statusMl:e.target.value}))} className="mt-1 w-full rounded border border-slate-300 p-2 text-sm font-anek-malayalam" /></label><label className="block text-xs font-bold text-slate-600">English<input lang="en" value={lpgForm.statusEn} onChange={e=>setLpgForm(prev=>({...prev,statusEn:e.target.value}))} className="mt-1 w-full rounded border border-slate-300 p-2 text-sm font-anek-latin" /></label><label className="block text-xs font-bold text-slate-600">Tamil<input lang="ta" value={lpgForm.statusTa} onChange={e=>setLpgForm(prev=>({...prev,statusTa:e.target.value}))} className="mt-1 w-full rounded border border-slate-300 p-2 text-sm font-anek-tamil" /></label></div></section><section className="space-y-2"><h4 className="text-sm font-bold text-[#202020]">Additional Notes</h4><div className="grid grid-cols-1 md:grid-cols-3 gap-3"><label className="block min-w-0 text-xs font-bold text-slate-600">Malayalam<textarea lang="ml" rows={3} value={lpgForm.notesMl} onChange={e=>{const value=e.target.value;setLpgForm(prev=>({...prev,notesMl:value}));}} className="mt-1 block w-full min-w-0 rounded-md border border-slate-300 bg-white p-2 text-sm font-anek-malayalam" /></label><label className="block min-w-0 text-xs font-bold text-slate-600">English<textarea lang="en" rows={3} value={lpgForm.notesEn} onChange={e=>{const value=e.target.value;setLpgForm(prev=>({...prev,notesEn:value}));}} className="mt-1 block w-full min-w-0 rounded-md border border-slate-300 bg-white p-2 text-sm font-anek-latin" /></label><label className="block min-w-0 text-xs font-bold text-slate-600">Tamil<textarea lang="ta" rows={3} value={lpgForm.notesTa} onChange={e=>{const value=e.target.value;setLpgForm(prev=>({...prev,notesTa:value}));}} className="mt-1 block w-full min-w-0 rounded-md border border-slate-300 bg-white p-2 text-sm font-anek-tamil" /></label></div></section><div className="grid grid-cols-1 md:grid-cols-2 gap-3"><label className="block text-xs font-bold text-slate-600">Delivery Date / Day<input type="text" value={lpgForm.date} onChange={e=>setLpgForm(prev=>({...prev,date:e.target.value}))} className="mt-1 w-full rounded border border-slate-300 p-2 text-sm" /></label><label className="block text-xs font-bold text-slate-600">Contact Hotline (optional)<input type="tel" value={lpgForm.contact} onChange={e=>setLpgForm(prev=>({...prev,contact:e.target.value}))} className="mt-1 w-full rounded border border-slate-300 p-2 text-sm" /></label></div><button type="submit" disabled={isTranslatingForm} className="w-full rounded-lg bg-amber-500 px-4 py-3 font-bold text-slate-950 hover:bg-amber-600 disabled:opacity-50">{isTranslatingForm?"Translating…":editingId&&editingType==="lpg"?"Update LPG Schedule":"Publish LPG Schedule"}</button></form>
               </div>
 
               {/* List block */}
               <div className="bg-white rounded-lg p-6 border shadow-xs space-y-4">
-                <h3 className="font-serif font-bold text-[#0a3060] text-sm border-b pb-2 flex items-center justify-between">
+                <h3 className="font-serif font-bold text-[#282828] text-sm border-b pb-2 flex items-center justify-between">
                   <span className="flex items-center gap-1.5">
                     <Flame className="w-5 h-5 text-amber-500" /> Current Seeding / Routes Scheduled ({lpgList.length})
                   </span>
@@ -4906,7 +4906,7 @@ export default function AdminDashboard({ onBack }: { onBack: () => void }) {
                           <button 
                             type="button"
                             onClick={() => handleStartEditLpg(item)} 
-                            className="p-1.5 bg-slate-50 text-slate-700 rounded hover:bg-[#ffe500] hover:text-[#052962] border transition cursor-pointer"
+                            className="p-1.5 bg-slate-50 text-slate-700 rounded hover:bg-[#ffe500] hover:text-[#202020] border transition cursor-pointer"
                             title="Edit LPG Schedule"
                           >
                             <Pencil className="w-3.5 h-3.5" />
@@ -4939,7 +4939,7 @@ export default function AdminDashboard({ onBack }: { onBack: () => void }) {
                 <span className="text-[10px] bg-rose-500 text-white font-extrabold px-2 py-0.5 rounded uppercase tracking-wider">
                   Community Listings
                 </span>
-                <h2 className="font-serif font-extrabold text-[#052962] text-xl mt-1">
+                <h2 className="font-serif font-extrabold text-[#202020] text-xl mt-1">
                   Lost & Found Reports
                 </h2>
                 <p className="text-[10px] text-slate-500 mt-1">
@@ -4958,7 +4958,7 @@ export default function AdminDashboard({ onBack }: { onBack: () => void }) {
 
             {/* List block */}
             <div className="bg-white rounded-lg p-6 border shadow-xs space-y-4">
-              <h3 className="font-serif font-bold text-[#0a3060] text-sm border-b pb-2 flex items-center justify-between">
+              <h3 className="font-serif font-bold text-[#282828] text-sm border-b pb-2 flex items-center justify-between">
                 <span>Active Board Listings ({lostFoundList.length})</span>
               </h3>
 
@@ -5025,7 +5025,7 @@ export default function AdminDashboard({ onBack }: { onBack: () => void }) {
         {/* ==================== 10. AD CONTEXT MANAGEMENT ==================== */}
         {activeTab === "ads" && (
           <div className="space-y-6">
-            <div className="bg-[#0a3060] text-slate-100 p-5 rounded-lg border shadow-sm">
+            <div className="bg-[#282828] text-slate-100 p-5 rounded-lg border shadow-sm">
               <h2 className="text-base font-serif font-bold text-yellow-400 flex items-center gap-2">
                 <Megaphone className="w-5 h-5 text-yellow-400" /> Dynamic Ads & Sponsors Management
               </h2>
@@ -5035,8 +5035,8 @@ export default function AdminDashboard({ onBack }: { onBack: () => void }) {
             </div>
 
             <div className="flex flex-wrap gap-2 rounded-lg bg-slate-100 p-2">
-              <button type="button" onClick={() => setAdStudioTab("manage")} className={`rounded-lg px-4 py-2 text-sm font-bold ${adStudioTab === "manage" ? "bg-[#0a3060] text-white" : "bg-white text-slate-700"}`}>Carousel Manager</button>
-              <button type="button" onClick={() => setAdStudioTab("maker")} className={`rounded-lg px-4 py-2 text-sm font-bold ${adStudioTab === "maker" ? "bg-[#0a3060] text-white" : "bg-white text-slate-700"}`}>Ad Maker</button>
+              <button type="button" onClick={() => setAdStudioTab("manage")} className={`rounded-lg px-4 py-2 text-sm font-bold ${adStudioTab === "manage" ? "bg-[#282828] text-white" : "bg-white text-slate-700"}`}>Carousel Manager</button>
+              <button type="button" onClick={() => setAdStudioTab("maker")} className={`rounded-lg px-4 py-2 text-sm font-bold ${adStudioTab === "maker" ? "bg-[#282828] text-white" : "bg-white text-slate-700"}`}>Ad Maker</button>
             </div>
             {adStudioTab === "maker" && <div className="space-y-4">
               <label className="block max-w-sm text-sm font-bold">Add finished design to<select value={adMakerTarget} onChange={e => setAdMakerTarget(e.target.value as "leftSlides" | "rightSlides")} className="mt-1 block w-full rounded border p-2"><option value="leftSlides">Left Advertising Window</option><option value="rightSlides">Right Advertising Window</option></select></label>
@@ -5047,12 +5047,12 @@ export default function AdminDashboard({ onBack }: { onBack: () => void }) {
               }}/>
             </div>}
             {adStudioTab === "manage" && (            <section className="rounded-xl border border-blue-200 bg-white p-4 sm:p-6 space-y-4">
-              <h3 className="font-bold text-lg text-[#0a3060]">Advertising Carousel Studio</h3>
+              <h3 className="font-bold text-lg text-[#282828]">Advertising Carousel Studio</h3>
               <p className="text-sm text-slate-600">Manage up to five independent slides in each advertisement window. Image and text-only slides can be mixed. Each slide may optionally open a website, phone dialer or WhatsApp when clicked; no visible button is added.</p>
               <div className="grid grid-cols-1 xl:grid-cols-2 gap-5">
               {(["leftSlides", "rightSlides"] as const).map(side => (
                 <div key={side} className="min-w-0 space-y-3 rounded-lg border p-3">
-                  <div className="flex justify-between items-center gap-2"><h4 className="font-bold text-[#0a3060]">{side === "leftSlides" ? "Left Advertising Window" : "Right Advertising Window"} ({adSlides[side].length}/5)</h4>
+                  <div className="flex justify-between items-center gap-2"><h4 className="font-bold text-[#282828]">{side === "leftSlides" ? "Left Advertising Window" : "Right Advertising Window"} ({adSlides[side].length}/5)</h4>
                   <button type="button" disabled={adSlides[side].length >= 5} onClick={() => setAdSlides(prev => ({...prev,[side]:[...prev[side],blankCarouselSlide()]}))} className="rounded bg-blue-700 px-3 py-1.5 text-xs font-bold text-white disabled:opacity-40">+ Add Slide</button></div>
                   {adSlides[side].map((slide, index) => (
                     <div key={index} className="space-y-3 rounded-lg border bg-slate-50 p-3">
@@ -5083,8 +5083,8 @@ export default function AdminDashboard({ onBack }: { onBack: () => void }) {
                 {/* 1. LEFT SIDE AD BLOCK */}
                 <div className="bg-white rounded-lg border p-6 shadow-xs space-y-5">
                   <div className="flex border-b pb-3 justify-between items-center bg-slate-50/50 -mx-6 -mt-6 p-4 rounded-t-lg">
-                    <h3 className="font-serif font-black text-[#0a3060] text-sm flex items-center gap-1.5">
-                      <span className="p-1 rounded bg-[#ffe500] text-[#0a3060] font-sans font-black text-[10px]">LEFT</span>
+                    <h3 className="font-serif font-black text-[#282828] text-sm flex items-center gap-1.5">
+                      <span className="p-1 rounded bg-[#ffe500] text-[#282828] font-sans font-black text-[10px]">LEFT</span>
                       Left Side Ad Banner
                     </h3>
                     <span className="text-[10px] bg-slate-200 text-slate-700 px-2.5 py-0.5 rounded-full font-bold">Homepage Ticker Left</span>
@@ -5223,7 +5223,7 @@ export default function AdminDashboard({ onBack }: { onBack: () => void }) {
 
                   {/* LEFT MOCK MOCKUP PREVIEW */}
                   <div className="border border-yellow-250/50 bg-amber-50/15 p-4 rounded-lg space-y-2">
-                    <h4 className="text-[9px] uppercase font-bold text-[#0a3060] flex items-center gap-1">
+                    <h4 className="text-[9px] uppercase font-bold text-[#282828] flex items-center gap-1">
                       <Eye className="w-3.5 h-3.5" /> Live Miniature Preview (Left)
                     </h4>
                     <div className="h-10 bg-slate-950 rounded flex items-center px-4 justify-between select-none overflow-hidden relative">
@@ -5247,8 +5247,8 @@ export default function AdminDashboard({ onBack }: { onBack: () => void }) {
                 {/* 2. RIGHT SIDE AD BLOCK */}
                 <div className="bg-white rounded-lg border p-6 shadow-xs space-y-5">
                   <div className="flex border-b pb-3 justify-between items-center bg-slate-50/50 -mx-6 -mt-6 p-4 rounded-t-lg">
-                    <h3 className="font-serif font-black text-[#0a3060] text-sm flex items-center gap-1.5">
-                      <span className="p-1 rounded bg-[#ffe500] text-[#0a3060] font-sans font-black text-[10px]">RIGHT</span>
+                    <h3 className="font-serif font-black text-[#282828] text-sm flex items-center gap-1.5">
+                      <span className="p-1 rounded bg-[#ffe500] text-[#282828] font-sans font-black text-[10px]">RIGHT</span>
                       Right Side Ad Banner
                     </h3>
                     <span className="text-[10px] bg-slate-200 text-slate-700 px-2.5 py-0.5 rounded-full font-bold">Homepage Ticker Right</span>
@@ -5387,7 +5387,7 @@ export default function AdminDashboard({ onBack }: { onBack: () => void }) {
 
                   {/* RIGHT MOCK MOCKUP PREVIEW */}
                   <div className="border border-yellow-250/50 bg-amber-50/15 p-4 rounded-lg space-y-2">
-                    <h4 className="text-[9px] uppercase font-bold text-[#0a3060] flex items-center gap-1">
+                    <h4 className="text-[9px] uppercase font-bold text-[#282828] flex items-center gap-1">
                       <Eye className="w-3.5 h-3.5" /> Live Miniature Preview (Right)
                     </h4>
                     <div className="h-10 bg-slate-950 rounded flex items-center px-4 justify-between select-none overflow-hidden relative">
@@ -5425,7 +5425,7 @@ export default function AdminDashboard({ onBack }: { onBack: () => void }) {
                 <button
                   type="submit"
                   disabled={isTranslatingForm}
-                  className="px-8 py-3 bg-[#ffe500] hover:bg-slate-900 hover:text-white text-[#0a3060] font-black rounded-lg transition duration-200 uppercase tracking-widest text-xs shadow-md border cursor-pointer flex items-center gap-2 disabled:opacity-50"
+                  className="px-8 py-3 bg-[#ffe500] hover:bg-slate-900 hover:text-white text-[#282828] font-black rounded-lg transition duration-200 uppercase tracking-widest text-xs shadow-md border cursor-pointer flex items-center gap-2 disabled:opacity-50"
                 >
                   {isTranslatingForm ? (
                     <>

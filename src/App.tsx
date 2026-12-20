@@ -173,7 +173,7 @@ export default function App() {
     const phone = String(ad.contact || "").replace(/[^0-9+]/g, "");
     const email = String(ad.contact || "").trim();
     const url = ad.actionType === "email" && /^[A-Za-z0-9._+-]+@[A-Za-z0-9.-]+\.[A-Za-z]{2,}$/.test(email) ? "mailto:" + email : ad.actionType === "website" && /^https?:/.test(ad.externalUrl || "") ? ad.externalUrl : ad.actionType === "phone" && phone ? "tel:" + phone : ad.actionType === "whatsapp" && phone ? "https://wa.me/" + phone.replace(/[^0-9]/g, "") : "";
-    const body = <div className="relative w-full h-full overflow-hidden rounded-xl bg-[#102e61] flex items-center justify-center" aria-label="Advertisement">
+    const body = <div className="relative w-full h-full overflow-hidden rounded-xl bg-[#282828] flex items-center justify-center" aria-label="Advertisement">
       {ad.image && ad.type !== "text" ? <img src={ad.image} alt={title || "Advertisement"} className="absolute inset-0 h-full w-full object-contain" loading="lazy" /> :
       <div lang={lang} className={`flex h-full items-center justify-center px-4 py-3 text-white text-center ${lang === "ta" ? "font-anek-tamil" : lang === "ml" ? "font-anek-malayalam" : "font-anek-english"}`}><div><strong className="block text-lg sm:text-xl">{title}</strong><span className="block text-xs sm:text-sm text-yellow-200">{subtitle}</span></div></div>}</div>;
     return url ? <a className="block h-full" href={url} target={ad.actionType === "website" || ad.actionType === "whatsapp" ? "_blank" : undefined} rel="noopener noreferrer" aria-label={title || "Open advertisement"}>{body}</a> : body;
@@ -591,7 +591,7 @@ export default function App() {
           contact: ad.contact,
           image: ad.image
         }) : undefined}
-        className="relative flex flex-row items-center justify-between w-full h-full min-h-[108px] sm:min-h-[116px] bg-[#102e61] border border-white/20 rounded-xl px-4 py-3 sm:px-5 sm:py-4 shadow-sm hover:bg-[#173a74] hover:border-[#ffe500]/60 transition duration-300 select-none overflow-hidden group gap-3"
+        className="relative flex flex-row items-center justify-between w-full h-full min-h-[108px] sm:min-h-[116px] bg-[#282828] border border-white/20 rounded-xl px-4 py-3 sm:px-5 sm:py-4 shadow-sm hover:bg-[#3a3a3a] hover:border-[#ffe500]/60 transition duration-300 select-none overflow-hidden group gap-3"
       >
         <div className="relative z-10 flex flex-col sm:flex-row items-start sm:items-center justify-between h-full w-full gap-3 sm:gap-4">
           <div className="flex items-center gap-3 min-w-0 w-full text-left">
@@ -618,7 +618,7 @@ export default function App() {
             </div>
           </div>
           
-          <div className="shrink-0 inline-flex items-center justify-center bg-[#ffe500] border border-[#ffe500] group-hover:bg-white group-hover:border-white px-4 py-2 rounded-lg text-xs sm:text-sm font-bold tracking-normal text-[#052962] shadow-sm transition duration-300">
+          <div className="shrink-0 inline-flex items-center justify-center bg-[#ffe500] border border-[#ffe500] group-hover:bg-white group-hover:border-white px-4 py-2 rounded-lg text-xs sm:text-sm font-bold tracking-normal text-[#202020] shadow-sm transition duration-300">
             {ad.actionType === "phone" ? (lang === "ta" ? "இப்போது அழைக்கவும்" : lang === "ml" ? "വിളിക്കുക" : "CALL NOW") : 
              ad.actionType === "whatsapp" ? (lang === "ta" ? "உரையாடவும்" : lang === "ml" ? "വാട്സാപ്പ്" : "CHAT") : 
              ad.actionType === "website" ? (lang === "ta" ? "இணையதளத்தைப் பார்வையிடவும்" : lang === "ml" ? "വെബ്സൈറ്റ്" : "VISIT") : 
@@ -675,7 +675,7 @@ export default function App() {
     <div lang="en" className="min-h-screen bg-[#fcfcfb] dark:bg-[#090d16] text-gray-900 dark:text-slate-150 transition-colors duration-300 font-anek-english">
       
       {/* 2. CHIEF BRAND BANNER */}
-      <header lang="en" className="bg-[#052962] text-white relative font-anek-english">
+      <header lang="en" className="bg-[#202020] text-white relative font-anek-english">
         <a href="#main-content" className="ao-skip-link">Skip to main content</a>
         
         {/* Keep the publication identity and language selector ahead of utilities. */}
@@ -729,10 +729,10 @@ export default function App() {
               {/* BUS SHORTCUT */}
               <button
                 onClick={() => { setActiveSection("busTimings"); setSearchQuery(""); setMobileHeaderExpanded(false); }}
-                className="group flex items-center justify-center gap-1.5 px-3 py-2 rounded-lg bg-white/5 hover:bg-amber-400 hover:text-[#052962] text-slate-100 transition duration-150 text-xs font-bold font-sans border border-white/5 active:scale-95 cursor-pointer"
+                className="group flex items-center justify-center gap-1.5 px-3 py-2 rounded-lg bg-white/5 hover:bg-amber-400 hover:text-[#202020] text-slate-100 transition duration-150 text-xs font-bold font-sans border border-white/5 active:scale-95 cursor-pointer"
                 title={true ? "Bus Timings Tracker" : "ബസ് സമയവിവരങ്ങൾ"}
               >
-                <Bus className="w-3.5 h-3.5 text-amber-400 group-hover:text-[#052962] transition duration-150" />
+                <Bus className="w-3.5 h-3.5 text-amber-400 group-hover:text-[#202020] transition duration-150" />
                 <span>{true ? "Bus Timings" : "ബസ് സമയം"}</span>
               </button>
 
@@ -795,7 +795,7 @@ export default function App() {
                   }
                 }}
                 placeholder={true ? "Search news, events, local directory..." : "വാർത്തകൾ, പരിപാടികൾ, ഡയറക്ടറി ഇവിടെ തിരയാം..."}
-                className="w-full bg-white/10 hover:bg-white/15 focus:bg-white text-white focus:text-[#052962] placeholder-slate-300 focus:placeholder-slate-500 pl-10 pr-10 py-2 sm:py-2.5 rounded border border-white/20 focus:border-white focus:outline-none focus:ring-2 focus:ring-[#ffe500] text-xs sm:text-sm font-semibold transition shadow-inner"
+                className="w-full bg-white/10 hover:bg-white/15 focus:bg-white text-white focus:text-[#202020] placeholder-slate-300 focus:placeholder-slate-500 pl-10 pr-10 py-2 sm:py-2.5 rounded border border-white/20 focus:border-white focus:outline-none focus:ring-2 focus:ring-[#ffe500] text-xs sm:text-sm font-semibold transition shadow-inner"
               />
               {searchQuery && (
                 <button 
@@ -907,10 +907,10 @@ export default function App() {
 
       {/* Broadcast-style news channel ticker: one alternating slot below the header. */}
       {showNewsTicker && tickerSlides.length > 0 && (
-        <section aria-label="Breaking News" className="relative flex h-[82px] min-[380px]:h-[88px] sm:h-[106px] overflow-hidden border-y-2 border-white/20 shadow-lg bg-[#052962]">
+        <section aria-label="Breaking News" className="relative flex h-[82px] min-[380px]:h-[88px] sm:h-[106px] overflow-hidden border-y-2 border-white/20 shadow-lg bg-[#202020]">
           <div className="relative z-20 flex w-[54px] min-[380px]:w-[66px] sm:w-[130px] shrink-0 flex-col items-center justify-center gap-0.5 bg-white px-1 py-1.5 sm:gap-1 sm:px-2 sm:py-2 shadow-[5px_0_15px_rgba(0,0,0,0.25)]">
             <img src="/attappadi-mark.svg" alt="Attappadi Online" className="h-7 w-7 min-[380px]:h-8 min-[380px]:w-8 sm:h-12 sm:w-12 object-contain" />
-            <span className="font-anek-english text-[7px] min-[380px]:text-[8px] sm:text-[11px] font-black tracking-tight text-[#052962] text-center leading-tight">ATTAPPADI ONLINE</span>
+            <span className="font-anek-english text-[7px] min-[380px]:text-[8px] sm:text-[11px] font-black tracking-tight text-[#202020] text-center leading-tight">ATTAPPADI ONLINE</span>
           </div>
           <AnimatePresence mode="wait" initial={false}>
             <motion.div
@@ -1017,7 +1017,7 @@ export default function App() {
             {/* Slider Details text bubble */}
             <div className="relative p-5 pb-14 sm:p-8 sm:pb-14 md:p-12 md:pb-14 text-white max-w-4xl space-y-4">
               <div className="flex flex-wrap items-center gap-2">
-                <span className="bg-[#ffe500] text-[#052962] font-extrabold text-[9px] uppercase tracking-wider px-2 py-0.5 rounded-sm">
+                <span className="bg-[#ffe500] text-[#202020] font-extrabold text-[9px] uppercase tracking-wider px-2 py-0.5 rounded-sm">
                   {true ? "FEATURED REPORT" : "പ്രത്യേക റിപ്പോർട്ട്"}
                 </span>
                 
@@ -1039,7 +1039,7 @@ export default function App() {
 
               <button
                 onClick={() => handleArticleClick(sliderPosts[currSliderIdx])}
-                className="mt-2 inline-flex min-h-11 items-center gap-2 rounded-lg bg-[#ffe500] px-5 py-2 text-sm font-extrabold text-[#052962] hover:bg-white focus-visible:outline-offset-4 transition"
+                className="mt-2 inline-flex min-h-11 items-center gap-2 rounded-lg bg-[#ffe500] px-5 py-2 text-sm font-extrabold text-[#202020] hover:bg-white focus-visible:outline-offset-4 transition"
               >
                 {true ? "Read full article" : "വാർത്ത പൂർണ്ണമായി വായിക്കാം"} ➜
               </button>
@@ -1053,7 +1053,7 @@ export default function App() {
                   onClick={() => setCurrSliderIdx(i)}
                   aria-label={`${true ? "Show featured story" : "വാർത്ത കാണിക്കുക"} ${i + 1}`}
                   aria-current={i === currSliderIdx ? "true" : undefined}
-                  className={`w-8 h-8 flex items-center justify-center rounded-full cursor-pointer transition ${i === currSliderIdx ? "bg-[#ffe500] text-[#052962]" : "bg-white/20 text-white hover:bg-white/40"}`}
+                  className={`w-8 h-8 flex items-center justify-center rounded-full cursor-pointer transition ${i === currSliderIdx ? "bg-[#ffe500] text-[#202020]" : "bg-white/20 text-white hover:bg-white/40"}`}
                 ><span className="text-xs font-bold">{i + 1}</span></button>
               ))}
             </div>
@@ -1066,7 +1066,7 @@ export default function App() {
         {/* LEFT COLUMN: Main News Feed or Search Results (Col spans 8 or 12) */}
         <section className={`${isNewsSection ? "lg:col-span-8" : "lg:col-span-12"} space-y-4`}>
           {searchQuery.trim().length > 0 ? (
-            <div className="bg-white border-t-4 border-[#052962] rounded-lg shadow-sm p-5 md:p-6 space-y-5" id="search-results-board">
+            <div className="bg-white border-t-4 border-[#202020] rounded-lg shadow-sm p-5 md:p-6 space-y-5" id="search-results-board">
               
               {/* Search Header */}
               <div className="flex flex-col sm:flex-row justify-between items-start sm:items-center gap-3 pb-3 border-b border-gray-100">
@@ -1074,7 +1074,7 @@ export default function App() {
                   <span className="text-[10px] bg-red-600 text-white font-black px-2 py-0.5 rounded uppercase tracking-wider mb-1 inline-block">
                     {lang === "en" ? "GLOBAL ARCHIVE INDEX" : "തിരച്ചിൽ ഫലങ്ങൾ"}
                   </span>
-                  <h3 className="font-serif-guardian font-extrabold text-[#052962] text-lg sm:text-xl">
+                  <h3 className="font-serif-guardian font-extrabold text-[#202020] text-lg sm:text-xl">
                     {lang === "en" ? `Search results for "${searchQuery}"` : `"${searchQuery}" ഫലങ്ങൾ`}
                   </h3>
                   <p className="text-xs text-gray-400">
@@ -1100,7 +1100,7 @@ export default function App() {
                   <button
                     key={tab.key}
                     onClick={() => setSearchFilter(tab.key as any)}
-                    className={`px-3 py-1.5 text-[11px] font-black uppercase tracking-wide rounded cursor-pointer transition ${searchFilter === tab.key ? "bg-[#052962] text-[#ffe500]" : "bg-slate-50 text-gray-600 hover:bg-slate-100 border border-gray-200"}`}
+                    className={`px-3 py-1.5 text-[11px] font-black uppercase tracking-wide rounded cursor-pointer transition ${searchFilter === tab.key ? "bg-[#202020] text-[#ffe500]" : "bg-slate-50 text-gray-600 hover:bg-slate-100 border border-gray-200"}`}
                   >
                     {tab.label}
                   </button>
@@ -1113,8 +1113,8 @@ export default function App() {
                 {/* NEWS LIST */}
                 {(searchFilter === "all" || searchFilter === "news") && results.news.length > 0 && (
                   <div className="space-y-3">
-                    <h4 className="text-[10px] font-black uppercase tracking-widest text-[#052962] border-b border-gray-100 pb-1 flex items-center gap-1.5">
-                      <Newspaper className="w-3.5 h-3.5 text-[#052962]" />
+                    <h4 className="text-[10px] font-black uppercase tracking-widest text-[#202020] border-b border-gray-100 pb-1 flex items-center gap-1.5">
+                      <Newspaper className="w-3.5 h-3.5 text-[#202020]" />
                       {lang === "en" ? "News" : "വാർത്തകൾ"}
                     </h4>
                     <div className="space-y-3">
@@ -1137,7 +1137,7 @@ export default function App() {
                               </span>}
                               <span className="text-[9px] text-gray-400 font-bold">{new Date(item.publishedAt).toLocaleDateString()}</span>
                             </div>
-                            <h5 className="font-serif-guardian font-extrabold text-sm text-[#052962] group-hover:text-[#c70000] leading-snug transition-colors line-clamp-1">
+                            <h5 className="font-serif-guardian font-extrabold text-sm text-[#202020] group-hover:text-[#c70000] leading-snug transition-colors line-clamp-1">
                               {lang === "ml" ? item.titleMl : lang === "ta" ? (item.titleTa || item.titleEn) : item.titleEn}
                             </h5>
                             <p className="text-xs text-gray-500 line-clamp-2 leading-relaxed">
@@ -1153,8 +1153,8 @@ export default function App() {
                 {/* EVENTS LIST */}
                 {(searchFilter === "all" || searchFilter === "events") && results.events.length > 0 && (
                   <div className="space-y-3">
-                    <h4 className="text-[10px] font-black uppercase tracking-widest text-[#052962] border-b border-gray-100 pb-1 flex items-center gap-1.5">
-                      <CalendarIcon className="w-3.5 h-3.5 text-[#052962]" />
+                    <h4 className="text-[10px] font-black uppercase tracking-widest text-[#202020] border-b border-gray-100 pb-1 flex items-center gap-1.5">
+                      <CalendarIcon className="w-3.5 h-3.5 text-[#202020]" />
                       {lang === "en" ? "Upcoming Gatherings" : "വരാനിരിക്കുന്ന പരിപാടികൾ"}
                     </h4>
                     <div className="space-y-3">
@@ -1201,8 +1201,8 @@ export default function App() {
                 {/* DIRECTORY SERVICES LIST */}
                 {(searchFilter === "all" || searchFilter === "directory") && results.directory.length > 0 && (
                   <div className="space-y-3">
-                    <h4 className="text-[10px] font-black uppercase tracking-widest text-[#052962] border-b border-gray-100 pb-1 flex items-center gap-1.5">
-                      <Phone className="w-3.5 h-3.5 text-[#052962]" />
+                    <h4 className="text-[10px] font-black uppercase tracking-widest text-[#202020] border-b border-gray-100 pb-1 flex items-center gap-1.5">
+                      <Phone className="w-3.5 h-3.5 text-[#202020]" />
                       {lang === "en" ? "Citizen Directory Contacts" : "ഫോൺ ഡയറക്ടറി"}
                     </h4>
                     <div className="grid grid-cols-1 md:grid-cols-2 gap-3">
@@ -1225,7 +1225,7 @@ export default function App() {
                           </div>
                           <a 
                             href={`tel:${item.contact}`}
-                            className="p-1.5 border border-[#052962] hover:bg-[#052962] hover:text-white text-[#052962] font-black text-[11px] rounded transition flex items-center gap-1 shrink-0"
+                            className="p-1.5 border border-[#202020] hover:bg-[#202020] hover:text-white text-[#202020] font-black text-[11px] rounded transition flex items-center gap-1 shrink-0"
                           >
                             <Phone className="w-3.5 h-3.5" />
                             <span>{item.contact}</span>
@@ -1252,7 +1252,7 @@ export default function App() {
                     </div>
                     <button 
                       onClick={() => setSearchQuery("")}
-                      className="px-4 py-2 bg-[#052962] hover:bg-slate-900 text-white font-black text-xs rounded transition uppercase tracking-wider cursor-pointer"
+                      className="px-4 py-2 bg-[#202020] hover:bg-slate-900 text-white font-black text-xs rounded transition uppercase tracking-wider cursor-pointer"
                     >
                       {lang === "en" ? "Show all news" : "എല്ലാ വാർത്തകളും വീണ്ടും കാണിക്കുക"}
                     </button>
@@ -1292,7 +1292,7 @@ export default function App() {
                     {{ en: "News", ml: "വാർത്തകൾ", ta: "செய்திகள்" }[lang]}
                   </h2>
                   <nav aria-label="More news" className="ao-home-news-nav">
-                    <button type="button" onClick={() => openNewsTab("all", true)}>
+                    <button type="button" lang={lang} onClick={() => openNewsTab("all", true)}>
                       {{ en: "All News", ml: "എല്ലാ വാർത്തകളും", ta: "அனைத்துச் செய்திகளும்" }[lang]}
                     </button>
                   </nav>
@@ -1311,10 +1311,10 @@ export default function App() {
           ) : activeSection === "events" ? (
             <div lang={lang} className={`bg-white border border-gray-100 rounded-lg shadow-xs p-5 md:p-6 space-y-6 animate-fade-in ${lang === "ta" ? "font-anek-tamil" : lang === "ml" ? "font-anek-malayalam" : "font-anek-english"}`}>
               <div className="border-b pb-4">
-                <span className="text-[10px] bg-[#052962] text-white font-extrabold px-2 py-0.5 rounded uppercase tracking-wider">
+                <span className="text-[10px] bg-[#202020] text-white font-extrabold px-2 py-0.5 rounded uppercase tracking-wider">
                   INTERACTIVE TIMELINE
                 </span>
-                <h2 className="font-anek-english font-extrabold text-[#052962] text-2xl mt-1" lang="en">
+                <h2 className="font-anek-english font-extrabold text-[#202020] text-2xl mt-1" lang="en">
                   Community Events & Calendars
                 </h2>
                 <p className="text-sm leading-relaxed text-gray-500 mt-1">
@@ -1326,8 +1326,8 @@ export default function App() {
 
               <CalendarWidget lang={lang} onDownloadCard={setShareCardTarget} />
 
-              <div className="bg-[#052962]/5 border-l-4 border-[#052962] p-4 rounded-r mt-4">
-                <h4 className="text-xs font-bold text-[#052962] uppercase mb-1">
+              <div className="bg-[#202020]/5 border-l-4 border-[#202020] p-4 rounded-r mt-4">
+                <h4 className="text-xs font-bold text-[#202020] uppercase mb-1">
                   {lang === "en" ? "Host a community event?" : lang === "ta" ? "சமூக நிகழ்வை நடத்துகிறீர்களா?" : "നാട്ടിൽ ഒരു പരിപാടി നടക്കുന്നുണ്ടോ?"}
                 </h4>
                 <p className="text-[11px] text-gray-500 leading-relaxed mb-3">
@@ -1336,7 +1336,7 @@ export default function App() {
                     : lang === "ta" ? "உங்கள் உள்ளூர் நிகழ்வுகள், விவசாயக் கண்காட்சிகள், சுகாதார முகாம்கள் அல்லது விழாக்கள் பற்றிய அறிவிப்புகளை இலவசமாக வெளியிட நிர்வாகக் குழுவைத் தொடர்புகொள்ளுங்கள்." : "നിങ്ങളുടെ തദ്ദേശ പൊതുപരിപാടികളും സാമൂഹ്യ നോട്ടിസുകളും ഇവിടെ സൗജന്യമായി പരസ്യപ്പെടുത്താൻ അഡ്മിൻ ഡെസ്ക്കുമായി ബന്ധപ്പെടുക."}
                 </p>
                 <div className="flex flex-wrap gap-2">
-                  <a href="tel:+914912245353" className="bg-[#052962] hover:bg-slate-900 text-white text-[10px] font-bold px-3 py-1.5 rounded transition inline-flex items-center gap-1 uppercase">
+                  <a href="tel:+914912245353" className="bg-[#202020] hover:bg-slate-900 text-white text-[10px] font-bold px-3 py-1.5 rounded transition inline-flex items-center gap-1 uppercase">
                     <Phone className="w-3.5 h-3.5" />
                     <span>{lang === "ta" ? "நிர்வாகக் குழுவை அழைக்கவும்" : lang === "ml" ? "അഡ്മിൻ ഡെസ്കിനെ വിളിക്കുക" : "Call Desk Manager"}</span>
                   </a>
@@ -1347,7 +1347,7 @@ export default function App() {
             <section lang={lang} className={`bg-white border border-gray-100 rounded-lg shadow-xs p-5 md:p-6 space-y-6 animate-fade-in ${lang === "ta" ? "font-anek-tamil" : lang === "ml" ? "font-anek-malayalam" : "font-anek-english"}`}>
               <div className="border-b pb-4">
                 <span lang="en" className="font-anek-english text-[10px] bg-red-600 text-white font-extrabold px-2 py-0.5 rounded uppercase tracking-wider">VISUAL STORIES</span>
-                <h2 lang="en" className="font-anek-english font-extrabold text-[#052962] text-2xl mt-1">Attappadi Documentary & Video Hub</h2>
+                <h2 lang="en" className="font-anek-english font-extrabold text-[#202020] text-2xl mt-1">Attappadi Documentary & Video Hub</h2>
                 <p className="text-sm leading-relaxed text-gray-500 mt-2">{lang === "ta" ? "அட்டப்பாடியின் ஆவணப்படங்கள், களச் செய்திகள் மற்றும் காணொளிகள் நிர்வாகக் குழு வெளியிட்ட பிறகு இங்கே தோன்றும்." : lang === "ml" ? "അട്ടപ്പാടിയിലെ ഡോക്യുമെന്ററികളും ദൃശ്യവാർത്തകളും അഡ്മിൻ പ്രസിദ്ധീകരിച്ച ശേഷം ഇവിടെ ലഭ്യമാകും." : "Documentaries, field reports and videos will appear here when published by the editorial team."}</p>
               </div>
               <div className="rounded-xl border border-dashed border-slate-300 bg-slate-50 p-10 text-center text-sm text-slate-600">{lang === "ta" ? "இதுவரை காணொளிகள் வெளியிடப்படவில்லை." : lang === "ml" ? "വീഡിയോകൾ ഇതുവരെ പ്രസിദ്ധീകരിച്ചിട്ടില്ല." : "No videos have been published yet."}</div>
@@ -1355,8 +1355,8 @@ export default function App() {
           ) : activeSection === "column" ? (
             <section lang={lang} className={`bg-white border border-gray-100 rounded-lg shadow-xs p-5 md:p-6 space-y-6 animate-fade-in ${lang === "ta" ? "font-anek-tamil" : lang === "ml" ? "font-anek-malayalam" : "font-anek-english"}`}>
               <div className="border-b pb-4">
-                <span lang="en" className="font-anek-english text-[10px] bg-[#052962] text-[#ffe500] font-extrabold px-2 py-0.5 rounded uppercase tracking-wider">EDITORIAL DESK</span>
-                <h2 lang="en" className="font-anek-english font-extrabold text-[#052962] text-2xl mt-1">Valley Columns & Commentary</h2>
+                <span lang="en" className="font-anek-english text-[10px] bg-[#202020] text-[#ffe500] font-extrabold px-2 py-0.5 rounded uppercase tracking-wider">EDITORIAL DESK</span>
+                <h2 lang="en" className="font-anek-english font-extrabold text-[#202020] text-2xl mt-1">Valley Columns & Commentary</h2>
                 <p className="text-sm leading-relaxed text-gray-500 mt-2">{lang === "ta" ? "அட்டப்பாடி பற்றிய ஆய்வுக் கட்டுரைகளும் கருத்துப் பதிவுகளும் ஆசிரியர் குழு வெளியிட்ட பிறகு இங்கே தோன்றும்." : lang === "ml" ? "അട്ടപ്പാടിയെക്കുറിച്ചുള്ള ലേഖനങ്ങളും വിശകലനങ്ങളും എഡിറ്റോറിയൽ ടീം പ്രസിദ്ധീകരിച്ച ശേഷം ഇവിടെ ലഭ്യമാകും." : "Editorial articles and commentary will appear here after publication."}</p>
               </div>
               <div className="rounded-xl border border-dashed border-slate-300 bg-slate-50 p-10 text-center text-sm text-slate-600">{lang === "ta" ? "இதுவரை கட்டுரைகள் வெளியிடப்படவில்லை." : lang === "ml" ? "ലേഖനങ്ങൾ ഇതുവരെ പ്രസിദ്ധീകരിച്ചിട്ടില്ല." : "No columns have been published yet."}</div>
@@ -1367,13 +1367,13 @@ export default function App() {
                 <span className="text-[10px] bg-emerald-600 text-white font-extrabold px-2 py-0.5 rounded uppercase tracking-wider">
                   PUBLIC DOMAIN
                 </span>
-                <h2 lang="en" className="font-anek-english font-extrabold text-[#052962] text-2xl mt-1 leading-tight">
+                <h2 lang="en" className="font-anek-english font-extrabold text-[#202020] text-2xl mt-1 leading-tight">
                   Beyond The Desk: Readers' Columns
                 </h2>
                 <p className="text-xs text-gray-400 mt-1">
                   {lang === "en" 
-                    ? "Community views, essay letters, and local concerns submitted directly by local farmers, youth and activists."
-                    : lang === "ta" ? "அட்டப்பாடி மக்கள், விவசாயிகள் மற்றும் சமூக ஆர்வலர்கள் தங்கள் கருத்துகளை நேரடியாகப் பகிரும் திறந்த தளம்." : "അട്ടപ്പാടിയിലെ ജനങ്ങളും കർഷകരും പരിസ്ഥിതി പ്രവർത്തകരും തങ്ങളുടെ കാഴ്ചപ്പാടുകൾ നേരിട്ട് സമർപ്പിക്കുന്ന തുറന്ന വേദി."}
+                    ? "Readers’ opinions on Attappadi."
+                    : lang === "ta" ? "அட்டப்பாடி பற்றிய வாசகர்களின் கருத்துகள்." : "അട്ടപ്പാടിയെ കുറിച്ചുള്ള വായനക്കാരുടെ അഭിപ്രായങ്ങൾ."}
                 </p>
               </div>
 
@@ -1385,7 +1385,7 @@ export default function App() {
                 <span className="text-[10px] bg-red-600 text-white font-extrabold px-2 py-0.5 rounded uppercase tracking-wider">
                   HELPLINES & SERVICES
                 </span>
-                <h2 lang="en" className="font-anek-english font-extrabold text-[#052962] text-2xl mt-1 leading-tight">
+                <h2 lang="en" className="font-anek-english font-extrabold text-[#202020] text-2xl mt-1 leading-tight">
                   Local Services & Emergency Directory
                 </h2>
                 <p className="text-xs text-gray-400 mt-1">
@@ -1404,7 +1404,7 @@ export default function App() {
                   <span className="text-[10px] bg-amber-500 text-slate-900 font-extrabold px-2.5 py-1 rounded-sm uppercase tracking-wider">
                     YOUR LIBRARY
                   </span>
-                  <h2 lang="en" className="font-anek-english font-extrabold text-[#052962] text-2xl mt-1 leading-tight flex items-center gap-2">
+                  <h2 lang="en" className="font-anek-english font-extrabold text-[#202020] text-2xl mt-1 leading-tight flex items-center gap-2">
                     <Bookmark className="w-5 h-5 fill-amber-500 text-amber-500" />
                     Bookmarked Stories
                   </h2>
@@ -1430,7 +1430,7 @@ export default function App() {
 
               {bookmarks.length === 0 ? (
                 <div className="text-center py-16 px-4 bg-slate-50/50 rounded-xl border border-dashed border-gray-200/80 max-w-xl mx-auto space-y-4">
-                  <div className="w-16 h-16 bg-[#052962]/5 text-[#052962]/80 font-bold rounded-full flex items-center justify-center mx-auto text-xl shadow-xs">
+                  <div className="w-16 h-16 bg-[#202020]/5 text-[#202020]/80 font-bold rounded-full flex items-center justify-center mx-auto text-xl shadow-xs">
                     📂
                   </div>
                   <div className="space-y-1">
@@ -1445,7 +1445,7 @@ export default function App() {
                   </div>
                   <button
                     onClick={() => setActiveSection("news")}
-                    className="px-5 py-2 bg-[#052962] hover:bg-slate-900 text-white font-bold text-xs rounded-lg transition uppercase tracking-widest cursor-pointer"
+                    className="px-5 py-2 bg-[#202020] hover:bg-slate-900 text-white font-bold text-xs rounded-lg transition uppercase tracking-widest cursor-pointer"
                   >
                     👉 {lang === "en" ? "Explore News Feed" : "വാർത്തകൾ കാണുക"}
                   </button>
@@ -1465,8 +1465,8 @@ export default function App() {
             </div>
           ) : (
             <>
-              <div id="latest-news-section" className="border-b border-[#052962] pb-2 mb-4 flex justify-between items-center bg-slate-50 p-2.5 rounded border border-gray-100">
-                <h3 lang={lang} className="ao-localized-content font-serif-guardian font-black text-[#052962] text-lg uppercase tracking-tight">
+              <div id="latest-news-section" className="border-b border-[#202020] pb-2 mb-4 flex justify-between items-center bg-slate-50 p-2.5 rounded border border-gray-100">
+                <h3 lang={lang} className="ao-localized-content font-serif-guardian font-black text-[#202020] text-lg uppercase tracking-tight">
                   {{ en: "All News", ml: "എല്ലാ വാർത്തകളും", ta: "அனைத்துச் செய்திகளும்" }[lang]}
                 </h3>
                 
@@ -1500,12 +1500,12 @@ export default function App() {
             {/* Bookmarked Stories Sidebar Widget */}
             <div className="bg-white border border-gray-100 rounded-lg shadow-sm p-4 space-y-4">
               <div className="border-b pb-2 flex justify-between items-center">
-                <h4 lang="en" className="ao-fixed-ui font-serif-guardian font-extrabold text-[#052962] text-sm uppercase tracking-tight flex items-center gap-1.5">
+                <h4 lang="en" className="ao-fixed-ui font-serif-guardian font-extrabold text-[#202020] text-sm uppercase tracking-tight flex items-center gap-1.5">
                   <Bookmark className="w-4 h-4 fill-amber-500 text-amber-500" />
                   Saved News
                 </h4>
                 {bookmarks.length > 0 && (
-                  <span className="text-[10px] bg-amber-100 text-[#0c2447] font-extrabold px-2 py-0.5 rounded-full font-mono">
+                  <span className="text-[10px] bg-amber-100 text-[#202020] font-extrabold px-2 py-0.5 rounded-full font-mono">
                     {bookmarks.length}
                   </span>
                 )}
@@ -1535,7 +1535,7 @@ export default function App() {
                           className="w-10 h-10 object-cover rounded shadow-inner shrink-0" 
                         />
                         <div className="flex-1 min-w-0">
-                          <h5 className="font-black text-xs text-slate-800 leading-tight line-clamp-2 group-hover:text-[#005689] transition">
+                          <h5 className="font-black text-xs text-slate-800 leading-tight line-clamp-2 group-hover:text-[#3a3a3a] transition">
                             {lang === "ml" ? item.titleMl : lang === "ta" ? (item.titleTa || item.titleEn) : item.titleEn}
                           </h5>
                           <span className="text-[9px] text-gray-400 font-medium">
@@ -1557,7 +1557,7 @@ export default function App() {
                   {bookmarks.length > 5 && (
                     <button
                       onClick={() => setActiveSection("bookmarks")}
-                      className="w-full text-center text-xs text-[#052962] font-extrabold hover:underline pt-1 block cursor-pointer"
+                      className="w-full text-center text-xs text-[#202020] font-extrabold hover:underline pt-1 block cursor-pointer"
                     >
                       {lang === "en" ? `View all ${bookmarks.length} bookmarks →` : `എല്ലാ ${bookmarks.length} വാർത്തകളും കാണുക →`}
                     </button>
@@ -1612,7 +1612,7 @@ export default function App() {
                   </div>
                 </div>
               ) : (
-                <div className="w-full h-24 bg-gradient-to-br from-[#052962] to-[#0a3060] flex items-center justify-center p-4 text-center shrink-0">
+                <div className="w-full h-24 bg-gradient-to-br from-[#202020] to-[#282828] flex items-center justify-center p-4 text-center shrink-0">
                   <div className="text-yellow-400 uppercase font-black tracking-widest text-[10px]">
                     Sponsorship Partner
                   </div>
@@ -1637,7 +1637,7 @@ export default function App() {
                     </div>
                     <a 
                       href={`tel:${activeAdDetail.contact}`}
-                      className="px-3 py-1.5 bg-[#052962] hover:bg-slate-900 text-[#ffe500] font-black text-[10px] rounded uppercase tracking-wider transition shadow-xs shrink-0"
+                      className="px-3 py-1.5 bg-[#202020] hover:bg-slate-900 text-[#ffe500] font-black text-[10px] rounded uppercase tracking-wider transition shadow-xs shrink-0"
                     >
                       Call Now
                     </a>

@@ -682,7 +682,7 @@ export default function ExploreAttappadi({ lang, initialTab = "destinations", is
   return (
     <div id="explore-attappadi-section" className={hideTabsSelection 
       ? "bg-white space-y-4 animate-fade-in" 
-      : "bg-white border-t-4 border-[#052962] rounded-lg shadow-sm p-5 md:p-8 space-y-8 animate-fade-in"
+      : "bg-white border-t-4 border-[#202020] rounded-lg shadow-sm p-5 md:p-8 space-y-8 animate-fade-in"
     }>
       
       {/* Editorial Header — only on Explore pages, never Bus Timings */}
@@ -694,7 +694,7 @@ export default function ExploreAttappadi({ lang, initialTab = "destinations", is
               INTERACTIVE TRAVEL DESK
             </span>
           </div>
-          <h2 lang="en" className="font-anek-english font-extrabold text-[#052962] text-2xl md:text-4.5xl leading-tight">
+          <h2 lang="en" className="font-anek-english font-extrabold text-[#202020] text-2xl md:text-4.5xl leading-tight">
             EXPLORE ATTAPPADI VALLEY
           </h2>
           <p lang={lang} className={`text-xs md:text-sm text-gray-500 mt-2 max-w-3xl leading-relaxed ${lang === "ta" ? "font-anek-tamil" : lang === "ml" ? "font-anek-malayalam" : "font-anek-english"}`}>
@@ -720,7 +720,7 @@ export default function ExploreAttappadi({ lang, initialTab = "destinations", is
               onClick={() => setActiveTab(tab.key as any)}
               className={`px-4 py-2.5 rounded-md text-xs font-bold transition duration-200 flex items-center gap-1.5 focus:outline-none cursor-pointer ${
                 (activeTab === tab.key || (tab.key === "culture" && activeTab === "food"))
-                  ? "bg-[#052962] text-[#ffe500] shadow"
+                  ? "bg-[#202020] text-[#ffe500] shadow"
                   : "bg-gray-100 text-gray-700 hover:bg-gray-200"
               }`}
             >
@@ -764,7 +764,7 @@ export default function ExploreAttappadi({ lang, initialTab = "destinations", is
                       if (!safeBookingUrl && !safePhone) return null;
                       return <div className="absolute bottom-3 right-3 z-10 flex flex-col items-end gap-2">
                         {safePhone && <a href={`tel:${safePhone}`} aria-label={`Call ${dest.nameEn}`} className="rounded-md bg-emerald-700 px-3 py-2 text-xs font-black text-white shadow-lg hover:bg-emerald-800 focus-visible:outline focus-visible:outline-2 focus-visible:outline-white">CONTACT ☎</a>}
-                        {safeBookingUrl && <a href={safeBookingUrl} target="_blank" rel="noopener noreferrer" aria-label={`Book ${dest.nameEn}`} className="rounded-md bg-[#052962] px-3 py-2 text-xs font-black text-white shadow-lg hover:bg-[#005689] focus-visible:outline focus-visible:outline-2 focus-visible:outline-white">BOOK NOW ↗</a>}
+                        {safeBookingUrl && <a href={safeBookingUrl} target="_blank" rel="noopener noreferrer" aria-label={`Book ${dest.nameEn}`} className="rounded-md bg-[#202020] px-3 py-2 text-xs font-black text-white shadow-lg hover:bg-[#3a3a3a] focus-visible:outline focus-visible:outline-2 focus-visible:outline-white">BOOK NOW ↗</a>}
                       </div>;
                     })()}
                     <span className="absolute bottom-3 left-3 bg-slate-900/80 text-white font-bold text-[10px] px-2 py-0.5 rounded tracking-wide uppercase flex items-center gap-1">
@@ -773,7 +773,7 @@ export default function ExploreAttappadi({ lang, initialTab = "destinations", is
                     </span>
                   </div>
                   <div className="p-4 space-y-2">
-                    <h3 className="font-serif-guardian font-extrabold text-[#052962] text-lg md:text-xl">
+                    <h3 className="font-serif-guardian font-extrabold text-[#202020] text-lg md:text-xl">
                       {lang === "ml" ? dest.nameMl : lang === "ta" ? (((dest as any).nameTa) || dest.nameEn) : dest.nameEn}
                     </h3>
                     <p className="text-xs text-gray-500 leading-relaxed font-light">
@@ -823,8 +823,8 @@ export default function ExploreAttappadi({ lang, initialTab = "destinations", is
                       {lang === "ml" ? cult.descMl : lang === "ta" ? (((cult as any).descTa) || cult.descEn) : cult.descEn}
                     </p>
                   </div>
-                  <div className="bg-[#052962]/5 border-l-4 border-[#052962] p-2.5 rounded-r">
-                    <p className="text-[11px] font-bold text-[#052962] flex items-center gap-1">
+                  <div className="bg-[#202020]/5 border-l-4 border-[#202020] p-2.5 rounded-r">
+                    <p className="text-[11px] font-bold text-[#202020] flex items-center gap-1">
                       <UtensilsCrossed className="w-3.5 h-3.5 shrink-0" />
                       {lang === "ml" ? cult.elementMl : lang === "ta" ? (((cult as any).elementTa) || cult.elementEn) : cult.elementEn}
                     </p>
@@ -865,7 +865,7 @@ export default function ExploreAttappadi({ lang, initialTab = "destinations", is
                       if (!safeBookingUrl && !safePhone) return null;
                       return <div className="absolute bottom-3 right-3 z-10 flex flex-col items-end gap-2">
                         {safePhone && <a href={`tel:${safePhone}`} aria-label={`Call ${stay.nameEn}`} className="rounded-md bg-emerald-700 px-3 py-2 text-xs font-black text-white shadow-lg hover:bg-emerald-800 focus-visible:outline focus-visible:outline-2 focus-visible:outline-white">CONTACT ☎</a>}
-                        {safeBookingUrl && <a href={safeBookingUrl} target="_blank" rel="noopener noreferrer" aria-label={`Book ${stay.nameEn}`} className="rounded-md bg-[#052962] px-3 py-2 text-xs font-black text-white shadow-lg hover:bg-[#005689] focus-visible:outline focus-visible:outline-2 focus-visible:outline-white">BOOK NOW ↗</a>}
+                        {safeBookingUrl && <a href={safeBookingUrl} target="_blank" rel="noopener noreferrer" aria-label={`Book ${stay.nameEn}`} className="rounded-md bg-[#202020] px-3 py-2 text-xs font-black text-white shadow-lg hover:bg-[#3a3a3a] focus-visible:outline focus-visible:outline-2 focus-visible:outline-white">BOOK NOW ↗</a>}
                       </div>;
                     })()}
                     <div className="absolute top-2 right-2 bg-green-700 text-white font-extrabold text-[9px] px-2 py-0.5 rounded tracking-wide uppercase shadow">
@@ -1007,7 +1007,7 @@ export default function ExploreAttappadi({ lang, initialTab = "destinations", is
                       </button>
                     </div>
 
-                    <div className="mt-4 text-center"><button type="button" disabled={photoCardBusy} onClick={() => preparePhotoCard(photosList[selectedPhotoIndex])} className="rounded-md bg-white px-4 py-2 text-sm font-bold text-[#052962] disabled:opacity-50">{photoCardBusy ? "Generating…" : "Preview branded card"}</button></div>
+                    <div className="mt-4 text-center"><button type="button" disabled={photoCardBusy} onClick={() => preparePhotoCard(photosList[selectedPhotoIndex])} className="rounded-md bg-white px-4 py-2 text-sm font-bold text-[#202020] disabled:opacity-50">{photoCardBusy ? "Generating…" : "Preview branded card"}</button></div>
                     {photoProof && photoProof.photo.id === photosList[selectedPhotoIndex].id && photoProof.photo.url === photosList[selectedPhotoIndex].url && photoProof.lang === lang && <CardExportProof
                       proof={{ url: photoProof.url, alt: photoProof.photo.titleEn, filename: "attappadi-online-photo.png", shareImage: () => void sharePhotoCard(photoProof) }}
                       close={() => setPhotoProof(null)} />}
@@ -1266,7 +1266,7 @@ export default function ExploreAttappadi({ lang, initialTab = "destinations", is
               {/* Blue information ticker, managed separately in Bus Timings admin. */}
               {!adminMapOnly && busInformation.length > 0 && (
                 <div className="flex items-stretch overflow-hidden rounded-xl border border-blue-200 bg-blue-50 shadow-sm" role="region" aria-label="Bus information updates">
-                  <div className="flex shrink-0 items-center gap-2 bg-[#0757a6] px-4 py-3 text-white">
+                  <div className="flex shrink-0 items-center gap-2 bg-[#303030] px-4 py-3 text-white">
                     <Info className="h-5 w-5" />
                     <span lang="en" className="font-anek-english text-xs font-black tracking-wide">BUS INFORMATION</span>
                   </div>
@@ -1274,7 +1274,7 @@ export default function ExploreAttappadi({ lang, initialTab = "destinations", is
                     <div ref={busInfoMeasureRef} className="pointer-events-none invisible absolute left-0 top-0 flex w-max items-center gap-12 whitespace-nowrap px-4 text-sm font-bold" aria-hidden="true">
                       {busInformation.map(item => <span key={item.id} lang={lang} className={lang === "ta" ? "font-anek-tamil" : lang === "ml" ? "font-anek-malayalam" : "font-anek-latin"}>{lang === "ta" ? item.contentTa : lang === "ml" ? item.contentMl : item.contentEn}</span>)}
                     </div>
-                    <div className={busInfoNeedsScroll ? "bus-info-scroll flex w-max items-center gap-12 whitespace-nowrap px-4 text-sm font-bold text-[#073b76] motion-reduce:animate-none" : "flex w-full items-center justify-center gap-4 px-4 text-center text-sm font-bold text-[#073b76]"}>
+                    <div className={busInfoNeedsScroll ? "bus-info-scroll flex w-max items-center gap-12 whitespace-nowrap px-4 text-sm font-bold text-[#262626] motion-reduce:animate-none" : "flex w-full items-center justify-center gap-4 px-4 text-center text-sm font-bold text-[#262626]"}>
                       {(busInfoNeedsScroll ? [...busInformation, ...busInformation] : busInformation).map((item, idx) => (
                         <span key={item.id + "-" + idx} lang={lang} className={lang === "ta" ? "font-anek-tamil" : lang === "ml" ? "font-anek-malayalam" : "font-anek-latin"}>
                           {lang === "ta" ? item.contentTa : lang === "ml" ? item.contentMl : item.contentEn}
@@ -1330,7 +1330,7 @@ export default function ExploreAttappadi({ lang, initialTab = "destinations", is
                         <span className="text-[9px] uppercase font-bold tracking-widest text-slate-400 block">
                           INTERACTIVE GEOGRAPHIC MAP
                         </span>
-                        <h5 className="font-extrabold text-[#052962] text-xs">
+                        <h5 className="font-extrabold text-[#202020] text-xs">
                           Attappadi Bus Network
                         </h5>
                       </div>
@@ -1451,7 +1451,7 @@ export default function ExploreAttappadi({ lang, initialTab = "destinations", is
                                   y1={nFrom.y}
                                   x2={nTo.x}
                                   y2={nTo.y}
-                                  stroke="#052962"
+                                  stroke="#202020"
                                   strokeWidth="1.5"
                                   strokeLinecap="round"
                                   strokeDasharray="3 3"
@@ -1537,7 +1537,7 @@ export default function ExploreAttappadi({ lang, initialTab = "destinations", is
                                   cy={node.y}
                                   r="4.5"
                                   fill="none"
-                                  stroke="#052962"
+                                  stroke="#202020"
                                   strokeWidth="0.8"
                                   opacity="0.8"
                                 >
@@ -1583,7 +1583,7 @@ export default function ExploreAttappadi({ lang, initialTab = "destinations", is
                                 cx={node.x}
                                 cy={node.y}
                                 r={isEditorSelected ? "3.2" : isSelectedNode ? "2.5" : "1.8"}
-                                fill={isEditorSelected ? "#f59e0b" : isSelectedNode ? "#052962" : "#ffffff"}
+                                fill={isEditorSelected ? "#f59e0b" : isSelectedNode ? "#202020" : "#ffffff"}
                                 stroke={isEditorSelected ? "#78350f" : isSelectedNode ? "#ffe500" : "#475569"}
                                 strokeWidth={isEditorSelected ? "1.5" : isSelectedNode ? "1" : "0.75"}
                                 className="transition-all duration-205 group-hover:scale-135 group-hover:fill-[#ffe500]"
@@ -1596,7 +1596,7 @@ export default function ExploreAttappadi({ lang, initialTab = "destinations", is
                                 textAnchor="middle"
                                 fontSize="2.2"
                                 fontWeight="bold"
-                                fill={isEditorSelected ? "#b45309" : isSelectedNode ? "#052962" : "#334155"}
+                                fill={isEditorSelected ? "#b45309" : isSelectedNode ? "#202020" : "#334155"}
                                 className="font-inherit select-none"
                               >
                                 {lang === "ml" ? node.nameMl : lang === "ta" ? (((node as any).nameTa) || node.nameEn) : node.nameEn}
@@ -2083,10 +2083,10 @@ export default function ExploreAttappadi({ lang, initialTab = "destinations", is
                     <div className="bg-white rounded-xl border border-slate-200 p-5 space-y-4 shadow-sm animate-fade-in">
                       
                       <div className="space-y-1">
-                        <span className="text-[10px] bg-[#052962]/5 text-[#052962] font-black px-2 py-0.5 rounded tracking-wide uppercase">
+                        <span className="text-[10px] bg-[#202020]/5 text-[#202020] font-black px-2 py-0.5 rounded tracking-wide uppercase">
                           HUB STATION SELECTOR
                         </span>
-                        <h4 lang="en" className="font-anek-english font-black text-[#052962] text-xl leading-snug">Station-wise Bus Timetables</h4>
+                        <h4 lang="en" className="font-anek-english font-black text-[#202020] text-xl leading-snug">Station-wise Bus Timetables</h4>
                       </div>
 
                       {/* Selector grid or list */}
@@ -2101,7 +2101,7 @@ export default function ExploreAttappadi({ lang, initialTab = "destinations", is
                               onClick={() => setSelectedMapStop(st.id)}
                               className={`min-w-0 w-full min-h-10 px-2 py-2 rounded-lg text-[11px] leading-snug font-black whitespace-normal wrap-break-word transition text-center cursor-pointer border ${
                                 selectedMapStop === st.id
-                                  ? "bg-[#052962] text-white border-[#052962] shadow-xs"
+                                  ? "bg-[#202020] text-white border-[#202020] shadow-xs"
                                   : "bg-slate-50 text-slate-700 border-slate-200 hover:bg-slate-100"
                               }`}
                             >
@@ -2114,7 +2114,7 @@ export default function ExploreAttappadi({ lang, initialTab = "destinations", is
                       {/* Display results */}
                       <div className="space-y-3">
                         <div className="flex items-center justify-between border-b pb-2 pt-2 border-slate-100">
-                          <h5 className="font-bold text-[#052962] text-xs leading-none flex items-center gap-1">
+                          <h5 className="font-bold text-[#202020] text-xs leading-none flex items-center gap-1">
                             <span>{lang === "ta" ? "🕒 புறப்படும் இடம்:" : lang === "ml" ? "🕒 പുറപ്പെടുന്ന സ്ഥലം:" : "🕒 Departures from:"}</span>
                             <span className="bg-amber-100 text-amber-950 px-2 py-0.5 rounded text-[11px] font-black">
                               {lang === "ml" ? currentMapStopEntity.ml : lang === "ta" ? currentMapStopEntity.ta : currentMapStopEntity.en}
@@ -2166,13 +2166,13 @@ export default function ExploreAttappadi({ lang, initialTab = "destinations", is
                                   <div className="flex items-center justify-between bg-white px-3.5 py-2 rounded-lg border border-slate-150">
                                     <div className="text-[11px]">
                                       <span className="text-slate-400 font-bold block text-[9px] uppercase leading-none">DESTINATION TIMING</span>
-                                      <span className="font-extrabold text-[#052962]">
+                                      <span className="font-extrabold text-[#202020]">
                                         Heading directly to: <strong className="text-red-700">{lang === "ml" ? item.headingToMl : lang === "ta" ? (((item as any).headingToTa) || item.headingToEn) : item.headingToEn.toUpperCase()}</strong>
                                       </span>
                                     </div>
                                     <div className="text-right">
                                       <span className="text-slate-400 font-bold block text-[9px] uppercase leading-none">TIME AT STATION</span>
-                                      <span className="text-sm font-black text-[#052962] bg-[#052962]/5 border border-[#052962]/10 px-2.5 py-0.5 rounded inline-block select-all">
+                                      <span className="text-sm font-black text-[#202020] bg-[#202020]/5 border border-[#202020]/10 px-2.5 py-0.5 rounded inline-block select-all">
                                         {item.time}
                                       </span>
                                     </div>
@@ -2184,7 +2184,7 @@ export default function ExploreAttappadi({ lang, initialTab = "destinations", is
                                       const isSelf = normalizeStopName(stopItem.typeEn) === normalizeStopName(selectedMapStop);
                                       return (
                                         <div key={sIdx} className="flex items-center gap-1 shrink-0 last:mr-0 mr-1.5">
-                                          <span className={`px-1.5 py-0.5 rounded text-[9px] ${isSelf ? "bg-[#052962] text-white font-black" : "bg-slate-200 text-slate-600 font-medium"}`}>
+                                          <span className={`px-1.5 py-0.5 rounded text-[9px] ${isSelf ? "bg-[#202020] text-white font-black" : "bg-slate-200 text-slate-600 font-medium"}`}>
                                             {stopItem.time} {lang === "ml" ? stopItem.typeMl : lang === "ta" ? (((stopItem as any).typeTa) || stopItem.typeEn) : stopItem.typeEn.toUpperCase()}
                                           </span>
                                           {sIdx < item.fullList.length - 1 && <span className="text-slate-300">→</span>}
@@ -2214,13 +2214,13 @@ export default function ExploreAttappadi({ lang, initialTab = "destinations", is
                   {/* Mode 2: Search existing admin-managed buses and trips by name, route or number. */}
                   {busTimingMode === "directions" && (
                     <div className="bg-white rounded-xl border border-slate-200 p-5 space-y-4 shadow-sm">
-                      <h4 lang="en" className="font-anek-english font-black text-[#052962] text-xl">SEARCH BY BUS OR TRIP</h4>
+                      <h4 lang="en" className="font-anek-english font-black text-[#202020] text-xl">SEARCH BY BUS OR TRIP</h4>
                       <label className="block text-xs font-bold text-slate-600">
                         {lang === "ta" ? "பேருந்தின் பெயர், எண் அல்லது வழித்தடத்தைத் தேடுங்கள்" : lang === "ml" ? "ബസിന്റെ പേര്, നമ്പർ അല്ലെങ്കിൽ റൂട്ട് തിരയുക" : "Search by bus name, number or route"}
                       </label>
                       <input type="search" value={busNameQuery} onChange={e => setBusNameQuery(e.target.value)}
                         placeholder={lang === "ta" ? "பேருந்து பெயர் / எண் / வழித்தடம்" : lang === "ml" ? "ബസ് പേര് / നമ്പർ / റൂട്ട്" : "Bus name / number / route"}
-                        className="w-full rounded-lg border border-slate-300 p-3 text-sm focus:outline-none focus:ring-2 focus:ring-[#052962]" />
+                        className="w-full rounded-lg border border-slate-300 p-3 text-sm focus:outline-none focus:ring-2 focus:ring-[#202020]" />
                       {(() => {
                         const q = busNameQuery.trim().toLocaleLowerCase();
                         const matches = q ? busRoutesList.filter(route => [
@@ -2238,14 +2238,14 @@ export default function ExploreAttappadi({ lang, initialTab = "destinations", is
                             {matches.map(route => (
                               <div key={route.id} className="rounded-xl border border-slate-200 p-4 space-y-2">
                                 <div className="flex flex-wrap justify-between gap-2">
-                                  <h5 className="font-bold text-[#052962]">{lang === "ta" ? route.routeTa || route.routeEn : lang === "ml" ? route.routeMl : route.routeEn}</h5>
+                                  <h5 className="font-bold text-[#202020]">{lang === "ta" ? route.routeTa || route.routeEn : lang === "ml" ? route.routeMl : route.routeEn}</h5>
                                   <span className="text-xs font-bold">{route.privateBusName || route.type}</span>
                                 </div>
                                 <p className="text-xs text-slate-500">{lang === "ta" ? route.busTypeTa || route.busTypeEn : lang === "ml" ? route.busTypeMl : route.busTypeEn}</p>
                                 <div className="flex flex-wrap gap-2">
                                   {(route.list || []).map((stop, idx) => (
                                     <div key={idx} className="rounded-lg bg-slate-50 border border-slate-100 px-3 py-2 text-xs">
-                                      <strong className="block text-[#052962]">{stop.time}</strong>
+                                      <strong className="block text-[#202020]">{stop.time}</strong>
                                       {lang === "ta" ? stop.typeTa || tamilStopName(stop.typeEn) : lang === "ml" ? stop.typeMl : stop.typeEn}
                                     </div>
                                   ))}
@@ -2264,10 +2264,10 @@ export default function ExploreAttappadi({ lang, initialTab = "destinations", is
                     <div className="bg-white rounded-xl border border-slate-200 p-5 space-y-4 shadow-sm animate-fade-in">
                       
                       <div className="space-y-1">
-                        <span className="text-[10px] bg-[#052962]/5 text-[#052962] font-black px-2 py-0.5 rounded tracking-wide uppercase">
+                        <span className="text-[10px] bg-[#202020]/5 text-[#202020] font-black px-2 py-0.5 rounded tracking-wide uppercase">
                           TRANSIT ROUTING
                         </span>
-                        <h4 className="font-black text-[#052962] text-xl leading-snug">
+                        <h4 className="font-black text-[#202020] text-xl leading-snug">
                           SEARCH BY DIRECTION
                         </h4>
                       </div>
@@ -2312,7 +2312,7 @@ export default function ExploreAttappadi({ lang, initialTab = "destinations", is
                       {/* Display Directions results */}
                       <div className="space-y-3 pt-2">
                         <div className="flex items-center justify-between border-b pb-2 border-slate-100">
-                          <h5 className="font-bold text-[#052962] text-xs leading-none">
+                          <h5 className="font-bold text-[#202020] text-xs leading-none">
                             🧭 {lang === "ta" ? "கிடைக்கும் பேருந்துகள்" : lang === "ml" ? "ലഭ്യമായ ബസ് സർവീസുകൾ" : "Available Bus Trips"}
                           </h5>
                           <span className="text-[10.5px] font-black text-slate-400">
@@ -2359,7 +2359,7 @@ export default function ExploreAttappadi({ lang, initialTab = "destinations", is
                                       <span className="text-slate-800 text-xs font-black block">
                                         {lang === "ta" ? stopChoices.find(sc => sc.id === navSource)?.ta : lang === "ml" ? stopChoices.find(sc => sc.id === navSource)?.ml : navSource}
                                       </span>
-                                      <span className="text-[14px] font-black text-[#052962] mt-0.5 inline-block">
+                                      <span className="text-[14px] font-black text-[#202020] mt-0.5 inline-block">
                                         {item.depTime}
                                       </span>
                                     </div>
@@ -2383,7 +2383,7 @@ export default function ExploreAttappadi({ lang, initialTab = "destinations", is
                                         <div key={sIdx} className="flex items-center gap-1 shrink-0">
                                           <span className={`px-1.5 py-0.5 rounded ${
                                             isSrc 
-                                              ? "bg-[#052962] text-white font-black" 
+                                              ? "bg-[#202020] text-white font-black"
                                               : isDst 
                                                 ? "bg-red-700 text-white font-black animate-pulse" 
                                                 : "bg-slate-150 text-slate-650"
@@ -2424,7 +2424,7 @@ export default function ExploreAttappadi({ lang, initialTab = "destinations", is
                   {/* Mode 3: Only administrator-published destinations; no sample hotspots. */}
                   {busTimingMode === "assist" && (
                     <div className="bg-white rounded-xl border border-slate-200 p-5 space-y-4 shadow-sm">
-                      <h4 lang="en" className="font-anek-english font-black text-[#052962] text-xl">TOURIST DESTINATIONS</h4>
+                      <h4 lang="en" className="font-anek-english font-black text-[#202020] text-xl">TOURIST DESTINATIONS</h4>
                       {destinationsList.filter(destination=>Boolean(destination.nearestStop?.trim())).length === 0 ? (
                         <div className="min-h-44 rounded-xl border border-dashed border-slate-200 flex items-center justify-center text-sm text-slate-500 text-center p-5">
                           {lang === "ta" ? "சுற்றுலாத் தலங்கள் இன்னும் சேர்க்கப்படவில்லை." : lang === "ml" ? "വിനോദസഞ്ചാര കേന്ദ്രങ്ങൾ ഇതുവരെ ചേർത്തിട്ടില്ല." : "No tourist destinations have been added yet."}
@@ -2435,7 +2435,7 @@ export default function ExploreAttappadi({ lang, initialTab = "destinations", is
                             <article key={destination.id} className="rounded-xl border border-slate-200 overflow-hidden">
                               {destination.image && <img src={destination.image} alt={destination.nameEn} className="w-full h-40 object-cover" loading="lazy" />}
                               <div className="p-4 space-y-2">
-                                <h5 className="font-bold text-[#052962]">{lang === "ta" ? destination.nameTa || destination.nameEn : lang === "ml" ? destination.nameMl : destination.nameEn}</h5>
+                                <h5 className="font-bold text-[#202020]">{lang === "ta" ? destination.nameTa || destination.nameEn : lang === "ml" ? destination.nameMl : destination.nameEn}</h5>
                                 <p className="text-xs text-slate-500">{lang === "ta" ? destination.locationTa || destination.locationEn : lang === "ml" ? destination.locationMl : destination.locationEn}</p>
                                 {destination.nearestStop && <p className="rounded-lg bg-blue-50 p-2 text-xs font-bold text-blue-900">{lang==="ml"?"അടുത്ത ബസ് സ്റ്റോപ്പ്":lang==="ta"?"அருகிலுள்ள பேருந்து நிறுத்தம்":"Nearest bus stop"}: {destination.nearestStop}</p>}
                                 {direct.length===0 && <p className="text-xs text-slate-500">{lang==="ml"?"നേരിട്ടുള്ള ബസ് സർവീസുകൾ നിലവിൽ ലഭ്യമല്ല":lang==="ta"?"தற்போது நேரடி பேருந்து சேவைகள் இல்லை":"No direct buses currently listed for this stop."}</p>}

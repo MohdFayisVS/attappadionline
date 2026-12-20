@@ -60,7 +60,7 @@ export default function CitizenJournalism({ lang }: { lang: Language }) {
         <p lang={lang} className="text-xs text-slate-500">{t("Submit only information you believe is accurate and photos you have permission to share. AI corrects writing, not facts.", "ശരിയാണെന്ന് വിശ്വസിക്കുന്ന വിവരങ്ങളും പങ്കിടാൻ അനുമതിയുള്ള ചിത്രങ്ങളും മാത്രം നൽകുക. എഐ എഴുത്ത് തിരുത്തും; വസ്തുതകൾ പരിശോധിക്കില്ല.", "சரியானதாக நம்பும் தகவல்களையும் பகிர அனுமதியுள்ள படங்களையும் மட்டும் சமர்ப்பிக்கவும். AI எழுத்தைத் திருத்தும்; உண்மைகளைச் சரிபார்க்காது.")}</p>
         <button disabled={busy} className="ao-reader-submit"><Send className="w-4 h-4" /> {busy ? t("Submitting…", "സമർപ്പിക്കുന്നു…", "சமர்ப்பிக்கப்படுகிறது…") : t("Submit News", "വാർത്ത സമർപ്പിക്കുക", "செய்தி சமர்ப்பிக்கவும்")}</button>
       </form>
-      {message && <p role="status" lang={lang} className={`text-sm text-[#052962] ${font}`}>{message}</p>}
+      {message && <p role="status" lang={lang} className={`text-sm text-[#202020] ${font}`}>{message}</p>}
     </section>
   );
 }

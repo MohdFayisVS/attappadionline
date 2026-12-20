@@ -9,10 +9,10 @@ import { Download, Image as ImageIcon, WandSparkles } from "lucide-react";
 type Props = { onUse: (image: string, title: string) => void; notify: (message: string) => void };
 const themes = [
   { name: "Attappadi Editorial", a: "#ffffff", b: CARD_BRAND.paper, accent: CARD_BRAND.accent, ink: CARD_BRAND.ink },
-  { name: "Midnight Blue", a: "#09234b", b: "#1759a1", accent: "#ffe500", ink: "#ffffff" },
+  { name: "Midnight Blue", a: "#202020", b: "#3a3a3a", accent: "#ffe500", ink: "#ffffff" },
   { name: "Emerald", a: "#063b34", b: "#13866b", accent: "#fef08a", ink: "#ffffff" },
   { name: "Sunset", a: "#7f1d1d", b: "#ed8936", accent: "#fff2a8", ink: "#ffffff" },
-  { name: "Clean Light", a: "#f8fafc", b: "#dbeafe", accent: "#1d4ed8", ink: "#10203b" }
+  { name: "Clean Light", a: "#f8fafc", b: "#dbeafe", accent: "#1d4ed8", ink: "#202020" }
 ];
 export default function AdMaker({ onUse, notify }: Props) {
   const [title, setTitle] = useState("Your business deserves to be seen");
@@ -78,7 +78,7 @@ export default function AdMaker({ onUse, notify }: Props) {
   return <div className="grid grid-cols-1 xl:grid-cols-[minmax(0,1fr)_minmax(0,1.35fr)] gap-5">
     {proof && <CardExportProof proof={proof} close={() => setProof(null)} />}
     <div className="space-y-4 rounded-xl border bg-white p-4">
-      <div className="flex items-center gap-2 text-[#0a3060] font-bold"><WandSparkles className="w-5 h-5" /> Ad Maker · {width} × {height}</div>
+      <div className="flex items-center gap-2 text-[#282828] font-bold"><WandSparkles className="w-5 h-5" /> Ad Maker · {width} × {height}</div>
       <p className="text-xs text-slate-500">Download a branded portrait ad or switch to a wide banner for the homepage carousel.</p>
       <label className="block text-xs font-semibold">Format<select className="mt-1 block w-full rounded border p-2" value={format} onChange={e=>setFormat(e.target.value === "banner" ? "banner" : "card")}><option value="card">Portrait ad card · 1080 × 1350</option><option value="banner">Homepage carousel banner · 1200 × 400</option></select></label>
       <div className="grid grid-cols-2 gap-3">
@@ -93,7 +93,7 @@ export default function AdMaker({ onUse, notify }: Props) {
       <label className="flex items-center gap-2 text-xs font-semibold"><input type="checkbox" checked={showBrand} onChange={e=>setShowBrand(e.target.checked)} /> Show Attappadi Online branding</label>
       <div className="grid grid-cols-2 gap-2"><button type="button" disabled={working} onClick={()=>exportImage(false)} className="flex items-center justify-center gap-2 rounded bg-slate-800 p-2.5 text-sm font-bold text-white disabled:opacity-50"><Download className="w-4 h-4"/> Preview &amp; save JPG</button>{isBanner && <button type="button" disabled={working} onClick={()=>exportImage(true)} className="flex items-center justify-center gap-2 rounded bg-blue-700 p-2.5 text-sm font-bold text-white disabled:opacity-50"><ImageIcon className="w-4 h-4"/> Preview for carousel</button>}</div>
     </div>
-    <div className="min-w-0 space-y-2"><h4 className="font-bold text-[#0a3060]">Live advertisement preview</h4><div ref={previewRef} className="w-full overflow-hidden rounded-xl border bg-slate-100 p-2">
+    <div className="min-w-0 space-y-2"><h4 className="font-bold text-[#282828]">Live advertisement preview</h4><div ref={previewRef} className="w-full overflow-hidden rounded-xl border bg-slate-100 p-2">
       <div style={{width:previewWidth,aspectRatio:`${width} / ${height}`,position:"relative"}}>
         <div ref={ref} lang={language} style={{width,height,position:"absolute",left:0,top:0,transform:`scale(${previewWidth / width})`,transformOrigin:"top left",background:`linear-gradient(115deg, ${current.a}, ${current.b})`,color:current.ink,overflow:"hidden",fontFamily:language==="ml" ? '"Anek Malayalam", sans-serif' : language==="ta" ? '"Anek Tamil", sans-serif' : '"Anek Latin", sans-serif'}} className="ad-maker-canvas">
           <div style={{position:"absolute",top:0,left:0,right:0,height:8,background:CARD_BRAND.accent,zIndex:2}} />
