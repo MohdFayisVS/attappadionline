@@ -171,7 +171,8 @@ export default function App() {
     const title = lang === "ml" ? (ad.titleMl || ad.titleEn) : lang === "ta" ? (ad.titleTa || ad.titleEn) : (ad.titleEn || ad.titleMl);
     const subtitle = lang === "ml" ? (ad.subtitleMl || ad.subtitleEn) : lang === "ta" ? (ad.subtitleTa || ad.subtitleEn) : (ad.subtitleEn || ad.subtitleMl);
     const phone = String(ad.contact || "").replace(/[^0-9+]/g, "");
-    const url = ad.actionType === "website" && /^https?:/.test(ad.externalUrl || "") ? ad.externalUrl : ad.actionType === "phone" && phone ? "tel:" + phone : ad.actionType === "whatsapp" && phone ? "https://wa.me/" + phone.replace(/[^0-9]/g, "") : "";
+    const email = String(ad.contact || "").trim();
+    const url = ad.actionType === "email" && /^[A-Za-z0-9._+-]+@[A-Za-z0-9.-]+\.[A-Za-z]{2,}$/.test(email) ? "mailto:" + email : ad.actionType === "website" && /^https?:/.test(ad.externalUrl || "") ? ad.externalUrl : ad.actionType === "phone" && phone ? "tel:" + phone : ad.actionType === "whatsapp" && phone ? "https://wa.me/" + phone.replace(/[^0-9]/g, "") : "";
     const body = <div className="relative w-full h-full overflow-hidden rounded-xl bg-[#102e61] flex items-center justify-center" aria-label="Advertisement">
       {ad.image && ad.type !== "text" ? <img src={ad.image} alt={title || "Advertisement"} className="absolute inset-0 h-full w-full object-contain" loading="lazy" /> :
       <div lang={lang} className={`flex h-full items-center justify-center px-4 py-3 text-white text-center ${lang === "ta" ? "font-anek-tamil" : lang === "ml" ? "font-anek-malayalam" : "font-anek-english"}`}><div><strong className="block text-lg sm:text-xl">{title}</strong><span className="block text-xs sm:text-sm text-yellow-200">{subtitle}</span></div></div>}</div>;
