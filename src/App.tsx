@@ -1385,23 +1385,14 @@ export default function App() {
               <OpinionsWidget lang={lang}><CitizenJournalism lang={lang} /></OpinionsWidget>
             </div>
           ) : activeSection === "local-services" ? (
-            <div lang={lang} className={`bg-white border border-gray-100 rounded-lg shadow-xs p-5 md:p-6 space-y-6 animate-fade-in ${lang === "ta" ? "font-anek-tamil" : lang === "ml" ? "font-anek-malayalam" : "font-anek-english"}`}>
-              <div className="border-b pb-4">
-                <span className="text-[10px] bg-red-600 text-white font-extrabold px-2 py-0.5 rounded uppercase tracking-wider">
-                  HELPLINES & SERVICES
-                </span>
-                <h2 lang="en" className="font-anek-english font-extrabold text-[#202020] text-2xl mt-1 leading-tight">
-                  Local Services & Emergency Directory
-                </h2>
-                <p className="text-xs text-gray-400 mt-1">
-                  {lang === "en" 
-                    ? "Quick emergency hotlines, essential tribal healthcare desks, forest department patrols, and verified regional services."
-                    : lang === "ta" ? "அவசர உதவி எண்கள், சுகாதார மையங்கள், வனத்துறை உதவி மற்றும் உள்ளூர் சேவைகளின் தொடர்பு விவரங்கள்." : "അടിയന്തര സഹായ നമ്പറുകൾ, ആരോഗ്യ കേന്ദ്രങ്ങൾ, കാട്ടാന/വനപാലക വിഭാഗം, പ്രാദേശിക ടെക്നീഷ്യൻമാരുടെയും ജിപ്പുകളുടെയും ഡയറക്ടറി വിവരങ്ങൾ."}
-                </p>
+            <section lang={lang} className={`ao-services-page animate-fade-in ${lang === "ta" ? "font-anek-tamil" : lang === "ml" ? "font-anek-malayalam" : "font-anek-english"}`} aria-labelledby="local-services-title">
+              <div className="ao-services-heading">
+                <span lang="en" className="ao-services-eyebrow">ATTAPPADI ONLINE · COMMUNITY</span>
+                <h2 lang="en" id="local-services-title">Local Services</h2>
+                <p>{lang === "en" ? "Gas delivery routes, emergency numbers, local contacts and Lost & Found." : lang === "ta" ? "இன்றைய கேஸ் டெலிவரி, அவசர உதவி எண்கள், உள்ளூர் சேவைகள் மற்றும் Lost & Found." : "ഗ്യാസ് ഡെലിവറി, അടിയന്തര സഹായ നമ്പറുകൾ, നാട്ടിലെ സേവനങ്ങൾ, Lost & Found."}</p>
               </div>
-
               <DirectoryWidget lang={lang} onDownloadCard={setShareCardTarget} initialTab={localServicesTab} />
-            </div>
+            </section>
           ) : activeSection === "bookmarks" ? (
             <div lang={lang} className={`bg-white border border-gray-100 rounded-lg shadow-xs p-5 md:p-6 space-y-6 animate-fade-in ${lang === "ta" ? "font-anek-tamil" : lang === "ml" ? "font-anek-malayalam" : "font-anek-english"}`}>
               <div className="border-b pb-4 flex flex-col sm:flex-row justify-between sm:items-center gap-4">

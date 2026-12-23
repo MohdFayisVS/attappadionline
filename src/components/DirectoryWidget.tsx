@@ -2,7 +2,7 @@ import { useState, useEffect, FormEvent } from "react";
 import { 
   Phone, Search, AlertOctagon, HeartHandshake, ShieldAlert, 
   Truck, TreePine, Flame, MapPin, PlusCircle, CheckCircle, 
-  X, Radio, Sparkles, MessageSquare, Trash2, Power, IdCard, Share2, HelpCircle
+  X, Radio, Sparkles, MessageSquare, Trash2, Power, IdCard, Share2, HelpCircle, PackageSearch, ChevronRight, CircleAlert
 } from "lucide-react";
 import { DirectoryItem, EmergencyContact, LpgDelivery, AutoTaxi, LocalShop, LostAndFoundItem } from "../types";
 import { ShoppingBag, Store, Send } from "lucide-react";
@@ -433,231 +433,81 @@ export default function DirectoryWidget({
   });
 
   return (
-    <div lang={lang} className={`${lang === "ta" ? "font-anek-tamil" : lang === "ml" ? "font-anek-malayalam" : "font-anek-english"} ${hideHeaderTabs ? "bg-white text-gray-800" : "bg-white border-t-2 border-[#202020] rounded-lg shadow overflow-hidden text-gray-800"}`}>
+    <div lang={lang} className={`${lang === "ta" ? "font-anek-tamil" : lang === "ml" ? "font-anek-malayalam" : "font-anek-english"} ${hideHeaderTabs ? "bg-white text-gray-800" : "ao-service-hub"}`}>
       
-      {/* Consistent English-only tab headings in every language; localized panel content below. */}
+      {/* Service navigation stays English in every edition. */}
       {!hideHeaderTabs && (
-        <div lang="en" role="tablist" aria-label="Local services" className="grid grid-cols-2 sm:grid-cols-4 gap-px bg-slate-200 border-b border-slate-200 font-anek-english">
+        <div lang="en" role="tablist" aria-label="Local services" className="ao-service-tabs font-anek-english">
           {([
-            { id: "lpg", title: "LPG TODAY", Icon: Flame, active: "bg-amber-50 text-amber-900 border-amber-500", icon: "text-amber-600 bg-amber-100" },
-            { id: "emergency", title: "EMERGENCY", Icon: ShieldAlert, active: "bg-red-50 text-red-900 border-red-600", icon: "text-red-600 bg-red-100" },
-            { id: "commercial", title: "DIRECTORY", Icon: IdCard, active: "bg-sky-50 text-sky-900 border-sky-600", icon: "text-sky-700 bg-sky-100" },
-            { id: "lostfound", title: "LOST & FOUND", Icon: Search, active: "bg-rose-50 text-rose-900 border-rose-600", icon: "text-rose-600 bg-rose-100" },
-          ] as const).map(({ id, title, Icon, active, icon }) => (
-            <button
-              key={id}
-              type="button"
-              role="tab"
-              aria-selected={currTab === id}
-              onClick={() => setCurrTab(id)}
-              className={`relative flex min-h-[86px] sm:min-h-[94px] flex-col sm:flex-row items-center justify-center gap-2 sm:gap-3 px-2 sm:px-3 py-3 text-center transition-colors border-b-[3px] cursor-pointer focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-[-3px] focus-visible:outline-[#202020] ${currTab === id ? active + " shadow-inner" : "bg-white text-[#202020] border-transparent hover:bg-slate-50"}`}
-            >
-              <span className={`inline-flex h-10 w-10 shrink-0 items-center justify-center rounded-xl ${icon}`}><Icon aria-hidden="true" className="h-5 w-5" strokeWidth={2.2} /></span>
-              <span className="text-[13px] sm:text-[14px] lg:text-[15px] font-extrabold leading-tight tracking-[0.01em]" style={{ fontFamily: "'Montserrat', sans-serif" }}>{title}</span>
+            { id: "lpg", title: "LPG Today", Icon: Flame },
+            { id: "emergency", title: "Emergency", Icon: ShieldAlert },
+            { id: "commercial", title: "Directory", Icon: IdCard },
+            { id: "lostfound", title: "Lost & Found", Icon: PackageSearch }
+          ] as const).map(({ id, title, Icon }) => (
+            <button key={id} type="button" role="tab" id={`service-tab-${id}`} aria-controls={`service-panel-${id}`} aria-selected={currTab === id}
+              onClick={() => { setCurrTab(id); setSearchQuery(""); }} className="ao-service-tab">
+              <span className="ao-service-tab-icon"><Icon aria-hidden="true" size={23} strokeWidth={1.9} /></span>
+              <span>{title}</span><ChevronRight className="ao-service-tab-arrow" size={15} aria-hidden="true" />
             </button>
           ))}
         </div>
       )}
-
-      <div className={hideHeaderTabs ? "" : "p-4 space-y-4"}>
+      <div className={hideHeaderTabs ? "" : "ao-service-panel"} role={hideHeaderTabs ? undefined : "tabpanel"} id={hideHeaderTabs ? undefined : `service-panel-${currTab}`} aria-labelledby={hideHeaderTabs ? undefined : `service-tab-${currTab}`}>
         {currTab === "lpg" ? (
-          /* LPG DELIVERY LIST */
-          <div className="space-y-3 animate-fade-in">
-            <p className="text-[11px] text-amber-800 bg-amber-50 p-2 rounded leading-tight border border-amber-100">
-              {lang === "en" 
-                ? "Daily Gas delivering schedules, routes and agency hotline support across Attappadi hills."
-                : lang === "ta" ? "அட்டப்பாடி முழுவதும் இன்றைய சமையல் எரிவாயு விநியோக நேரங்கள், வழித்தடங்கள் மற்றும் முகவர் தொடர்பு விவரங்கள்." : "അട്ടപ്പാടിയിലുടനീളമുള്ള ഇന്നത്തെ എൽ.പി.ജി ഗ്യാസ് വിതരണ വിവരങ്ങൾ, വാഹനങ്ങൾ എത്തുന്ന സ്ഥലങ്ങൾ."}
-            </p>
-
-            <div className="space-y-2 max-h-[340px] overflow-y-auto pr-0.5">
-              {lpgList.length === 0 ? (
-                <div className="p-8 text-center text-xs text-gray-400">
-                  {lang === "ta" ? "இன்று எரிவாயு விநியோகம் திட்டமிடப்படவில்லை." : lang !== "ml" ? "No LPG deliveries scheduled today." : "ഇന്ന് ഗ്യാസ് ഡെലിവറി വിവരങ്ങൾ ലഭ്യമല്ല."}
-                </div>
-              ) : (
-                lpgList.map((item) => (
-                  <div 
-                    key={item.id} 
-                    className="bg-white p-3 rounded-md border border-slate-200 hover:border-amber-400 shadow-2xs transition duration-200"
-                  >
-                    <div className="flex justify-between items-start gap-2">
-                      <div className="space-y-1">
-                        <div className="flex flex-wrap items-center gap-1.5">
-                          <span className="text-[8px] sm:text-[9px] font-bold px-2 py-0.5 rounded-full uppercase tracking-wider bg-emerald-100 text-emerald-800 border border-emerald-200">
-                            ⚡ {localizedField(item, "status")}
-                          </span>
-                          <span className="text-[9px] text-slate-400 font-semibold font-mono">📅 {item.date}</span>
-                        </div>
-                        
-                        <h4 className="text-xs font-black text-slate-900 leading-tight">
-                          {localizedField(item, "agencyName")}
-                        </h4>
-                        
-                        <div className="text-[11px] text-slate-700 leading-normal">
-                          <span className="font-extrabold text-amber-700">📍 {lang === "ta" ? "பகுதிகள்: " : lang !== "ml" ? "Areas: " : "സ്ഥലങ്ങൾ: "}</span>
-                          <span className="font-medium bg-amber-50/50 px-1 py-0.5 rounded border border-amber-100/45">{localizedField(item, "areas")}</span>
-                        </div>
-
-                        {(item.notesEn || item.notesMl) && (
-                          <p className="text-[10px] text-slate-500 bg-slate-50 px-2 py-0.5 rounded inline-block italic leading-tight">
-                            ℹ️ {localizedField(item, "notes")}
-                          </p>
-                        )}
-                      </div>
-                      
-                      <div className="flex flex-col items-end gap-1.5 shrink-0 select-none">
-                        {item.contact?.trim() && <a
-                          href={`tel:${item.contact}`}
-                          className="flex flex-col items-center justify-center gap-1 p-2 bg-amber-50 hover:bg-[#ffe500] text-amber-950 rounded-md border border-amber-200 hover:border-transparent transition text-center shrink-0 cursor-pointer min-w-[76px] w-full"
-                          title={lang === "ta" ? "ஏஜென்சியை அழைக்கவும்" : lang !== "ml" ? "Call Agency" : "ഏജൻസി വിളിക്കുക"}
-                        >
-                          <Flame className="w-3.5 h-3.5 text-amber-700 animate-pulse" />
-                          <span className="text-[8px] font-bold uppercase tracking-wider">{lang === "ta" ? "இப்போது அழைக்கவும்" : lang !== "ml" ? "CALL NOW" : "വിളിക്കുക"}</span>
-                          <span className="text-[8px] font-mono font-bold text-slate-600 leading-none">{item.contact}</span>
-                        </a>}
-
-                        {onDownloadCard && (
-                          <button
-                            type="button"
-                            onClick={() => onDownloadCard(item)}
-                            className="w-full flex items-center justify-center gap-1 py-1 bg-amber-100 hover:bg-amber-200 text-amber-900 border border-amber-200 rounded font-black text-[9px] uppercase tracking-wider cursor-pointer transition active:scale-95 text-center leading-none"
-                            title={lang === "ta" ? "LPG ஷேர் கார்டு" : lang !== "ml" ? "Share LPG delivery card" : "LPG ഷെയർ കാർഡ്"}
-                          >
-                            <Share2 className="w-3.5 h-3.5 text-amber-700 font-bold shrink-0" /> {lang === "ta" ? "ஷேர்" : lang === "ml" ? "ഷെയർ" : "Share"}
-                          </button>
-                        )}
-                      </div>
-                    </div>
-                  </div>
-                ))
-              )}
+          <div className="ao-service-stack">
+            <div className="ao-service-section-head">
+              <div><span className="ao-service-kicker" lang="en">DELIVERY SCHEDULE</span><h3 lang="en">LPG Today</h3>
+                <p>{lang === "en" ? "Today's delivery areas and agency contact details." : lang === "ta" ? "இன்றைய கேஸ் டெலிவரி பகுதிகள் மற்றும் ஏஜென்சி விவரங்கள்." : "ഇന്ന് ഗ്യാസ് എത്തുന്ന സ്ഥലങ്ങളും ഏജൻസി വിവരങ്ങളും."}</p></div>
+              <span className="ao-service-section-icon"><Truck size={25} aria-hidden="true" /></span>
             </div>
+            {lpgList.length === 0 ? <div className="ao-service-empty"><Flame size={28} aria-hidden="true" /><strong>{lang === "ta" ? "இன்று டெலிவரி விவரங்கள் இல்லை" : lang === "ml" ? "ഇന്നത്തെ ഡെലിവറി വിവരങ്ങൾ ലഭ്യമല്ല" : "No deliveries listed today"}</strong><p>{lang === "ta" ? "புதிய தகவல் கிடைத்ததும் இங்கே காட்டப்படும்." : lang === "ml" ? "പുതിയ വിവരം ലഭിക്കുമ്പോൾ ഇവിടെ കാണാം." : "Check back for the next delivery update."}</p></div> :
+              <div className="ao-service-grid">{lpgList.map(item => (
+                <article key={item.id} className="ao-service-card ao-lpg-card">
+                  <div className="ao-service-card-meta"><span className="ao-service-badge">{localizedField(item,"status")}</span><time>{item.date}</time></div>
+                  <h4>{localizedField(item,"agencyName")}</h4>
+                  <div className="ao-lpg-areas"><span className="ao-service-kicker"><MapPin size={15} />{lang === "ta" ? "பகுதிகள்" : lang === "ml" ? "സ്ഥലങ്ങൾ" : "Delivery areas"}</span>
+                    <p>{localizedField(item,"areas")}</p></div>
+                  {(item.notesEn || item.notesMl || item.notesTa) && <p className="ao-service-note">{localizedField(item,"notes")}</p>}
+                  <div className="ao-service-actions">
+                    {item.contact?.trim() && <a href={`tel:${item.contact}`} className="ao-service-primary"><Phone size={17}/><span>{item.contact}</span></a>}
+                    {onDownloadCard && <button type="button" onClick={() => onDownloadCard(item)} className="ao-service-secondary"><Share2 size={17}/>{lang === "ta" ? "ஷேர்" : lang === "ml" ? "ഷെയർ" : "Share"}</button>}
+                  </div>
+                </article>
+              ))}</div>}
           </div>
         ) : currTab === "emergency" ? (
-          /* EMERGENCY LIST */
-          <div className="space-y-3 animate-fade-in">
-            <p className="text-[11px] text-red-800 bg-red-50 p-2 rounded leading-tight border border-red-100">
-              {lang === "en" 
-                ? "Immediate relief, police patrol, wild elephant/snake captures, and specialty tribal hospital contacts in Attappadi block."
-                : "അട്ടപ്പാടി മേഖലയിലെ അടിയന്തര സഹായങ്ങൾക്കും കാട്ടാന ശല്യം തടയാൻ ഫോറസ്റ്റ് ഡിപ്പാർട്ട്മെന്റിനും വിളിക്കേണ്ട ഫോൺ നമ്പറുകൾ."}
-            </p>
-
-            <div className="space-y-2 max-h-[340px] overflow-y-auto pr-0.5">
-              {emergency.map((em) => (
-                <div 
-                  key={em.id} 
-                  className="flex justify-between items-center bg-[#fcfcfb] p-3 rounded border-l-4 border-red-600 border border-gray-100 hover:bg-red-50/20 transition shadow-xs"
-                >
-                  <div className="flex items-start gap-2.5">
-                    <div className="p-1.5 bg-slate-100 rounded-lg mt-0.5 shrink-0">
-                      {getEmergencyIcon(em.type)}
-                    </div>
-                    <div>
-                      <h4 className="text-xs font-extrabold text-gray-800 leading-tight">
-                        {localizedField(em, "name")}
-                      </h4>
-                      <span className="text-[10px] text-gray-400 capitalize">{em.type} Desk</span>
-                    </div>
-                  </div>
-                  
-                  <a 
-                    href={`tel:${em.number}`}
-                    className="flex items-center gap-1 text-[11px] font-bold px-2.5 py-1.5 bg-red-800 hover:bg-red-700 text-white rounded transition tracking-wider"
-                  >
-                    <Phone className="w-3 h-3" />
-                    {em.number}
-                  </a>
-                </div>
-              ))}
+          <div className="ao-service-stack">
+            <div className="ao-service-section-head">
+              <div><span className="ao-service-kicker" lang="en">IMPORTANT CONTACTS</span><h3 lang="en">Emergency</h3>
+                <p>{lang === "en" ? "Tap a phone number to reach the relevant local emergency service." : lang === "ta" ? "அவசர உதவிக்கு கீழுள்ள நம்பரை அழையுங்கள்." : "അടിയന്തര സഹായത്തിന് ബന്ധപ്പെട്ട നമ്പറിൽ വിളിക്കാം."}</p></div>
+              <span className="ao-service-section-icon"><ShieldAlert size={25} aria-hidden="true"/></span>
+            </div>
+            {emergency.length === 0 && <div className="ao-service-empty"><ShieldAlert size={28}/><strong>{lang === "ta" ? "எண்கள் கிடைக்கவில்லை" : lang === "ml" ? "നമ്പറുകൾ ലഭ്യമല്ല" : "No emergency contacts available"}</strong></div>}
+            <div className="ao-service-grid">
+              {emergency.map(em => <article key={em.id} className="ao-service-card ao-contact-card">
+                <span className="ao-contact-symbol">{getEmergencyIcon(em.type)}</span><div className="ao-contact-info"><span className="ao-service-kicker">{em.type}</span><h4>{localizedField(em,"name")}</h4></div>
+                <a href={`tel:${em.number}`} className="ao-service-primary ao-call-link" aria-label={`Call ${localizedField(em,"name")} ${em.number}`}><Phone size={17}/><span>{em.number}</span></a>
+              </article>)}
             </div>
           </div>
         ) : currTab === "commercial" ? (
-          /* PUBLIC SERVICES DIRECTORY */
-          <div className="space-y-3.5 animate-fade-in">
-            {/* Search filter input */}
-            <div className="relative">
-              <span className="absolute left-3 inset-y-0 flex items-center text-gray-400">
-                <Search className="w-3.5 h-3.5" />
-              </span>
-              <input 
-                type="text"
-                placeholder={lang === "ta" ? "பிளம்பர், வாகன சேவை, மருத்துவமனையைத் தேடுங்கள்..." : lang === "ml" ? "ഡയറക്ടറിയിൽ തിരയുക..." : "Search plumber, jeep operators, hospital..."}
-                value={searchQuery}
-                onChange={(e) => setSearchQuery(e.target.value)}
-                className="w-full border border-gray-200 pl-8 pr-3 py-1.5 rounded text-xs focus:ring-1 focus:ring-[#3a3a3a] focus:outline-none placeholder-gray-400"
-              />
+          <div className="ao-service-stack">
+            <div className="ao-service-section-head">
+              <div><span className="ao-service-kicker" lang="en">FIND LOCAL CONTACTS</span><h3 lang="en">Directory</h3><p>{lang === "ta" ? "மருத்துவமனைகள், டாக்ஸிகள் மற்றும் உள்ளூர் சேவைகள்." : lang === "ml" ? "ആശുപത്രികൾ, ടാക്സികൾ, നാട്ടിലെ സേവനങ്ങൾ." : "Hospitals, taxis and useful local service contacts."}</p></div>
+              <span className="ao-service-section-icon"><IdCard size={25} aria-hidden="true"/></span>
             </div>
-
-            {/* Quick Filter categories */}
-            <div className="flex gap-1 overflow-x-auto pb-1 max-w-full text-[10px] pr-1">
-              <button
-                onClick={() => setCategoryFilter("all")}
-                className={`px-2.5 py-1 rounded-full shrink-0 border transition ${categoryFilter === "all" ? "bg-[#202020] text-white font-bold" : "bg-gray-100 text-gray-600 hover:bg-gray-200"}`}
-              >
-                All
-              </button>
-              <button
-                onClick={() => setCategoryFilter("hospital")}
-                className={`px-2.5 py-1 rounded-full shrink-0 border transition ${categoryFilter === "hospital" ? "bg-[#202020] text-white font-bold" : "bg-gray-100 text-gray-600 hover:bg-gray-200"}`}
-              >
-                Clinical Medical
-              </button>
-              <button
-                onClick={() => setCategoryFilter("taxi")}
-                className={`px-2.5 py-1 rounded-full shrink-0 border transition ${categoryFilter === "taxi" ? "bg-[#202020] text-white font-bold" : "bg-gray-100 text-gray-600 hover:bg-gray-200"}`}
-              >
-                Jeeps & Eco Cabs
-              </button>
-              <button
-                onClick={() => setCategoryFilter("plumber")}
-                className={`px-2.5 py-1 rounded-full shrink-0 border transition ${categoryFilter === "plumber" ? "bg-[#202020] text-white font-bold" : "bg-gray-100 text-gray-600 hover:bg-gray-200"}`}
-              >
-                Repair & Plumbing
-              </button>
-              <button
-                onClick={() => setCategoryFilter("government")}
-                className={`px-2.5 py-1 rounded-full shrink-0 border transition ${categoryFilter === "government" ? "bg-[#202020] text-white font-bold" : "bg-gray-100 text-gray-600 hover:bg-gray-200"}`}
-              >
-                Government Info Desk
-              </button>
+            <div className="ao-service-filter-area">
+              <div className="ao-service-search"><Search size={19} aria-hidden="true"/><input type="search" aria-label="Search directory" placeholder={lang === "ta" ? "சேவைகளை தேடுங்கள்..." : lang === "ml" ? "സേവനങ്ങൾ തിരയുക..." : "Search services..."} value={searchQuery} onChange={e=>setSearchQuery(e.target.value)}/></div>
+              <div className="ao-service-chips" lang="en" aria-label="Service categories">
+                {([["all","All"],["hospital","Healthcare"],["taxi","Taxi"],["plumber","Plumbing"],["electrician","Electrical"],["government","Government"],["schools","Schools"],["police","Police"],["fire","Fire"],["others_services","Other"]] as const).map(([value,label])=><button type="button" key={value} aria-pressed={categoryFilter===value} onClick={()=>setCategoryFilter(value)}>{label}</button>)}
+              </div>
             </div>
-
-            {/* Directory Listings lists */}
-            <div className="space-y-2 max-h-[290px] overflow-y-auto pr-0.5">
-              {filteredDirectory.length === 0 ? (
-                <div className="p-8 text-center text-xs text-gray-400">
-                  {lang === "ta" ? "பொருத்தமான சேவை விவரங்கள் இல்லை." : lang !== "ml" ? "No service directory match." : "വിവരങ്ങൾ ലഭ്യമല്ല."}
-                </div>
-              ) : (
-                filteredDirectory.map((item) => (
-                  <div 
-                    key={item.id} 
-                    className="flex justify-between items-center text-xs p-2.5 bg-slate-50 hover:bg-sky-50/20 border border-gray-100 rounded transition"
-                  >
-                    <div>
-                      <h4 className="font-bold text-[#202020] leading-tight mb-0.5">
-                        {lang === "ta" ? (item.nameTa || item.nameEn) : lang === "ml" ? (item.nameMl || item.nameEn) : item.nameEn}
-                      </h4>
-                      <p className="text-[9px] text-gray-400 uppercase font-semibold">
-                        {item.category} • {lang === "ta" ? (item.locationTa || item.locationEn) : lang === "ml" ? (item.locationMl || item.locationEn) : item.locationEn}
-                      </p>
-                    </div>
-                    
-                    <a
-                      href={`tel:${item.contact}`}
-                      className="p-1 px-2 border hover:bg-[#202020] group text-[#202020] hover:text-white rounded flex items-center gap-1 text-[11px] font-bold transition shrink-0"
-                    >
-                      <Phone className="w-3 h-3 group-hover:animate-shake" />
-                      <span>{item.contact}</span>
-                    </a>
-                  </div>
-                ))
-              )}
-            </div>
-            
-            <p className="text-[10px] text-gray-400 text-center italic">
-              Want to list your local service? Contact an administrator or editor to register immediately.
-            </p>
+            {filteredDirectory.length===0 ? <div className="ao-service-empty"><Search size={27}/><strong>{lang === "ta" ? "சேவைகள் கிடைக்கவில்லை" : lang === "ml" ? "സേവനങ്ങൾ കണ്ടെത്താനായില്ല" : "No matching services"}</strong></div> :
+              <div className="ao-service-grid">{filteredDirectory.map(item=><article className="ao-service-card ao-contact-card" key={item.id}>
+                <span className="ao-contact-symbol"><IdCard size={20} aria-hidden="true"/></span><div className="ao-contact-info"><span className="ao-service-kicker">{item.category.replaceAll("_"," ")}</span><h4>{localizedField(item,"name")}</h4><p className="ao-service-note"><MapPin size={13}/>{localizedField(item,"location")}</p></div>
+                <a href={`tel:${item.contact}`} className="ao-service-primary ao-call-link"><Phone size={17}/><span>{item.contact}</span></a>
+              </article>)}</div>}
+            <p className="ao-service-note">Want to list your service? Contact an Attappadi Online editor.</p>
           </div>
         ) : currTab === "autorikshaw" ? (
           /* AUTORIKSHAW TAXI SERVICE TAB */
@@ -1187,57 +1037,38 @@ export default function DirectoryWidget({
           </div>
         ) : currTab === "lostfound" ? (
           /* LOST & FOUND SERVICES TAB */
-          <div className="space-y-4 animate-fade-in relative">
-            
-            {/* Header intro banner */}
-            <div className="bg-rose-50 border border-rose-100 rounded-md p-3 flex flex-col sm:flex-row sm:items-center justify-between gap-3 text-rose-950">
-              <div className="space-y-0.5">
-                <h4 className="text-xs font-black flex items-center gap-1.5 text-rose-800">
-                  <span className="p-1 bg-rose-100 rounded text-base animate-bounce">📢</span>
-                  {lang === "ta" ? "தொலைந்த மற்றும் கண்டெடுத்த பொருட்கள்" : lang !== "ml" ? "Lost & Found Board" : "നഷ്ടപ്പെട്ടവ & ലഭിച്ചവ ബോർഡ്"}
-                </h4>
-                <p className="text-[11px] text-rose-800/90 leading-snug">
-                  {lang === "en" 
-                    ? "Report lost or found objects in the Attappadi area to notify others, or search lists to help recover items."
-                    : "അട്ടപ്പാടിയിൽ എവിടെയെങ്കിലും വെച്ച് സാധനങ്ങൾ നഷ്ടപ്പെടുകയോ ലഭിക്കുകയോ ചെയ്താൽ ഇവിടെ വിവരങ്ങൾ പങ്കുവെക്കാം."}
-                </p>
+          <div className="ao-service-stack ao-lostfound">
+            <div className="ao-service-section-head ao-lostfound-head">
+              <div><span lang="en" className="ao-service-kicker">COMMUNITY BOARD</span><h3 lang="en">Lost & Found</h3>
+                <p>{lang === "en" ? "Lost something or found an item in Attappadi? Post the details here." : lang === "ta" ? "அட்டப்பாடியில் பொருள் காணாமல் போனதா? கிடைத்ததா? விவரங்களை இங்கே சேர்க்கலாம்." : "അട്ടപ്പാടിയിൽ സാധനം നഷ്ടപ്പെട്ടോ ലഭിച്ചോ? വിവരങ്ങൾ ഇവിടെ ചേർക്കാം."}</p>
               </div>
-
-              {!isReportingItem && (
-                <button
-                  onClick={() => setIsReportingItem(true)}
-                  className="px-3 py-1.5 bg-rose-600 hover:bg-rose-700 text-white font-extrabold text-[10px] sm:text-xs rounded-md shadow-xs transition uppercase tracking-wider flex items-center justify-center gap-1 shrink-0 self-start sm:self-center cursor-pointer"
-                >
-                  <PlusCircle className="w-3.5 h-3.5" />
-                  {lang === "ta" ? "பொருள் குறித்து அறிவிக்கவும்" : lang !== "ml" ? "Report Item" : "വിവരം ചേർക്കാം"}
-                </button>
-              )}
+              <span className="ao-service-section-icon"><PackageSearch size={26} aria-hidden="true"/></span>
+              {!isReportingItem && <button type="button" onClick={()=>setIsReportingItem(true)} className="ao-service-primary ao-report-button"><PlusCircle size={20} aria-hidden="true"/>{lang === "ta" ? "விவரம் சேர்க்க" : lang === "ml" ? "വിവരം ചേർക്കാം" : "Report an item"}</button>}
             </div>
-
             {/* REPORT FORM COMPONENT */}
             {isReportingItem && (
-              <div className="bg-slate-50 border border-slate-200 rounded-lg p-4 space-y-3 shadow-xs">
-                <h4 className="text-xs font-black text-[#202020] uppercase tracking-wider flex items-center justify-between border-b pb-1.5 mb-2">
+              <div className="ao-service-card ao-report-form">
+                <h4 className="ao-service-form-heading">
                   <span>{lang === "ta" ? "தொலைந்த / கண்டெடுத்த பொருளைப் பதிவு செய்" : lang !== "ml" ? "Report Lost / Found Item" : "നഷ്ടപ്പെട്ടതോ ലഭിച്ചതോ ആയ വിവരം ചേർക്കുക"}</span>
                   <button onClick={() => { setIsReportingItem(false); setRegError(""); setRegSuccess(""); }} className="text-gray-400 hover:text-red-500 font-black cursor-pointer">X</button>
                 </h4>
                 
-                <form onSubmit={handleReportSubmit} className="grid grid-cols-1 sm:grid-cols-2 gap-3 text-xs">
+                <form onSubmit={handleReportSubmit} className="grid grid-cols-1 sm:grid-cols-2 gap-4">
                   {/* Type Selector */}
                   <div className="space-y-1 sm:col-span-2">
-                    <label className="block text-[11px] font-bold text-slate-700">{lang === "ta" ? "அறிக்கை வகை*" : lang !== "ml" ? "Report Type*" : "റിപ്പോർട്ട് തരം*"}</label>
+                    <label className="block text-sm font-semibold text-[#282828]">{lang === "ta" ? "அறிக்கை வகை*" : lang !== "ml" ? "Report Type*" : "റിപ്പോർട്ട് തരം*"}</label>
                     <div className="flex gap-2">
                       <button
                         type="button"
                         onClick={() => setLfType("lost")}
-                        className={`flex-1 py-1.5 rounded font-black text-center border transition cursor-pointer ${lfType === "lost" ? "bg-rose-600 text-white border-rose-600" : "bg-white text-rose-600 border-rose-200 hover:bg-rose-50"}`}
+                        aria-pressed={lfType === "lost"} className="ao-service-segment"
                       >
                         {lang === "ta" ? "தொலைந்தது" : lang !== "ml" ? "LOST" : "നഷ്ടപ്പെട്ടു"}
                       </button>
                       <button
                         type="button"
                         onClick={() => setLfType("found")}
-                        className={`flex-1 py-1.5 rounded font-black text-center border transition cursor-pointer ${lfType === "found" ? "bg-emerald-600 text-white border-emerald-600" : "bg-white text-emerald-600 border-emerald-200 hover:bg-emerald-50"}`}
+                        aria-pressed={lfType === "found"} className="ao-service-segment"
                       >
                         {lang === "ta" ? "கண்டெடுக்கப்பட்டது" : lang !== "ml" ? "FOUND" : "ലഭിച്ചു"}
                       </button>
@@ -1245,26 +1076,26 @@ export default function DirectoryWidget({
                   </div>
 
                   <div className="space-y-1">
-                    <label className="block text-[11px] font-bold text-slate-700">{lang === "ta" ? "பொருளின் பெயர்*" : lang === "ml" ? "സാധനത്തിന്റെ പേര്*" : "Item title*"}</label>
+                    <label className="block text-sm font-semibold text-[#282828]">{lang === "ta" ? "பொருளின் பெயர்*" : lang === "ml" ? "സാധനത്തിന്റെ പേര്*" : "Item title*"}</label>
                     <input required lang={lang} value={lang === "ta" ? lfTitleTa : lang === "ml" ? lfTitleMl : lfTitleEn}
                       onChange={e => lang === "ta" ? setLfTitleTa(e.target.value) : lang === "ml" ? setLfTitleMl(e.target.value) : setLfTitleEn(e.target.value)}
                       className="w-full border border-gray-250 p-2 rounded bg-white" />
                   </div>
                   <div className="space-y-1">
-                    <label className="block text-[11px] font-bold text-slate-700">{lang === "ta" ? "இடம்*" : lang === "ml" ? "സ്ഥലം*" : "Location*"}</label>
+                    <label className="block text-sm font-semibold text-[#282828]">{lang === "ta" ? "இடம்*" : lang === "ml" ? "സ്ഥലം*" : "Location*"}</label>
                     <input required lang={lang} value={lang === "ta" ? lfLocationTa : lang === "ml" ? lfLocationMl : lfLocationEn}
                       onChange={e => lang === "ta" ? setLfLocationTa(e.target.value) : lang === "ml" ? setLfLocationMl(e.target.value) : setLfLocationEn(e.target.value)}
                       className="w-full border border-gray-250 p-2 rounded bg-white" />
                   </div>
                   <div className="space-y-1 sm:col-span-2">
-                    <label className="block text-[11px] font-bold text-slate-700">{lang === "ta" ? "விவரம்" : lang === "ml" ? "വിവരണം" : "Description"}</label>
+                    <label className="block text-sm font-semibold text-[#282828]">{lang === "ta" ? "விவரம்" : lang === "ml" ? "വിവരണം" : "Description"}</label>
                     <textarea rows={3} lang={lang} value={lang === "ta" ? lfDescTa : lang === "ml" ? lfDescMl : lfDescEn}
                       onChange={e => lang === "ta" ? setLfDescTa(e.target.value) : lang === "ml" ? setLfDescMl(e.target.value) : setLfDescEn(e.target.value)}
                       className="w-full border border-gray-250 p-2 rounded bg-white" />
                   </div>
                   {/* Reporter Name */}
                   <div className="space-y-1">
-                    <label className="block text-[11px] font-bold text-slate-700">{lang === "ta" ? "உங்கள் பெயர்*" : lang !== "ml" ? "Your Name*" : "നിങ്ങളുടെ പേര്*"}</label>
+                    <label className="block text-sm font-semibold text-[#282828]">{lang === "ta" ? "உங்கள் பெயர்*" : lang !== "ml" ? "Your Name*" : "നിങ്ങളുടെ പേര്*"}</label>
                     <input
                       type="text"
                       required
@@ -1277,7 +1108,7 @@ export default function DirectoryWidget({
 
                   {/* Contact Number */}
                   <div className="space-y-1">
-                    <label className="block text-[11px] font-bold text-slate-700">{lang === "ta" ? "மொபைல் நம்பர்*" : lang !== "ml" ? "Contact Mobile Number*" : "ബന്ധപ്പെടേണ്ട മൊബൈൽ നമ്പർ*"}</label>
+                    <label className="block text-sm font-semibold text-[#282828]">{lang === "ta" ? "மொபைல் நம்பர்*" : lang !== "ml" ? "Contact Mobile Number*" : "ബന്ധപ്പെടേണ്ട മൊബൈൽ നമ്പർ*"}</label>
                     <input
                       type="text"
                       required
@@ -1297,14 +1128,14 @@ export default function DirectoryWidget({
                     <button
                       type="submit"
                       disabled={lfSubmitting}
-                      className={`flex-1 py-2 bg-rose-600 hover:bg-rose-700 text-white font-extrabold text-xs rounded shadow uppercase tracking-wider transition cursor-pointer select-none ${lfSubmitting ? "opacity-50 cursor-not-allowed" : ""}`}
+                      className="ao-service-primary flex-1"
                     >
-                      📢 {lfSubmitting ? (lang === "ta" ? "வெளியிடப்படுகிறது..." : lang !== "ml" ? "Publishing..." : "പ്രസിദ്ധീകരിക്കുന്നു...") : (lang === "ta" ? "அறிக்கையை வெளியிடு" : lang !== "ml" ? "Publish Report" : "വിവരം പ്രസിദ്ധീകരിക്കുക")}
+                      {lfSubmitting ? (lang === "ta" ? "வெளியிடப்படுகிறது..." : lang !== "ml" ? "Publishing..." : "പ്രസിദ്ധീകരിക്കുന്നു...") : (lang === "ta" ? "அறிக்கையை வெளியிடு" : lang !== "ml" ? "Publish Report" : "വിവരം പ്രസിദ്ധീകരിക്കുക")}
                     </button>
                     <button
                       type="button"
                       onClick={() => { setIsReportingItem(false); setRegError(""); setRegSuccess(""); }}
-                      className="px-4 py-2 bg-slate-200 hover:bg-slate-300 text-slate-700 font-bold text-xs rounded transition cursor-pointer"
+                      className="ao-service-secondary"
                     >
                       {lang === "ta" ? "ரத்துசெய்" : lang !== "ml" ? "Cancel" : "റദ്ദാക്കുക"}
                     </button>
@@ -1313,49 +1144,14 @@ export default function DirectoryWidget({
               </div>
             )}
 
-            {/* FILTERS & SEARCH ROW */}
-            <div className="bg-slate-50 border border-slate-100 rounded-lg p-3 space-y-2.5">
-              <div className="flex flex-col sm:flex-row gap-2">
-                {/* Search Text */}
-                <div className="relative flex-1">
-                  <span className="absolute left-3 inset-y-0 flex items-center text-gray-400">
-                    <Search className="w-3.5 h-3.5" />
-                  </span>
-                  <input
-                    type="text"
-                    placeholder={lang === "ta" ? "பொருட்கள், விவரங்கள், இடங்களைத் தேடுங்கள்..." : lang !== "ml" ? "Search items, descriptions, places..." : "സാധനങ്ങൾ, വിവരണങ്ങൾ, സ്ഥലങ്ങൾ തിരയുക..."}
-                    value={searchQuery}
-                    onChange={(e) => setSearchQuery(e.target.value)}
-                    className="w-full border border-gray-200 pl-8 pr-3 py-1.5 rounded text-xs focus:ring-1 focus:ring-rose-500 focus:outline-none bg-white placeholder-gray-400 font-semibold"
-                  />
-                </div>
-
-                {/* Sub-tab selection */}
-                <div className="flex bg-white border border-gray-200 rounded p-0.5 text-[10px] font-black uppercase tracking-wider">
-                  <button
-                    onClick={() => setLfFilterTab("all")}
-                    className={`px-3 py-1 rounded transition cursor-pointer ${lfFilterTab === "all" ? "bg-rose-600 text-white shadow-xs" : "text-slate-650 hover:bg-slate-50"}`}
-                  >
-                    {lang === "ta" ? "அனைத்தும்" : lang !== "ml" ? "All" : "എല്ലാം"}
-                  </button>
-                  <button
-                    onClick={() => setLfFilterTab("lost")}
-                    className={`px-3 py-1 rounded transition cursor-pointer ${lfFilterTab === "lost" ? "bg-rose-600 text-white shadow-xs" : "text-slate-650 hover:bg-slate-50"}`}
-                  >
-                    {lang === "ta" ? "தொலைந்தவை" : lang !== "ml" ? "Lost" : "നഷ്ടപ്പെട്ടവ"}
-                  </button>
-                  <button
-                    onClick={() => setLfFilterTab("found")}
-                    className={`px-3 py-1 rounded transition cursor-pointer ${lfFilterTab === "found" ? "bg-rose-600 text-white shadow-xs" : "text-slate-650 hover:bg-slate-50"}`}
-                  >
-                    {lang === "ta" ? "கண்டெடுக்கப்பட்டவை" : lang !== "ml" ? "Found" : "ലഭിച്ചവ"}
-                  </button>
-                </div>
+            <div className="ao-service-filter-area">
+              <div className="ao-service-search"><Search size={19} aria-hidden="true"/><input type="search" aria-label="Search lost and found" placeholder={lang === "ta" ? "பொருட்கள் அல்லது இடம்..." : lang === "ml" ? "സാധനം അല്ലെങ്കിൽ സ്ഥലം..." : "Search item or place..."} value={searchQuery} onChange={e=>setSearchQuery(e.target.value)} /></div>
+              <div className="ao-service-segments" lang="en" aria-label="Filter reports">
+                {([["all","All"],["lost","Lost"],["found","Found"]] as const).map(([value,label])=><button type="button" className="ao-service-segment" key={value} aria-pressed={lfFilterTab===value} onClick={()=>setLfFilterTab(value)}>{label}</button>)}
               </div>
             </div>
-
             {/* REPORTS GRID LISTING */}
-            <div className="grid grid-cols-1 md:grid-cols-2 gap-4 max-h-[350px] overflow-y-auto pr-0.5">
+            <div className="ao-service-grid">
               {(() => {
                 const q = searchQuery.toLowerCase().trim();
                 const filtered = lostFoundList.filter(item => {
@@ -1371,9 +1167,10 @@ export default function DirectoryWidget({
 
                 if (filtered.length === 0) {
                   return (
-                    <div className="col-span-full py-12 text-center text-xs text-gray-400 bg-white border border-slate-100 rounded-lg">
-                      <HelpCircle className="w-10 h-10 mx-auto text-gray-300 mb-2 animate-pulse" />
-                      <p>{lang === "ta" ? "பொருத்தமான தொலைந்த / கண்டெடுத்த பொருள் பதிவுகள் இல்லை." : lang !== "ml" ? "No Lost & Found reports match your search context." : "വിവരങ്ങൾ ഒന്നും ലഭ്യമല്ല."}</p>
+                    <div className="ao-service-empty col-span-full">
+                      <PackageSearch size={30} aria-hidden="true"/>
+                      <strong>{lang === "ta" ? "பதிவுகள் இல்லை" : lang === "ml" ? "റിപ്പോർട്ടുകളൊന്നുമില്ല" : "No reports found"}</strong>
+                      <p>{lang === "ta" ? "வேறு வார்த்தையை தேடலாம் அல்லது புதிய விவரம் சேர்க்கலாம்." : lang === "ml" ? "വേറെ വിവരം തിരയാം അല്ലെങ്കിൽ പുതിയത് ചേർക്കാം." : "Try another search or report a lost or found item."}</p>
                     </div>
                   );
                 }
@@ -1383,11 +1180,11 @@ export default function DirectoryWidget({
                   return (
                     <div 
                       key={item.id}
-                      className={`bg-white rounded-lg border-l-4 p-3 flex flex-col justify-between gap-3 shadow-2xs hover:shadow-sm transition ${isLost ? "border-rose-500 border border-slate-205" : "border-emerald-500 border border-slate-205"}`}
+                      className="ao-service-card ao-lostfound-report"
                     >
                       <div className="space-y-1.5">
                         <div className="flex justify-between items-start">
-                          <span className={`text-[8.5px] font-black uppercase px-2 py-0.5 rounded ${isLost ? "bg-rose-50 text-rose-700 border border-rose-100" : "bg-emerald-50 text-emerald-700 border border-emerald-100"}`}>
+                          <span className={`ao-service-badge ${isLost ? "ao-lost-badge" : ""}`}>
                             {isLost ? (lang === "ta" ? "தொலைந்தது" : lang !== "ml" ? "LOST" : "നഷ്ടപ്പെട്ടു") : (lang === "ta" ? "கண்டெடுக்கப்பட்டது" : lang !== "ml" ? "FOUND" : "ലഭിച്ചു")}
                           </span>
                           <span className="text-[9px] text-gray-400 font-mono">
@@ -1396,10 +1193,10 @@ export default function DirectoryWidget({
                         </div>
 
                         <div>
-                          <h4 className="font-extrabold text-[#202020] text-sm leading-tight">
+                          <h4 className="font-extrabold text-[#202020] text-base leading-tight">
                             {lang === "ta" ? (item.itemTitleTa || item.itemTitleEn) : lang === "ml" ? (item.itemTitleMl || item.itemTitleEn) : item.itemTitleEn}
                           </h4>
-                          <p className="text-slate-500 text-[11px] leading-relaxed mt-1 font-semibold">
+                          <p className="text-slate-600 text-sm leading-relaxed mt-1">
                             {lang === "ta" ? (item.descriptionTa || item.descriptionEn) : lang === "ml" ? (item.descriptionMl || item.descriptionEn) : item.descriptionEn}
                           </p>
                         </div>
@@ -1419,7 +1216,7 @@ export default function DirectoryWidget({
                         <div className="flex gap-2">
                           <a
                             href={`tel:${item.contactNumber}`}
-                            className="flex-1 py-1.5 bg-[#202020] hover:bg-[#3a3a3a] text-white rounded text-[11px] font-black flex items-center justify-center gap-1 cursor-pointer transition select-none"
+                            className="ao-service-primary flex-1"
                           >
                             <Phone className="w-3.5 h-3.5 shrink-0" />
                             <span>{lang === "ta" ? "தகவல் அளித்தவரை அழைக்கவும்" : lang !== "ml" ? "CALL REPORTER" : "ബന്ധപ്പെടുക"}</span>
@@ -1431,9 +1228,9 @@ export default function DirectoryWidget({
                               setResolveError("");
                               setResolveSuccess("");
                             }}
-                            className="px-3 py-1.5 bg-rose-50 hover:bg-rose-100 border border-rose-200 text-rose-700 rounded text-[11px] font-black cursor-pointer transition"
+                            className="ao-service-secondary"
                           >
-                            {lang === "ta" ? "தீர்வு கண்டதாகக் குறி" : lang !== "ml" ? "Resolve" : "തീർപ്പാക്കുക"}
+                            {"Resolve"}
                           </button>
                         </div>
                       </div>
@@ -1443,12 +1240,7 @@ export default function DirectoryWidget({
               })()}
             </div>
 
-            <p className="text-[10px] text-slate-400 text-center italic mt-1 bg-slate-50 p-1.5 rounded border border-gray-150/40 select-none">
-              {lang === "en" 
-                ? "💡 Note: Attappadi Online provides this board to connect people. Please verify details carefully and coordinate handovers at safe public locations."
-                : "💡 കുറിപ്പ്: ആളുകൾ തമ്മിൽ ബന്ധപ്പെടാനാണ് ഈ സൗകര്യം. സാധനങ്ങൾ കൈമാറുന്നതിന് മുൻപ് വിവരങ്ങൾ കൃത്യമായി ബോധ്യപ്പെട്ടു എന്ന് ഉറപ്പ് വരുത്തുക."}
-            </p>
-
+            <div className="ao-service-safety"><CircleAlert size={18} aria-hidden="true"/><p>{lang === "en" ? "Verify the details before handing over an item. Meet in a safe public place." : lang === "ta" ? "பொருளை ஒப்படைக்கும் முன் விவரங்களை உறுதி செய்யுங்கள். பாதுகாப்பான பொது இடத்தில் சந்திக்கவும்." : "സാധനം കൈമാറും മുമ്പ് വിവരങ്ങൾ ഉറപ്പാക്കുക. സുരക്ഷിതമായ പൊതുസ്ഥലത്ത് വെച്ച് കൈമാറുക."}</p></div>
           </div>
         ) : null}
       </div>
@@ -1456,7 +1248,7 @@ export default function DirectoryWidget({
       {/* RESOLVE VERIFICATION MODAL OVERLAY */}
       {resolvingItem && (
         <div className="fixed inset-0 bg-black/60 backdrop-blur-xs flex items-center justify-center p-4 z-[9999] animate-fade-in">
-          <div className="bg-white rounded-lg border border-slate-200 shadow-lg p-5 max-w-sm w-full space-y-4 text-slate-800">
+          <div className="ao-service-card ao-resolve-modal max-w-sm w-full space-y-4 text-[#282828]">
             <h4 className="font-serif-guardian font-extrabold text-sm md:text-base text-[#202020] border-b pb-2 flex justify-between items-center select-none">
               <span>{lang === "ta" ? "தீர்வு கண்டதை உறுதிப்படுத்தவும்" : lang !== "ml" ? "Verify to Resolve Item" : "റിപ്പോർട്ട് ഒഴിവാക്കാൻ സ്ഥിരീകരിക്കുക"}</span>
               <button onClick={() => { setResolvingItem(null); setResolveError(""); setResolveContactInput(""); }} className="text-gray-400 hover:text-red-500 font-black cursor-pointer">X</button>
@@ -1480,7 +1272,7 @@ export default function DirectoryWidget({
             <div className="flex gap-2 pt-1 select-none">
               <button
                 onClick={handleResolveSubmit}
-                className="flex-1 py-2 bg-rose-600 hover:bg-rose-700 text-white font-black text-xs rounded uppercase tracking-wider transition cursor-pointer"
+                className="ao-service-primary flex-1"
               >
                 {lang === "ta" ? "உறுதிசெய்து முடிக்கவும்" : lang !== "ml" ? "Confirm & Resolve" : "സ്ഥിരീകരിക്കുക"}
               </button>
