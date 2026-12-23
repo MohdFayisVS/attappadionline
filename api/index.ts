@@ -3,6 +3,7 @@ import path from "path";
 import fs from "fs";
 import dotenv from "dotenv";
 import { requireAdmin } from "./middleware/requireAdmin.js";
+import { enableLocalAdminAuth, usingLocalAuth } from "./localAdminAuth.js";
 import { requiresAdmin } from "./middleware/routePolicy.js";
 import { articleHtml, articleImageBytes, missingArticleHtml } from "./articleHtml.js";
 import { isArticleLanguage, validStoryId } from "../src/utils/articleLinks.js";
@@ -31,14 +32,17 @@ for (const method of ["get", "post", "put", "patch", "delete", "all"] as const) 
   ));
 }
 
-const PORT = 3000;
+const PORT = Number(process.env.PORT || 3000);
+const isLocalPostgres = () => ["postgres-staging", "postgres-production"].includes(process.env.DB_BACKEND || "");
+if (process.env.DB_BACKEND === "postgres-production" && (process.env.AUTH_BACKEND !== "local-production" || process.env.VERCEL || process.env.NODE_ENV !== "production")) throw new Error("Invalid self-hosted production configuration");
+const localFallback = () => !process.env.VERCEL && !process.env.FIREBASE_PROJECT_ID && !process.env.DB_BACKEND;
 
 // URL Rewrite Middleware for Vercel Serverless routing compat
 app.use((req, res, next) => {
   res.setHeader("X-Content-Type-Options", "nosniff");
 
   // Keep explicit public story rewrites separate from the existing API catch-all.
-  const matchedPath = req.headers["x-matched-path"] || req.headers["x-vercel-matched-path"];
+  const matchedPath = process.env.VERCEL ? req.headers["x-matched-path"] || req.headers["x-vercel-matched-path"] : undefined;
   const original = new URL(req.url, "http://localhost");
   const publicPath = [original.pathname, matchedPath].find(candidate =>
     typeof candidate === "string" && /^\/news\/(?:ml|en|ta|image)\/[\w-]{1,150}\/?$/.test(candidate)
@@ -71,6 +75,7 @@ async function ensureDbInitialized() {
 }
 
 app.post("/api/opinions/submit", express.json({ limit: "36kb" }));
+app.post("/api/admin/login", express.json({ limit: "4kb" }));
 app.use(express.json({ limit: "50mb" }));
 app.use(express.urlencoded({ limit: "50mb", extended: true }));
 
@@ -195,6 +200,7 @@ function loadDatabase() {
 
 // Helper to save database safely
 function saveDatabase(data: any) {
+  if (isLocalPostgres()) return true;
   try {
     fs.mkdirSync(path.dirname(DB_PATH), { recursive: true });
     fs.writeFileSync(DB_PATH, JSON.stringify(data, null, 2), "utf-8");
@@ -220,6 +226,7 @@ async function getCollectionData(colName: string): Promise<any[]> {
     return await readCollection(colName);
   } catch (err) {
     console.error(`❌ Firestore direct read failed for [${colName}]:`, err);
+    if (isLocalPostgres()) throw err;
     return database[colName] || [];
   }
 }
@@ -239,6 +246,7 @@ async function collectionResponse(req: express.Request, res: express.Response, n
   } catch (error) {
     console.error(`Public collection unavailable [${name}]:`, error);
     res.set("Cache-Control", "private, no-store");
+    if (isLocalPostgres()) return res.status(503).json({ error: "Database temporarily unavailable" });
     return res.json(database[name] || []);
   }
 }
@@ -275,18 +283,21 @@ async function deleteItemFromFirestore(colName: string, id: string): Promise<voi
   }
 }
 
+// The staging auth endpoints are installed before the generic admin gate.
+const adminGuard = usingLocalAuth() ? enableLocalAdminAuth(app) : requireAdmin;
+
 // Privileged routes: fail closed before any admin read or content mutation.
 // Public interactions (article view counters and lost/found submission)
 // remain accessible; they require separate abuse-prevention controls.
 app.use("/api", (req, res, next) => {
-  if (requiresAdmin(req.method, req.path)) return requireAdmin(req, res, next);
+  if (requiresAdmin(req.method, req.path)) return adminGuard(req, res, next);
   next();
 });
 
 // Temporary administrator-only read-only Firestore backup.
 // Disabled unless explicitly enabled; do not expose on production until verified.
-app.get("/api/admin/backup", requireAdmin, async (_req, res) => {
-  if (process.env.ENABLE_ADMIN_BACKUP !== "true") {
+app.get("/api/admin/backup", adminGuard, async (_req, res) => {
+  if (isLocalPostgres() || process.env.ENABLE_ADMIN_BACKUP !== "true") {
     return res.status(404).json({ error: "Backup endpoint disabled" });
   }
   try {
@@ -584,7 +595,7 @@ app.delete("/api/quick-breaking/:id", async (req, res) => {
 
 async function getPublicStory(id: string): Promise<NewsPost | null> {
   if (!validStoryId(id)) return null;
-  if (!process.env.VERCEL && !process.env.FIREBASE_PROJECT_ID) {
+  if (localFallback()) {
     return (database.news || []).find((story: NewsPost) => story.id === id) ?? null;
   }
   await ensureDbInitialized();
@@ -625,7 +636,7 @@ app.get("/api/news/breaking", async (req, res) => {
   const limit = 12;
   try {
     let items: NewsPost[];
-    if (!process.env.VERCEL && !process.env.FIREBASE_PROJECT_ID) {
+    if (localFallback()) {
       items = (database.news || []).filter((story: NewsPost) => story.category === "breaking");
     } else {
       await ensureDbInitialized();
@@ -647,7 +658,7 @@ app.get(["/api/news", "/api/news/today", "/api/news/recent", "/api/admin/news"],
   try {
     let items: any[];
     const now = new Date();
-    if (!process.env.VERCEL && !process.env.FIREBASE_PROJECT_ID) {
+    if (localFallback()) {
       const local: NewsPost[] = database.news || [];
       items = scope === "today" ? local.filter(item => isNewsOnDay(item.publishedAt, newsDay(now)))
         : scope === "recent" ? [...local].sort((a, b) => b.publishedAt.localeCompare(a.publishedAt)).slice(0, 10) : local;
@@ -2247,7 +2258,7 @@ app.all("/api/debug-route-details", (req, res) => {
     url: req.url,
     originalUrl: req.originalUrl,
     method: req.method,
-    headers: req.headers,
+    headers: { host: req.get("host"), contentType: req.get("content-type") },
     env: {
       NODE_ENV: process.env.NODE_ENV,
       VERCEL: process.env.VERCEL,
@@ -2296,13 +2307,15 @@ async function startServer() {
     } else {
       // Serve production static build assets
       const distPath = path.join(process.cwd(), "dist");
+      // Never serve the backend bundle or its source map as static assets.
+      app.use((req, res, next) => { if (/^\/server\.js(?:\.map)?$/i.test(req.path)) return res.status(404).end(); next(); });
       app.use(express.static(distPath));
       app.get("*", (req, res) => {
         res.sendFile(path.join(distPath, "index.html"));
       });
     }
 
-    app.listen(PORT, "0.0.0.0", () => {
+    app.listen(PORT, isLocalPostgres() ? "127.0.0.1" : "0.0.0.0", () => {
       console.log(`Attappadi Online Server is listening successfully on port ${PORT}`);
     });
   }

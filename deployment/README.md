@@ -1,0 +1,14 @@
+# Netcup continuous deployment
+The `netcup-production` branch is the source of truth for Netcup. The existing Vercel deployment is not changed by this branch. No Firebase import, DNS, database schema migration, database password, session secret or production environment file is included in any release.
+
+1. Run the GitHub build on the branch. It runs TypeScript checks, 64+ application tests, the bounded archive tests and a dependency audit. Deployment stays disabled until repository Actions variable `NETCUP_DEPLOY_ENABLED=true`.
+2. Create a GitHub environment named `netcup-production`, restrict it to the exact `netcup-production` branch, and restrict who can push or modify that branch and workflow. Never deploy untrusted PRs or run privileged workflows on the VPS.
+3. Create a separate Ed25519 SSH key on your trusted computer (not the VPS login key; do not share the private key in chat):
+   ```sh
+   ssh-keygen -t ed25519 -f attappadi_netcup -C attappadi-github-deploy
+   ```
+   Use filename `attappadi_netcup` (no spaces), no passphrase for this narrowly restricted automation key. Keep the private key secure; transfer only the .pub file to the VPS. Fetch the VPS Ed25519 host public key and verify its fingerprint from the already-trusted SSH session without exposing any host private key.
+4. Download the `deployment` directory from this exact reviewed commit onto the VPS, inspect it, then run `sudo bash deployment/install-receiver.sh /path/to/attappadi_netcup.pub`. No restart is performed by setup; all existing application files remain as the rollback baseline. Check SSH and sudo configuration before activation.
+5. Add environment secrets `NETCUP_DEPLOY_KEY` (dedicated private key), `NETCUP_KNOWN_HOSTS` (verified host/IP plus host public key on one line), and `NETCUP_HOST` (VPS public IP). Do not add database or admin secrets to GitHub. For a new server verify exact host key rather than accepting host keys blindly.
+6. Enable the repository Actions variable only once the environment restrictions, build and receiver have been checked. Push the first tested change to `netcup-production`. Follow the workflow result; it takes a verified database backup, installs the release under root-owned code directories using an unprivileged dependency-install account, switches the current symlink, restarts the existing systemd service and checks local news, TLS and admin protection. If health checks fail, it switches code back and restarts without restoring a stale database dump.
+7. Verify public homepage, all languages, admin login and an editor operation. Keep current and previous releases and monitor disk; this setup intentionally does not automatically delete backups or releases. Schema changes require a separate reviewed migration procedure and compatibility check. Existing scheduled backups remain unchanged. Off-server encrypted backups and automated SSL renewal are separate maintenance tasks.

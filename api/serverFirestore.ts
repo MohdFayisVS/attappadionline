@@ -1,5 +1,6 @@
 import { applicationDefault, cert, getApps, initializeApp } from "firebase-admin/app";
 import { FieldValue, getFirestore } from "firebase-admin/firestore";
+import { newLocalPostgresStore, postgresIncrement } from "./postgresStore.js";
 
 function adminDb() {
   if (!getApps().length) {
@@ -14,7 +15,16 @@ function adminDb() {
   return getFirestore(process.env.FIREBASE_DATABASE_ID || "(default)");
 }
 
-export function getServerFirestore() {
+// PostgreSQL is opt-in and restricted to explicit self-hosted modes. Never silently fall back.
+let postgres: ReturnType<typeof newLocalPostgresStore> | undefined;
+export function isLocalPostgres() { return ["postgres-staging", "postgres-production"].includes(process.env.DB_BACKEND || ""); }
+export function getServerFirestore(): FirebaseFirestore.Firestore {
+  if (isLocalPostgres()) {
+    postgres ??= newLocalPostgresStore();
+    // The adapter implements the limited Firestore methods used by these routes.
+    return postgres as unknown as FirebaseFirestore.Firestore;
+  }
+  if (process.env.DB_BACKEND && process.env.DB_BACKEND !== "firestore") throw new Error("Unknown database backend");
   return adminDb();
 }
 
@@ -39,4 +49,4 @@ export async function deleteDoc(ref: FirebaseFirestore.DocumentReference) {
   await ref.delete();
 }
 
-export const increment = FieldValue.increment;
+export function increment(n: number) { return isLocalPostgres() ? postgresIncrement(n) : FieldValue.increment(n); }

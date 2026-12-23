@@ -1,0 +1,66 @@
+name: Netcup production
+on:
+  push:
+    branches: [netcup-production]
+  workflow_dispatch:
+permissions:
+  contents: read
+concurrency:
+  group: netcup-production
+  cancel-in-progress: false
+jobs:
+  build:
+    if: github.ref == 'refs/heads/netcup-production'
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020
+        with:
+          node-version: '22'
+          cache: npm
+      - run: npm ci
+      - run: npm run lint
+      - run: npm run test:security
+      - run: npm audit --omit=dev --audit-level=high
+      - run: python3 -m unittest discover -s deployment -p 'test_*.py'
+      - run: npm run build
+        env:
+          VITE_ADMIN_AUTH_MODE: local-production
+      - run: |
+          printf '%s\n' "$GITHUB_SHA" > RELEASE_SHA
+          tar -czf release.tar.gz dist server-dist package.json package-lock.json RELEASE_SHA
+          mkdir /tmp/release-check
+          python3 deployment/unpack-release.py release.tar.gz /tmp/release-check
+      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+        with:
+          name: netcup-release
+          path: release.tar.gz
+          retention-days: 5
+  deploy:
+    needs: build
+    if: github.ref == 'refs/heads/netcup-production' && vars.NETCUP_DEPLOY_ENABLED == 'true'
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    environment: netcup-production
+    steps:
+      - uses: actions/download-artifact@d3f86a106a0bac45b974a628896c90dbdf5c8093
+        with:
+          name: netcup-release
+      - name: Send validated release to restricted receiver
+        shell: bash
+        env:
+          SSH_KEY: ${{ secrets.NETCUP_DEPLOY_KEY }}
+          KNOWN_HOSTS: ${{ secrets.NETCUP_KNOWN_HOSTS }}
+          NETCUP_HOST: ${{ secrets.NETCUP_HOST }}
+        run: |
+          set -euo pipefail
+          umask 077
+          test -n "$SSH_KEY" && test -n "$KNOWN_HOSTS" && test -n "$NETCUP_HOST"
+          install -d -m 0700 "$RUNNER_TEMP/attappadi-ssh"
+          trap 'rm -rf "$RUNNER_TEMP/attappadi-ssh"' EXIT
+          printf '%s\n' "$SSH_KEY" > "$RUNNER_TEMP/attappadi-ssh/id"
+          printf '%s\n' "$KNOWN_HOSTS" > "$RUNNER_TEMP/attappadi-ssh/known_hosts"
+          ssh -T -o BatchMode=yes -o ConnectTimeout=15 -o StrictHostKeyChecking=yes -o IdentitiesOnly=yes -o UserKnownHostsFile="$RUNNER_TEMP/attappadi-ssh/known_hosts" -i "$RUNNER_TEMP/attappadi-ssh/id" "attappadi-deploy@$NETCUP_HOST" < release.tar.gz

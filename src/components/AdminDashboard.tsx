@@ -18,7 +18,7 @@ import AdMaker from "./AdMaker";
 import CitizenReportReview from "./CitizenReportReview";
 import ExploreAttappadi, { DEFAULT_MAP_NODES } from "./ExploreAttappadi";
 import ShopManager from "./ShopManager";
-import { adminAuth, adminFetch, onAuthStateChanged, signInWithEmailAndPassword, signOut } from "../services/adminAuth";
+import { adminFetch, subscribeAdmin, signInAdmin, signOutAdmin } from "../services/adminAuth";
 
 export default function AdminDashboard({ onBack }: { onBack: () => void }) {
   const [isAuthenticated, setIsAuthenticated] = useState(false);
@@ -527,7 +527,7 @@ export default function AdminDashboard({ onBack }: { onBack: () => void }) {
 
   // Firebase maintains session state; authorization is independently enforced by the API.
   useEffect(() => {
-    const unsubscribe = onAuthStateChanged(adminAuth, async user => {
+    const unsubscribe = subscribeAdmin(async user => {
       if (!user) { setIsAuthenticated(false); return; }
       try {
         const response = await adminFetch("/api/admin/session");
@@ -600,11 +600,11 @@ export default function AdminDashboard({ onBack }: { onBack: () => void }) {
     e.preventDefault();
     setLoginError("");
     try {
-      await signInWithEmailAndPassword(adminAuth, username.trim(), password);
+      await signInAdmin(username.trim(), password);
       // The API independently checks whether this Firebase UID is an administrator.
       const check = await adminFetch("/api/admin/session");
       if (!check.ok) {
-        await signOut(adminAuth);
+        await signOutAdmin();
         setLoginError(check.status === 403 ? "This account is not authorized as an administrator." : "Administrator verification failed.");
         return;
       }
@@ -616,7 +616,7 @@ export default function AdminDashboard({ onBack }: { onBack: () => void }) {
   };
 
   const handleLogout = async () => {
-    await signOut(adminAuth);
+    await signOutAdmin();
     setIsAuthenticated(false);
   };
 
