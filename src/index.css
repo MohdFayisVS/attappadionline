@@ -316,10 +316,14 @@ body {
 .ao-edition-promos {
   display: grid;
   grid-template-columns: repeat(2, minmax(0, 1fr));
+  align-items: start;
   gap: clamp(10px, 1vw, 16px);
   padding: 12px clamp(12px, 1.2vw, 24px);
 }
-.ao-edition-promo { height: clamp(154px, 13vw, 220px); }
+/* Image slides remain in normal flow: the creative sets its holder's height.
+   The text-only fallback retains a banner shape without cropping its content. */
+.ao-edition-promo { height: auto; }
+.ao-edition-promo-text { aspect-ratio: 3 / 1; min-height: 88px; }
 @media (max-width: 359px) {
   .ao-masthead-row { column-gap: 6px; }
   .ao-header-languages > button { padding-inline: 6px; }
@@ -331,12 +335,6 @@ body {
     margin-inline: auto;
     gap: 8px;
     padding-block: 8px;
-  }
-  .ao-edition-promo {
-    /* Match the wide CMS banner to show the full creative on phones. */
-    aspect-ratio: 25 / 6;
-    height: auto;
-    min-height: 64px;
   }
 }
 @media (min-width: 640px) {

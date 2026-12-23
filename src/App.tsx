@@ -179,10 +179,11 @@ export default function App() {
     const phone = String(ad.contact || "").replace(/[^0-9+]/g, "");
     const email = String(ad.contact || "").trim();
     const url = ad.actionType === "email" && /^[A-Za-z0-9._+-]+@[A-Za-z0-9.-]+\.[A-Za-z]{2,}$/.test(email) ? "mailto:" + email : ad.actionType === "website" && /^https?:/.test(ad.externalUrl || "") ? ad.externalUrl : ad.actionType === "phone" && phone ? "tel:" + phone : ad.actionType === "whatsapp" && phone ? "https://wa.me/" + phone.replace(/[^0-9]/g, "") : "";
-    const body = <div className="relative w-full h-full overflow-hidden rounded-xl bg-[#282828] flex items-center justify-center" aria-label="Advertisement">
-      {ad.image && ad.type !== "text" ? <img src={ad.image} alt={title || "Advertisement"} className="absolute inset-0 h-full w-full object-contain" loading="lazy" /> :
-      <div lang={lang} className={`flex h-full items-center justify-center px-4 py-3 text-white text-center ${lang === "ta" ? "font-anek-tamil" : lang === "ml" ? "font-anek-malayalam" : "font-anek-english"}`}><div><strong className="block text-lg sm:text-xl">{title}</strong><span className="block text-xs sm:text-sm text-yellow-200">{subtitle}</span></div></div>}</div>;
-    return url ? <a className="block h-full" href={url} target={ad.actionType === "website" || ad.actionType === "whatsapp" ? "_blank" : undefined} rel="noopener noreferrer" aria-label={title || "Open advertisement"}>{body}</a> : body;
+    const imageSlide = ad.image && ad.type !== "text" && ad.image !== "/attappadi-mark.svg";
+    const body = <div className="w-full overflow-hidden rounded-xl" aria-label="Advertisement">
+      {imageSlide ? <img src={ad.image} alt={title || "Advertisement"} className="block w-full h-auto" loading="eager" /> :
+      <div lang={lang} className={`ao-edition-promo-text flex items-center justify-center gap-3 px-4 py-3 bg-[#282828] text-white text-center ${lang === "ta" ? "font-anek-tamil" : lang === "ml" ? "font-anek-malayalam" : "font-anek-english"}`}>{ad.image === "/attappadi-mark.svg" && <img src={ad.image} alt="" className="h-12 w-12 sm:h-16 sm:w-16 shrink-0" />}<div><strong className="block text-lg sm:text-xl">{title}</strong><span className="block text-xs sm:text-sm text-yellow-200">{subtitle}</span></div></div>}</div>;
+    return url ? <a className="block w-full" href={url} target={ad.actionType === "website" || ad.actionType === "whatsapp" ? "_blank" : undefined} rel="noopener noreferrer" aria-label={title || "Open advertisement"}>{body}</a> : body;
   };
   const [activeAdDetail, setActiveAdDetail] = useState<{
     title: string;
@@ -900,7 +901,7 @@ export default function App() {
                     <motion.div key={String(adSlide % carouselForSlot(slot).length) + "-" + slot}
                       initial={{ opacity: 0, x: 28 }} animate={{ opacity: 1, x: 0 }}
                       exit={{ opacity: 0, x: -28 }} transition={{ duration: 0.55 }}
-                      className="absolute inset-0 h-full w-full">
+                      className="w-full">
                       {renderCarouselAd(carouselForSlot(slot)[adSlide % carouselForSlot(slot).length])}
                     </motion.div>
                   </AnimatePresence>
