@@ -351,14 +351,16 @@ app.get("/api/admin/session", (_req, res) => {
 app.get("/api/admin/db-diagnostic", async (req, res) => {
   await ensureDbInitialized().catch(() => {});
   const db = firestoreDb;
-  let isUsingFirestore = !!firestoreDb;
+  const postgres = isLocalPostgres();
+  const provider = postgres ? "PostgreSQL" : db ? "Firestore" : "Unavailable";
+  const platform = process.env.DB_BACKEND === "postgres-production" ? "Netcup VPS" : postgres ? "Self-hosted staging" : "Configured hosting";
   let status = "disconnected";
   let errorMessage = null;
 
   const collectionsInfo = {
-    news: { localCount: (database.news || []).length, firestoreCount: 0, status: "idle", error: null as string | null },
-    events: { localCount: (database.events || []).length, firestoreCount: 0, status: "idle", error: null as string | null },
-    notices: { localCount: (database.notices || []).length, firestoreCount: 0, status: "idle", error: null as string | null },
+    news: { localCount: (database.news || []).length, databaseCount: 0, status: "idle", error: null as string | null },
+    events: { localCount: (database.events || []).length, databaseCount: 0, status: "idle", error: null as string | null },
+    notices: { localCount: (database.notices || []).length, databaseCount: 0, status: "idle", error: null as string | null },
   };
 
   if (firestoreDb) {
@@ -367,33 +369,37 @@ app.get("/api/admin/db-diagnostic", async (req, res) => {
     // Check News
     try {
       const { count } = (await db!.collection("news").count().get()).data();
-      collectionsInfo.news.firestoreCount = count;
+      collectionsInfo.news.databaseCount = count;
       collectionsInfo.news.status = count > 0 ? "healthy" : "warning_empty";
     } catch (err: any) {
       collectionsInfo.news.status = "error";
-      collectionsInfo.news.error = err.message || String(err);
+      collectionsInfo.news.error = "Query failed";
       status = "error";
-      errorMessage = err.message || String(err);
+      errorMessage = "One or more database queries failed";
     }
 
     // Check Events
     try {
       const { count } = (await db!.collection("events").count().get()).data();
-      collectionsInfo.events.firestoreCount = count;
+      collectionsInfo.events.databaseCount = count;
       collectionsInfo.events.status = count > 0 ? "healthy" : "warning_empty";
     } catch (err: any) {
       collectionsInfo.events.status = "error";
-      collectionsInfo.events.error = err.message || String(err);
+      collectionsInfo.events.error = "Query failed";
+      status = "error";
+      errorMessage = "One or more database queries failed";
     }
 
     // Check Notices
     try {
       const { count } = (await db!.collection("notices").count().get()).data();
-      collectionsInfo.notices.firestoreCount = count;
+      collectionsInfo.notices.databaseCount = count;
       collectionsInfo.notices.status = count > 0 ? "healthy" : "warning_empty";
     } catch (err: any) {
       collectionsInfo.notices.status = "error";
-      collectionsInfo.notices.error = err.message || String(err);
+      collectionsInfo.notices.error = "Query failed";
+      status = "error";
+      errorMessage = "One or more database queries failed";
     }
   } else {
     collectionsInfo.news.status = "local";
@@ -403,8 +409,8 @@ app.get("/api/admin/db-diagnostic", async (req, res) => {
 
   res.json({
     status,
-    isUsingFirestore,
-    databaseId: firestoreDb ? "ai-studio-b11a32d4-4bb4-40fb-b67d-2be1f2d002c6" : "none",
+    provider, platform,
+    databaseId: postgres ? (process.env.DB_BACKEND === "postgres-production" ? "attappadi_production" : "attappadi_staging") : db ? (process.env.FIREBASE_DATABASE_ID || "(default)") : "none",
     collections: collectionsInfo,
     errorMessage
   });

@@ -1,10 +1,11 @@
 import { articleTopic, articleTopics } from "../utils/articleTopics";
 import React, { useState, useEffect, useRef } from "react";
+import { groupAdminDates } from "../utils/adminDateFolders";
 import { 
   Lock, KeyRound, Globe, FileText, PlusCircle, Check, Trash2, Pencil, XCircle,
   Sparkles, Languages, Eye, ArrowLeft, ArrowUpRight, Calendar, Phone, BookOpen, AlertCircle, Info,
   Upload, Bus, MapPin, Compass, UtensilsCrossed, Hotel, Image as ImageIcon, Clock, Activity, ListOrdered,
-  Megaphone, Flame, Truck, Menu, Search, LayoutDashboard, ChevronRight, RefreshCw, LogOut, PanelLeftClose, PanelLeftOpen
+  Megaphone, Flame, Truck, Menu, Search, LayoutDashboard, ChevronRight, RefreshCw, LogOut, PanelLeftClose, PanelLeftOpen, FolderOpen, ChevronDown
 } from "lucide-react";
 import { motion, AnimatePresence } from "motion/react";
 import { 
@@ -19,6 +20,20 @@ import CitizenReportReview from "./CitizenReportReview";
 import ExploreAttappadi, { DEFAULT_MAP_NODES } from "./ExploreAttappadi";
 import ShopManager from "./ShopManager";
 import { adminFetch, subscribeAdmin, signInAdmin, signOutAdmin } from "../services/adminAuth";
+
+function dateFolders<T>(items: readonly T[], dateOf: (item: T) => unknown, render: (item: T) => React.ReactNode) {
+  return groupAdminDates<T>(items, dateOf).map((group, index) => (
+    <details key={group.key} open={index === 0} className="group col-span-full rounded-xl border border-slate-200 bg-white overflow-hidden">
+      <summary className="flex cursor-pointer list-none select-none items-center gap-3 bg-[#282828] px-3 py-3 text-white focus-visible:outline-2 focus-visible:outline-offset-[-3px] focus-visible:outline-[#ffe500] [&::-webkit-details-marker]:hidden">
+        <FolderOpen className="w-5 h-5 shrink-0 text-[#a7cd65]" aria-hidden="true" />
+        <span className="font-anek-latin font-bold text-sm flex-1">{group.label}</span>
+        <span className="rounded-full bg-white/15 px-2 py-1 text-xs font-bold">{group.items.length} {group.items.length === 1 ? "item" : "items"}</span>
+        <ChevronDown className="w-4 h-4 shrink-0 transition-transform group-open:rotate-180" aria-hidden="true" />
+      </summary>
+      <div className="space-y-2 p-2">{group.items.map(render)}</div>
+    </details>
+  ));
+}
 
 export default function AdminDashboard({ onBack }: { onBack: () => void }) {
   const [isAuthenticated, setIsAuthenticated] = useState(false);
@@ -70,7 +85,7 @@ export default function AdminDashboard({ onBack }: { onBack: () => void }) {
           const cachedNodes = (() => { try { const nodes = JSON.parse(localStorage.getItem("attappadi_map_nodes2") || "null"); return Array.isArray(nodes) ? nodes : DEFAULT_MAP_NODES; } catch { return DEFAULT_MAP_NODES; } })();
           const nodes = savedNodes || cachedNodes;
           setRegisteredStops(nodes.filter((n: any) => n && n.id && (n.nameEn || n.nameMl)));
-          setRegisteredStopsError(savedNodes ? "" : "Station chart is not yet saved in Firestore. Showing chart stations; save the chart to synchronize devices.");
+          setRegisteredStopsError(savedNodes ? "" : "Station chart is not yet saved in the database. Showing chart stations; save the chart to synchronize devices.");
         }
       } catch {
         if (!cancelled) { setRegisteredStops(DEFAULT_MAP_NODES.filter(n => n.id && (n.nameEn || n.nameMl))); setRegisteredStopsError("Station database unavailable. Showing default chart stops only."); }
@@ -85,23 +100,25 @@ export default function AdminDashboard({ onBack }: { onBack: () => void }) {
   // Database Diagnostic state
   const [dbDiagnostic, setDbDiagnostic] = useState<{
     status: "connected" | "disconnected" | "error" | "loading";
-    isUsingFirestore: boolean;
+    provider: string;
+    platform: string;
     databaseId: string;
     errorMessage: string | null;
     collections: {
-      news: { localCount: number; firestoreCount: number; status: string; error: string | null };
-      events: { localCount: number; firestoreCount: number; status: string; error: string | null };
-      notices: { localCount: number; firestoreCount: number; status: string; error: string | null };
+      news: { localCount: number; databaseCount: number; status: string; error: string | null };
+      events: { localCount: number; databaseCount: number; status: string; error: string | null };
+      notices: { localCount: number; databaseCount: number; status: string; error: string | null };
     };
   }>({
     status: "loading",
-    isUsingFirestore: false,
+    provider: "Checking...",
+    platform: "Checking...",
     databaseId: "",
     errorMessage: null,
     collections: {
-      news: { localCount: 0, firestoreCount: 0, status: "idle", error: null },
-      events: { localCount: 0, firestoreCount: 0, status: "idle", error: null },
-      notices: { localCount: 0, firestoreCount: 0, status: "idle", error: null }
+      news: { localCount: 0, databaseCount: 0, status: "idle", error: null },
+      events: { localCount: 0, databaseCount: 0, status: "idle", error: null },
+      notices: { localCount: 0, databaseCount: 0, status: "idle", error: null }
     }
   });
 
@@ -573,12 +590,13 @@ export default function AdminDashboard({ onBack }: { onBack: () => void }) {
         const data = await res.json();
         setDbDiagnostic({
           status: data.status,
-          isUsingFirestore: data.isUsingFirestore,
+          provider: data.provider || "Unknown",
+          platform: data.platform || "Unknown",
           databaseId: data.databaseId,
           collections: data.collections || {
-            news: { localCount: 0, firestoreCount: 0, status: "idle", error: null },
-            events: { localCount: 0, firestoreCount: 0, status: "idle", error: null },
-            notices: { localCount: 0, firestoreCount: 0, status: "idle", error: null }
+            news: { localCount: 0, databaseCount: 0, status: "idle", error: null },
+            events: { localCount: 0, databaseCount: 0, status: "idle", error: null },
+            notices: { localCount: 0, databaseCount: 0, status: "idle", error: null }
           },
           errorMessage: data.errorMessage
         });
@@ -2413,7 +2431,7 @@ export default function AdminDashboard({ onBack }: { onBack: () => void }) {
 
                   <div className="space-y-2">
                     <p className="text-xs font-bold text-red-700">Ticker-only alerts ({quickBreakingItems.length})</p>
-                    {quickBreakingItems.map(item => (
+                    {dateFolders<any>(quickBreakingItems, record => record.publishedAt || record.createdAt, item => (
                       <div key={item.id} className="flex items-center justify-between gap-3 rounded border border-red-100 bg-red-50 p-2">
                         <div className="min-w-0"><p className="truncate font-semibold">{item.titleMl || item.titleEn}</p><p className="truncate text-xs text-slate-500">{item.contentMl || item.contentEn}</p></div>
                         <div className="flex shrink-0 gap-2"><button type="button" onClick={() => {setEditingQuickBreakingId(item.id);setQuickBreakingForm({titleMl:item.titleMl || "",titleEn:item.titleEn || "",titleTa:item.titleTa || "",contentMl:item.contentMl || "",contentEn:item.contentEn || "",contentTa:item.contentTa || ""});document.getElementById("quick-breaking-title-ml")?.scrollIntoView({behavior:"smooth",block:"center"});}} className="rounded border border-blue-300 bg-white px-3 py-2 text-xs font-bold text-blue-800">Edit</button><button type="button" onClick={() => handleRemoveQuickBreaking(item.id)} className="rounded border border-red-300 px-3 py-2 text-xs font-semibold text-red-700">Remove</button></div>
@@ -2554,7 +2572,7 @@ export default function AdminDashboard({ onBack }: { onBack: () => void }) {
                     {noticesList.length === 0 ? (
                       <p className="text-slate-400 italic text-center py-4">No admin notices published yet.</p>
                     ) : (
-                      noticesList.map((item) => (
+                      dateFolders<NoticeItem>(noticesList, record => record.date, (item) => (
                         <div key={item.id} className={`p-3 border-l-4 rounded-r-lg flex items-center justify-between gap-4 bg-slate-50 ${item.active !== false ? "border-emerald-500 bg-emerald-50/10" : "border-slate-300"}`}>
                           <div className="flex-1 min-w-0">
                             <div className="flex items-center gap-2">
@@ -2621,7 +2639,7 @@ export default function AdminDashboard({ onBack }: { onBack: () => void }) {
                     Database Integration & Sync Diagnostics
                   </h3>
                   <p className="text-[11px] text-gray-500 mt-0.5">
-                    Verify cloud connectivity and real-time syncing between server memory and Google Cloud Firestore.
+                    Check the active database connection and record counts.
                   </p>
                 </div>
                 <div className="flex items-center gap-2 shrink-0">
@@ -2653,20 +2671,20 @@ export default function AdminDashboard({ onBack }: { onBack: () => void }) {
                         ) : dbDiagnostic.status === "connected" ? (
                           <>
                             <span className="w-2.5 h-2.5 rounded-full bg-emerald-500 animate-pulse"></span>
-                            <span className="font-black text-emerald-700 text-xs uppercase tracking-wider">Cloud Connected</span>
+                            <span className="font-black text-emerald-700 text-xs uppercase tracking-wider">Database Connected</span>
                           </>
                         ) : (
                           <>
                             <span className="w-2.5 h-2.5 rounded-full bg-amber-500"></span>
-                            <span className="font-black text-amber-700 text-xs uppercase tracking-wider">Local Fallback Mode</span>
+                            <span className="font-black text-amber-700 text-xs uppercase tracking-wider">{dbDiagnostic.status === "error" ? "Connection Error" : "Database Unavailable"}</span>
                           </>
                         )}
                       </div>
                     </div>
                     <div className="mt-3 text-[10px] text-gray-500 font-medium">
                       {dbDiagnostic.status === "connected" 
-                        ? "Writing live to Google Cloud." 
-                        : "Using local JSON backup. No external cloud sync."}
+                        ? `Connected to ${dbDiagnostic.provider}.`
+                        : "Database connection not verified."}
                     </div>
                   </div>
 
@@ -2686,13 +2704,13 @@ export default function AdminDashboard({ onBack }: { onBack: () => void }) {
                         <div className="flex justify-between">
                           <span className="text-gray-500">Provider:</span>
                           <span className="text-slate-700 font-bold">
-                            {dbDiagnostic.isUsingFirestore ? "Firestore" : "Local File"}
+                            {dbDiagnostic.provider}
                           </span>
                         </div>
                       </div>
                     </div>
                     <div className="mt-2 text-[10px] text-gray-500 truncate">
-                      Platform: Google Cloud Run
+                      Platform: {dbDiagnostic.platform}
                     </div>
                   </div>
                 </div>
@@ -2707,28 +2725,28 @@ export default function AdminDashboard({ onBack }: { onBack: () => void }) {
                   </div>
 
                   <div className="space-y-3">
-                    {(Object.entries(dbDiagnostic.collections || {}) as [string, { localCount: number; firestoreCount: number; status: string; error: string | null }][]).map(([key, col]) => {
+                    {(Object.entries(dbDiagnostic.collections || {}) as [string, { localCount: number; databaseCount: number; status: string; error: string | null }][]).map(([key, col]) => {
                       // Visual indicators
                       let dotColor = "bg-gray-400";
                       let statusText = "Local/Unchecked";
                       let warningMessage = null;
 
-                      if (dbDiagnostic.status === "connected") {
+                      if (dbDiagnostic.status === "connected" || dbDiagnostic.status === "error") {
                         if (col.status === "healthy") {
                           dotColor = "bg-emerald-500 animate-pulse";
-                          statusText = "Healthy & Synced";
+                          statusText = "Healthy";
                         } else if (col.status === "warning_empty") {
                           dotColor = "bg-amber-400 animate-pulse";
-                          statusText = "Zero Records / Empty";
-                          warningMessage = `No records found in the '${key}' collection. If records should be visible, verify Firestore security rules, connection roles, or read/write permissions for the '${key}' collection path.`;
+                          statusText = "No records";
+                          warningMessage = null;
                         } else if (col.status === "error") {
                           dotColor = "bg-red-500";
                           statusText = "Read Error / Locked";
-                          warningMessage = `Failed to fetch '${key}' collection: ${col.error || "Permission Denied"}. This typically indicates a lack of query authorization, misconfigured collection roles, or locked Firestore security rules.`;
+                          warningMessage = `Could not read '${key}'. Check database availability and connection permissions.`;
                         }
                       } else {
                         dotColor = "bg-slate-400";
-                        statusText = "Local Cache Mode";
+                        statusText = "Not verified";
                       }
 
                       return (
@@ -2747,14 +2765,14 @@ export default function AdminDashboard({ onBack }: { onBack: () => void }) {
 
                           <div className="grid grid-cols-2 gap-4 text-[11px] pt-1">
                             <div className="border-r border-dashed border-gray-100">
-                              <span className="text-gray-400 block text-[9px] uppercase tracking-wider font-extrabold">Local Cache count</span>
+                              <span className="text-gray-400 block text-[9px] uppercase tracking-wider font-extrabold">Server cache count</span>
                               <span className="text-slate-700 font-bold text-xs">{col.localCount} records</span>
                             </div>
                             <div>
-                              <span className="text-gray-400 block text-[9px] uppercase tracking-wider font-extrabold">Cloud Firestore count</span>
+                              <span className="text-gray-400 block text-[9px] uppercase tracking-wider font-extrabold">Database count</span>
                               <span className="text-slate-700 font-bold text-xs">
-                                {dbDiagnostic.status === "connected" && col.status !== "error" 
-                                  ? `${col.firestoreCount} records` 
+                                {(col.status === "healthy" || col.status === "warning_empty") 
+                                  ? `${col.databaseCount} records` 
                                   : "N/A"}
                               </span>
                             </div>
@@ -3119,7 +3137,7 @@ export default function AdminDashboard({ onBack }: { onBack: () => void }) {
                 {newsList.length === 0 ? (
                   <div className="p-8 text-center text-slate-400">No news articles published on database.</div>
                 ) : (
-                  newsList.map((item) => (
+                  dateFolders<NewsPost>(newsList, record => record.publishedAt, (item) => (
                     <div key={item.id} className="p-3 bg-slate-50 rounded-xl border hover:border-slate-300 transition flex flex-wrap sm:flex-nowrap items-center gap-3">
                       <img 
                         src={item.image} 
@@ -3236,7 +3254,7 @@ export default function AdminDashboard({ onBack }: { onBack: () => void }) {
                   <BookOpen className="w-5 h-5 text-[#3a3a3a]" /> Opinion Moderations ({opinionsList.length})
                 </h3>
                 <div className="space-y-3 max-h-[500px] overflow-y-auto pr-2">
-                  {opinionsList.map((op) => (
+                  {dateFolders<OpinionItem>(opinionsList, record => record.createdAt, (op) => (
                     <div key={op.id} className="p-3 border rounded bg-slate-50 space-y-1">
                       <div className="flex justify-between items-center">
                         <span className="font-bold text-[#282828]">{op.authorName}</span>
@@ -3320,7 +3338,7 @@ export default function AdminDashboard({ onBack }: { onBack: () => void }) {
                   <Calendar className="w-5 h-5 text-[#3a3a3a]" /> Active scheduled calendar events ({eventsList.length})
                 </h3>
                 <div className="space-y-2.5 max-h-[500px] overflow-y-auto pr-2">
-                  {eventsList.map((ev) => (
+                  {dateFolders<EventItem>(eventsList, record => record.date, (ev) => (
                     <div key={ev.id} className="p-3 border rounded-xl bg-slate-50 flex flex-wrap items-center justify-between gap-3">
                       <div className="space-y-0.5">
                         <span className="text-[9px] font-mono font-bold bg-amber-100 text-slate-800 px-1.5 py-0.5 rounded">
@@ -3797,7 +3815,7 @@ export default function AdminDashboard({ onBack }: { onBack: () => void }) {
                     <BookOpen className="w-5 h-5 text-[#3a3a3a]" /> Travelogues ({traveloguesList.length})
                   </h3>
                   <div className="space-y-2 max-h-[500px] overflow-y-auto pr-2">
-                    {traveloguesList.map((tr) => (
+                    {dateFolders<TravelogueItem>(traveloguesList, record => record.date, (tr) => (
                       <div key={tr.id} className="p-3 border rounded bg-slate-50 flex items-center justify-between">
                         <div>
                           <h4 className="font-bold text-slate-800">{tr.titleEn}</h4>
@@ -4740,7 +4758,7 @@ export default function AdminDashboard({ onBack }: { onBack: () => void }) {
                   {noticesList.length === 0 ? (
                     <p className="text-slate-400 italic text-center py-8">No notices created yet in the system database.</p>
                   ) : (
-                    noticesList.map((not) => (
+                    dateFolders<NoticeItem>(noticesList, record => record.date, (not) => (
                       <div 
                         key={not.id} 
                         className={`p-3 border rounded-xl flex items-start justify-between gap-3 ${
@@ -4880,7 +4898,7 @@ export default function AdminDashboard({ onBack }: { onBack: () => void }) {
                       No gas deliveries scheduling is loaded in filesystem.
                     </div>
                   ) : (
-                    lpgList.map((item) => (
+                    dateFolders<LpgDelivery>(lpgList, record => record.date, (item) => (
                       <div 
                         key={item.id} 
                         className="p-3 bg-slate-50 hover:bg-amber-50/20 border rounded-lg transition flex justify-between gap-2.5 items-start"
@@ -4968,7 +4986,7 @@ export default function AdminDashboard({ onBack }: { onBack: () => void }) {
                     No lost or found items are currently reported on the public board.
                   </div>
                 ) : (
-                  lostFoundList.map((item) => (
+                  dateFolders<LostAndFoundItem>(lostFoundList, record => record.dateReported, (item) => (
                     <div 
                       key={item.id} 
                       className={`p-4 rounded-lg border-l-4 border bg-slate-50 hover:bg-rose-50/10 transition flex justify-between gap-4 items-start ${item.type === "lost" ? "border-rose-500 border-slate-200" : "border-emerald-500 border-slate-200"}`}
