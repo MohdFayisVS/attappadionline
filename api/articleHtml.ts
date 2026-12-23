@@ -15,7 +15,16 @@ const dataImage = /^data:(image\/(?:jpeg|png|webp|gif));base64,([a-z0-9+/]+={0,2
 export function articleImageBytes(value: string | undefined) {
   if (!value || value.length > 6_000_000) return null;
   const match = dataImage.exec(value);
-  return match ? { mime: match[1].toLowerCase(), data: Buffer.from(match[2], "base64") } : null;
+  if (!match) return null;
+  const data = Buffer.from(match[2], "base64");
+  // Older uploads occasionally declared JPEG even when the bytes were PNG/WebP.
+  // Detect only supported raster signatures; never send disguised markup.
+  const mime = data.subarray(0, 3).equals(Buffer.from([0xff, 0xd8, 0xff])) ? "image/jpeg"
+    : data.subarray(0, 8).equals(Buffer.from([0x89, 0x50, 0x4e, 0x47, 0x0d, 0x0a, 0x1a, 0x0a])) ? "image/png"
+    : data.subarray(0, 4).toString("ascii") === "RIFF" && data.subarray(8, 12).toString("ascii") === "WEBP" ? "image/webp"
+    : ["GIF87a", "GIF89a"].includes(data.subarray(0, 6).toString("ascii")) ? "image/gif"
+    : null;
+  return mime ? { mime, data } : null;
 }
 
 export function articleImageUrl(story: NewsPost): string {
@@ -28,6 +37,13 @@ export function articleImageUrl(story: NewsPost): string {
   } catch {
     return "";
   }
+}
+
+// Public feeds contain URLs, never large base64 image strings. The editor still
+// receives the original stored image so changes cannot overwrite it with its own URL.
+export function publicNewsFeedItem<T extends NewsPost>(story: T): T {
+  return typeof story.image === "string" && story.image.startsWith("data:")
+    ? { ...story, image: articleImageUrl(story) } : story;
 }
 
 export function articleHtml(template: string, story: NewsPost, lang: ArticleLanguage) {

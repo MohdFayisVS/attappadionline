@@ -13,7 +13,7 @@ test("real HTTP routes don't fan out, view counts update one existing record and
     calls: [] as unknown[][],
     failReads: false,
     missing: false,
-    story: { titleEn: "Test story", publishedAt: new Date().toISOString(), views: 2 }
+    story: { titleEn: "Test story", publishedAt: new Date().toISOString(), views: 2, image: "data:image/jpeg;base64,/9j/" }
   };
   const env = { VERCEL: process.env.VERCEL, FIREBASE_PROJECT_ID: process.env.FIREBASE_PROJECT_ID, ADMIN_UIDS: process.env.ADMIN_UIDS };
   Object.assign(process.env, { VERCEL: "1", FIREBASE_PROJECT_ID: "test-project", ADMIN_UIDS: "owner" });
@@ -62,7 +62,9 @@ test("real HTTP routes don't fan out, view counts update one existing record and
       const today = await get("/api/news/today");
       assert.equal(today.status, 200);
       assert.match(today.headers.get("cache-control") ?? "", /public.*s-maxage=/);
-      assert.equal((await today.json())[0].id, "news_example");
+      const todayItem = (await today.json())[0];
+      assert.equal(todayItem.id, "news_example");
+      assert.equal(todayItem.image, "/news/image/news_example");
       assert.deepEqual(fixture.calls.slice(0, 1), [["initialize"]]);
       assert.deepEqual(fixture.calls[1]?.slice(0, 2), ["query", "news"]);
       assert.deepEqual((fixture.calls[1]?.[2] as unknown[]).slice(0, 3), ["where", "publishedAt", ">="]);
@@ -70,11 +72,12 @@ test("real HTTP routes don't fan out, view counts update one existing record and
       const recent = await get("/api/news/recent");
       assert.equal(recent.status, 200);
       assert.deepEqual(fixture.calls[2], ["query", "news", ["orderBy", "publishedAt", "desc"], ["limit", 10]]);
-      await recent.json();
+      assert.equal((await recent.json())[0].image, "/news/image/news_example");
       const archive = await get("/api/news");
       assert.equal(archive.status, 200);
       assert.deepEqual(fixture.calls[3], ["query", "news"]);
-      await archive.json();
+      assert.equal((await archive.json())[0].image, "/news/image/news_example");
+      assert.equal(fixture.story.image, "data:image/jpeg;base64,/9j/");
       fixture.story = { ...fixture.story, publishedAt: "2026-12-10T08:30:00Z" };
       const breaking = await get("/api/news/breaking");
       assert.equal(breaking.status, 200);

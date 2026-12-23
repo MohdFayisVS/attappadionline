@@ -6,7 +6,7 @@ import dotenv from "dotenv";
 import { requireAdmin } from "./middleware/requireAdmin.js";
 import { enableLocalAdminAuth, usingLocalAuth } from "./localAdminAuth.js";
 import { requiresAdmin } from "./middleware/routePolicy.js";
-import { articleHtml, articleImageBytes, missingArticleHtml } from "./articleHtml.js";
+import { articleHtml, articleImageBytes, missingArticleHtml, publicNewsFeedItem } from "./articleHtml.js";
 import { isArticleLanguage, validStoryId } from "../src/utils/articleLinks.js";
 import { isNewsOnDay, newsDay, newsDayBounds } from "../src/utils/newsDay.js";
 import { isArticleTopic } from "../src/utils/articleTopics.js";
@@ -682,9 +682,12 @@ app.get(["/api/news", "/api/news/today", "/api/news/recent", "/api/admin/news"],
     }
     const ttl = scope === "today"
       ? Math.min(30, Math.max(0, Math.floor((Date.parse(newsDayBounds(now).until + "Z") - Date.now()) / 1000))) : 30;
-    if (req.path === "/api/admin/news") res.set("Cache-Control", "private, no-store");
-    else publicCache(req, res, ttl);
-    return res.json(items);
+    if (req.path === "/api/admin/news") {
+      res.set("Cache-Control", "private, no-store");
+      return res.json(items);
+    }
+    publicCache(req, res, ttl);
+    return res.json(items.map(publicNewsFeedItem));
   } catch (error) {
     console.error("News feed unavailable:", error);
     return res.set("Cache-Control", "private, no-store").status(503).json({ error: "News temporarily unavailable" });

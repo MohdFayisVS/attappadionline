@@ -1,7 +1,7 @@
 import assert from "node:assert/strict";
 import test from "node:test";
 import { readFileSync } from "node:fs";
-import { articleHtml, articleImageBytes, articleImageUrl, missingArticleHtml } from "../api/articleHtml.ts";
+import { articleHtml, articleImageBytes, articleImageUrl, missingArticleHtml, publicNewsFeedItem } from "../api/articleHtml.ts";
 import type { NewsPost } from "../src/types";
 
 const template = readFileSync(new URL("../index.html", import.meta.url), "utf8");
@@ -56,4 +56,20 @@ test("article kickers show the editorial topic in each language instead of a gen
   const invalid = articleHtml(template, { ...story, topic: "__proto__", category: "breaking" }, "en");
   assert(invalid.includes(">Breaking news</p>"));
   assert(!invalid.includes('"topic"'));
+});
+
+
+test("public news feed separates embedded images without modifying editor data", () => {
+  const result = publicNewsFeedItem(story);
+  assert.equal(result.image, "/news/image/news_123");
+  assert.deepEqual(result, { ...story, image: "/news/image/news_123" });
+  assert.equal(story.image, "data:image/jpeg;base64,/9j/");
+  const external = { ...story, image: "https://www.attappadionline.in/news-covers/news_123.webp" };
+  assert.equal(publicNewsFeedItem(external), external);
+});
+
+test("legacy embedded image headers are corrected to the real raster type", () => {
+  assert.equal(articleImageBytes("data:image/jpeg;base64,iVBORw0KGgo=")?.mime, "image/png");
+  assert.equal(articleImageBytes("data:image/jpeg;base64,UklGRgAAAABXRUJQ")?.mime, "image/webp");
+  assert.equal(articleImageBytes("data:image/jpeg;base64,PHNjcmlwdD4="), null);
 });
