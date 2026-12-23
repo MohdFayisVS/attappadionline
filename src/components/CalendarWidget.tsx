@@ -9,7 +9,7 @@ import {
   Filter, 
   Sparkles,
   Info,
-  IdCard 
+  Share2 
 } from "lucide-react";
 import { EventItem } from "../types";
 import ShareButtons from "./ShareButtons";
@@ -140,7 +140,7 @@ export default function CalendarWidget({ lang, onDownloadCard }: { lang: "en" | 
       <div id="calendar-widget-wrapper" className="bg-white border p-6 text-center rounded-xl shadow-xs">
         <span className="animate-spin text-[#202020] rounded-full h-5 w-5 border-2 border-current border-t-transparent inline-block mr-2"></span>
         <span className="text-xs text-gray-400 ao-localized-content font-bold">
-          {lang === "ta" ? "நிகழ்வு நாட்காட்டி ஏற்றப்படுகிறது..." : lang === "ml" ? "കലണ്ടർ വിവരങ്ങൾ ലഭ്യമാക്കുന്നു..." : "Syncing Community Calendar..."}
+          {lang === "ta" ? "Calendar லோட் ஆகிறது..." : lang === "ml" ? "കലണ്ടർ വിവരങ്ങൾ ലഭ്യമാക്കുന്നു..." : "Syncing Community Calendar..."}
         </span>
       </div>
     );
@@ -288,7 +288,7 @@ export default function CalendarWidget({ lang, onDownloadCard }: { lang: "en" | 
           <span>
             {selectedDateFilter ? (
               <>
-                {lang === "ta" ? "தேர்ந்தெடுத்த தேதி:" : lang === "ml" ? "ഫിൽട്ടർ ചെയ്ത ദിവസം:" : "Filtered Date:"} {" "}
+                {lang === "ta" ? "தேர்வு செய்த தேதி:" : lang === "ml" ? "ഫിൽട്ടർ ചെയ്ത ദിവസം:" : "Filtered Date:"} {" "}
                 <span className="text-slate-900 bg-white border border-slate-200 px-2 py-0.5 rounded font-black">
                   {selectedDateFilter}
                 </span>
@@ -330,7 +330,7 @@ export default function CalendarWidget({ lang, onDownloadCard }: { lang: "en" | 
                     {lang === "ta" ? "நிகழ்வுகள் எதுவும் இல்லை" : lang === "ml" ? "പരിപാടികൾ ഒന്നും നിശ്ചയിച്ചിട്ടില്ല" : "No Events Scheduled"}
                   </p>
                   <p className="text-[10px] leading-tight font-semibold">
-                    {lang === "ta" ? "மேலுள்ள நாட்காட்டியில் வேறொரு நாளைத் தேர்ந்தெடுக்கவும்." : lang === "ml" ? "തീയതി ഫിൽട്ടറുകൾ മാറ്റുകയോ മുകളിൽ മറ്റൊരു തീയതി തിരഞ്ഞെടുക്കുകയോ ചെയ്യാം." : "Choose another highlighted day on the horizontal timeline above."}
+                    {lang === "ta" ? "மேலுள்ள Calendar-ல் வேறு தேதியைத் தேர்வு செய்யுங்கள்." : lang === "ml" ? "തീയതി ഫിൽട്ടറുകൾ മാറ്റുകയോ മുകളിൽ മറ്റൊരു തീയതി തിരഞ്ഞെടുക്കുകയോ ചെയ്യാം." : "Choose another highlighted day on the horizontal timeline above."}
                   </p>
                 </div>
               </motion.div>
@@ -381,9 +381,9 @@ export default function CalendarWidget({ lang, onDownloadCard }: { lang: "en" | 
                           <button
                             onClick={() => onDownloadCard(ev)}
                             className="px-2.5 py-1 hover:bg-amber-100 text-[#202020] hover:text-amber-800 rounded-md bg-[#ffe500]/15 border border-[#ffe500]/40 text-[9px] font-black uppercase tracking-wider transition duration-200 flex items-center gap-1 cursor-pointer select-none"
-                            title={lang === "ta" ? "பகிரக்கூடிய அட்டையை உருவாக்கு" : lang === "ml" ? "പങ്കിടാവുന്ന കാർഡ് തയ്യാറാക്കുക" : "Generate Shareable Graphic Card"}
+                            title={lang === "ta" ? "ஷேர் கார்டு உருவாக்கு" : lang === "ml" ? "ഷെയർ കാർഡ് തയ്യാറാക്കുക" : "Generate Shareable Graphic Card"}
                           >
-                            <IdCard className="w-3.5 h-3.5 text-amber-600 shrink-0" /> {lang === "ta" ? "அட்டையைப் பார்க்க" : lang === "ml" ? "കാർഡ്" : "Card Preview"}
+                            <Share2 className="w-3.5 h-3.5 text-amber-600 shrink-0" /> {lang === "ta" ? "ஷேர் கார்டு" : lang === "ml" ? "ഷെയർ കാർഡ്" : "Share card"}
                           </button>
                         )}
                         <ShareButtons 

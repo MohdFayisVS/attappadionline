@@ -2,7 +2,7 @@ import { useState, useEffect, FormEvent } from "react";
 import { 
   Phone, Search, AlertOctagon, HeartHandshake, ShieldAlert, 
   Truck, TreePine, Flame, MapPin, PlusCircle, CheckCircle, 
-  X, Radio, Sparkles, MessageSquare, Trash2, Power, IdCard, HelpCircle
+  X, Radio, Sparkles, MessageSquare, Trash2, Power, IdCard, Share2, HelpCircle
 } from "lucide-react";
 import { DirectoryItem, EmergencyContact, LpgDelivery, AutoTaxi, LocalShop, LostAndFoundItem } from "../types";
 import { ShoppingBag, Store, Send } from "lucide-react";
@@ -509,7 +509,7 @@ export default function DirectoryWidget({
                         {item.contact?.trim() && <a
                           href={`tel:${item.contact}`}
                           className="flex flex-col items-center justify-center gap-1 p-2 bg-amber-50 hover:bg-[#ffe500] text-amber-950 rounded-md border border-amber-200 hover:border-transparent transition text-center shrink-0 cursor-pointer min-w-[76px] w-full"
-                          title={lang === "ta" ? "முகமைக்கு அழைக்கவும்" : lang !== "ml" ? "Call Agency" : "ഏജൻസി വിളിക്കുക"}
+                          title={lang === "ta" ? "ஏஜென்சியை அழைக்கவும்" : lang !== "ml" ? "Call Agency" : "ഏജൻസി വിളിക്കുക"}
                         >
                           <Flame className="w-3.5 h-3.5 text-amber-700 animate-pulse" />
                           <span className="text-[8px] font-bold uppercase tracking-wider">{lang === "ta" ? "இப்போது அழைக்கவும்" : lang !== "ml" ? "CALL NOW" : "വിളിക്കുക"}</span>
@@ -521,9 +521,9 @@ export default function DirectoryWidget({
                             type="button"
                             onClick={() => onDownloadCard(item)}
                             className="w-full flex items-center justify-center gap-1 py-1 bg-amber-100 hover:bg-amber-200 text-amber-900 border border-amber-200 rounded font-black text-[9px] uppercase tracking-wider cursor-pointer transition active:scale-95 text-center leading-none"
-                            title={lang === "ta" ? "அறிவிப்பு அட்டையாகப் பதிவிறக்கவும்" : lang !== "ml" ? "Download as styled greeting card graphic" : "നിറമുള്ള അറിയിപ്പ് കാർഡ് രൂപത്തിൽ ഡൗൺലോഡ് ചെയ്യാം"}
+                            title={lang === "ta" ? "LPG ஷேர் கார்டு" : lang !== "ml" ? "Share LPG delivery card" : "LPG ഷെയർ കാർഡ്"}
                           >
-                            <IdCard className="w-3.5 h-3.5 text-amber-700 font-bold shrink-0" /> {lang !== "ml" ? "CARD" : "കാർഡ്"}
+                            <Share2 className="w-3.5 h-3.5 text-amber-700 font-bold shrink-0" /> {lang === "ta" ? "ஷேர்" : lang === "ml" ? "ഷെയർ" : "Share"}
                           </button>
                         )}
                       </div>
@@ -719,15 +719,15 @@ export default function DirectoryWidget({
                     <Power className="w-3.5 h-3.5" />
                     <span>
                       {myListing.isAvailable 
-                        ? (lang === "ta" ? "பணியில் உள்ளது என மாற்று" : lang !== "ml" ? "Set Busy (Offline)" : "ബിസി ആക്കുക (ഓഫ്ലൈൻ)") 
-                        : (lang === "ta" ? "கிடைக்கிறது என மாற்று" : lang !== "ml" ? "Set Active (Online)" : "ലഭ്യമാക്കുക (ഓൺലൈൻ)")}
+                        ? (lang === "ta" ? "Busy (Offline)" : lang !== "ml" ? "Set Busy (Offline)" : "ബിസി ആക്കുക (ഓഫ്ലൈൻ)") 
+                        : (lang === "ta" ? "Active (Online)" : lang !== "ml" ? "Set Active (Online)" : "ലഭ്യമാക്കുക (ഓൺലൈൻ)")}
                     </span>
                   </button>
 
                   <button
                     onClick={deleteMyListing}
                     className="p-1.5 border border-red-300 hover:bg-red-700 text-red-100 hover:text-white rounded-md transition"
-                    title={lang === "ta" ? "பதிவை முழுவதும் நீக்கு" : lang !== "ml" ? "Delete Listing Entirely" : "ലിസ്റ്റ് പൂർണ്ണമായി ഒഴിവാക്കുക"}
+                    title={lang === "ta" ? "பதிவை முழுவதும் நீக்கு" : lang !== "ml" ? "Delete Listing Entirely" : "ലിസ്റ്റ് ഡിലീറ്റ് ചെയ്യുക"}
                   >
                     <Trash2 className="w-4 h-4" />
                   </button>
@@ -792,7 +792,7 @@ export default function DirectoryWidget({
                   {/* Phone Contact */}
                   <div className="space-y-1">
                     <label className="block text-[11px] font-bold text-slate-700">
-                      {lang === "ta" ? "கைபேசி எண் (WhatsApp)*" : lang !== "ml" ? "Mobile Phone Number (WhatsApp)*" : "മൊബൈൽ ഫോൺ നമ്പർ*"}
+                      {lang === "ta" ? "மொபைல் நம்பர் (WhatsApp)*" : lang !== "ml" ? "Mobile Phone Number (WhatsApp)*" : "മൊബൈൽ ഫോൺ നമ്പർ*"}
                     </label>
                     <input 
                       type="text"
@@ -956,7 +956,7 @@ export default function DirectoryWidget({
                             target="_blank"
                             rel="noreferrer"
                             className="p-2 border bg-emerald-600 hover:bg-emerald-700 text-white border-transparent rounded shadow-3xs flex items-center justify-center transition shrink-0 cursor-pointer"
-                            title={lang === "ta" ? "WhatsApp உரையாடல்" : lang !== "ml" ? "WhatsApp Chat" : "വാട്സാപ്പ് ചാറ്റ്"}
+                            title={lang === "ta" ? "WhatsApp Chat" : lang !== "ml" ? "WhatsApp Chat" : "വാട്സാപ്പ് ചാറ്റ്"}
                           >
                             <MessageSquare className="w-3.5 h-3.5" />
                           </a>
@@ -1277,7 +1277,7 @@ export default function DirectoryWidget({
 
                   {/* Contact Number */}
                   <div className="space-y-1">
-                    <label className="block text-[11px] font-bold text-slate-700">{lang === "ta" ? "தொடர்பு கைபேசி எண்*" : lang !== "ml" ? "Contact Mobile Number*" : "ബന്ധപ്പെടേണ്ട മൊബൈൽ നമ്പർ*"}</label>
+                    <label className="block text-[11px] font-bold text-slate-700">{lang === "ta" ? "மொபைல் நம்பர்*" : lang !== "ml" ? "Contact Mobile Number*" : "ബന്ധപ്പെടേണ്ട മൊബൈൽ നമ്പർ*"}</label>
                     <input
                       type="text"
                       required

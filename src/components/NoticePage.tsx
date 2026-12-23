@@ -1,5 +1,5 @@
 import { useEffect, useState } from "react";
-import { ArrowLeft, IdCard } from "lucide-react";
+import { ArrowLeft, Share2 } from "lucide-react";
 import type { NoticeItem } from "../types";
 import type { ArticleLanguage } from "../utils/articleLinks";
 import { noticePath } from "../utils/noticeLinks";
@@ -8,7 +8,7 @@ import ShareCardModal from "./ShareCardModal";
 const copy = {
   ml: { back: "അറിയിപ്പുകളിലേക്ക്", notice: "അറിയിപ്പ്", caution: "ജാഗ്രത", attention: "ശ്രദ്ധിക്കുക", loading: "അറിയിപ്പ് തുറക്കുന്നു…", missing: "ഈ അറിയിപ്പ് ഇപ്പോൾ ലഭ്യമല്ല.", error: "അറിയിപ്പ് ലോഡ് ചെയ്യാനായില്ല.", share: "ഷെയർ കാർഡ്", attachment: "അറിയിപ്പിനൊപ്പമുള്ള ചിത്രം" },
   en: { back: "Back to Notices", notice: "Notice", caution: "Caution", attention: "Attention", loading: "Loading notice…", missing: "This notice is no longer available.", error: "Couldn’t load this notice.", share: "Share Card", attachment: "Notice attachment" },
-  ta: { back: "அறிவிப்புகளுக்குத் திரும்புக", notice: "அறிவிப்பு", caution: "எச்சரிக்கை", attention: "கவனம்", loading: "அறிவிப்பு ஏற்றப்படுகிறது…", missing: "இந்த அறிவிப்பு இப்போது கிடைக்கவில்லை.", error: "அறிவிப்பை ஏற்ற முடியவில்லை.", share: "பகிர்வு அட்டை", attachment: "அறிவிப்புடன் இணைக்கப்பட்ட படம்" },
+  ta: { back: "அறிவிப்புகளுக்குத் திரும்புக", notice: "அறிவிப்பு", caution: "எச்சரிக்கை", attention: "கவனம்", loading: "அறிவிப்பு லோட் ஆகிறது…", missing: "இந்த அறிவிப்பு இப்போது கிடைக்கவில்லை.", error: "அறிவிப்பை லோட் செய்ய முடியவில்லை.", share: "ஷேர் கார்டு", attachment: "அறிவிப்புடன் இணைக்கப்பட்ட படம்" },
 };
 const labels = { ml: "മലയാളം", en: "English", ta: "தமிழ்" };
 const languages = ["ml", "en", "ta"] as const;
@@ -73,7 +73,7 @@ export default function NoticePage({ id, language }: { id: string; language: Art
             <p className="mt-6 whitespace-pre-wrap break-words text-lg leading-relaxed text-[#303830] sm:text-xl">{content}</p>
             {n.image && <img className="mt-6 mx-auto max-h-[72vh] max-w-full rounded-xl object-contain" src={n.image} alt={t.attachment} referrerPolicy="no-referrer" />}
             <div className="mt-8 border-t border-[#dce7d8] pt-5">
-              <button type="button" className="inline-flex items-center gap-2 rounded-lg bg-[#dce7d8] px-4 py-2 font-bold text-[#27512b] hover:bg-[#c9ddb9]" onClick={() => setShowCard(true)}><IdCard aria-hidden="true" className="h-4 w-4" />{t.share}</button>
+              <button type="button" className="inline-flex items-center gap-2 rounded-lg bg-[#dce7d8] px-4 py-2 font-bold text-[#27512b] hover:bg-[#c9ddb9]" onClick={() => setShowCard(true)}><Share2 aria-hidden="true" className="h-4 w-4" />{t.share}</button>
             </div>
           </article>
         ) : <p role="status" className="rounded-xl bg-white p-5 text-lg">{state.kind === "loading" ? t.loading : state.kind === "missing" ? t.missing : t.error}</p>}

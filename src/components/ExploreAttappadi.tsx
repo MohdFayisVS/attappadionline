@@ -2092,7 +2092,7 @@ export default function ExploreAttappadi({ lang, initialTab = "destinations", is
                       {/* Selector grid or list */}
                       <div className="space-y-3">
                         <label className="block text-xs font-bold text-slate-500 mb-1">
-                          {lang === "ta" ? "கீழே உள்ள பட்டியலில் இருந்து பேருந்து நிலையத்தைத் தேர்ந்தெடுக்கவும்:" : lang === "ml" ? "താഴെ നൽകിയതിൽ നിന്നും സ്റ്റേഷൻ തിരഞ്ഞെടുക്കുക:" : "Select a bus station from the list below:"}
+                          {lang === "ta" ? "கீழே உள்ள லிஸ்டில் இருந்து பஸ் ஸ்டாப்பை தேர்வு செய்யுங்கள்:" : lang === "ml" ? "താഴെയുള്ള ലിസ്റ്റിൽ നിന്ന് സ്റ്റോപ്പ് തിരഞ്ഞെടുക്കുക:" : "Select a bus station from the list below:"}
                         </label>
                         <div className="grid grid-cols-2 sm:grid-cols-3 xl:grid-cols-3 2xl:grid-cols-4 gap-2 select-none">
                           {stopChoices.map((st) => (
@@ -2200,7 +2200,7 @@ export default function ExploreAttappadi({ lang, initialTab = "destinations", is
                           <div className="py-12 text-center space-y-2 border border-dashed border-slate-200 rounded-lg">
                             <Bus className="w-8 h-8 text-slate-300 mx-auto animate-bounce" />
                             <p className="text-xs text-slate-400 font-medium">
-                              {lang === "ta" ? "இந்த நிலையத்திற்கான பேருந்து நேர அட்டவணை தற்போது இல்லை. வேறொரு நிலையத்தைத் தேர்ந்தெடுக்கவும்." : lang === "ml" ? "ഈ സ്റ്റേഷനിൽ പ്രധാന സമയ സർവീസുകളൊന്നും നിശ്ചയിച്ചിട്ടില്ല. മറ്റൊരു സ്റ്റേഷൻ നോക്കൂ." : "No scheduled bus services are available for this station. Please select another station."}
+                              {lang === "ta" ? "இந்த நிலையத்திற்கான பேருந்து நேர அட்டவணை தற்போது இல்லை. வேறொரு நிலையத்தைத் தேர்ந்தெடுக்கவும்." : lang === "ml" ? "ഈ സ്റ്റോപ്പിൽ ബസ് സമയങ്ങൾ ലഭ്യമല്ല. മറ്റൊരു സ്റ്റോപ്പ് തിരഞ്ഞെടുക്കുക." : "No scheduled bus services are available for this station. Please select another station."}
                             </p>
                           </div>
                         )}
@@ -2216,10 +2216,10 @@ export default function ExploreAttappadi({ lang, initialTab = "destinations", is
                     <div className="bg-white rounded-xl border border-slate-200 p-5 space-y-4 shadow-sm">
                       <h4 lang="en" className="font-anek-english font-black text-[#202020] text-xl">SEARCH BY BUS OR TRIP</h4>
                       <label className="block text-xs font-bold text-slate-600">
-                        {lang === "ta" ? "பேருந்தின் பெயர், எண் அல்லது வழித்தடத்தைத் தேடுங்கள்" : lang === "ml" ? "ബസിന്റെ പേര്, നമ്പർ അല്ലെങ്കിൽ റൂട്ട് തിരയുക" : "Search by bus name, number or route"}
+                        {lang === "ta" ? "பஸ் பெயர், நம்பர் அல்லது ரூட்டை தேடுங்கள்" : lang === "ml" ? "ബസിന്റെ പേര്, നമ്പർ അല്ലെങ്കിൽ റൂട്ട് തിരയുക" : "Search by bus name, number or route"}
                       </label>
                       <input type="search" value={busNameQuery} onChange={e => setBusNameQuery(e.target.value)}
-                        placeholder={lang === "ta" ? "பேருந்து பெயர் / எண் / வழித்தடம்" : lang === "ml" ? "ബസ് പേര് / നമ്പർ / റൂട്ട്" : "Bus name / number / route"}
+                        placeholder={lang === "ta" ? "பஸ் பெயர் / நம்பர் / ரூட்" : lang === "ml" ? "ബസ് പേര് / നമ്പർ / റൂട്ട്" : "Bus name / number / route"}
                         className="w-full rounded-lg border border-slate-300 p-3 text-sm focus:outline-none focus:ring-2 focus:ring-[#202020]" />
                       {(() => {
                         const q = busNameQuery.trim().toLocaleLowerCase();
@@ -2229,7 +2229,7 @@ export default function ExploreAttappadi({ lang, initialTab = "destinations", is
                           ...(route.list || []).flatMap(stop => [stop.typeEn, stop.typeMl, stop.typeTa])
                         ].some(value => String(value || "").toLocaleLowerCase().includes(q))) : [];
                         return !q ? (
-                          <p className="text-sm text-slate-500">{lang === "ta" ? "பேருந்து அல்லது வழித்தடத்தைத் தேட மேலே உள்ள பெட்டியில் உள்ளிடவும்." : lang === "ml" ? "ബസോ റൂട്ടോ കണ്ടെത്താൻ മുകളിൽ തിരയുക." : "Enter a bus name, number or route to find schedules."}</p>
+                          <p className="text-sm text-slate-500">{lang === "ta" ? "பஸ் அல்லது ரூட்டை தேட மேலே உள்ள Search box-ஐ பயன்படுத்துங்கள்." : lang === "ml" ? "ബസോ റൂട്ടോ കണ്ടെത്താൻ മുകളിൽ തിരയുക." : "Enter a bus name, number or route to find schedules."}</p>
                         ) : matches.length === 0 ? (
                           <p className="text-sm text-slate-500">{lang === "ta" ? "பொருத்தமான பேருந்து சேவைகள் இல்லை." : lang === "ml" ? "പൊരുത്തപ്പെടുന്ന ബസ് സർവീസുകളില്ല." : "No matching bus services found."}</p>
                         ) : (

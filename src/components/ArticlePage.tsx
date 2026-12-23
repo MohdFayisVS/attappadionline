@@ -1,3 +1,4 @@
+import { familiarMediaTerms } from "../utils/editorialLanguage";
 import type { MouseEvent } from "react";
 import { ArrowLeft, ArrowUpRight, Bookmark, Share2, Eye } from "lucide-react";
 import type { NewsPost } from "../types";
@@ -61,7 +62,7 @@ export default function ArticlePage({ story, lang, origin, loading, failed, rela
             <div className="mt-3 flex flex-wrap items-center gap-x-3 gap-y-1 text-sm text-slate-600">
               <span lang="en" className="font-semibold">Attappadi Online</span>
               <time dateTime={story.publishedAt}>{articleDate(story.publishedAt, lang)}</time>
-              <span className="inline-flex items-center gap-1.5"><Eye className="size-4" aria-hidden="true" />{(story.views ?? 0).toLocaleString("en-IN")} {lang === "ta" ? "பார்வைகள்" : lang === "ml" ? "കാഴ്ചകൾ" : "views"}</span>
+              <span className="inline-flex items-center gap-1.5"><Eye className="size-4" aria-hidden="true" />{(story.views ?? 0).toLocaleString("en-IN")} {familiarMediaTerms.views[lang]}</span>
             </div>
             {story.image && <img src={story.image} alt={content.title} width="1000" height="562" fetchPriority="high"
               referrerPolicy="no-referrer" className="mt-5 block h-auto max-h-[34rem] w-full rounded-lg bg-slate-100 object-contain" />}

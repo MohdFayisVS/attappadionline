@@ -1,3 +1,4 @@
+import { familiarMediaTerms } from "../utils/editorialLanguage";
 import { articlePath } from "../utils/articleLinks";
 import { articleCardLabel } from "../utils/articleTopics";
 import { archiveCategoryOptions, archiveNews } from "../utils/newsArchive";
@@ -98,13 +99,13 @@ export default function LatestNews({
   const filteredPosts = archiveList ? archiveNews(matchingPosts, archiveCategory) : matchingPosts;
   const showingToday = todayOnly || activeCategoryTab === "latest" || dailyUpdates;
   const emptyCopy = newsSearch.trim()
-    ? { en: "No stories found for your search.", ml: "തിരഞ്ഞ വാർത്ത കണ്ടെത്താനായില്ല.", ta: "நீங்கள் தேடிய செய்தி கிடைக்கவில்லை." }
+    ? { en: "No stories found for your search.", ml: "വാർത്ത കണ്ടെത്താനായില്ല.", ta: "நீங்கள் தேடிய செய்தி கிடைக்கவில்லை." }
     : archiveList && archiveCategory !== "all"
-      ? { en: "No stories found for these filters.", ml: "ഈ വിഭാഗത്തിൽ വാർത്തകളൊന്നും കണ്ടെത്തിയില്ല.", ta: "இந்தத் தேர்வில் செய்திகள் எதுவும் கிடைக்கவில்லை." }
+      ? { en: "No stories found for these filters.", ml: "ഈ വിഭാഗത്തിൽ വാർത്തകളൊന്നും കണ്ടെത്തിയില്ല.", ta: "இந்த Filter-ல் செய்திகள் இல்லை." }
       : activeRegion !== "all"
       ? { en: "No stories to show for this area.", ml: "ഈ പ്രദേശത്തെ വാർത്തകളൊന്നും കാണിക്കാനില്ല.", ta: "இந்தப் பகுதிக்குக் காட்ட செய்திகள் இல்லை." }
       : activeCategoryTab === "breaking"
-        ? { en: "No breaking news right now.", ml: "ഇപ്പോൾ അടിയന്തര വാർത്തകളൊന്നുമില്ല.", ta: "இப்போது அவசரச் செய்திகள் இல்லை." }
+        ? { en: "No breaking news right now.", ml: "ഇപ്പോൾ ബ്രേക്കിംഗ് ന്യൂസ് ഇല്ല.", ta: "இப்போது பிரேக்கிங் நியூஸ் இல்லை." }
         : showingToday
           ? { en: "No stories published so far today.", ml: "ഇന്ന് ഇതുവരെ വാർത്തകളൊന്നും പ്രസിദ്ധീകരിച്ചിട്ടില്ല.", ta: "இன்று இதுவரை செய்திகள் எதுவும் வெளியாகவில்லை." }
           : { en: "No stories to show.", ml: "കാണിക്കാൻ വാർത്തകളൊന്നുമില്ല.", ta: "காட்ட செய்திகள் இல்லை." };
@@ -225,7 +226,7 @@ export default function LatestNews({
             const bookmarkLabel = saved
               ? { en: "Remove Bookmark", ml: "ബുക്ക്‌മാർക്ക് നീക്കുക", ta: "சேமித்ததை நீக்கு" }[lang]
               : { en: "Bookmark Article", ml: "വാർത്ത ബുക്ക്‌മാർക്ക് ചെയ്യുക", ta: "செய்தியைச் சேமி" }[lang];
-            const cardLabel = { en: "Share news card", ml: "വാർത്താ കാർഡ് പങ്കിടുക", ta: "செய்தி அட்டையைப் பகிர்" }[lang];
+            const cardLabel = familiarMediaTerms["share news card"][lang];
 
             return (
               <li key={post.id} className={`ao-news-archive-row flex min-w-0 items-center gap-1 px-2 py-2 hover:bg-slate-50 dark:hover:bg-slate-800/60 sm:gap-3 sm:px-3 ${compactGrid ? "h-full rounded-lg border border-slate-200 bg-white shadow-sm dark:border-slate-800 dark:bg-slate-900" : "first:rounded-t-lg last:rounded-b-lg"}`}>
@@ -242,7 +243,7 @@ export default function LatestNews({
                     <p className="mt-0.5 flex flex-wrap items-baseline gap-x-2 text-xs text-slate-500 dark:text-slate-400">
                       {topic && <span className="font-bold text-[#b51820] dark:text-rose-300">{topic}</span>}
                       <time dateTime={post.publishedAt}>{new Date(post.publishedAt).toLocaleDateString(lang === "ta" ? "ta-IN" : lang === "ml" ? "ml-IN" : "en-IN", { timeZone: NEWS_TIME_ZONE, day: "numeric", month: "short", year: "numeric" })}</time>
-                      <span className="inline-flex items-center gap-1 whitespace-nowrap" aria-label={`${post.views ?? 0} ${lang === "ta" ? "பார்வைகள்" : lang === "ml" ? "കാഴ്ചകൾ" : "views"}`} title={lang === "ta" ? "பார்வைகள்" : lang === "ml" ? "കാഴ്ചകൾ" : "Views"}>
+                      <span className="inline-flex items-center gap-1 whitespace-nowrap" aria-label={`${post.views ?? 0} ${familiarMediaTerms.views[lang]}`} title={familiarMediaTerms.views[lang]}>
                         <Eye className="size-3.5" aria-hidden="true" />{(post.views ?? 0).toLocaleString("en-IN")}
                       </span>
                     </p>
@@ -325,7 +326,7 @@ export default function LatestNews({
                     </span>
                     <span className="flex items-center gap-1">
                       <Eye className="w-3.5 h-3.5" />
-                      <span>{post.views ?? 0} {lang === "ta" ? "பார்வைகள்" : lang === "ml" ? "കാഴ്ചകൾ" : "views"}</span>
+                      <span>{post.views ?? 0} {familiarMediaTerms.views[lang]}</span>
                     </span>
                   </div>
 
@@ -364,9 +365,9 @@ export default function LatestNews({
                         onDownloadCard(post);
                       }}
                       className="px-2 py-0.5 bg-amber-500/10 hover:bg-amber-100 text-[#202020] hover:text-amber-800 border border-[#ffe500]/30 rounded text-[10px] font-black uppercase tracking-wider transition flex items-center gap-1 cursor-pointer select-none"
-                      title={lang === "ta" ? "செய்தி அட்டையைப் பகிர்" : lang === "ml" ? "വാർത്താ കാർഡ് പങ്കിടുക" : "Share news card"}
+                      title={familiarMediaTerms["share news card"][lang]}
                     >
-                      <Share2 className="w-3 h-3 text-amber-500 shrink-0" /> {lang === "ta" ? "பகிர்" : lang === "ml" ? "പങ്കിടുക" : "Share"}
+                      <Share2 className="w-3 h-3 text-amber-500 shrink-0" /> {familiarMediaTerms.share[lang]}
                     </button>
                   )}
                   <a href={storyUrl(post.id)}

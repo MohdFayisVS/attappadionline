@@ -1,3 +1,4 @@
+import { familiarMediaTerms } from "../utils/editorialLanguage";
 import React, { useState } from "react";
 
 interface ShareButtonsProps {
@@ -33,8 +34,8 @@ export default function ShareButtons({ url, title, summary = "", layout = "row",
   const [copyState, setCopyState] = useState<{ url: string; copied: boolean } | null>(null);
   const copyText = {
     en: { label: "Copy article link", done: "Link copied", manual: "Article link" },
-    ml: { label: "വാർത്തയുടെ ലിങ്ക് പകർത്തുക", done: "ലിങ്ക് പകർത്തി", manual: "വാർത്തയുടെ ലിങ്ക്" },
-    ta: { label: "செய்தி இணைப்பை நகலெடு", done: "இணைப்பு நகலெடுக்கப்பட்டது", manual: "செய்தி இணைப்பு" },
+    ml: { label: "ലിങ്ക് കോപ്പി ചെയ്യുക", done: "ലിങ്ക് കോപ്പി ചെയ്തു", manual: "വാർത്തയുടെ ലിങ്ക്" },
+    ta: { label: "லிங்கை காப்பி செய்", done: "லிங்க் காப்பி செய்யப்பட்டது", manual: "செய்தி லிங்க்" },
   }[lang];
   const handleCopyArticle = async () => {
     try {
@@ -46,7 +47,7 @@ export default function ShareButtons({ url, title, summary = "", layout = "row",
   };
 
   const isBubble = layout === "bubble";
-  const shareLabel = lang === "ta" ? "பகிர்:" : lang === "ml" ? "പങ്കിടുക:" : "Share:";
+  const shareLabel = familiarMediaTerms.share[lang] + ":";
 
   return (
     <div className={`flex flex-wrap items-center gap-1.5 ${isBubble ? "justify-end pt-1" : "py-2"}`} id="social-share-strip">
@@ -61,7 +62,7 @@ export default function ShareButtons({ url, title, summary = "", layout = "row",
         target="_blank"
         rel="noopener noreferrer"
         className="p-1 px-2 text-[10px] sm:text-xs font-bold rounded bg-[#1877F2] text-white hover:bg-[#155fc2] transition flex items-center gap-1 shadow-2xs hover:translate-y-[-1px]"
-        title={lang === "ta" ? "Facebook-இல் பகிர்" : lang === "ml" ? "Facebook-ൽ പങ്കിടുക" : "Share on Facebook"}
+        title={lang === "ta" ? "Facebook-ல் ஷேர் செய்" : lang === "ml" ? "Facebook-ൽ ഷെയർ ചെയ്യുക" : "Share on Facebook"}
       >
         <svg className="w-3.5 h-3.5 fill-current" viewBox="0 0 24 24">
           <path d="M22 12c0-5.52-4.48-10-10-10S2 6.48 2 12c0 4.84 3.44 8.87 8 9.8V15H8v-3h2V9.5C10 7.57 11.57 6 13.5 6H16v3h-2c-.55 0-1 .45-1 1v2h3v3h-3v6.95c4.56-.93 8-4.96 8-9.75z"/>
@@ -76,7 +77,7 @@ export default function ShareButtons({ url, title, summary = "", layout = "row",
         target="_blank"
         rel="noopener noreferrer"
         className="p-1 px-2 text-[10px] sm:text-xs font-bold rounded bg-[#000000] text-white hover:bg-slate-800 border border-slate-700 transition flex items-center gap-1 shadow-2xs hover:translate-y-[-1px]"
-        title={lang === "ta" ? "X-இல் பகிர்" : lang === "ml" ? "X-ൽ പങ്കിടുക" : "Share on X"}
+        title={lang === "ta" ? "X-ல் ஷேர் செய்" : lang === "ml" ? "X-ൽ ഷെയർ ചെയ്യുക" : "Share on X"}
       >
         <svg className="w-3 h-3 fill-current" viewBox="0 0 24 24">
           <path d="M18.244 2.25h3.308l-7.227 8.26 8.502 11.24H16.17l-5.214-6.817L4.99 21.75H1.68l7.73-8.835L1.254 2.25H8.08l4.713 6.231zm-1.161 17.52h1.833L7.084 4.126H5.117z"/>

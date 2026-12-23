@@ -1,3 +1,4 @@
+import { familiarMediaTerms } from "./editorialLanguage";
 import type { NewsPost } from "../types";
 import type { ArticleLanguage } from "./articleLinks";
 
@@ -12,7 +13,7 @@ export const articleTopics = {
   power: { en: "Electricity", ml: "വൈദ്യുതി", ta: "மின்சாரம்" },
   wildlife: { en: "Wildlife", ml: "വന്യജീവികൾ", ta: "வனவிலங்குகள்" },
   missing: { en: "Missing persons", ml: "കാണാതായവർ", ta: "காணாமல் போனவர்கள்" },
-  lostFound: { en: "Lost and found", ml: "നഷ്ടപ്പെട്ടതും കണ്ടെത്തിയതും", ta: "தொலைந்ததும் கிடைத்ததும்" },
+  lostFound: { en: "Lost and found", ml: "Lost & Found", ta: "Lost & Found" },
   weather: { en: "Weather", ml: "കാലാവസ്ഥ", ta: "வானிலை" },
   community: { en: "Community", ml: "നാട്ടുവിശേഷം", ta: "ஊர் செய்திகள்" },
 } satisfies Record<string, Record<ArticleLanguage, string>>;
@@ -33,9 +34,9 @@ const archiveTopics: Readonly<Record<string, Topic>> = {
 };
 
 const sectionLabels = {
-  breaking: { en: "Breaking news", ml: "അടിയന്തര വാർത്ത", ta: "அவசரச் செய்தி" },
+  breaking: familiarMediaTerms["breaking news"],
   latest: { en: "Latest news", ml: "പുതിയ വാർത്തകൾ", ta: "சமீபத்திய செய்திகள்" },
-  updates: { en: "Daily updates", ml: "ദിനവാർത്തകൾ", ta: "தினசரிச் செய்திகள்" },
+  updates: { en: "Daily updates", ml: "Updates", ta: "Updates" },
 } satisfies Record<NewsPost["category"], Record<ArticleLanguage, string>>;
 
 export function isArticleTopic(value: unknown): value is Topic {

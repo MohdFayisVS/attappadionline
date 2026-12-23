@@ -1,3 +1,4 @@
+import { editorialLanguageGuidance, exactMediaTerm } from "../src/utils/editorialLanguage.js";
 import express from "express";
 import path from "path";
 import fs from "fs";
@@ -698,7 +699,7 @@ async function translateEditorialToTamil(text: string): Promise<string | undefin
     const ai = new GoogleGenAI({ apiKey: process.env.GEMINI_API_KEY });
     const response = await ai.models.generateContent({
       model: "gemini-2.5-flash",
-      contents: "Translate this Attappadi local-news text into fluent, accurate Tamil. Preserve proper nouns, figures, names and factual meaning. Return only the Tamil translation, without explanations:\\n" + text.slice(0, 18000)
+      contents: "Translate this Attappadi local-news text into fluent, accurate Tamil. Preserve proper nouns, figures, names and factual meaning. " + editorialLanguageGuidance + " Return only the Tamil translation, without explanations:\\n" + text.slice(0, 18000)
     });
     const translated = response.text?.trim();
     return translated && /[\u0B80-\u0BFF]/.test(translated) ? translated : undefined;
@@ -1343,7 +1344,7 @@ async function translateCommunitySubmission(sourceLang: "en" | "ml" | "ta", fiel
     for (const [field, value] of Object.entries(fields)) {
       if (!value.trim() || lang === sourceLang) { result[lang][field] = value.trim(); continue; }
       const response = await ai.models.generateContent({ model: "gemini-3.5-flash",
-        contents: `Translate from ${languages[sourceLang]} to ${languages[lang]} for an Attappadi community portal. Preserve names, places, numbers and meaning. Output translation only.\n${value}` });
+        contents: `Translate from ${languages[sourceLang]} to ${languages[lang]} for an Attappadi community portal. Preserve names, places, numbers and meaning. ${editorialLanguageGuidance} Output translation only.\n${value}` });
       if (!response.text?.trim()) throw new Error("Empty translation");
       result[lang][field] = response.text.trim();
     }
@@ -2084,6 +2085,8 @@ app.post("/api/admin/translate", async (req, res) => {
   if (!languages[targetLang]) return res.status(400).json({ error: "Unsupported target language" });
   if (sourceLang && !languages[sourceLang]) return res.status(400).json({ error: "Unsupported source language" });
   if (sourceLang === targetLang) return res.json({ translatedText: text.trim() });
+  const directTerm = exactMediaTerm(text, targetLang);
+  if (directTerm) return res.json({ translatedText: directTerm, provider: "editorial-glossary" });
 
   try {
     const apiKey = process.env.GEMINI_API_KEY;
@@ -2096,6 +2099,7 @@ app.post("/api/admin/translate", async (req, res) => {
 Translate the text from ${sourceDescription} into fluent, culturally appropriate ${languages[targetLang]}.
 Preserve all facts, times, numbers, proper names, route names, and formatting. Do not invent or omit information.
 Use natural journalistic language appropriate for news, alerts, transport timetables, community directories, and advertisements.
+${editorialLanguageGuidance}
 Return ONLY the translation without explanations, quotation marks, or markdown fences.
 Text:\n${text}`;
 
@@ -2188,9 +2192,10 @@ app.post("/api/admin/ai-generate", async (req, res) => {
 
     const prompt = `You are a master local reporter for 'Attappadi Online' in Kerala, Palakkad district.
       Write an elegant, professional, trustworthy news article based on this idea: "${titleSuggest}".
-      Points outline or clues: "${mainPoints || "None provided. Generate realistic news matching local issues in Attappadi Block"}".
+      Points outline or clues: "${mainPoints || "None provided. Identify what facts are missing rather than inventing them"}".
       
       Generate a realistic, balanced news report suited for Attappadi locals. Output MUST include high-quality English, Malayalam AND Tamil titles and narratives. Use factual information supplied by the editor only; do not fabricate quotes, incidents, dates, or claims. If details are insufficient, clearly identify missing facts.
+      ${editorialLanguageGuidance}
       Your response MUST be strict valid JSON matching exactly the schemas below. No markdown wrap, no backticks enclosing, just pure JSON text.
       
       JSON Scheme to return:

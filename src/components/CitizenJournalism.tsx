@@ -53,12 +53,12 @@ export default function CitizenJournalism({ lang }: { lang: Language }) {
         <label className="block text-sm text-slate-700">{t("News report", "വാർത്തയുടെ വിശദാംശങ്ങൾ", "செய்தி விவரம்")}
           <textarea value={content} onChange={e => setContent(e.target.value)} minLength={30} maxLength={8000} rows={5} className="mt-1 w-full border rounded-lg p-2.5" required />
         </label>
-        <label className="flex flex-wrap items-center gap-2 text-sm text-slate-700"><Camera className="w-4 h-4" /> {t("Upload photo (optional)", "ചിത്രം ചേർക്കുക (നിർബന്ധമല്ല)", "படம் பதிவேற்றவும் (விருப்பம்)")}
+        <label className="flex flex-wrap items-center gap-2 text-sm text-slate-700"><Camera className="w-4 h-4" /> {t("Upload photo (optional)", "ചിത്രം ചേർക്കുക (നിർബന്ധമല്ല)", "படம் Upload (விருப்பம்)")}
           <input type="file" accept="image/jpeg,image/png,image/webp" onChange={upload} className="min-w-0 max-w-[160px] text-xs" />
         </label>
         {photo && <img src={photo} alt="Submission preview" className="h-24 w-auto object-contain rounded" />}
-        <p lang={lang} className="text-xs text-slate-500">{t("Submit only information you believe is accurate and photos you have permission to share. AI corrects writing, not facts.", "ശരിയാണെന്ന് വിശ്വസിക്കുന്ന വിവരങ്ങളും പങ്കിടാൻ അനുമതിയുള്ള ചിത്രങ്ങളും മാത്രം നൽകുക. എഐ എഴുത്ത് തിരുത്തും; വസ്തുതകൾ പരിശോധിക്കില്ല.", "சரியானதாக நம்பும் தகவல்களையும் பகிர அனுமதியுள்ள படங்களையும் மட்டும் சமர்ப்பிக்கவும். AI எழுத்தைத் திருத்தும்; உண்மைகளைச் சரிபார்க்காது.")}</p>
-        <button disabled={busy} className="ao-reader-submit"><Send className="w-4 h-4" /> {busy ? t("Submitting…", "സമർപ്പിക്കുന്നു…", "சமர்ப்பிக்கப்படுகிறது…") : t("Submit News", "വാർത്ത സമർപ്പിക്കുക", "செய்தி சமர்ப்பிக்கவும்")}</button>
+        <p lang={lang} className="text-xs text-slate-500">{t("Submit only information you believe is accurate and photos you have permission to share. AI corrects writing, not facts.", "ശരിയാണെന്ന് വിശ്വസിക്കുന്ന വിവരങ്ങളും പ്രസിദ്ധീകരിക്കാൻ അനുമതിയുള്ള ചിത്രങ്ങളും മാത്രം നൽകുക. എഐ എഴുത്ത് തിരുത്തും; വസ്തുതകൾ പരിശോധിക്കില്ല.", "சரியானதாக நம்பும் தகவல்களையும் வெளியிட அனுமதி உள்ள படங்களையும் மட்டும் சமர்ப்பிக்கவும். AI எழுத்தைத் திருத்தும்; உண்மைகளைச் சரிபார்க்காது.")}</p>
+        <button disabled={busy} className="ao-reader-submit"><Send className="w-4 h-4" /> {busy ? t("Submitting…", "അയയ്ക്കുന്നു…", "அனுப்புகிறது…") : t("Submit News", "വാർത്ത അയയ്ക്കുക", "செய்தி அனுப்பு")}</button>
       </form>
       {message && <p role="status" lang={lang} className={`text-sm text-[#202020] ${font}`}>{message}</p>}
     </section>

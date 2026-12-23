@@ -105,7 +105,7 @@ export default function App() {
   });
   // Explicit URL-only visual test; never inserts demo items into the news database.
   const tickerDemo = typeof window !== "undefined" && new URLSearchParams(window.location.search).get("tickerDemo") === "1";
-  const demoBreaking = { id: "ticker-demo-breaking", titleEn: "DEMO ONLY — Breaking news ticker test", titleMl: "പരീക്ഷണം മാത്രം — ബ്രേക്കിങ് ന്യൂസ് ടിക്കർ പരിശോധന", titleTa: "சோதனை மட்டும் — முக்கியச் செய்தி ஓட்டச் சோதனை" };
+  const demoBreaking = { id: "ticker-demo-breaking", titleEn: "DEMO ONLY — Breaking news ticker test", titleMl: "പരീക്ഷണം മാത്രം — ബ്രേക്കിംഗ് ന്യൂസ് ടിക്കർ പരിശോധന", titleTa: "சோதனை மட்டும் — பிரேக்கிங் நியூஸ் டிக்கர் சோதனை" };
   const [tickerIndex, setTickerIndex] = useState(0);
   const tamilMode = lang === "ta";
   const selectLanguage = (next: ArticleLanguage) => {
@@ -628,7 +628,7 @@ export default function App() {
           <div className="shrink-0 inline-flex items-center justify-center bg-[#ffe500] border border-[#ffe500] group-hover:bg-white group-hover:border-white px-4 py-2 rounded-lg text-xs sm:text-sm font-bold tracking-normal text-[#202020] shadow-sm transition duration-300">
             {ad.actionType === "phone" ? (lang === "ta" ? "இப்போது அழைக்கவும்" : lang === "ml" ? "വിളിക്കുക" : "CALL NOW") : 
              ad.actionType === "whatsapp" ? (lang === "ta" ? "உரையாடவும்" : lang === "ml" ? "വാട്സാപ്പ്" : "CHAT") : 
-             ad.actionType === "website" ? (lang === "ta" ? "இணையதளத்தைப் பார்வையிடவும்" : lang === "ml" ? "വെബ്സൈറ്റ്" : "VISIT") : 
+             ad.actionType === "website" ? (lang === "ta" ? "Website" : lang === "ml" ? "വെബ്സൈറ്റ്" : "VISIT") : 
              (lang === "ta" ? "விவரங்களைக் காண்க" : lang === "ml" ? "വിശദാംശങ്ങൾ" : "VIEW DETAILS")}
           </div>
         </div>
@@ -1416,13 +1416,13 @@ export default function App() {
                   <p className="text-xs text-gray-400 mt-1">
                     {lang === "en" 
                       ? "Saved articles kept on this device for offline or delayed reading."
-                      : lang === "ta" ? "பின்னர் படிப்பதற்காக இந்தச் சாதனத்தில் சேமிக்கப்பட்ட செய்திகள்." : "നിങ്ങൾ പിന്നീട് വായിക്കാനായി ഈ ഉപകരണത്തിൽ മാത്രം സൂക്ഷിച്ചുവെച്ച പ്രധാന വാർത്തകൾ."}
+                      : lang === "ta" ? "பின்னர் படிப்பதற்காக இந்தச் சாதனத்தில் சேமிக்கப்பட்ட செய்திகள்." : "നിങ്ങൾ പിന്നീട് വായിക്കാനായി ഈ ഡിവൈസിൽ മാത്രം സേവ് ചെയ്ത പ്രധാന വാർത്തകൾ."}
                   </p>
                 </div>
                 {bookmarks.length > 0 && (
                   <button
                     onClick={() => {
-                      if (confirm(lang === "en" ? "Clear all saved bookmarks?" : "സൂക്ഷിച്ച വാർത്തകളെല്ലാം ഒഴിവാക്കണോ?")) {
+                      if (confirm(lang === "en" ? "Clear all saved bookmarks?" : "സേവ് ചെയ്ത വാർത്തകളെല്ലാം ഒഴിവാക്കണോ?")) {
                         setBookmarks([]);
                       }
                     }}
@@ -1440,7 +1440,7 @@ export default function App() {
                   </div>
                   <div className="space-y-1">
                     <h3 className="font-serif-guardian font-bold text-base text-gray-800">
-                      {lang === "ta" ? "சேமிக்கப்பட்ட செய்திகள் எதுவும் இல்லை" : lang === "ml" ? "ലിസ്റ്റ് ശൂന്യമാണ്" : "Your saved list is empty"}
+                      {lang === "ta" ? "சேமிக்கப்பட்ட செய்திகள் எதுவும் இல்லை" : lang === "ml" ? "സേവ് ചെയ്ത വാർത്തകളില്ല" : "Your saved list is empty"}
                     </h3>
                     <p className="text-xs text-gray-400 max-w-md mx-auto leading-relaxed">
                       {lang === "en" 
