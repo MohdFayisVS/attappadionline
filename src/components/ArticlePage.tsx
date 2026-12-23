@@ -1,5 +1,5 @@
 import type { MouseEvent } from "react";
-import { ArrowLeft, ArrowUpRight, Bookmark, IdCard } from "lucide-react";
+import { ArrowLeft, ArrowUpRight, Bookmark, Share2, Eye } from "lucide-react";
 import type { NewsPost } from "../types";
 import { articleShareUrl, type ArticleLanguage } from "../utils/articleLinks";
 import { articleContent, articleDate, articleLanguages, languageLabel, storyLabels } from "../utils/articleContent";
@@ -61,13 +61,14 @@ export default function ArticlePage({ story, lang, origin, loading, failed, rela
             <div className="mt-3 flex flex-wrap items-center gap-x-3 gap-y-1 text-sm text-slate-600">
               <span lang="en" className="font-semibold">Attappadi Online</span>
               <time dateTime={story.publishedAt}>{articleDate(story.publishedAt, lang)}</time>
+              <span className="inline-flex items-center gap-1.5"><Eye className="size-4" aria-hidden="true" />{(story.views ?? 0).toLocaleString("en-IN")} {lang === "ta" ? "பார்வைகள்" : lang === "ml" ? "കാഴ്ചകൾ" : "views"}</span>
             </div>
             {story.image && <img src={story.image} alt={content.title} width="1000" height="562" fetchPriority="high"
               referrerPolicy="no-referrer" className="mt-5 block h-auto max-h-[34rem] w-full rounded-lg bg-slate-100 object-contain" />}
             <div className="my-5 flex flex-wrap items-center justify-between gap-3 border-y border-slate-200 py-3">
               <ShareButtons lang={lang} title={content.title} url={link(story.id)} showCopyLink layout="row" />
               <div className="flex flex-wrap gap-2">
-                <button type="button" onClick={onCard} className="inline-flex min-h-10 items-center gap-1.5 rounded border border-slate-200 px-3 text-sm font-bold text-[#202020] hover:bg-slate-100"><IdCard className="size-4" />{labels.card}</button>
+                <button type="button" onClick={onCard} className="inline-flex min-h-10 items-center gap-1.5 rounded border border-slate-200 px-3 text-sm font-bold text-[#202020] hover:bg-slate-100"><Share2 className="size-4" />{labels.card}</button>
                 <button type="button" onClick={onBookmark} aria-pressed={bookmarked} className="inline-flex min-h-10 items-center gap-1.5 rounded border border-slate-200 px-3 text-sm font-bold text-[#202020] hover:bg-slate-100"><Bookmark className={`size-4 ${bookmarked ? "fill-current" : ""}`} />{bookmarked ? labels.saved : labels.save}</button>
               </div>
             </div>

@@ -1071,7 +1071,7 @@ export default function App() {
 
         
         {/* LEFT COLUMN: Main News Feed or Search Results (Col spans 8 or 12) */}
-        <section className={`${isNewsSection ? "lg:col-span-8" : "lg:col-span-12"} space-y-4`}>
+        <section className={`${isNewsSection && !isHomepage ? "lg:col-span-8" : "lg:col-span-12"} min-w-0 space-y-4`}>
           {searchQuery.trim().length > 0 ? (
             <div className="bg-white border-t-4 border-[#202020] rounded-lg shadow-sm p-5 md:p-6 space-y-5" id="search-results-board">
               
@@ -1308,7 +1308,7 @@ export default function App() {
                   {{ en: "Some news is temporarily unavailable.", ml: "ചില വാർത്തകൾ ഇപ്പോൾ ലഭ്യമല്ല.", ta: "சில செய்திகள் தற்காலிகமாகக் கிடைக்கவில்லை." }[lang]}
                 </p>}
                 {(recentPosts.length > 0 || recentStatus !== "error") && (
-                  <LatestNews news={recentPosts} today={todayNewsDay} tab="all" showControls={false}
+                  <LatestNews news={recentPosts} today={todayNewsDay} tab="all" showControls={false} compactGrid
                     loading={recentStatus === "loading" && recentPosts.length === 0}
                     lang={lang} activeRegion="all" onPostSelect={handleArticleClick} onDownloadCard={setShareCardTarget}
                     bookmarks={bookmarks} onToggleBookmark={toggleBookmark} />
@@ -1500,7 +1500,7 @@ export default function App() {
         </section>
 
         {/* RIGHT COLUMN: Interactive utility Sidebar widget board (Col spans 4) */}
-        {isNewsSection && (
+        {isNewsSection && !isHomepage && (
           <aside className="lg:col-span-4 space-y-6">
             {/* Bookmarked Stories Sidebar Widget */}
             <div className="bg-white border border-gray-100 rounded-lg shadow-sm p-4 space-y-4">

@@ -3,7 +3,7 @@ import { articleCardLabel } from "../utils/articleTopics";
 import { archiveCategoryOptions, archiveNews } from "../utils/newsArchive";
 import { followArticleLink } from "./ArticlePage";
 import React, { useState } from "react";
-import { Eye, Calendar, MapPin, Tag, ArrowUpRight, Search, Globe, ChevronRight, Bookmark, Sparkles, IdCard } from "lucide-react";
+import { Eye, Calendar, MapPin, Tag, ArrowUpRight, Search, Globe, ChevronRight, Bookmark, Sparkles, Share2 } from "lucide-react";
 import { NewsPost } from "../types";
 import { matchesNewsSection, NEWS_TIME_ZONE, type NewsTab } from "../utils/newsDay";
 
@@ -12,6 +12,7 @@ interface LatestNewsProps {
   today: string;
   todayOnly?: boolean;
   showControls?: boolean;
+  compactGrid?: boolean;
   showTabs?: boolean;
   initialTab?: NewsTab;
   tab?: NewsTab;
@@ -32,6 +33,7 @@ export default function LatestNews({
   today,
   todayOnly = false,
   showControls = true,
+  compactGrid = false,
   showTabs = true,
   initialTab = "all",
   tab,
@@ -216,17 +218,17 @@ export default function LatestNews({
           ))}
         </ul>
       ) : archiveList && filteredPosts.length > 0 ? (
-        <ul className="ao-news-archive divide-y divide-slate-200 rounded-lg border border-slate-200 bg-white dark:divide-slate-800 dark:border-slate-800 dark:bg-slate-900">
+        <ul className={compactGrid ? "ao-news-archive ao-home-news-grid grid grid-cols-1 gap-3 lg:grid-cols-2" : "ao-news-archive divide-y divide-slate-200 rounded-lg border border-slate-200 bg-white dark:divide-slate-800 dark:border-slate-800 dark:bg-slate-900"}>
           {filteredPosts.map(post => {
             const topic = articleCardLabel(post, lang);
             const saved = bookmarks.includes(post.id);
             const bookmarkLabel = saved
               ? { en: "Remove Bookmark", ml: "ബുക്ക്‌മാർക്ക് നീക്കുക", ta: "சேமித்ததை நீக்கு" }[lang]
               : { en: "Bookmark Article", ml: "വാർത്ത ബുക്ക്‌മാർക്ക് ചെയ്യുക", ta: "செய்தியைச் சேமி" }[lang];
-            const cardLabel = { en: "Preview and download card", ml: "വാർത്താ കാർഡ് കാണുക", ta: "செய்தி அட்டையைப் பார்க்க" }[lang];
+            const cardLabel = { en: "Share news card", ml: "വാർത്താ കാർഡ് പങ്കിടുക", ta: "செய்தி அட்டையைப் பகிர்" }[lang];
 
             return (
-              <li key={post.id} className="ao-news-archive-row flex min-w-0 items-center gap-1 px-2 py-2 first:rounded-t-lg last:rounded-b-lg hover:bg-slate-50 dark:hover:bg-slate-800/60 sm:gap-3 sm:px-3">
+              <li key={post.id} className={`ao-news-archive-row flex min-w-0 items-center gap-1 px-2 py-2 hover:bg-slate-50 dark:hover:bg-slate-800/60 sm:gap-3 sm:px-3 ${compactGrid ? "h-full rounded-lg border border-slate-200 bg-white shadow-sm dark:border-slate-800 dark:bg-slate-900" : "first:rounded-t-lg last:rounded-b-lg"}`}>
                 <a href={storyUrl(post.id)}
                   onClick={event => followArticleLink(event, () => onPostSelect(post))}
                   className="group flex min-w-0 flex-1 items-center gap-2 rounded-sm focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#3a3a3a] sm:gap-4">
@@ -240,6 +242,9 @@ export default function LatestNews({
                     <p className="mt-0.5 flex flex-wrap items-baseline gap-x-2 text-xs text-slate-500 dark:text-slate-400">
                       {topic && <span className="font-bold text-[#b51820] dark:text-rose-300">{topic}</span>}
                       <time dateTime={post.publishedAt}>{new Date(post.publishedAt).toLocaleDateString(lang === "ta" ? "ta-IN" : lang === "ml" ? "ml-IN" : "en-IN", { timeZone: NEWS_TIME_ZONE, day: "numeric", month: "short", year: "numeric" })}</time>
+                      <span className="inline-flex items-center gap-1 whitespace-nowrap" aria-label={`${post.views ?? 0} ${lang === "ta" ? "பார்வைகள்" : lang === "ml" ? "കാഴ്ചകൾ" : "views"}`} title={lang === "ta" ? "பார்வைகள்" : lang === "ml" ? "കാഴ്ചകൾ" : "Views"}>
+                        <Eye className="size-3.5" aria-hidden="true" />{(post.views ?? 0).toLocaleString("en-IN")}
+                      </span>
                     </p>
                   </div>
                 </a>
@@ -254,7 +259,7 @@ export default function LatestNews({
                     {onDownloadCard && (
                       <button type="button" aria-label={cardLabel} title={cardLabel} onClick={() => onDownloadCard(post)}
                         className="flex size-8 items-center justify-center rounded-md text-slate-500 hover:bg-slate-200 focus-visible:outline-2 dark:text-slate-300 dark:hover:bg-slate-700 sm:size-11">
-                        <IdCard aria-hidden="true" className="size-4" />
+                        <Share2 aria-hidden="true" className="size-4" />
                       </button>
                     )}
                   </div>
@@ -359,9 +364,9 @@ export default function LatestNews({
                         onDownloadCard(post);
                       }}
                       className="px-2 py-0.5 bg-amber-500/10 hover:bg-amber-100 text-[#202020] hover:text-amber-800 border border-[#ffe500]/30 rounded text-[10px] font-black uppercase tracking-wider transition flex items-center gap-1 cursor-pointer select-none"
-                      title={lang === "en" ? "Card Preview & Download" : "കാർഡ് രൂപത്തിൽ ഡൗൺലോഡ് ചെയ്യുക"}
+                      title={lang === "ta" ? "செய்தி அட்டையைப் பகிர்" : lang === "ml" ? "വാർത്താ കാർഡ് പങ്കിടുക" : "Share news card"}
                     >
-                      <IdCard className="w-3 h-3 text-amber-500 shrink-0" /> Card
+                      <Share2 className="w-3 h-3 text-amber-500 shrink-0" /> {lang === "ta" ? "பகிர்" : lang === "ml" ? "പങ്കിടുക" : "Share"}
                     </button>
                   )}
                   <a href={storyUrl(post.id)}
