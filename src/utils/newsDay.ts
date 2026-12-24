@@ -27,6 +27,22 @@ export function newsDayBounds(now: Date): { from: string; until: string } {
   };
 }
 
+// The homepage archive preview is independent of today's edition. Apply
+// the limit only after excluding today's and future stories, using Kerala midnight.
+export function olderHomepageNews<T extends { id: string; publishedAt: string }>(posts: T[], now: Date): T[] {
+  const cutoff = Date.parse(newsDayBounds(now).from + "Z");
+  const seen = new Set<string>();
+  return posts
+    .filter(post => Number.isFinite(Date.parse(post.publishedAt)) && Date.parse(post.publishedAt) < cutoff)
+    .sort((a, b) => Date.parse(b.publishedAt) - Date.parse(a.publishedAt))
+    .filter(post => {
+      if (seen.has(post.id)) return false;
+      seen.add(post.id);
+      return true;
+    })
+    .slice(0, 10);
+}
+
 export type NewsTab = "all" | "breaking" | "latest" | "updates";
 
 export function newsSectionForTab(tab: NewsTab): "news" | "latest-updates" {

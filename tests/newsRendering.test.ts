@@ -3,7 +3,7 @@ import test from "node:test";
 import React from "react";
 import { renderToStaticMarkup } from "react-dom/server";
 import LatestNews from "../src/components/LatestNews.tsx";
-import { newsDay } from "../src/utils/newsDay.ts";
+import { newsDay, olderHomepageNews } from "../src/utils/newsDay.ts";
 import type { NewsPost } from "../src/types";
 
 const base = {category: "latest" as const, regions: ["agali"], contentEn: "Body", contentMl: "", contentTa: "", views: 0, image: "/favicon.ico"};
@@ -115,14 +115,19 @@ test("Category options and archive topics stay English in each reading language"
   }
 });
 
-test("homepage reuses news cards and compact rows without duplicate archive controls", () => {
-  const props = { news: [today, past], lang: "ml" as const, today: day, activeRegion: "all", onPostSelect() {}, showControls: false };
-  const current = renderToStaticMarkup(React.createElement(LatestNews, { ...props, tab: "latest", todayOnly: true }));
-  const recent = renderToStaticMarkup(React.createElement(LatestNews, { ...props, tab: "all" }));
-  assert.match(current, /ao-news-card/);
-  assert(!current.includes(past.titleMl));
-  assert.equal((recent.match(/ao-news-archive-row/g) ?? []).length, 2);
-  assert.doesNotMatch(current + recent, /Search news|All Sections|Daily Updates|<select/);
+test("the homepage shows separate current and older cards in all three languages without duplicate archive controls", () => {
+  for (const [lang, key] of [["en", "titleEn"], ["ml", "titleMl"], ["ta", "titleTa"]] as const) {
+    const props = { news: [today, past], lang, today: day, activeRegion: "all", onPostSelect() {}, showControls: false };
+    const current = renderToStaticMarkup(React.createElement(LatestNews, { ...props, tab: "latest", todayOnly: true }));
+    const older = olderHomepageNews(props.news, new Date("2026-12-09T11:00:00Z"));
+    const recent = renderToStaticMarkup(React.createElement(LatestNews, { ...props, news: older, tab: "all", compactGrid: true }));
+    assert.match(current, /ao-news-card/);
+    assert(current.includes(today[key]!));
+    assert(!current.includes(past[key]!));
+    assert(!recent.includes(today[key]!));
+    assert(recent.includes(past[key]!));
+    assert.doesNotMatch(current + recent, /Search news|All Sections|Daily Updates|<select/);
+  }
 });
 
 test("the full archive has no homepage tabs and does not stop at ten results", () => {

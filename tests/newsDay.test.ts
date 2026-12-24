@@ -1,6 +1,6 @@
 import assert from "node:assert/strict";
 import test from "node:test";
-import { isNewsOnDay, matchesNewsSection, newsDay, newsSectionForTab } from "../src/utils/newsDay.ts";
+import { isNewsOnDay, matchesNewsSection, newsDay, newsSectionForTab, olderHomepageNews } from "../src/utils/newsDay.ts";
 
 const yesterday = { category: "latest", publishedAt: "2026-12-08T18:29:59.999Z" };
 const today = { category: "latest", publishedAt: "2026-12-08T18:30:00.000Z" };
@@ -56,4 +56,16 @@ test("All Sections opens the archive, and Latest and Daily Updates open today's 
   assert.equal(newsSectionForTab("breaking"), "news");
   assert.equal(newsSectionForTab("latest"), "latest-updates");
   assert.equal(newsSectionForTab("updates"), "latest-updates");
+});
+
+
+test("homepage older stories exclude the entire current Kerala day before applying ten-story limit", () => {
+  const now = new Date("2026-12-09T07:00:00Z");
+  const timestamp = Date.parse(today.publishedAt);
+  const recent = Array.from({length: 12}, (_, index) => ({ id: "today-" + index, publishedAt: new Date(timestamp + index * 1000).toISOString() }));
+  const older = Array.from({length: 12}, (_, index) => ({ id: "older-" + index, publishedAt: new Date(timestamp - (index + 1) * 1000).toISOString() }));
+  const result = olderHomepageNews([...recent, ...older.reverse(), older[0], {id: "future", publishedAt: tomorrow.publishedAt}, {id: "invalid", publishedAt: "invalid"}], now);
+  assert.deepEqual(result.map(story => story.id), Array.from({length: 10}, (_, index) => "older-" + index));
+  assert.deepEqual(olderHomepageNews(recent, now), []);
+  assert.equal(olderHomepageNews(recent, new Date("2026-12-09T18:30:00Z")).length, 10);
 });

@@ -15,6 +15,7 @@ test('PostgreSQL staging adapter preserves localized content, query semantics an
     assert.equal((await news.doc('old').get()).data()?.titleTa,'அட்டப்பாடி');
     assert.deepEqual((await news.orderBy('publishedAt','desc').limit(1).get()).docs.map(x=>x.id),['new']);
     assert.deepEqual((await news.where('publishedAt','>=','2026-12-23T00:00:00').where('publishedAt','<','2026-12-24T00:00:00').get()).docs.map(x=>x.id),['new']);
+    assert.deepEqual((await news.where('publishedAt','<','2026-12-23T00:00:00').orderBy('publishedAt','desc').limit(10).get()).docs.map(x=>x.id),['old']);
     assert.equal((await news.where('category','==','breaking').count().get()).data().count,1);
     const opinions=db.collection('opinions');
     await opinions.doc('hidden').set({approved:false,content:'private draft'});

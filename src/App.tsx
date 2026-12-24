@@ -1,6 +1,6 @@
 import { articleLocation, articleShareUrl, findLinkedArticle, withoutArticleLink, type ArticleLanguage } from "./utils/articleLinks";
 import { getInternationalDay } from "./utils/internationalDays";
-import { isNewsOnDay, newsDay, NEWS_TIME_ZONE } from "./utils/newsDay";
+import { isNewsOnDay, newsDay, NEWS_TIME_ZONE, olderHomepageNews } from "./utils/newsDay";
 import { archiveNews } from "./utils/newsArchive";
 import NewsCategoryBadge from "./components/NewsCategoryBadge";
 import React, { useState, useEffect, useRef, useLayoutEffect } from "react";
@@ -329,18 +329,19 @@ export default function App() {
     if (!showHomepageReports) return;
     const controller = new AbortController();
     setRecentStatus("loading");
-    fetch("/api/news/recent", { signal: controller.signal }).then(async response => {
+    fetch("/api/news/older", { signal: controller.signal }).then(async response => {
       if (!response.ok) throw new Error("Recent news unavailable");
       const posts = await response.json();
       if (!Array.isArray(posts)) throw new Error("Invalid recent news");
       if (!controller.signal.aborted) {
-        setRecentPosts(archiveNews(posts, "all").slice(0, 10));
+        setRecentPosts(posts);
         setRecentStatus("ready");
       }
     }).catch(() => { if (!controller.signal.aborted) setRecentStatus("error"); });
     return () => controller.abort();
   }, [showHomepageReports, todayNewsDay]);
 
+  const homepageOlder = olderHomepageNews<NewsPost>(recentPosts, currentTime);
   const currentNews = loadedFeedKey === feedKey ? news : [];
   const loadingNewsList = !newsFailed && (loading || loadedFeedKey !== feedKey);
   const homepageToday = isHomepage ? archiveNews(currentNews.filter(post => isNewsOnDay(post.publishedAt, todayNewsDay)), "all") : [];
@@ -1305,9 +1306,9 @@ export default function App() {
                 {(newsFailed || recentStatus === "error") && <p role="status" className="rounded-lg border border-[#dce7d8] bg-white p-3 text-sm">
                   {{ en: "Some news is temporarily unavailable.", ml: "ചില വാർത്തകൾ ഇപ്പോൾ ലഭ്യമല്ല.", ta: "சில செய்திகள் தற்காலிகமாகக் கிடைக்கவில்லை." }[lang]}
                 </p>}
-                {(recentPosts.length > 0 || recentStatus !== "error") && (
-                  <LatestNews news={recentPosts} today={todayNewsDay} tab="all" showControls={false} compactGrid
-                    loading={recentStatus === "loading" && recentPosts.length === 0}
+                {(homepageOlder.length > 0 || recentStatus !== "error") && (
+                  <LatestNews news={homepageOlder} today={todayNewsDay} tab="all" showControls={false} compactGrid
+                    loading={recentStatus === "loading" && homepageOlder.length === 0}
                     lang={lang} activeRegion="all" onPostSelect={handleArticleClick} onDownloadCard={setShareCardTarget}
                     bookmarks={bookmarks} onToggleBookmark={toggleBookmark} />
                 )}

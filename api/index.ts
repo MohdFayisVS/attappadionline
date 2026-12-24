@@ -8,7 +8,7 @@ import { enableLocalAdminAuth, usingLocalAuth } from "./localAdminAuth.js";
 import { requiresAdmin } from "./middleware/routePolicy.js";
 import { articleHtml, articleImageBytes, missingArticleHtml, publicNewsFeedItem } from "./articleHtml.js";
 import { isArticleLanguage, validStoryId } from "../src/utils/articleLinks.js";
-import { isNewsOnDay, newsDay, newsDayBounds } from "../src/utils/newsDay.js";
+import { isNewsOnDay, newsDay, newsDayBounds, olderHomepageNews } from "../src/utils/newsDay.js";
 import { isArticleTopic } from "../src/utils/articleTopics.js";
 import type { NewsPost } from "../src/types.js";
 const __dirname = process.cwd();
@@ -660,14 +660,15 @@ app.get("/api/news/breaking", async (req, res) => {
   }
 });
 
-app.get(["/api/news", "/api/news/today", "/api/news/recent", "/api/admin/news"], async (req, res) => {
-  const scope = req.path === "/api/news/today" ? "today" : req.path === "/api/news/recent" ? "recent" : null;
+app.get(["/api/news", "/api/news/today", "/api/news/recent", "/api/news/older", "/api/admin/news"], async (req, res) => {
+  const scope = req.path === "/api/news/today" ? "today" : req.path === "/api/news/recent" ? "recent" : req.path === "/api/news/older" ? "older" : null;
   try {
     let items: any[];
     const now = new Date();
     if (localFallback()) {
       const local: NewsPost[] = database.news || [];
       items = scope === "today" ? local.filter(item => isNewsOnDay(item.publishedAt, newsDay(now)))
+        : scope === "older" ? olderHomepageNews(local, now)
         : scope === "recent" ? [...local].sort((a, b) => b.publishedAt.localeCompare(a.publishedAt)).slice(0, 10) : local;
     } else if (scope) {
       await ensureDbInitialized();
@@ -675,12 +676,13 @@ app.get(["/api/news", "/api/news/today", "/api/news/recent", "/api/admin/news"],
       const { from, until } = newsDayBounds(now);
       const snapshot = await (scope === "today"
         ? ref.where("publishedAt", ">=", from).where("publishedAt", "<", until)
+        : scope === "older" ? ref.where("publishedAt", "<", from).orderBy("publishedAt", "desc").limit(10)
         : ref.orderBy("publishedAt", "desc").limit(10)).get();
       items = snapshot.docs.map(item => ({ id: item.id, ...item.data() }));
     } else {
       items = await readCollection("news");
     }
-    const ttl = scope === "today"
+    const ttl = scope === "today" || scope === "older"
       ? Math.min(30, Math.max(0, Math.floor((Date.parse(newsDayBounds(now).until + "Z") - Date.now()) / 1000))) : 30;
     if (req.path === "/api/admin/news") {
       res.set("Cache-Control", "private, no-store");
