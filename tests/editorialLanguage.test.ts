@@ -7,7 +7,7 @@ test("familiar media terms use readable loanwords in both local languages", () =
   assert.equal(exactMediaTerm("Breaking News", "ta"), "பிரேக்கிங் நியூஸ்");
   assert.equal(exactMediaTerm("Share", "ml"), "ഷെയർ");
   assert.equal(exactMediaTerm("Share", "ta"), "ஷேர்");
-  assert.equal(articleCategoryLabel({ id: "new", category: "breaking" }, "ml"), familiarMediaTerms["breaking news"].ml);
+  assert.equal(articleCategoryLabel({ id: "new", category: "breaking" }, "ml"), "Breaking News");
 });
 test("exact UI glossary does not rewrite reporting or other meanings", () => {
   assert.equal(exactMediaTerm("The company issued new shares.", "ml"), undefined);

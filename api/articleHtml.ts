@@ -2,7 +2,7 @@ import type { NewsPost } from "../src/types.js";
 import { articleShareUrl, type ArticleLanguage } from "../src/utils/articleLinks.js";
 import { articleContent, articleDate, articleLanguages, languageLabel, storyLabels } from "../src/utils/articleContent.js";
 
-import { articleCategoryLabel, articleTopic } from "../src/utils/articleTopics.js";
+import { articleCategoryBadge, articleTopic } from "../src/utils/articleTopics.js";
 
 const origin = "https://www.attappadionline.in";
 const locale = { ml: "ml_IN", en: "en_IN", ta: "ta_IN" };
@@ -48,7 +48,7 @@ export function publicNewsFeedItem<T extends NewsPost>(story: T): T {
 
 export function articleHtml(template: string, story: NewsPost, lang: ArticleLanguage) {
   const { title, body } = articleContent(story, lang);
-  const categoryLabel = articleCategoryLabel(story, lang);
+  const badge = articleCategoryBadge(story, true);
   const uri = articleShareUrl(origin, story.id, lang);
   const image = articleImageUrl(story);
   const imageAbsolute = image ? new URL(image, origin).href : "";
@@ -88,7 +88,7 @@ export function articleHtml(template: string, story: NewsPost, lang: ArticleLang
     <main class="mx-auto w-full max-w-[52rem] px-4 pb-12 pt-5 sm:px-8">
       <a href="/" class="mb-6 inline-flex text-sm font-bold text-[#3a3a3a]">← ${copy.back}</a>
       <article>
-        ${categoryLabel ? `<p class="mb-2 text-sm font-bold text-[#b51820]">${e(categoryLabel)}</p>` : ""}
+        ${badge ? `<div class="mb-2"><span lang="en" data-category="${badge.key}" class="ao-category-badge ao-fixed-ui" style="color:${badge.style.color};background-color:${badge.style.backgroundColor};border-color:${badge.style.borderColor}">${e(badge.label)}</span></div>` : ""}
         <h1 class="break-words text-3xl font-extrabold leading-tight text-[#202020] sm:text-5xl">${e(title)}</h1>
         <p class="mt-3 text-sm text-slate-600">Attappadi Online · <time datetime="${e(story.publishedAt)}">${e(articleDate(story.publishedAt, lang))}</time></p>
         ${image ? `<img class="my-5 block h-auto w-full rounded-lg" src="${e(image)}" alt="${e(title)}" width="1000" height="562" fetchpriority="high" referrerpolicy="no-referrer">` : ""}

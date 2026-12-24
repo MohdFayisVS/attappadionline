@@ -1,6 +1,6 @@
 import { familiarMediaTerms } from "../utils/editorialLanguage";
 import { articlePath } from "../utils/articleLinks";
-import { articleCardLabel } from "../utils/articleTopics";
+import NewsCategoryBadge from "./NewsCategoryBadge";
 import { archiveCategoryOptions, archiveNews } from "../utils/newsArchive";
 import { followArticleLink } from "./ArticlePage";
 import React, { useState } from "react";
@@ -221,7 +221,6 @@ export default function LatestNews({
       ) : archiveList && filteredPosts.length > 0 ? (
         <ul className={compactGrid ? "ao-news-archive ao-home-news-grid grid grid-cols-1 gap-3 lg:grid-cols-2" : "ao-news-archive divide-y divide-slate-200 rounded-lg border border-slate-200 bg-white dark:divide-slate-800 dark:border-slate-800 dark:bg-slate-900"}>
           {filteredPosts.map(post => {
-            const topic = articleCardLabel(post, lang);
             const saved = bookmarks.includes(post.id);
             const bookmarkLabel = saved
               ? { en: "Remove Bookmark", ml: "ബുക്ക്‌മാർക്ക് നീക്കുക", ta: "சேமித்ததை நீக்கு" }[lang]
@@ -241,7 +240,7 @@ export default function LatestNews({
                       {newsTitle(post)}
                     </h4>
                     <p className="mt-0.5 flex flex-wrap items-baseline gap-x-2 text-xs text-slate-500 dark:text-slate-400">
-                      {topic && <span className="font-bold text-[#b51820] dark:text-rose-300">{topic}</span>}
+                      <NewsCategoryBadge story={post} />
                       <time dateTime={post.publishedAt}>{new Date(post.publishedAt).toLocaleDateString(lang === "ta" ? "ta-IN" : lang === "ml" ? "ml-IN" : "en-IN", { timeZone: NEWS_TIME_ZONE, day: "numeric", month: "short", year: "numeric" })}</time>
                       <span className="inline-flex items-center gap-1 whitespace-nowrap" aria-label={`${post.views ?? 0} ${familiarMediaTerms.views[lang]}`} title={familiarMediaTerms.views[lang]}>
                         <Eye className="size-3.5" aria-hidden="true" />{(post.views ?? 0).toLocaleString("en-IN")}
@@ -330,7 +329,7 @@ export default function LatestNews({
                     </span>
                   </div>
 
-                  {articleCardLabel(post, lang) && <p lang={lang} className="text-xs font-bold text-[#b51820]">{articleCardLabel(post, lang)}</p>}
+                  <NewsCategoryBadge story={post} />
 
                   {/* Headline */}
                   <h4 className="font-serif-guardian font-extrabold text-[#202020] dark:text-slate-100 leading-snug group-hover:text-[#3a3a3a] dark:group-hover:text-blue-400 transition-colors text-lg sm:text-xl line-clamp-3">

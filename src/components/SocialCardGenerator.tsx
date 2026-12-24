@@ -1,3 +1,4 @@
+import { articleCategoryBadge } from "../utils/articleTopics";
 import { NEWS_SHARE_WIDTH, NEWS_SHARE_HEIGHT } from "../utils/newsShareLayout";
 import { CARD_BRAND } from "../utils/portraitCardBrand";
 import CardExportProof, { type CardProof } from "./CardExportProof";
@@ -383,7 +384,8 @@ export default function SocialCardGenerator({
         id: `news-${n.id}`,
         dbId: n.id,
         type: "news",
-        categoryLabel: n.category === "breaking" ? "🔴 BREAKING NEWS" : n.category === "updates" ? "⚡ LIVE SCROLL" : "📰 LATEST NEWS",
+        categoryLabel: articleCategoryBadge(n, true)?.label || "News",
+        categoryStyle: articleCategoryBadge(n, true)?.style,
         titleEn: n.titleEn,
         titleMl: n.titleMl,
         contentEn: n.contentEn,
@@ -1143,7 +1145,7 @@ export default function SocialCardGenerator({
                           className="w-full text-left p-2 rounded hover:bg-slate-50 transition block text-[11px] border-b border-slate-100 last:border-0"
                         >
                           <div className="flex items-center justify-between font-bold mb-0.5">
-                            <span className="text-[9px] text-sky-800 font-extrabold uppercase">{item.categoryLabel}</span>
+                            <span lang="en" className="ao-category-badge ao-fixed-ui" style={item.categoryStyle || { color: "#075985", backgroundColor: "#e0f2fe", borderColor: "#7dd3fc" }}>{item.categoryLabel}</span>
                             <span className="text-[9px] text-slate-400 font-medium">{item.date}</span>
                           </div>
                           <p className="font-bold text-slate-800 truncate">{item.titleEn}</p>

@@ -1,6 +1,6 @@
 import { lpgRouteCardContent, renderLpgRouteCard } from "../utils/lpgRouteCard";
 import { CARD_BRAND, loadCardMark, paintCardBrand } from "../utils/portraitCardBrand";
-import { articleCardLabel } from "../utils/articleTopics";
+import { articleCategoryBadge, articleCategoryLabel } from "../utils/articleTopics";
 import { noticePath } from "../utils/noticeLinks";
 import { articleShareUrl } from "../utils/articleLinks";
 import { useState, useEffect } from "react";
@@ -76,7 +76,7 @@ function ShareCardContent({ data, lang: defaultLang, onClose }: Omit<ShareCardMo
         : new Date((data as EventItem).date).toLocaleDateString(lang === "ml" ? "ml-IN" : lang === "ta" ? "ta-IN" : "en-US");
 
   const badgeText = isNews 
-    ? (articleCardLabel(data as NewsPost, lang) || "News").toUpperCase()
+    ? (articleCategoryLabel(data as NewsPost, lang) || "News").toUpperCase()
     : isNotice
       ? (lang === "ml"
           ? ({ caution: "ജാഗ്രത", attention: "ശ്രദ്ധിക്കുക" }[data.type] || "അറിയിപ്പ്")
@@ -255,8 +255,8 @@ function ShareCardContent({ data, lang: defaultLang, onClose }: Omit<ShareCardMo
 
     ctx.textAlign = "left";
     ctx.textBaseline = "middle";
-    ctx.font = `800 22px '${font}', sans-serif`;
-    ctx.fillStyle = green;
+    ctx.font = `800 22px '${isNews ? "Anek Latin" : font}', sans-serif`;
+    ctx.fillStyle = isNews ? (articleCategoryBadge(data as NewsPost, true)?.style.color || green) : green;
     const topicWidth = Math.min(innerWidth - 200, ctx.measureText(badgeText).width);
     ctx.fillText(badgeText, pad, metaY, topicWidth);
     ctx.font = "600 21px 'Anek Latin', sans-serif";

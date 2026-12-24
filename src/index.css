@@ -683,3 +683,19 @@ header[lang="en"], footer[lang="en"], .ao-edition-strip[lang="en"] {
   .ao-call-link { grid-column:auto; }
   .ao-service-section-head h3 { font-size:1.8rem; }
 }
+
+
+/* Editorial categories stay English and have the same accessible colour
+   mapping on the archive, homepage, article and share surfaces. */
+.ao-category-badge {
+  display: inline-flex;
+  align-items: center;
+  max-width: 100%;
+  border: 1px solid;
+  border-radius: 4px;
+  padding: 1px 6px;
+  font: 700 0.75rem/1.35 "Anek Latin", sans-serif;
+  letter-spacing: .01em;
+  vertical-align: baseline;
+  overflow-wrap: anywhere;
+}

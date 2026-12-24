@@ -2,7 +2,7 @@ import { articleLocation, articleShareUrl, findLinkedArticle, withoutArticleLink
 import { getInternationalDay } from "./utils/internationalDays";
 import { isNewsOnDay, newsDay, NEWS_TIME_ZONE } from "./utils/newsDay";
 import { archiveNews } from "./utils/newsArchive";
-import { articleCardLabel } from "./utils/articleTopics";
+import NewsCategoryBadge from "./components/NewsCategoryBadge";
 import React, { useState, useEffect, useRef, useLayoutEffect } from "react";
 import { 
   Globe, Languages, Eye, Calendar as CalendarIcon, MapPin, Menu, 
@@ -1139,9 +1139,7 @@ export default function App() {
                           />
                           <div className="min-w-0 space-y-1 flex-1">
                             <div className="flex items-center gap-2">
-                              {articleCardLabel(item, lang) && <span className="text-[9px] font-black text-red-600 bg-red-50 border border-red-100/50 px-1.5 py-0.5 rounded-sm">
-                                {articleCardLabel(item, lang)}
-                              </span>}
+                              <NewsCategoryBadge story={item} />
                               <span className="text-[9px] text-gray-400 font-bold">{new Date(item.publishedAt).toLocaleDateString()}</span>
                             </div>
                             <h5 className="font-serif-guardian font-extrabold text-sm text-[#202020] group-hover:text-[#c70000] leading-snug transition-colors line-clamp-1">

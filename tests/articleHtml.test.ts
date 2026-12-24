@@ -40,21 +40,22 @@ test("only known raster data images are served and missing articles are not inde
   assert.match(missingArticleHtml(template, "ta"), /name="robots" content="noindex"/);
 });
 
-test("article kickers show the editorial topic in each language instead of a generic label", () => {
+test("article kickers show the English editorial topic in each language instead of a generic label", () => {
   const job = { ...story, id: "news_1796925952099" };
-  for (const [lang, label] of [["ml", "തൊഴിൽ"], ["en", "Jobs"], ["ta", "வேலைவாய்ப்பு"]] as const) {
+  for (const [lang, label] of [["ml", "Jobs"], ["en", "Jobs"], ["ta", "Jobs"]] as const) {
     const html = articleHtml(template, job, lang);
-    assert(html.includes(`>${label}</p>`));
+    assert(html.includes(`>${label}</span>`));
+    assert.match(html, /lang="en" data-category="jobs"[^>]*color:#1e40af/);
     assert(!html.includes("പ്രാദേശിക വാർത്ത"));
   }
   const updated = articleHtml(template, { ...job, topic: "education" }, "en");
-  assert(updated.includes(">Education</p>"));
+  assert(updated.includes(">Education</span>"));
   assert(updated.includes('"topic":"education"'));
   const cleared = articleHtml(template, { ...job, topic: "" }, "en");
-  assert(cleared.includes(">Latest news</p>"));
+  assert(cleared.includes(">News</span>"));
   assert(cleared.includes('"topic":""'));
   const invalid = articleHtml(template, { ...story, topic: "__proto__", category: "breaking" }, "en");
-  assert(invalid.includes(">Breaking news</p>"));
+  assert(invalid.includes(">Breaking News</span>"));
   assert(!invalid.includes('"topic"'));
 });
 

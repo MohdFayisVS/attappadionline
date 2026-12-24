@@ -43,12 +43,12 @@ test("Daily Updates is a clickable, localized bullet list of today's stories onl
   assert(!markup.includes("<article"));
 });
 
-test("archive rows show the translated topic outside the image, not the internal latest marker", () => {
+test("archive rows show the English topic outside the image, not the internal latest marker", () => {
   const markup = renderToStaticMarkup(React.createElement(LatestNews, {
     news: [{ ...past, topic: "jobs" }, today], lang: "ml", today: day, tab: "all", activeRegion: "all",
     onRegionChange() {}, onPostSelect() {},
   }));
-  assert.match(markup, /<span[^>]*>തൊഴിൽ<\/span>/);
+  assert.match(markup, /<span[^>]*lang="en"[^>]*data-category="jobs"[^>]*>Jobs<\/span>/);
   assert.doesNotMatch(markup, />latest<\//i);
 });
 
@@ -104,8 +104,8 @@ test("All Sections sorts by publication time newest first and puts Category afte
   assert.match(markup, /<option value="crime">Crime<\/option>/);
 });
 
-test("Category options stay English but archive article topics match each reading language", () => {
-  for (const [lang, label] of [["en", "Jobs"], ["ml", "തൊഴിൽ"], ["ta", "வேலைவாய்ப்பு"]] as const) {
+test("Category options and archive topics stay English in each reading language", () => {
+  for (const [lang, label] of [["en", "Jobs"], ["ml", "Jobs"], ["ta", "Jobs"]] as const) {
     const markup = renderToStaticMarkup(React.createElement(LatestNews, {
       news: [{ ...past, topic: "jobs" }], lang, today: day, tab: "all", activeRegion: "all",
       onRegionChange() {}, onPostSelect() {},
@@ -139,4 +139,24 @@ test("the full archive has no homepage tabs and does not stop at ten results", (
   assert(markup.indexOf("/news/en/archive-0") < markup.indexOf("/news/en/archive-11"));
   assert.doesNotMatch(markup, />Latest News<|>Daily Updates<|>Breaking<|>All Sections</);
   assert.match(markup, /Region<\/span><select.*Category<\/span><select/);
+});
+
+
+test("homepage and archive use identical colour-coded English category badges", () => {
+  const stories: NewsPost[] = [
+    {...today, id: "wild", topic: "wildlife"},
+    {...today, id: "crime", topic: "crime"},
+    {...today, id: "breaking", topic: "health", category: "breaking"},
+  ];
+  for (const lang of ["en", "ml", "ta"] as const) {
+    for (const tab of ["all", "latest"] as const) {
+      const html = renderToStaticMarkup(React.createElement(LatestNews, {
+        news: stories, lang, today: day, tab, activeRegion: "all",
+        onPostSelect() {}, showControls: false,
+      }));
+      for (const [key, label, color] of [["wildlife","Wildlife","#166534"], ["crime","Crime","#9f1239"], ["breaking","Breaking News","#991b1b"]]) {
+        assert.match(html, new RegExp('lang="en" data-category="' + key + '"[^>]*color:' + color + '[^>]*>' + label + '</span>'));
+      }
+    }
+  }
 });
