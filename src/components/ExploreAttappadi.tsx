@@ -8,6 +8,7 @@ import BusStopOSMMap from "./BusStopOSMMap";
 import { motion, AnimatePresence } from "motion/react";
 import { MapPin, Compass, UtensilsCrossed, Hotel, BookOpen, Image as ImageIcon, X, ChevronLeft, ChevronRight, Share2, Volume2, Bus, Clock, Search, Info, Sliders, Plus, Trash, Link, RotateCcw, Copy, Check, Move } from "lucide-react";
 import { DestinationItem, CultureItem, StayItem, TravelogueItem, PhotoItem, BusRouteItem } from "../types";
+import { withEstimatedBusStops } from "../utils/busEstimates";
 
 interface ExploreAttappadiProps {
   lang: "en" | "ml" | "ta";
@@ -1035,6 +1036,8 @@ export default function ExploreAttappadi({ lang, initialTab = "destinations", is
 
         {/* 6. BUS TIMINGS TAB */}
         {activeTab === "busTimings" && (() => {
+          // Public results include calculated intermediate times; admin edits the original source trips.
+          const displayBusRoutes = isAdmin ? busRoutesList : busRoutesList.map(withEstimatedBusStops);
           // Normalize stop names to match against user inputs safely
           const normalizeStopName = (name: string): string => {
             if (!name) return "";
@@ -1085,7 +1088,7 @@ export default function ExploreAttappadi({ lang, initialTab = "destinations", is
           // Define all unique stops for dropdown choices mapped dynamically from state
           const stopChoices = [
             ...mapNodes.map(node => ({ id: node.id, en: node.nameEn, ml: node.nameMl, ta: tamilStopName(node.id, node.nameTa) })),
-            ...busRoutesList.flatMap(route => route.list).filter(stop =>
+            ...displayBusRoutes.flatMap(route => route.list).filter(stop =>
               !mapNodes.some(node => normalizeStopName(node.id) === normalizeStopName(stop.typeEn))
             ).filter((stop, index, all) =>
               all.findIndex(item => normalizeStopName(item.typeEn) === normalizeStopName(stop.typeEn)) === index
@@ -1174,7 +1177,7 @@ export default function ExploreAttappadi({ lang, initialTab = "destinations", is
 
           // 1. Departures Lookup (Station Board)
           const currentMapStopEntity = stopChoices.find(sc => sc.id === selectedMapStop) || stopChoices[7];
-          const stopDepartures = busRoutesList.flatMap((route) => {
+          const stopDepartures = displayBusRoutes.flatMap((route) => {
             const normSearch = normalizeStopName(selectedMapStop);
             const stopIndex = route.list.findIndex(item => normalizeStopName(item.typeEn) === normSearch);
             
@@ -1202,7 +1205,7 @@ export default function ExploreAttappadi({ lang, initialTab = "destinations", is
           }).sort((a, b) => a.time.localeCompare(b.time));
 
           // 2. Directions Router Search
-          const directionsResults = busRoutesList.flatMap((route) => {
+          const directionsResults = displayBusRoutes.flatMap((route) => {
             const normSrc = normalizeStopName(navSource);
             const normDst = normalizeStopName(navDest);
             
@@ -1231,7 +1234,7 @@ export default function ExploreAttappadi({ lang, initialTab = "destinations", is
 
           // 3. Spotted Place Finder helper
           const activeSpot = assistHotspots.find(ah => ah.id === selectedAssistPlace) || assistHotspots[0];
-          const spotDepartures = busRoutesList.flatMap((route) => {
+          const spotDepartures = displayBusRoutes.flatMap((route) => {
             const normSearch = normalizeStopName(activeSpot.nearestStop);
             const stopIndex = route.list.findIndex(item => normalizeStopName(item.typeEn) === normSearch);
             
@@ -1284,6 +1287,12 @@ export default function ExploreAttappadi({ lang, initialTab = "destinations", is
                   </div>
                   <style>{`@keyframes busInfoMarquee { from { transform: translateX(0); } to { transform: translateX(-50%); } } .bus-info-scroll { animation: busInfoMarquee 28s linear infinite; } .bus-info-scroll:hover { animation-play-state: paused; } @media (prefers-reduced-motion: reduce) { .bus-info-scroll { animation: none; white-space: normal; flex-wrap: wrap; } }`}</style>
                 </div>
+              )}
+
+              {!isAdmin && displayBusRoutes.some(route => route.list.some(stop => stop.time.endsWith(" ≈"))) && (
+                <p className="rounded-lg border border-[#8dc63f] bg-[#f5faed] px-3 py-2 text-xs font-semibold text-[#303030]" role="note">
+                  {lang === "ml" ? "≈ റോഡ് ദൂരം അനുസരിച്ച് കണക്കാക്കിയ ഏകദേശ സമയമാണ്. ബസ് ഈ സ്റ്റോപ്പിൽ നിർത്തുമോ എന്നും സമയവും യാത്രയ്ക്കുമുമ്പ് സ്ഥിരീകരിക്കുക." : lang === "ta" ? "≈ சாலை தூரத்தின் அடிப்படையில் கணக்கிட்ட தோராயமான நேரம். பஸ் இந்த நிறுத்தத்தில் நிற்குமா என்பதையும் நேரத்தையும் பயணத்திற்கு முன் உறுதி செய்யுங்கள்." : "≈ Estimated passing time calculated from road distances. Confirm the bus stops there and check the timing before travel."}
+                </p>
               )}
 
               {/* Colour-coded responsive navigation cards; titles remain English in every language. */}
@@ -2223,7 +2232,7 @@ export default function ExploreAttappadi({ lang, initialTab = "destinations", is
                         className="w-full rounded-lg border border-slate-300 p-3 text-sm focus:outline-none focus:ring-2 focus:ring-[#202020]" />
                       {(() => {
                         const q = busNameQuery.trim().toLocaleLowerCase();
-                        const matches = q ? busRoutesList.filter(route => [
+                        const matches = q ? displayBusRoutes.filter(route => [
                           route.id, route.routeEn, route.routeMl, route.routeTa, route.privateBusName,
                           route.busTypeEn, route.busTypeMl, route.busTypeTa, route.type,
                           ...(route.list || []).flatMap(stop => [stop.typeEn, stop.typeMl, stop.typeTa])
@@ -2431,7 +2440,7 @@ export default function ExploreAttappadi({ lang, initialTab = "destinations", is
                         </div>
                       ) : (
                         <div className="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-3 gap-4">
-                          {destinationsList.filter(destination=>Boolean(destination.nearestStop?.trim())).map(destination => { const stop = destination.nearestStop?.trim().toUpperCase(); const direct = stop ? busRoutesList.flatMap(route => route.list.flatMap((entry,idx) => entry.typeEn?.trim().toUpperCase() === stop ? route.list.slice(0,idx).filter((origin,i)=>i===0 || ["MANNARKKAD","AGALI","ANAIKKATTY","COIMBATORE","PALAKKAD","MUKKALI"].includes(origin.typeEn?.trim().toUpperCase())).map(origin=>({origin:origin.typeEn,departure:origin.time,arrival:entry.time,bus:route.routeEn,id:route.id})) : [])) : []; return (
+                          {destinationsList.filter(destination=>Boolean(destination.nearestStop?.trim())).map(destination => { const stop = destination.nearestStop?.trim().toUpperCase(); const direct = stop ? displayBusRoutes.flatMap(route => route.list.flatMap((entry,idx) => entry.typeEn?.trim().toUpperCase() === stop ? route.list.slice(0,idx).filter((origin,i)=>i===0 || ["MANNARKKAD","AGALI","ANAIKKATTY","COIMBATORE","PALAKKAD","MUKKALI"].includes(origin.typeEn?.trim().toUpperCase())).map(origin=>({origin:origin.typeEn,departure:origin.time,arrival:entry.time,bus:route.routeEn,id:route.id})) : [])) : []; return (
                             <article key={destination.id} className="rounded-xl border border-slate-200 overflow-hidden">
                               {destination.image && <img src={destination.image} alt={destination.nameEn} className="w-full h-40 object-cover" loading="lazy" />}
                               <div className="p-4 space-y-2">
