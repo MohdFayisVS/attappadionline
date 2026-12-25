@@ -1326,30 +1326,31 @@ export default function ExploreAttappadi({ lang, initialTab = "destinations", is
                 </p>
               )}
 
-              {/* Colour-coded responsive navigation cards; titles remain English in every language. */}
-              {!adminMapOnly && <div className="grid grid-cols-1 sm:grid-cols-3 gap-3">
-                {[
-                  { key: "stop", label: "SELECT STATION", subtitle: "Station timetables", icon: <MapPin className="w-5 h-5" />, active: "border-blue-600 bg-blue-600 text-white shadow-blue-200", idle: "border-blue-100 bg-blue-50 text-blue-900 hover:bg-blue-100", iconActive: "bg-white/20", iconIdle: "bg-blue-100 text-blue-700" },
-                  { key: "directions", label: "SEARCH BY BUS OR TRIP", subtitle: "Find routes & timings", icon: <Search className="w-5 h-5" />, active: "border-violet-600 bg-violet-600 text-white shadow-violet-200", idle: "border-violet-100 bg-violet-50 text-violet-900 hover:bg-violet-100", iconActive: "bg-white/20", iconIdle: "bg-violet-100 text-violet-700" },
-                  { key: "assist", label: "TOURIST DESTINATIONS", subtitle: "Explore Attappadi", icon: <Compass className="w-5 h-5" />, active: "border-emerald-600 bg-emerald-600 text-white shadow-emerald-200", idle: "border-emerald-100 bg-emerald-50 text-emerald-900 hover:bg-emerald-100", iconActive: "bg-white/20", iconIdle: "bg-emerald-100 text-emerald-700" }
-                ].map((m) => {
+              {/* Bus navigation: consistent brand palette and clear action labels in every language. */}
+              {!adminMapOnly && <div role="group" aria-label="Bus timetable views" lang="en" className="grid grid-cols-1 gap-2.5 md:grid-cols-3">
+                {([
+                  { key: "directions", label: "FIND A BUS", subtitle: "Search by route, bus or trip", icon: <Search className="size-5" aria-hidden="true" /> },
+                  { key: "stop", label: "STATION TIMETABLES", subtitle: "Departures from a selected stop", icon: <MapPin className="size-5" aria-hidden="true" /> },
+                  { key: "assist", label: "EXPLORE BY BUS", subtitle: "Buses to tourist destinations", icon: <Compass className="size-5" aria-hidden="true" /> }
+                ] as const).map((m) => {
                   const selected = busTimingMode === m.key;
                   return (
-                    <button key={m.key} type="button" onClick={() => setBusTimingMode(m.key as any)}
+                    <button key={m.key} type="button" onClick={() => setBusTimingMode(m.key)}
                       aria-pressed={selected}
-                      className={`min-w-0 rounded-2xl border-2 px-4 py-3.5 text-left transition-all duration-200 cursor-pointer flex items-center gap-3 ${selected ? `${m.active} shadow-lg -translate-y-0.5` : m.idle}`}>
-                      <span className={`flex h-11 w-11 shrink-0 items-center justify-center rounded-xl ${selected ? m.iconActive : m.iconIdle}`}>{m.icon}</span>
+                      className={`group relative flex min-h-[76px] min-w-0 items-center gap-3 overflow-hidden rounded-xl border px-3.5 py-3 text-left font-anek-english shadow-sm transition-colors duration-200 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#8dc63f] ${selected ? "border-[#303030] bg-[#303030] text-white" : "border-[#303030]/15 bg-white text-[#303030] hover:border-[#8dc63f] hover:bg-[#f5faed]"}`}>
+                      <span className={`absolute inset-y-0 left-0 w-1 ${selected ? "bg-[#ffe500]" : "bg-[#8dc63f]"}`} aria-hidden="true" />
+                      <span className={`grid size-11 shrink-0 place-items-center rounded-lg ${selected ? "bg-[#8dc63f] text-[#202020]" : "bg-[#eef6df] text-[#303030]"}`}>{m.icon}</span>
                       <span className="min-w-0 flex-1">
-                        <span lang="en" className="block font-anek-english font-black text-sm leading-tight tracking-wide">{m.label}</span>
-                        <span lang="en" className={`block font-anek-english text-[11px] mt-1 ${selected ? "text-white/85" : "opacity-70"}`}>{m.subtitle}</span>
+                        <span className="block text-[15px] font-black leading-tight tracking-wide">{m.label}</span>
+                        <span className={`mt-1 block text-xs leading-snug ${selected ? "text-white/85" : "text-[#505050]"}`}>{m.subtitle}</span>
                       </span>
-                      {selected && <Check className="w-4 h-4 shrink-0" />}
+                      <span className={`grid size-6 shrink-0 place-items-center rounded-full ${selected ? "bg-[#ffe500] text-[#202020]" : "text-[#606060] group-hover:bg-[#eef6df]"}`} aria-hidden="true">
+                        {selected ? <Check className="size-4" /> : <ChevronRight className="size-4" />}
+                      </span>
                     </button>
                   );
                 })}
-              </div>
-
-              }
+              </div>}
 
               {/* On desktop, show the OSM map beside the timetable station selector. Stack on mobile. */}
               <div className={busTimingMode === "stop" ? "grid grid-cols-1 lg:grid-cols-12 gap-5 items-start" : "block"}>
@@ -2244,7 +2245,7 @@ export default function ExploreAttappadi({ lang, initialTab = "destinations", is
                   {/* Mode 2: Search existing admin-managed buses and trips by name, route or number. */}
                   {busTimingMode === "directions" && (
                     <div className="bg-white rounded-xl border border-slate-200 p-5 space-y-4 shadow-sm">
-                      <h4 lang="en" className="font-anek-english font-black text-[#202020] text-xl">SEARCH BY BUS OR TRIP</h4>
+                      <h4 lang="en" className="font-anek-english font-black text-[#202020] text-xl">FIND A BUS</h4>
                       <label className="block text-xs font-bold text-slate-600">
                         {lang === "ta" ? "பஸ் பெயர், நம்பர் அல்லது ரூட்டை தேடுங்கள்" : lang === "ml" ? "ബസിന്റെ പേര്, നമ്പർ അല്ലെങ്കിൽ റൂട്ട് തിരയുക" : "Search by bus name, number or route"}
                       </label>
@@ -2454,7 +2455,7 @@ export default function ExploreAttappadi({ lang, initialTab = "destinations", is
                   {/* Mode 3: Only administrator-published destinations; no sample hotspots. */}
                   {busTimingMode === "assist" && (
                     <div className="bg-white rounded-xl border border-slate-200 p-5 space-y-4 shadow-sm">
-                      <h4 lang="en" className="font-anek-english font-black text-[#202020] text-xl">TOURIST DESTINATIONS</h4>
+                      <h4 lang="en" className="font-anek-english font-black text-[#202020] text-xl">EXPLORE BY BUS</h4>
                       {destinationsList.filter(destination=>Boolean(destination.nearestStop?.trim())).length === 0 ? (
                         <div className="min-h-44 rounded-xl border border-dashed border-slate-200 flex items-center justify-center text-sm text-slate-500 text-center p-5">
                           {lang === "ta" ? "சுற்றுலாத் தலங்கள் இன்னும் சேர்க்கப்படவில்லை." : lang === "ml" ? "വിനോദസഞ്ചാര കേന്ദ്രങ്ങൾ ഇതുവരെ ചേർത്തിട്ടില്ല." : "No tourist destinations have been added yet."}
