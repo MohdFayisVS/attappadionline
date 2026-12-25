@@ -3,7 +3,7 @@ import type { MouseEvent } from "react";
 import { ArrowLeft, ArrowUpRight, Bookmark, Share2, Eye } from "lucide-react";
 import type { NewsPost } from "../types";
 import { articleShareUrl, type ArticleLanguage } from "../utils/articleLinks";
-import { articleContent, articleDate, articleLanguages, languageLabel, storyLabels } from "../utils/articleContent";
+import { articleCaptionParts, articleContent, articleDate, articleLanguages, languageLabel, storyLabels } from "../utils/articleContent";
 import NewsCategoryBadge from "./NewsCategoryBadge";
 import ShareButtons from "./ShareButtons";
 
@@ -63,8 +63,14 @@ export default function ArticlePage({ story, lang, origin, loading, failed, rela
               <time dateTime={story.publishedAt}>{articleDate(story.publishedAt, lang)}</time>
               <span className="inline-flex items-center gap-1.5"><Eye className="size-4" aria-hidden="true" />{(story.views ?? 0).toLocaleString("en-IN")} {familiarMediaTerms.views[lang]}</span>
             </div>
-            {story.image && <img src={story.image} alt={content.title} width="1000" height="562" fetchPriority="high"
-              referrerPolicy="no-referrer" className="mt-5 block h-auto max-h-[34rem] w-full rounded-lg bg-slate-100 object-contain" />}
+            {story.image && <figure className="mt-5">
+              <img src={story.image} alt={content.title} width="1000" height="562" fetchPriority="high"
+                referrerPolicy="no-referrer" className="block h-auto max-h-[34rem] w-full rounded-lg bg-slate-100 object-contain" />
+              {content.caption && <figcaption className="mt-2 break-words text-xs leading-relaxed text-slate-600">
+                {articleCaptionParts(content.caption).map((part, i) => part.href
+                  ? <a key={i} href={part.href} className="underline">{part.text}</a> : <span key={i}>{part.text}</span>)}
+              </figcaption>}
+            </figure>}
             <div className="my-5 flex flex-wrap items-center justify-between gap-3 border-y border-slate-200 py-3">
               <ShareButtons lang={lang} title={content.title} url={link(story.id)} showCopyLink layout="row" />
               <div className="flex flex-wrap gap-2">

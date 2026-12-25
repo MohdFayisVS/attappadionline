@@ -5,10 +5,37 @@ import { NEWS_TIME_ZONE } from "./newsDay.js";
 export const articleLanguages = ["ml", "en", "ta"] as const;
 export const languageLabel = { ml: "മലയാളം", en: "English", ta: "தமிழ்" };
 
+// Editors can keep a standalone photo note in the stored copy without
+// interrupting the report. Only a final, explicitly labelled paragraph is
+// treated as a caption; all other prose is retained.
+export function splitArticleCaption(body: string) {
+  const boundary = /\r?\n[ \t]*\r?\n(?=[^\r\n]+[ \t]*$)/;
+  const match = body.trimEnd().split(boundary);
+  if (match.length !== 2) return { body, caption: "" };
+  const [text, note] = match;
+  const label = /^(?:(?:Image|Illustration|Photo(?: credit)?|File photograph|ചിത്രം|ഫയൽ ചിത്രം|படம்|கோப்புப் படம்)(?:[ \t]*\([^\r\n]*?\))?[ \t]*:)[ \t]*\S/i;
+  return text.trim() && label.test(note) ? { body: text.trimEnd(), caption: note.trim() } : { body, caption: "" };
+}
+
+export function articleCaptionParts(caption: string) {
+  return caption.split(/(https:\/\/[^\s<>"']+)/g).filter(Boolean).map(text => {
+    if (!text.startsWith("https://")) return { text };
+    try {
+      const url = new URL(text);
+      if (url.protocol === "https:" && !url.username && !url.password) return {
+        text: url.hostname === "creativecommons.org" ? "License" : url.hostname === "commons.wikimedia.org" ? "Photo source" : text,
+        href: url.href,
+      };
+    } catch { /* keep malformed text visible and inert */ }
+    return { text };
+  });
+}
+
 export function articleContent(story: NewsPost, lang: ArticleLanguage) {
   const title = lang === "ml" ? story.titleMl : lang === "ta" ? story.titleTa : story.titleEn;
   const body = lang === "ml" ? story.contentMl : lang === "ta" ? story.contentTa : story.contentEn;
-  return { title: title || story.titleEn, body: body || story.contentEn };
+  const localized = body || story.contentEn;
+  return { title: title || story.titleEn, ...(story.image ? splitArticleCaption(localized) : { body: localized, caption: "" }) };
 }
 
 export function articleDate(publishedAt: string, lang: ArticleLanguage) {

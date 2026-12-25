@@ -74,3 +74,27 @@ test("legacy embedded image headers are corrected to the real raster type", () =
   assert.equal(articleImageBytes("data:image/jpeg;base64,UklGRgAAAABXRUJQ")?.mime, "image/webp");
   assert.equal(articleImageBytes("data:image/jpeg;base64,PHNjcmlwdD4="), null);
 });
+
+test("explicit terminal photo credits are captions directly beneath the cover, not news copy", () => {
+  const notes = [
+    ["en", "File photograph (cropped and branded): Author / Wikimedia Commons https://creativecommons.org/licenses/by-sa/4.0/ — https://commons.wikimedia.org/wiki/File:Example.jpg"],
+    ["ml", "ചിത്രം: പ്രതീകാത്മകം."],
+    ["ta", "படம்: விளக்கப்படம்."],
+  ] as const;
+  for (const [lang, note] of notes) {
+    const body = "First paragraph.\n\nFinal report paragraph.";
+    const content = body + "\n\n" + note;
+    const post = {...story, contentEn:content, contentMl:content, contentTa:content};
+    const html = articleHtml(template, post, lang);
+    const article = html.slice(html.indexOf("<article>"), html.indexOf("</article>"));
+    assert.match(article, /<figure[\s\S]*?<img[\s\S]*?<figcaption[\s\S]*?<\/figcaption><\/figure>/);
+    assert(article.indexOf("</figcaption>") < article.indexOf("First paragraph."));
+    assert(article.indexOf("First paragraph.") < article.indexOf("Final report paragraph."));
+    assert(!article.slice(article.indexOf("Final report paragraph.")).includes(note));
+    assert(JSON.parse(html.match(/id="article-bootstrap">([^<]*)<\/script>/)![1]).contentEn.includes(note));
+    if (lang === "en") assert.match(article, /href="https:\/\/creativecommons.org\/licenses\/by-sa\/4.0\/"/);
+  }
+  const regular = articleHtml(template,{...story, contentEn:"First paragraph.\n\nThe photo depicts a community meeting."},"en");
+  assert(!regular.includes("<figcaption"));
+  assert(regular.includes("The photo depicts a community meeting."));
+});

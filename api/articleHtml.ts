@@ -1,6 +1,6 @@
 import type { NewsPost } from "../src/types.js";
 import { articleShareUrl, type ArticleLanguage } from "../src/utils/articleLinks.js";
-import { articleContent, articleDate, articleLanguages, languageLabel, storyLabels } from "../src/utils/articleContent.js";
+import { articleCaptionParts, articleContent, articleDate, articleLanguages, languageLabel, storyLabels } from "../src/utils/articleContent.js";
 
 import { articleCategoryBadge, articleTopic } from "../src/utils/articleTopics.js";
 
@@ -47,11 +47,14 @@ export function publicNewsFeedItem<T extends NewsPost>(story: T): T {
 }
 
 export function articleHtml(template: string, story: NewsPost, lang: ArticleLanguage) {
-  const { title, body } = articleContent(story, lang);
+  const content = articleContent(story, lang);
+  const { title } = content;
   const badge = articleCategoryBadge(story, true);
   const uri = articleShareUrl(origin, story.id, lang);
   const image = articleImageUrl(story);
   const imageAbsolute = image ? new URL(image, origin).href : "";
+  const body = !image && content.caption ? content.body + "\n\n" + content.caption : content.body;
+  const caption = articleCaptionParts(content.caption).map(part => part.href ? `<a href="${escapeHtml(part.href)}" class="underline">${escapeHtml(part.text)}</a>` : escapeHtml(part.text)).join("");
   const desc = Array.from(body.trim().replace(/\s+/g, " ")).slice(0, 180).join("");
   const e = escapeHtml;
   const tags = [
@@ -91,7 +94,7 @@ export function articleHtml(template: string, story: NewsPost, lang: ArticleLang
         ${badge ? `<div class="mb-2"><span lang="en" data-category="${badge.key}" class="ao-category-badge ao-fixed-ui" style="color:${badge.style.color};background-color:${badge.style.backgroundColor};border-color:${badge.style.borderColor}">${e(badge.label)}</span></div>` : ""}
         <h1 class="break-words text-3xl font-extrabold leading-tight text-[#202020] sm:text-5xl">${e(title)}</h1>
         <p class="mt-3 text-sm text-slate-600">Attappadi Online · <time datetime="${e(story.publishedAt)}">${e(articleDate(story.publishedAt, lang))}</time></p>
-        ${image ? `<img class="my-5 block h-auto w-full rounded-lg" src="${e(image)}" alt="${e(title)}" width="1000" height="562" fetchpriority="high" referrerpolicy="no-referrer">` : ""}
+        ${image ? `<figure class="my-5"><img class="block h-auto w-full rounded-lg" src="${e(image)}" alt="${e(title)}" width="1000" height="562" fetchpriority="high" referrerpolicy="no-referrer">${caption ? `<figcaption class="mt-2 break-words text-xs leading-relaxed text-slate-600">${caption}</figcaption>` : ""}</figure>` : ""}
         <div class="mt-5 max-w-[68ch] space-y-4 break-words text-[1.1rem] leading-[1.8] sm:text-xl">
           ${body.split(/\r?\n\s*\r?\n/).map(part => `<p class="whitespace-pre-line">${e(part)}</p>`).join("")}
         </div>
