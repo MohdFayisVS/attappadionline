@@ -9,6 +9,7 @@ import { motion, AnimatePresence } from "motion/react";
 import { MapPin, Compass, UtensilsCrossed, Hotel, BookOpen, Image as ImageIcon, X, ChevronLeft, ChevronRight, Share2, Volume2, Bus, Clock, Search, Info, Sliders, Plus, Trash, Link, RotateCcw, Copy, Check, Move } from "lucide-react";
 import { DestinationItem, CultureItem, StayItem, TravelogueItem, PhotoItem, BusRouteItem } from "../types";
 import { withEstimatedBusStops } from "../utils/busEstimates";
+import { currentIndiaTime, visibleStationDepartures } from "../utils/busDepartureTime";
 
 interface ExploreAttappadiProps {
   lang: "en" | "ml" | "ta";
@@ -635,10 +636,26 @@ export default function ExploreAttappadi({ lang, initialTab = "destinations", is
   const [busNameQuery, setBusNameQuery] = useState("");
   const [busTypeFilter, setBusTypeFilter] = useState("ALL");
   const [selectedMapStop, setSelectedMapStop] = useState<string>("AGALI");
+  const [upcomingOnly, setUpcomingOnly] = useState(true);
+  const [stationClock, setStationClock] = useState(() => currentIndiaTime());
   const [navSource, setNavSource] = useState<string>("MANNARKKAD");
   const [navDest, setNavDest] = useState<string>("ANAIKKATTY");
   const [selectedAssistPlace, setSelectedAssistPlace] = useState<string>("silent_valley");
   const [busTimingMode, setBusTimingMode] = useState<"stop" | "directions" | "assist">("stop");
+
+  useEffect(() => {
+    if (activeTab !== "busTimings" || isAdmin) return;
+    const update = () => setStationClock(currentIndiaTime());
+    update();
+    const timer = window.setInterval(update, 10_000);
+    window.addEventListener("focus", update);
+    document.addEventListener("visibilitychange", update);
+    return () => {
+      window.clearInterval(timer);
+      window.removeEventListener("focus", update);
+      document.removeEventListener("visibilitychange", update);
+    };
+  }, [activeTab, isAdmin]);
 
   const refreshDynamicContent = () => {
     fetch("/api/destinations")
@@ -1176,8 +1193,8 @@ export default function ExploreAttappadi({ lang, initialTab = "destinations", is
           ];
 
           // 1. Departures Lookup (Station Board)
-          const currentMapStopEntity = stopChoices.find(sc => sc.id === selectedMapStop) || stopChoices[7];
-          const stopDepartures = displayBusRoutes.flatMap((route) => {
+          const currentMapStopEntity = stopChoices.find(sc => sc.id === selectedMapStop) || stopChoices[0];
+          const allStopDepartures = displayBusRoutes.flatMap((route) => {
             const normSearch = normalizeStopName(selectedMapStop);
             const stopIndex = route.list.findIndex(item => normalizeStopName(item.typeEn) === normSearch);
             
@@ -1203,6 +1220,8 @@ export default function ExploreAttappadi({ lang, initialTab = "destinations", is
             }
             return [];
           }).sort((a, b) => a.time.localeCompare(b.time));
+
+          const stopDepartures = visibleStationDepartures<typeof allStopDepartures[number]>(allStopDepartures, stationClock, !isAdmin && upcomingOnly);
 
           // 2. Directions Router Search
           const directionsResults = displayBusRoutes.flatMap((route) => {
@@ -2089,36 +2108,24 @@ export default function ExploreAttappadi({ lang, initialTab = "destinations", is
                   
                   {/* Mode 1: HUB STATION DEPARTURE SCHEDULES */}
                   {busTimingMode === "stop" && (
-                    <div className="bg-white rounded-xl border border-slate-200 p-5 space-y-4 shadow-sm animate-fade-in">
-                      
-                      <div className="space-y-1">
-                        <span className="text-[10px] bg-[#202020]/5 text-[#202020] font-black px-2 py-0.5 rounded tracking-wide uppercase">
-                          HUB STATION SELECTOR
-                        </span>
-                        <h4 lang="en" className="font-anek-english font-black text-[#202020] text-xl leading-snug">Station-wise Bus Timetables</h4>
-                      </div>
+                    <div id="attappadi-station-board" className="scroll-mt-24 bg-white rounded-xl border border-slate-200 p-4 sm:p-5 space-y-4 shadow-sm animate-fade-in">
+                      <h4 lang="en" className="font-anek-english font-black text-[#202020] text-lg leading-snug">Station-wise Bus Timetables</h4>
 
-                      {/* Selector grid or list */}
-                      <div className="space-y-3">
-                        <label className="block text-xs font-bold text-slate-500 mb-1">
-                          {lang === "ta" ? "கீழே உள்ள லிஸ்டில் இருந்து பஸ் ஸ்டாப்பை தேர்வு செய்யுங்கள்:" : lang === "ml" ? "താഴെയുള്ള ലിസ്റ്റിൽ നിന്ന് സ്റ്റോപ്പ് തിരഞ്ഞെടുക്കുക:" : "Select a bus station from the list below:"}
-                        </label>
-                        <div className="grid grid-cols-2 sm:grid-cols-3 xl:grid-cols-3 2xl:grid-cols-4 gap-2 select-none">
-                          {stopChoices.map((st) => (
-                            <button
-                              key={st.id}
-                              onClick={() => setSelectedMapStop(st.id)}
-                              className={`min-w-0 w-full min-h-10 px-2 py-2 rounded-lg text-[11px] leading-snug font-black whitespace-normal wrap-break-word transition text-center cursor-pointer border ${
-                                selectedMapStop === st.id
-                                  ? "bg-[#202020] text-white border-[#202020] shadow-xs"
-                                  : "bg-slate-50 text-slate-700 border-slate-200 hover:bg-slate-100"
-                              }`}
-                            >
-                              {lang === "ml" ? st.ml : lang === "ta" ? st.ta : st.en}
-                            </button>
-                          ))}
-                        </div>
+                      {/* A single controlled selector shares the selected station with the map. */}
+                      <div className="rounded-xl border border-[#8dc63f] bg-[#f5faed] p-3 sm:p-4">
+                        <label htmlFor="bus-selected-station" lang="en" className="block font-anek-english text-xs font-black tracking-wide text-[#303030] uppercase mb-1.5">Selected Station</label>
+                        <select id="bus-selected-station" value={currentMapStopEntity?.id ?? ""} onChange={event => setSelectedMapStop(event.target.value)} className="w-full min-h-12 rounded-lg border border-[#303030]/20 bg-white px-3 py-3 text-[17px] leading-snug font-black text-[#202020] cursor-pointer focus-visible:outline-2 focus-visible:outline-[#8dc63f]">
+                          {!stopChoices.length && <option value="">—</option>}
+                          {stopChoices.map(st => <option key={st.id} value={st.id}>{lang === "ml" ? st.ml : lang === "ta" ? st.ta : st.en}</option>)}
+                        </select>
                       </div>
+                      {!isAdmin && <div className="flex flex-wrap items-center justify-between gap-2 rounded-lg border border-slate-200 px-3 py-2.5 bg-white">
+                        <label htmlFor="bus-upcoming-only" className="flex items-center gap-2 cursor-pointer font-semibold text-sm text-[#303030]">
+                          <input id="bus-upcoming-only" type="checkbox" checked={upcomingOnly} onChange={event => setUpcomingOnly(event.target.checked)} className="size-5 shrink-0 accent-[#303030]" />
+                          <span lang="en" className="font-anek-english">Based on current time</span>
+                        </label>
+                        <span className="shrink-0 rounded bg-[#ffe500]/25 px-2 py-1 text-[11px] font-black text-[#303030] tabular-nums" lang="en"><time>{stationClock}</time> IST</span>
+                      </div>}
 
                       {/* Display results */}
                       <div className="space-y-3">
@@ -2126,7 +2133,7 @@ export default function ExploreAttappadi({ lang, initialTab = "destinations", is
                           <h5 className="font-bold text-[#202020] text-xs leading-none flex items-center gap-1">
                             <span>{lang === "ta" ? "🕒 புறப்படும் இடம்:" : lang === "ml" ? "🕒 പുറപ്പെടുന്ന സ്ഥലം:" : "🕒 Departures from:"}</span>
                             <span className="bg-amber-100 text-amber-950 px-2 py-0.5 rounded text-[11px] font-black">
-                              {lang === "ml" ? currentMapStopEntity.ml : lang === "ta" ? currentMapStopEntity.ta : currentMapStopEntity.en}
+                              {lang === "ml" ? currentMapStopEntity?.ml : lang === "ta" ? currentMapStopEntity?.ta : currentMapStopEntity?.en}
                             </span>
                           </h5>
                           <span className="text-[10.5px] font-black text-slate-400">
@@ -2209,7 +2216,9 @@ export default function ExploreAttappadi({ lang, initialTab = "destinations", is
                           <div className="py-12 text-center space-y-2 border border-dashed border-slate-200 rounded-lg">
                             <Bus className="w-8 h-8 text-slate-300 mx-auto animate-bounce" />
                             <p className="text-xs text-slate-400 font-medium">
-                              {lang === "ta" ? "இந்த நிலையத்திற்கான பேருந்து நேர அட்டவணை தற்போது இல்லை. வேறொரு நிலையத்தைத் தேர்ந்தெடுக்கவும்." : lang === "ml" ? "ഈ സ്റ്റോപ്പിൽ ബസ് സമയങ്ങൾ ലഭ്യമല്ല. മറ്റൊരു സ്റ്റോപ്പ് തിരഞ്ഞെടുക്കുക." : "No scheduled bus services are available for this station. Please select another station."}
+                              {!isAdmin && upcomingOnly && allStopDepartures.length > 0
+                                ? (lang === "ta" ? "இன்று இனி பஸ் நேரங்கள் பட்டியலில் இல்லை. முழு அட்டவணையைப் பார்க்க மேலே உள்ள தேர்வை நீக்கவும்." : lang === "ml" ? "ഇന്ന് ഇനി ബസ് സമയങ്ങൾ ലിസ്റ്റിൽ ഇല്ല. മുഴുവൻ സമയക്രമം കാണാൻ മുകളിലെ ടിക്ക് ഒഴിവാക്കുക." : "No more listed trips today. Uncheck ‘Based on current time’ to see the full timetable.")
+                                : (lang === "ta" ? "இந்த நிலையத்திற்கான பேருந்து நேர அட்டவணை தற்போது இல்லை. வேறொரு நிலையத்தைத் தேர்ந்தெடுக்கவும்." : lang === "ml" ? "ഈ സ്റ്റോപ്പിൽ ബസ് സമയങ്ങൾ ലഭ്യമല്ല. മറ്റൊരു സ്റ്റോപ്പ് തിരഞ്ഞെടുക്കുക." : "No scheduled bus services are available for this station. Please select another station.")}
                             </p>
                           </div>
                         )}
