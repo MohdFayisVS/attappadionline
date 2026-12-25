@@ -1,6 +1,8 @@
 import { CARD_BRAND, loadCardMark, paintCardBrand } from "../utils/portraitCardBrand";
 import { fitNewsShareHeadline, NEWS_SHARE_WIDTH, NEWS_SHARE_HEIGHT } from "../utils/newsShareLayout";
 import CardExportProof from "./CardExportProof";
+import BusTimetableCardModal from "./BusTimetableCardModal";
+import type { BusCardData } from "../utils/busShareCard";
 import { wrapCardText } from "../utils/cardText";
 import { adminFetch } from "../services/adminAuth";
 import React, { useState, useEffect, useRef } from "react";
@@ -642,6 +644,7 @@ export default function ExploreAttappadi({ lang, initialTab = "destinations", is
   const [navDest, setNavDest] = useState<string>("ANAIKKATTY");
   const [selectedAssistPlace, setSelectedAssistPlace] = useState<string>("silent_valley");
   const [busTimingMode, setBusTimingMode] = useState<"stop" | "directions" | "assist">("stop");
+  const [busCard, setBusCard] = useState<BusCardData | null>(null);
 
   useEffect(() => {
     if (activeTab !== "busTimings" || isAdmin) return;
@@ -1227,6 +1230,50 @@ export default function ExploreAttappadi({ lang, initialTab = "destinations", is
           }).sort((a, b) => a.time.localeCompare(b.time));
 
           const stopDepartures = visibleStationDepartures<typeof allStopDepartures[number]>(allStopDepartures, stationClock, !isAdmin && upcomingOnly);
+
+          const cardDate = new Intl.DateTimeFormat("en-GB", { timeZone: "Asia/Kolkata", day: "2-digit", month: "short", year: "numeric" }).format(new Date()).toUpperCase();
+          const busCardRouteName = (route: Pick<BusRouteItem, "routeEn" | "routeMl" | "routeTa">) => lang === "ta" ? route.routeTa || route.routeEn : lang === "ml" ? route.routeMl || route.routeEn : route.routeEn;
+          const busCardType = (route: Pick<BusRouteItem, "busTypeEn" | "busTypeMl" | "busTypeTa">) => lang === "ta" ? route.busTypeTa || route.busTypeEn : lang === "ml" ? route.busTypeMl || route.busTypeEn : route.busTypeEn;
+          const tripCardButtonLabel = lang === "ml" ? "ബസ് ട്രിപ്പ് ഷെയർ കാർഡ്" : lang === "ta" ? "பஸ் பயண ஷேர் கார்டு" : "Share bus trip card";
+          const stationCardButtonLabel = lang === "ml" ? "സ്റ്റേഷൻ ടൈംടേബിൾ ഷെയർ" : lang === "ta" ? "நிறுத்த நேர அட்டவணை ஷேர்" : "Share station timetable";
+          const safeFilename = (value: string) => value.replace(/[^a-z0-9_-]/gi, "-").toLowerCase();
+          const openTripCard = (routeId: string) => {
+            const route = displayBusRoutes.find(entry => entry.id === routeId);
+            if (!route?.list.length) return;
+            const focusedStops = busTimingMode === "stop" ? [selectedMapStop] : busTimingMode === "directions" ? [navSource, navDest] : [];
+            const type = busCardType(route);
+            setBusCard({
+              kind: "trip", lang, title: busCardRouteName(route), date: cardDate,
+              subtitle: [route.privateBusName || route.type, type, lang === "ta" ? route.runsTa || route.runsEn : lang === "ml" ? route.runsMl || route.runsEn : route.runsEn].filter(Boolean).join(" · "),
+              filename: `attappadi-online-bus-${safeFilename(route.id)}`,
+              rows: route.list.map(stop => ({
+                time: stop.time,
+                label: lang === "ta" ? tamilStopName(stop.typeEn, stop.typeTa) : lang === "ml" ? stop.typeMl || stop.typeEn : stop.typeEn,
+                highlight: focusedStops.some(id => normalizeStopName(id) === normalizeStopName(stop.typeEn)),
+              })),
+            });
+          };
+          const openStationCard = () => {
+            if (!currentMapStopEntity || !stopDepartures.length) return;
+            const station = lang === "ml" ? currentMapStopEntity.ml : lang === "ta" ? currentMapStopEntity.ta : currentMapStopEntity.en;
+            const subtitle = upcomingOnly
+              ? (lang === "ml" ? `${stationClock} IST മുതൽ ലഭ്യമായ ട്രിപ്പുകൾ` : lang === "ta" ? `${stationClock} IST முதல் கிடைக்கும் பயணங்கள்` : `Upcoming listed trips from ${stationClock} IST`)
+              : (lang === "ml" ? "ദിവസത്തെ മുഴുവൻ സമയക്രമം" : lang === "ta" ? "முழு நாள் நேர அட்டவணை" : "Full day's listed timetable");
+            setBusCard({
+              kind: "station", lang, title: station, subtitle, date: cardDate,
+              filename: `attappadi-online-timetable-${safeFilename(currentMapStopEntity.id)}`,
+              rows: stopDepartures.map(item => ({
+                time: item.time,
+                label: busCardRouteName(item),
+                detail: [item.privateBusName || item.typeLabel, busCardType(item)].filter(Boolean).join(" · "),
+              })),
+            });
+          };
+          const tripShareButton = (routeId: string) => !isAdmin && <button type="button"
+            aria-label={tripCardButtonLabel} title={tripCardButtonLabel} onClick={() => openTripCard(routeId)}
+            className="grid size-9 shrink-0 place-items-center rounded-lg border border-[#303030]/10 bg-white text-[#303030] hover:border-[#8dc63f] hover:bg-[#f5faed] focus-visible:outline-2 focus-visible:outline-[#8dc63f]">
+            <Share2 className="size-4" aria-hidden="true" />
+          </button>;
 
           // 2. Directions Router Search
           const directionsResults = displayBusRoutes.flatMap((route) => {
@@ -2149,9 +2196,16 @@ export default function ExploreAttappadi({ lang, initialTab = "destinations", is
                               {lang === "ml" ? currentMapStopEntity?.ml : lang === "ta" ? currentMapStopEntity?.ta : currentMapStopEntity?.en}
                             </span>
                           </h5>
-                          <span className="text-[10.5px] font-black text-slate-400">
-                            {lang === "ta" ? `${stopDepartures.length} பேருந்து சேவைகள் கண்டறியப்பட்டன` : lang === "ml" ? `${stopDepartures.length} ട്രിപ്പുകൾ കണ്ടെത്തി` : `${stopDepartures.length} trips found`}
-                          </span>
+                          <div className="flex shrink-0 items-center gap-2">
+                            <span className="text-[10.5px] font-black text-slate-400">
+                              {lang === "ta" ? `${stopDepartures.length} சேவைகள்` : lang === "ml" ? `${stopDepartures.length} ട്രിപ്പുകൾ` : `${stopDepartures.length} trips found`}
+                            </span>
+                            {!isAdmin && stopDepartures.length > 0 && <button type="button" onClick={openStationCard}
+                              aria-label={stationCardButtonLabel} title={stationCardButtonLabel}
+                              className="inline-flex min-h-9 items-center gap-1.5 rounded-lg bg-[#303030] px-2.5 py-1.5 text-[11px] font-bold text-white hover:bg-[#405040] focus-visible:outline-2 focus-visible:outline-[#8dc63f]" lang="en">
+                              <Share2 className="size-4" aria-hidden="true" /><span className="hidden sm:inline">Share timetable</span>
+                            </button>}
+                          </div>
                         </div>
 
                         {stopDepartures.length > 0 ? (
@@ -2182,9 +2236,12 @@ export default function ExploreAttappadi({ lang, initialTab = "destinations", is
                                         {lang === "ml" ? item.busTypeMl : lang === "ta" ? (item.busTypeTa || item.busTypeEn) : item.busTypeEn}
                                       </p>
                                     </div>
-                                    <span className={`text-[10px] font-black px-2.5 py-0.5 rounded-md border uppercase ${badgeClass}`}>
-                                      {item.typeLabel === "PRIVATE" && item.privateBusName ? item.privateBusName : item.typeLabel}
-                                    </span>
+                                    <div className="flex shrink-0 items-center gap-2">
+                                      <span className={`text-[10px] font-black px-2.5 py-0.5 rounded-md border uppercase ${badgeClass}`}>
+                                        {item.typeLabel === "PRIVATE" && item.privateBusName ? item.privateBusName : item.typeLabel}
+                                      </span>
+                                      {tripShareButton(item.routeId)}
+                                    </div>
                                   </div>
 
                                   {isAdmin && <div className="flex flex-wrap gap-2">
@@ -2270,7 +2327,10 @@ export default function ExploreAttappadi({ lang, initialTab = "destinations", is
                               <div key={route.id} className="rounded-xl border border-slate-200 p-4 space-y-2">
                                 <div className="flex flex-wrap justify-between gap-2">
                                   <h5 className="font-bold text-[#202020]">{lang === "ta" ? route.routeTa || route.routeEn : lang === "ml" ? route.routeMl : route.routeEn}</h5>
-                                  <span className="text-xs font-bold">{route.privateBusName || route.type}</span>
+                                  <div className="flex shrink-0 items-center gap-2">
+                                    <span className="text-xs font-bold">{route.privateBusName || route.type}</span>
+                                    {tripShareButton(route.id)}
+                                  </div>
                                 </div>
                                 <p className="text-xs text-slate-500">{lang === "ta" ? route.busTypeTa || route.busTypeEn : lang === "ml" ? route.busTypeMl : route.busTypeEn}</p>
                                 <div className="flex flex-wrap gap-2">
@@ -2379,9 +2439,12 @@ export default function ExploreAttappadi({ lang, initialTab = "destinations", is
                                         {lang === "ml" ? item.busTypeMl : lang === "ta" ? (item.busTypeTa || item.busTypeEn) : item.busTypeEn}
                                       </p>
                                     </div>
-                                    <span className={`text-[9.5px] font-extrabold px-2 py-0.5 rounded-md border ${badgeClass}`}>
-                                      {item.typeLabel === "PRIVATE" && item.privateBusName ? item.privateBusName : item.typeLabel}
-                                    </span>
+                                    <div className="flex shrink-0 items-center gap-2">
+                                      <span className={`text-[9.5px] font-extrabold px-2 py-0.5 rounded-md border ${badgeClass}`}>
+                                        {item.typeLabel === "PRIVATE" && item.privateBusName ? item.privateBusName : item.typeLabel}
+                                      </span>
+                                      {tripShareButton(item.routeId)}
+                                    </div>
                                   </div>
 
                                   <div className="grid grid-cols-2 gap-3 bg-white p-3 rounded-lg border border-slate-150 relative overflow-hidden">
@@ -2487,6 +2550,7 @@ export default function ExploreAttappadi({ lang, initialTab = "destinations", is
             </div>
           );
         })()}
+        {busCard && <BusTimetableCardModal data={busCard} close={() => setBusCard(null)} />}
 
       </div>
 
