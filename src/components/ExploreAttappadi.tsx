@@ -1113,7 +1113,7 @@ export default function ExploreAttappadi({ lang, initialTab = "destinations", is
               id: normalizeStopName(stop.typeEn),
               en: stop.typeEn,
               ml: stop.typeMl,
-              ta: tamilStopName(stop.typeEn, (stop as any).typeTa)
+              ta: tamilStopName(stop.typeEn, stop.typeTa)
             }))
           ];
 
@@ -1203,16 +1203,21 @@ export default function ExploreAttappadi({ lang, initialTab = "destinations", is
               const remainingStops = route.list.slice(stopIndex + 1);
               const headingToEn = remainingStops.length > 0 ? remainingStops[remainingStops.length - 1].typeEn : "Terminus";
               const headingToMl = remainingStops.length > 0 ? remainingStops[remainingStops.length - 1].typeMl : "അവസാന സ്റ്റേഷൻ";
+              const finalStop = remainingStops[remainingStops.length - 1];
+              const headingToTa = finalStop ? tamilStopName(finalStop.typeEn, finalStop.typeTa) : "கடைசி நிறுத்தம்";
               
               return {
                 routeId: route.id,
                 routeEn: route.routeEn,
                 routeMl: route.routeMl,
+                routeTa: route.routeTa,
                 busTypeEn: route.busTypeEn,
                 busTypeMl: route.busTypeMl,
+                busTypeTa: route.busTypeTa,
                 time: transitStop.time,
                 headingToEn,
                 headingToMl,
+                headingToTa,
                 typeLabel: route.type,
                 fullList: route.list,
                 privateBusName: route.privateBusName
@@ -1239,8 +1244,10 @@ export default function ExploreAttappadi({ lang, initialTab = "destinations", is
                 routeId: route.id,
                 routeEn: route.routeEn,
                 routeMl: route.routeMl,
+                routeTa: route.routeTa,
                 busTypeEn: route.busTypeEn,
                 busTypeMl: route.busTypeMl,
+                busTypeTa: route.busTypeTa,
                 typeLabel: route.type,
                 depTime,
                 arrTime,
@@ -1262,16 +1269,21 @@ export default function ExploreAttappadi({ lang, initialTab = "destinations", is
               const remainingStops = route.list.slice(stopIndex + 1);
               const headingToEn = remainingStops.length > 0 ? remainingStops[remainingStops.length - 1].typeEn : "Terminus";
               const headingToMl = remainingStops.length > 0 ? remainingStops[remainingStops.length - 1].typeMl : "അവസാന സ്റ്റേഷൻ";
+              const finalStop = remainingStops[remainingStops.length - 1];
+              const headingToTa = finalStop ? tamilStopName(finalStop.typeEn, finalStop.typeTa) : "கடைசி நிறுத்தம்";
               
               return {
                 routeId: route.id,
                 routeEn: route.routeEn,
                 routeMl: route.routeMl,
+                routeTa: route.routeTa,
                 busTypeEn: route.busTypeEn,
                 busTypeMl: route.busTypeMl,
+                busTypeTa: route.busTypeTa,
                 time: transitStop.time,
                 headingToEn,
                 headingToMl,
+                headingToTa,
                 typeLabel: route.type,
                 fullList: route.list,
                 privateBusName: route.privateBusName
@@ -2163,10 +2175,10 @@ export default function ExploreAttappadi({ lang, initialTab = "destinations", is
                                   <div className="flex items-center justify-between flex-wrap gap-2">
                                     <div className="space-y-0.5">
                                       <h6 className="font-extrabold text-slate-800 text-[14px] leading-tight">
-                                        {lang === "ml" ? item.routeMl : lang === "ta" ? (((item as any).routeTa) || item.routeEn) : item.routeEn}
+                                        {lang === "ml" ? item.routeMl : lang === "ta" ? (item.routeTa || item.routeEn) : item.routeEn}
                                       </h6>
                                       <p className="text-[11px] text-slate-400 font-extrabold uppercase tracking-wide">
-                                        {lang === "ml" ? item.busTypeMl : lang === "ta" ? (((item as any).busTypeTa) || item.busTypeEn) : item.busTypeEn}
+                                        {lang === "ml" ? item.busTypeMl : lang === "ta" ? (item.busTypeTa || item.busTypeEn) : item.busTypeEn}
                                       </p>
                                     </div>
                                     <span className={`text-[10px] font-black px-2.5 py-0.5 rounded-md border uppercase ${badgeClass}`}>
@@ -2183,7 +2195,7 @@ export default function ExploreAttappadi({ lang, initialTab = "destinations", is
                                     <div className="text-[11px]">
                                       <span className="text-slate-400 font-bold block text-[9px] uppercase leading-none">DESTINATION TIMING</span>
                                       <span className="font-extrabold text-[#202020]">
-                                        Heading directly to: <strong className="text-red-700">{lang === "ml" ? item.headingToMl : lang === "ta" ? (((item as any).headingToTa) || item.headingToEn) : item.headingToEn.toUpperCase()}</strong>
+                                        Heading directly to: <strong className="text-red-700">{lang === "ml" ? item.headingToMl : lang === "ta" ? item.headingToTa : item.headingToEn.toUpperCase()}</strong>
                                       </span>
                                     </div>
                                     <div className="text-right">
@@ -2201,7 +2213,7 @@ export default function ExploreAttappadi({ lang, initialTab = "destinations", is
                                       return (
                                         <div key={sIdx} className="flex items-center gap-1 shrink-0 last:mr-0 mr-1.5">
                                           <span className={`px-1.5 py-0.5 rounded text-[9px] ${isSelf ? "bg-[#202020] text-white font-black" : "bg-slate-200 text-slate-600 font-medium"}`}>
-                                            {stopItem.time} {lang === "ml" ? stopItem.typeMl : lang === "ta" ? (((stopItem as any).typeTa) || stopItem.typeEn) : stopItem.typeEn.toUpperCase()}
+                                            {stopItem.time} {lang === "ml" ? stopItem.typeMl : lang === "ta" ? tamilStopName(stopItem.typeEn, stopItem.typeTa) : stopItem.typeEn.toUpperCase()}
                                           </span>
                                           {sIdx < item.fullList.length - 1 && <span className="text-slate-300">→</span>}
                                         </div>
@@ -2360,10 +2372,10 @@ export default function ExploreAttappadi({ lang, initialTab = "destinations", is
                                   <div className="flex items-center justify-between flex-wrap gap-2">
                                     <div>
                                       <h6 className="font-extrabold text-slate-800 text-[13.5px]">
-                                        {lang === "ml" ? item.routeMl : lang === "ta" ? (((item as any).routeTa) || item.routeEn) : item.routeEn}
+                                        {lang === "ml" ? item.routeMl : lang === "ta" ? (item.routeTa || item.routeEn) : item.routeEn}
                                       </h6>
                                       <p className="text-[10.5px] text-slate-400 font-bold uppercase">
-                                        {lang === "ml" ? item.busTypeMl : lang === "ta" ? (((item as any).busTypeTa) || item.busTypeEn) : item.busTypeEn}
+                                        {lang === "ml" ? item.busTypeMl : lang === "ta" ? (item.busTypeTa || item.busTypeEn) : item.busTypeEn}
                                       </p>
                                     </div>
                                     <span className={`text-[9.5px] font-extrabold px-2 py-0.5 rounded-md border ${badgeClass}`}>
@@ -2406,7 +2418,7 @@ export default function ExploreAttappadi({ lang, initialTab = "destinations", is
                                                 ? "bg-red-700 text-white font-black animate-pulse" 
                                                 : "bg-slate-150 text-slate-650"
                                           }`}>
-                                            {stopItem.time} {lang === "ml" ? stopItem.typeMl : lang === "ta" ? (((stopItem as any).typeTa) || stopItem.typeEn) : stopItem.typeEn.toUpperCase()}
+                                            {stopItem.time} {lang === "ml" ? stopItem.typeMl : lang === "ta" ? tamilStopName(stopItem.typeEn, stopItem.typeTa) : stopItem.typeEn.toUpperCase()}
                                           </span>
                                           {sIdx < item.fullList.length - 1 && <span className="text-slate-300">→</span>}
                                         </div>
@@ -2449,13 +2461,13 @@ export default function ExploreAttappadi({ lang, initialTab = "destinations", is
                         </div>
                       ) : (
                         <div className="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-3 gap-4">
-                          {destinationsList.filter(destination=>Boolean(destination.nearestStop?.trim())).map(destination => { const stop = destination.nearestStop?.trim().toUpperCase(); const direct = stop ? displayBusRoutes.flatMap(route => route.list.flatMap((entry,idx) => entry.typeEn?.trim().toUpperCase() === stop ? route.list.slice(0,idx).filter((origin,i)=>i===0 || ["MANNARKKAD","AGALI","ANAIKKATTY","COIMBATORE","PALAKKAD","MUKKALI"].includes(origin.typeEn?.trim().toUpperCase())).map(origin=>({origin:origin.typeEn,departure:origin.time,arrival:entry.time,bus:route.routeEn,id:route.id})) : [])) : []; return (
+                          {destinationsList.filter(destination=>Boolean(destination.nearestStop?.trim())).map(destination => { const stop = destination.nearestStop?.trim().toUpperCase(); const direct = stop ? displayBusRoutes.flatMap(route => route.list.flatMap((entry,idx) => entry.typeEn?.trim().toUpperCase() === stop ? route.list.slice(0,idx).filter((origin,i)=>i===0 || ["MANNARKKAD","AGALI","ANAIKKATTY","COIMBATORE","PALAKKAD","MUKKALI"].includes(origin.typeEn?.trim().toUpperCase())).map(origin=>({origin:lang === "ta" ? tamilStopName(origin.typeEn, origin.typeTa) : lang === "ml" ? origin.typeMl : origin.typeEn,departure:origin.time,arrival:entry.time,bus:lang === "ta" ? route.routeTa || route.routeEn : lang === "ml" ? route.routeMl : route.routeEn,id:route.id})) : [])) : []; return (
                             <article key={destination.id} className="rounded-xl border border-slate-200 overflow-hidden">
                               {destination.image && <img src={destination.image} alt={destination.nameEn} className="w-full h-40 object-cover" loading="lazy" />}
                               <div className="p-4 space-y-2">
                                 <h5 className="font-bold text-[#202020]">{lang === "ta" ? destination.nameTa || destination.nameEn : lang === "ml" ? destination.nameMl : destination.nameEn}</h5>
                                 <p className="text-xs text-slate-500">{lang === "ta" ? destination.locationTa || destination.locationEn : lang === "ml" ? destination.locationMl : destination.locationEn}</p>
-                                {destination.nearestStop && <p className="rounded-lg bg-blue-50 p-2 text-xs font-bold text-blue-900">{lang==="ml"?"അടുത്ത ബസ് സ്റ്റോപ്പ്":lang==="ta"?"அருகிலுள்ள பேருந்து நிறுத்தம்":"Nearest bus stop"}: {destination.nearestStop}</p>}
+                                {destination.nearestStop && <p className="rounded-lg bg-blue-50 p-2 text-xs font-bold text-blue-900">{lang==="ml"?"അടുത്ത ബസ് സ്റ്റോപ്പ്":lang==="ta"?"அருகிலுள்ள பேருந்து நிறுத்தம்":"Nearest bus stop"}: {lang === "ta" ? tamilStopName(destination.nearestStop) : lang === "ml" ? stopChoices.find(st => st.id === normalizeStopName(destination.nearestStop!))?.ml || destination.nearestStop : destination.nearestStop}</p>}
                                 {direct.length===0 && <p className="text-xs text-slate-500">{lang==="ml"?"നേരിട്ടുള്ള ബസ് സർവീസുകൾ നിലവിൽ ലഭ്യമല്ല":lang==="ta"?"தற்போது நேரடி பேருந்து சேவைகள் இல்லை":"No direct buses currently listed for this stop."}</p>}
                                 {direct.length>0 && <div className="rounded-lg border border-blue-100 p-2"><p className="mb-1 text-xs font-black text-blue-900">{lang==="ml"?"നേരിട്ടുള്ള ബസ് സമയങ്ങൾ":lang==="ta"?"நேரடி பேருந்து நேரங்கள்":"Direct bus timings"}</p>{direct.slice(0,8).map((trip,i)=><p key={trip.id+i} className="text-xs">{trip.origin} {trip.departure} → {trip.arrival} · {trip.bus}</p>)}</div>}
                               </div>
