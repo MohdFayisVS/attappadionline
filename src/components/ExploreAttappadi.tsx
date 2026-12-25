@@ -2191,15 +2191,15 @@ export default function ExploreAttappadi({ lang, initialTab = "destinations", is
                                     <button type="button" onClick={() => onDeleteBusRoute?.(item.routeId)} className="rounded-lg bg-red-100 px-3 py-2 text-xs font-bold text-red-800">Delete trip</button>
                                     <span className="self-center text-[10px] text-slate-500">Deleting removes the source timetable and its derived station cards.</span>
                                   </div>}
-                                  <div className="flex items-center justify-between bg-white px-3.5 py-2 rounded-lg border border-slate-150">
+                                  <div className="flex items-center justify-between gap-3 bg-white px-3.5 py-2 rounded-lg border border-slate-150">
                                     <div className="text-[11px]">
-                                      <span className="text-slate-400 font-bold block text-[9px] uppercase leading-none">DESTINATION TIMING</span>
+                                      <span className="text-slate-400 font-bold block text-[9px] uppercase leading-none">DESTINATION</span>
                                       <span className="font-extrabold text-[#202020]">
-                                        Heading directly to: <strong className="text-red-700">{lang === "ml" ? item.headingToMl : lang === "ta" ? item.headingToTa : item.headingToEn.toUpperCase()}</strong>
+                                        <strong className="text-red-700">{lang === "ml" ? item.headingToMl : lang === "ta" ? item.headingToTa : item.headingToEn.toUpperCase()}</strong>
                                       </span>
                                     </div>
                                     <div className="text-right">
-                                      <span className="text-slate-400 font-bold block text-[9px] uppercase leading-none">TIME AT STATION</span>
+                                      <span className="text-slate-400 font-bold block text-[9px] uppercase leading-none">TIME AT {currentMapStopEntity?.en?.toUpperCase() || selectedMapStop.toUpperCase()}</span>
                                       <span className="text-sm font-black text-[#202020] bg-[#202020]/5 border border-[#202020]/10 px-2.5 py-0.5 rounded inline-block select-all">
                                         {item.time}
                                       </span>
