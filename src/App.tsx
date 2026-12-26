@@ -25,6 +25,7 @@ import ExploreAttappadi from "./components/ExploreAttappadi";
 import ShareCardModal from "./components/ShareCardModal";
 import ArticlePage, { followArticleLink } from "./components/ArticlePage";
 import { articleContent } from "./utils/articleContent";
+import { syncClientSeo } from "./utils/clientSeo";
 
 function initialStory(): NewsPost | null {
   try {
@@ -42,6 +43,7 @@ const readersColumnSubtitle = {
 
 export default function App() {
   const [mobileHeaderExpanded, setMobileHeaderExpanded] = useState(false);
+  const [moreExpanded, setMoreExpanded] = useState(false);
   // Navigation & URL Routing state: news vs admin-dashboard
   const [viewMode, setViewMode] = useState<"news" | "admin">(() => window.location.hash === "#admin-portal-attappadi" ? "admin" : "news");
 
@@ -182,7 +184,7 @@ export default function App() {
     const url = ad.actionType === "email" && /^[A-Za-z0-9._+-]+@[A-Za-z0-9.-]+\.[A-Za-z]{2,}$/.test(email) ? "mailto:" + email : ad.actionType === "website" && /^https?:/.test(ad.externalUrl || "") ? ad.externalUrl : ad.actionType === "phone" && phone ? "tel:" + phone : ad.actionType === "whatsapp" && phone ? "https://wa.me/" + phone.replace(/[^0-9]/g, "") : "";
     const imageSlide = ad.image && ad.type !== "text" && ad.image !== "/attappadi-mark.svg";
     const body = <div className="w-full overflow-hidden rounded-xl" aria-label="Advertisement">
-      {imageSlide ? <img src={ad.image} alt={title || "Advertisement"} className="block w-full h-auto" loading="eager" /> :
+      {imageSlide ? <img src={ad.image} alt={title || "Advertisement"} className="block w-full h-auto" loading="lazy" decoding="async" /> :
       <div lang={lang} className={`ao-edition-promo-text flex items-center justify-center gap-3 px-4 py-3 bg-[#282828] text-white text-center ${lang === "ta" ? "font-anek-tamil" : lang === "ml" ? "font-anek-malayalam" : "font-anek-english"}`}>{ad.image === "/attappadi-mark.svg" && <img src={ad.image} alt="" className="h-12 w-12 sm:h-16 sm:w-16 shrink-0" />}<div><strong className="block text-lg sm:text-xl">{title}</strong><span className="block text-xs sm:text-sm text-yellow-200">{subtitle}</span></div></div>}</div>;
     return url ? <a className="block w-full" href={url} target={ad.actionType === "website" || ad.actionType === "whatsapp" ? "_blank" : undefined} rel="noopener noreferrer" aria-label={title || "Open advertisement"}>{body}</a> : body;
   };
@@ -281,11 +283,11 @@ export default function App() {
   }, [linkedArticleId]);
 
   useEffect(() => {
-    document.title = selectedArticle ? `${articleContent(selectedArticle, lang).title} | Attappadi Online` : "Attappadi Online";
+    if (viewMode !== "admin" && (!linkedArticleId || selectedArticle)) syncClientSeo(selectedArticle, lang);
     if (selectedArticle && !window.location.pathname.startsWith("/news/")) {
       window.history.replaceState(window.history.state, "", articleShareUrl(window.location.origin, selectedArticle.id, lang));
     }
-  }, [selectedArticle, lang]);
+  }, [selectedArticle, lang, linkedArticleId, viewMode]);
 
   useEffect(() => {
     if (!selectedArticle) {
@@ -817,100 +819,25 @@ export default function App() {
               )}
             </div>
 
-            {/* Section Navigation desk menu */}
-            <nav aria-label="Primary navigation"
-              lang="en" className="ao-primary-nav flex w-full flex-wrap lg:flex-nowrap items-center gap-x-1 gap-y-1.5 lg:overflow-x-auto overscroll-x-contain text-xs md:text-sm font-bold uppercase tracking-wide">
-            <button
-              type="button"
-              aria-current={activeSection === "latest-updates" ? "page" : undefined}
-              onClick={() => openNewsTab("latest", true)}
-              className={`pb-1 hover:text-[#ffe500] transition duration-200 ${activeSection === "latest-updates" ? "text-[#ffe500] border-b-4 border-[#ffe500] font-extrabold" : "text-white"}`}
-            >
-              Home
-            </button>
-            <button
-              type="button"
-              aria-current={activeSection === "news" ? "page" : undefined}
-              onClick={() => openNewsTab("all", true)}
-              className={`pb-1 hover:text-[#ffe500] transition duration-200 ${activeSection === "news" ? "text-[#ffe500] border-b-4 border-[#ffe500] font-extrabold" : "text-white"}`}
-            >
-              All News
-            </button>
-            <button 
-              onClick={() => { setActiveSection("events"); setSearchQuery(""); }} 
-              className={`pb-1 hover:text-[#ffe500] transition duration-200 ${activeSection === "events" ? "text-[#ffe500] border-[#ffe500] border-b-4 font-extrabold" : "text-white"}`}
-            >
-              Events
-            </button>
-            <button 
-              onClick={() => { setActiveSection("photos"); setSearchQuery(""); }} 
-              className={`pb-1 hover:text-[#ffe500] transition duration-200 ${activeSection === "photos" ? "text-[#ffe500] border-b-4 border-[#ffe500] font-extrabold" : "text-white"}`}
-            >
-              Photos
-            </button>
-            <button 
-              onClick={() => { setActiveSection("videos"); setSearchQuery(""); }} 
-              className={`pb-1 hover:text-[#ffe500] transition duration-200 ${activeSection === "videos" ? "text-[#ffe500] border-b-4 border-[#ffe500] font-extrabold" : "text-white"}`}
-            >
-              Videos
-            </button>
-            <button 
-              onClick={() => { setActiveSection("explore"); setExploreTab("destinations"); setSearchQuery(""); }} 
-              className={`pb-1 hover:text-[#ffe500] text-yellow-200 transition duration-200 ${activeSection === "explore" ? "text-[#ffe500] border-b-4 border-[#ffe500] font-extrabold" : ""}`}
-            >
-              Explore Attappadi
-            </button>
-            <button 
-              onClick={() => { setActiveSection("column"); setSearchQuery(""); }} 
-              className={`pb-1 hover:text-[#ffe500] transition duration-200 ${activeSection === "column" ? "text-[#ffe500] border-b-4 border-[#ffe500] font-extrabold" : "text-white"}`}
-            >
-              Column
-            </button>
-            <button 
-              onClick={() => { setActiveSection("readers-column"); setSearchQuery(""); }} 
-              className={`pb-1 hover:text-[#ffe500] text-emerald-200 transition duration-200 ${activeSection === "readers-column" ? "text-[#ffe500] border-b-4 border-[#ffe500] font-extrabold" : ""}`}
-            >
-              Readers' Column
-            </button>
-            <button 
-              onClick={() => { setActiveSection("local-services"); setLocalServicesTab("lpg"); setSearchQuery(""); }} 
-              className={`pb-1 hover:text-[#ffe500] text-red-200 transition duration-200 ${activeSection === "local-services" ? "text-[#ffe500] border-b-4 border-[#ffe500] font-extrabold" : ""}`}
-            >
-              Local Services
-            </button>
-            <button 
-              onClick={() => { setActiveSection("bookmarks"); setSearchQuery(""); }} 
-              className={`pb-1 hover:text-[#ffe500] text-orange-200 transition duration-200 ${activeSection === "bookmarks" ? "text-[#ffe500] border-b-4 border-[#ffe500] font-extrabold" : ""}`}
-            >
-              <span className="flex items-center gap-1 select-none">
-                Saved
-                {bookmarks.length > 0 && (
-                  <span className="bg-amber-400 text-slate-950 text-[10px] px-1.5 py-0.2 rounded-full font-sans font-black">
-                    {bookmarks.length}
-                  </span>
-                )}
-              </span>
-            </button>
-          </nav>
+            {/* Six primary destinations; less-used features stay in More. */}
+            <nav aria-label="Primary navigation" lang="en" className="ao-primary-nav flex w-full flex-wrap items-center gap-1 text-sm font-bold">
+              {[
+                {section:"latest-updates", label:"Home", action:() => openNewsTab("latest",true)},
+                {section:"news", label:"All News", action:() => openNewsTab("all",true)},
+                {section:"events", label:"Events", action:() => {setActiveSection("events");setSearchQuery("");}},
+                {section:"explore", label:"Explore Attappadi", action:() => {setActiveSection("explore");setExploreTab("destinations");setSearchQuery("");}},
+                {section:"column", label:"Column", action:() => {setActiveSection("column");setSearchQuery("");}},
+                {section:"local-services", label:"Local Services", action:() => {setActiveSection("local-services");setLocalServicesTab("lpg");setSearchQuery("");}},
+              ].map(item => <button key={item.section} type="button" aria-current={activeSection===item.section?"page":undefined} onClick={() => {item.action();setMoreExpanded(false);setMobileHeaderExpanded(false);}} className={activeSection===item.section?"ao-nav-active":"text-white"}>{item.label}</button>)}
+              <button type="button" aria-expanded={moreExpanded} aria-controls="ao-more-navigation" onClick={() => setMoreExpanded(v=>!v)} className={["photos","videos","readers-column","bookmarks"].includes(activeSection)?"ao-nav-active":"text-white"}>More <span aria-hidden="true">{moreExpanded?"▴":"▾"}</span></button>
+            </nav>
+            {moreExpanded && <nav aria-label="More sections" id="ao-more-navigation" lang="en" className="ao-more-navigation">
+              {([{section:"photos",label:"Photos"},{section:"videos",label:"Videos"},{section:"readers-column",label:"Readers' Column"},{section:"bookmarks",label:bookmarks.length? `Saved (${bookmarks.length})`:"Saved"}] as const).map(item=><button key={item.section} type="button" aria-current={activeSection===item.section?"page":undefined} onClick={()=>{setActiveSection(item.section);setSearchQuery("");setMoreExpanded(false);setMobileHeaderExpanded(false);}}>{item.label}</button>)}
+              <a href={`/notices/${lang}`}>Notices &amp; Alerts</a><a href={`/about/${lang}`}>About</a><a href={`/contact/${lang}`}>Contact</a><a href={`/editorial-policy/${lang}`}>Editorial Policy</a><a href={`/privacy/${lang}`}>Privacy</a>
+            </nav>}
         </div>
       </div>
 
-        <div lang="en" className="ao-edition-strip" aria-label="Automatic advertisement carousel">
-          <div className="ao-edition-promos">
-              {[0, 1].map(slot => (
-                <div key={slot} className="ao-edition-promo relative min-w-0 overflow-hidden rounded-xl">
-                  <AnimatePresence mode="wait" initial={false}>
-                    <motion.div key={String(adSlide % carouselForSlot(slot).length) + "-" + slot}
-                      initial={{ opacity: 0, x: 28 }} animate={{ opacity: 1, x: 0 }}
-                      exit={{ opacity: 0, x: -28 }} transition={{ duration: 0.55 }}
-                      className="w-full">
-                      {renderCarouselAd(carouselForSlot(slot)[adSlide % carouselForSlot(slot).length])}
-                    </motion.div>
-                  </AnimatePresence>
-                </div>
-              ))}
-          </div>
-        </div>
 
       </header>
 
@@ -1128,17 +1055,18 @@ export default function App() {
                     </h4>
                     <div className="space-y-3">
                       {results.news.map((item) => (
-                        <div 
+                        <a
                           key={item.id}
-                          onClick={() => handleArticleClick(item)}
-                          className="p-3 bg-[#fcfcfb] border border-gray-100 rounded-lg hover:border-sky-300 hover:shadow-xs transition cursor-pointer flex gap-4 group"
+                          href={articleShareUrl(window.location.origin,item.id,lang)}
+                          onClick={event => followArticleLink(event, () => handleArticleClick(item))}
+                          className="p-3 bg-[#fcfcfb] border border-gray-100 rounded-lg hover:border-[#90c54c] hover:shadow-xs transition cursor-pointer flex gap-4 group"
                         >
-                          <img 
-                            src={item.image} 
-                            alt="post" 
+                          {item.image && <img 
+                            src={item.image}
+                            alt="" 
                             className="w-16 h-16 object-cover rounded-md shrink-0 bg-gray-100 border border-gray-100" 
-                            referrerPolicy="no-referrer"
-                          />
+                            referrerPolicy="no-referrer" loading="lazy" decoding="async"
+                          />}
                           <div className="min-w-0 space-y-1 flex-1">
                             <div className="flex items-center gap-2">
                               <NewsCategoryBadge story={item} />
@@ -1151,7 +1079,7 @@ export default function App() {
                               {lang === "ml" ? item.contentMl : lang === "ta" ? (item.contentTa || item.contentEn) : item.contentEn}
                             </p>
                           </div>
-                        </div>
+                        </a>
                       ))}
                     </div>
                   </div>
@@ -1568,6 +1496,25 @@ export default function App() {
 
       </main>
 
+      {/* Commercial promotions follow the editorial feed, keeping news above the fold. */}
+      <section lang="en" className="ao-edition-strip ao-sponsored" aria-label="Sponsored and promotions">
+          <h2 className="ao-sponsored-label">SPONSORED &amp; PROMOTIONS</h2>
+          <div className="ao-edition-promos">
+              {[0, 1].map(slot => (
+                <div key={slot} className="ao-edition-promo relative min-w-0 overflow-hidden rounded-xl">
+                  <AnimatePresence mode="wait" initial={false}>
+                    <motion.div key={String(adSlide % carouselForSlot(slot).length) + "-" + slot}
+                      initial={{ opacity: 0, x: 28 }} animate={{ opacity: 1, x: 0 }}
+                      exit={{ opacity: 0, x: -28 }} transition={{ duration: 0.55 }}
+                      className="w-full">
+                      {renderCarouselAd(carouselForSlot(slot)[adSlide % carouselForSlot(slot).length])}
+                    </motion.div>
+                  </AnimatePresence>
+                </div>
+              ))}
+          </div>
+        </section>
+
       {/* 5. USER OPINIONS BROAD BOARD */}
       {isNewsSection && (
         <section className="bg-[#f4f8ef] border-y border-[#dce7d8] mt-5 py-8 px-4 md:py-12 md:px-8">
@@ -1662,7 +1609,7 @@ export default function App() {
           <div className="space-y-3">
             <div className="flex items-center gap-3"><img src="/attappadi-mark.svg" alt="" className="h-14 w-14 shrink-0 object-contain rounded-full bg-white p-1 ring-1 ring-white/30" /><span className="ao-brand-wordmark text-xl sm:text-2xl font-extrabold text-white">attappadi <span className="text-[#94d900]">online</span></span></div>
             <p className="text-xs leading-relaxed text-gray-400">
-              Reliable Malayalam & English journalism representing Mukkali, Thavalam, Agali, Kottathara, Sholayur, Pudur, Anaikatty, Jellippara, and Chittur. Elevating the tribal block’s native voice.
+              Local news in Malayalam, English and Tamil, covering Mukkali, Thavalam, Agali, Kottathara, Sholayur, Pudur, Anaikatty, Jellippara, and Chittur. Elevating the tribal block’s native voice.
             </p>
           </div>
 
@@ -1684,8 +1631,16 @@ export default function App() {
           <div className="space-y-3">
             <h5 className="text-sm font-bold text-[#fcfcfb] uppercase tracking-wider">Editorial Standards</h5>
             <p className="text-xs text-gray-400 leading-relaxed">
-              Serving the Nilgiri-Silent Valley biosphere block with clean, independent, secular columns. All citizen opinion submissions undergo rigorous fact-checking.
+              Local reporting, independent commentary and reader contributions for the Attappadi hills. Citizen submissions are reviewed before publication.
             </p>
+            <nav aria-label="Publication information" className="grid grid-cols-2 gap-2 text-sm text-white">
+              <a className="hover:text-[#a3f000] underline" href={`/about/${lang}`}>About</a>
+              <a className="hover:text-[#a3f000] underline" href={`/contact/${lang}`}>Contact</a>
+              <a className="hover:text-[#a3f000] underline" href={`/editorial-policy/${lang}`}>Editorial Policy</a>
+              <a className="hover:text-[#a3f000] underline" href={`/privacy/${lang}`}>Privacy</a>
+              <a className="hover:text-[#a3f000] underline" href={`/notices/${lang}`}>Notices &amp; Alerts</a>
+            </nav>
+            <a href="mailto:attappadi.online@gmail.com" className="block text-sm break-all hover:text-[#a3f000]">attappadi.online@gmail.com</a>
           </div>
 
         </div>

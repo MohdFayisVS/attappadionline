@@ -11,7 +11,8 @@ import { articleHtml, articleImageBytes, missingArticleHtml, publicNewsFeedItem 
 import { isArticleLanguage, validStoryId } from "../src/utils/articleLinks.js";
 import { isNewsOnDay, newsDay, newsDayBounds, olderHomepageNews } from "../src/utils/newsDay.js";
 import { isArticleTopic } from "../src/utils/articleTopics.js";
-import type { NewsPost } from "../src/types.js";
+import type { NewsPost, NoticeItem } from "../src/types.js";
+import { infoPageIsValid, publicInfoHtml, noticePageHtml, sitemapXml } from "./sitePages.js";
 const __dirname = process.cwd();
 
 // Firebase is imported dynamically inside database operations to optimize serverless cold starts
@@ -636,6 +637,58 @@ app.get("/news/:lang(ml|en|ta)/:id", async (req, res) => {
   } catch (error) {
     console.error("Public article unavailable:", error);
     return res.status(503).send(missingArticleHtml(template, lang, true));
+  }
+});
+
+// Indexable public information pages and the current notices directory. Read-only.
+async function publicPageTemplate(pathname: string) {
+  return devArticleTemplate ? devArticleTemplate(pathname) : fs.promises.readFile(path.join(__dirname, "dist/index.html"), "utf-8");
+}
+async function publicNotices(): Promise<NoticeItem[]> {
+  return (localFallback() ? database.notices || [] : await readCollection("notices")).filter((n:NoticeItem)=>n.active!==false);
+}
+app.get("/:page(about|contact|editorial-policy|privacy|notices)", (req,res) => {
+  return res.redirect(302, "/" + req.params.page + "/ml");
+});
+app.get("/:page(about|contact|editorial-policy|privacy|notices)/:lang(ml|en|ta)", async (req,res) => {
+  const {page,lang}=req.params;
+  if(!infoPageIsValid(page)||!isArticleLanguage(lang))return res.status(404).end();
+  const template=await publicPageTemplate(req.path);
+  try {
+    const notices=page==="notices"?await publicNotices():[];
+    publicCache(req,res,page==="notices"?30:300);
+    return res.type("html").send(publicInfoHtml(template,page,lang,notices));
+  } catch {
+    return res.status(503).set("Cache-Control","private, no-store").type("html").send(missingArticleHtml(template,lang,true));
+  }
+});
+app.get("/notices/:lang(ml|en|ta)/:id",async(req,res)=>{
+  const {lang,id}=req.params;
+  if(!isArticleLanguage(lang)||!validStoryId(id))return res.status(404).end();
+  const template=await publicPageTemplate(req.path);
+  try{
+    const notice=(await publicNotices()).find(n=>n.id===id)||null;
+    publicCache(req,res,30);
+    return res.status(notice?200:404).type("html").send(noticePageHtml(template,notice,lang,id));
+  }catch{
+    return res.status(503).set("Cache-Control","private, no-store").type("html").send(missingArticleHtml(template,lang,true));
+  }
+});
+let sitemapCache: {xml:string; expires:number} | null = null;
+let sitemapPending: Promise<string> | null = null;
+app.get("/sitemap.xml",async(req,res)=>{
+  try{
+    if(!sitemapCache||sitemapCache.expires<Date.now()){
+      sitemapPending??=(async()=>{
+        const [news,notices]=await Promise.all([localFallback()?Promise.resolve(database.news||[]):readCollection("news"),publicNotices()]);
+        const xml=sitemapXml(news,notices);sitemapCache={xml,expires:Date.now()+300_000};return xml;
+      })().finally(()=>{sitemapPending=null;});
+      await sitemapPending;
+    }
+    publicCache(req,res,300);
+    return res.type("application/xml").send(sitemapCache!.xml);
+  }catch{
+    return res.status(503).set("Cache-Control","private, no-store").send("Sitemap temporarily unavailable");
   }
 });
 

@@ -2986,6 +2986,7 @@ export default function AdminDashboard({ onBack }: { onBack: () => void }) {
 
                 {/* News Photo Upload Selection directly targeting local files */}
                 <div className="bg-slate-50 rounded-lg p-4 border border-slate-200/50 space-y-3.5">
+                  <p className="rounded-lg border border-[#dce7d8] bg-[#f4f8ef] p-3 text-sm leading-relaxed text-[#202020]"><strong>Photo guidance:</strong> Prefer a relevant, permission-cleared local photograph. For illustrative or AI-generated images, add a separate final photo note in each language (Image: Illustration / ചിത്രം: പ്രതീകാത്മകം / படம்: விளக்கப்படம்). The article displays these below the image, not as part of the report.</p>
                   <div className="flex items-center justify-between">
                     <label className="block text-xs font-bold text-[#282828] uppercase tracking-wider flex items-center gap-1.5">
                       <ImageIcon className="w-4 h-4 text-[#3a3a3a]" /> News Photo Selection (വാർത്ത ചിത്രം)

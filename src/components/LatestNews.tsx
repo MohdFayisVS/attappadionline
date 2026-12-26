@@ -1,4 +1,5 @@
 import { familiarMediaTerms } from "../utils/editorialLanguage";
+import { knownIllustrativeCover } from "../utils/articleContent";
 import { articlePath } from "../utils/articleLinks";
 import { breakingHeadlineColor } from "../utils/articleTopics";
 import NewsCategoryBadge from "./NewsCategoryBadge";
@@ -233,8 +234,9 @@ export default function LatestNews({
                 <a href={storyUrl(post.id)}
                   onClick={event => followArticleLink(event, () => onPostSelect(post))}
                   className="group flex min-w-0 flex-1 items-center gap-2 rounded-sm focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#3a3a3a] sm:gap-4">
-                  <div className="aspect-video w-[4.5rem] shrink-0 overflow-hidden rounded bg-slate-100 dark:bg-slate-800 min-[380px]:w-[5.25rem] sm:w-28">
+                  <div className="relative aspect-video w-[4.5rem] shrink-0 overflow-hidden rounded bg-slate-100 dark:bg-slate-800 min-[380px]:w-[5.25rem] sm:w-28">
                     {post.image && <img src={post.image} alt="" loading="lazy" decoding="async" referrerPolicy="no-referrer" className="block size-full object-cover" />}
+                    {knownIllustrativeCover(post) && <span lang="en" className="absolute bottom-0 inset-x-0 bg-[#202020]/90 py-0.5 text-center text-[9px] font-bold text-white">ILLUSTRATION</span>}
                   </div>
                   <div className="ao-localized-content min-w-0 [overflow-wrap:anywhere]">
                     <h4 style={{ color: breakingHeadlineColor(post) }} className="text-sm font-extrabold leading-snug text-[#202020] group-hover:underline sm:text-base dark:text-slate-100">
@@ -253,13 +255,13 @@ export default function LatestNews({
                   <div className="flex shrink-0 flex-col sm:flex-row">
                     {onToggleBookmark && (
                       <button type="button" aria-pressed={saved} aria-label={bookmarkLabel} title={bookmarkLabel} onClick={event => onToggleBookmark(post.id, event)}
-                        className="flex size-8 items-center justify-center rounded-md text-slate-500 hover:bg-slate-200 focus-visible:outline-2 dark:text-slate-300 dark:hover:bg-slate-700 sm:size-11">
+                        className="flex size-11 items-center justify-center rounded-md text-slate-500 hover:bg-slate-200 focus-visible:outline-2 dark:text-slate-300 dark:hover:bg-slate-700 sm:size-11">
                         <Bookmark aria-hidden="true" className={`size-4 ${saved ? "fill-amber-500 text-amber-600" : ""}`} />
                       </button>
                     )}
                     {onDownloadCard && (
                       <button type="button" aria-label={cardLabel} title={cardLabel} onClick={() => onDownloadCard(post)}
-                        className="flex size-8 items-center justify-center rounded-md text-slate-500 hover:bg-slate-200 focus-visible:outline-2 dark:text-slate-300 dark:hover:bg-slate-700 sm:size-11">
+                        className="flex size-11 items-center justify-center rounded-md text-slate-500 hover:bg-slate-200 focus-visible:outline-2 dark:text-slate-300 dark:hover:bg-slate-700 sm:size-11">
                         <Share2 aria-hidden="true" className="size-4" />
                       </button>
                     )}
@@ -292,13 +294,14 @@ export default function LatestNews({
                 
                 {/* Photo Header */}
                 <div className="relative aspect-video overflow-hidden bg-slate-100 dark:bg-slate-950">
-                  <img 
-                    src={post.image} 
+                  {post.image && <img
+                    src={post.image}
                     alt={newsTitle(post)} 
                     className="object-cover w-full h-full group-hover:scale-105 transition-transform duration-500" loading="lazy" decoding="async"
                     referrerPolicy="no-referrer"
-                  />
+                  />}
                   
+                  {knownIllustrativeCover(post) && <span lang="en" className="absolute bottom-2 left-2 rounded bg-[#202020]/90 px-2 py-1 text-xs font-bold text-white">ILLUSTRATION</span>}
                   {/* Bookmark Button Overlay */}
                   {onToggleBookmark && (
                     <button
@@ -307,7 +310,7 @@ export default function LatestNews({
                         e.stopPropagation();
                         onToggleBookmark(post.id, e);
                       }}
-                      className="absolute top-2.5 right-2.5 p-1.5 bg-white/95 hover:bg-white text-slate-700 hover:text-amber-500 rounded-full shadow-md hover:scale-110 transition duration-200 z-10 flex items-center justify-center cursor-pointer border border-slate-100"
+                      className="absolute top-2.5 right-2.5 min-h-11 min-w-11 p-2 bg-white/95 hover:bg-white text-slate-700 hover:text-amber-500 rounded-full shadow-md hover:scale-110 transition duration-200 z-10 flex items-center justify-center cursor-pointer border border-slate-100"
                       title={bookmarks.includes(post.id) ? (lang === "ta" ? "சேமித்ததை நீக்கு" : lang === "ml" ? "ബുക്ക്‌മാർക്ക് നീക്കുക" : "Remove Bookmark") : (lang === "ta" ? "செய்தியைச் சேமி" : lang === "ml" ? "വാർത്ത ബുക്ക്‌മാർക്ക് ചെയ്യുക" : "Bookmark Article")}
                     >
                       <Bookmark className={`w-3.5 h-3.5 ${bookmarks.includes(post.id) ? "fill-amber-500 text-amber-500" : "text-slate-600"}`} />

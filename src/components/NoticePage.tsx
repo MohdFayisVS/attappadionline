@@ -62,7 +62,7 @@ export default function NoticePage({ id, language }: { id: string; language: Art
         </div>
       </header>
       <main id="main-content" lang={language} className="ao-localized-content mx-auto max-w-4xl px-5 py-7 sm:px-8 sm:py-10">
-        <a href="/#notices-and-alerts" className="mb-5 inline-flex items-center gap-2 text-sm font-bold text-[#315d37] hover:underline"><ArrowLeft aria-hidden="true" className="h-4 w-4" />{t.back}</a>
+        <a href={`/notices/${language}`} className="mb-5 inline-flex items-center gap-2 text-sm font-bold text-[#315d37] hover:underline"><ArrowLeft aria-hidden="true" className="h-4 w-4" />{t.back}</a>
         {n ? (
           <article className="min-w-0 rounded-2xl border border-[#dce7d8] bg-white p-5 sm:p-9">
             <div className="flex flex-wrap items-center gap-x-4 gap-y-2 text-sm">
@@ -71,7 +71,7 @@ export default function NoticePage({ id, language }: { id: string; language: Art
             </div>
             <h1 className="mt-3 break-words text-3xl leading-tight font-extrabold sm:text-5xl">{title}</h1>
             <p className="mt-6 whitespace-pre-wrap break-words text-lg leading-relaxed text-[#303830] sm:text-xl">{content}</p>
-            {n.image && <img className="mt-6 mx-auto max-h-[72vh] max-w-full rounded-xl object-contain" src={n.image} alt={t.attachment} referrerPolicy="no-referrer" />}
+            {n.image && <img className="mt-6 mx-auto max-h-[72vh] max-w-full rounded-xl object-contain" src={n.image} alt={`${t.attachment}: ${title}`} referrerPolicy="no-referrer" />}
             <div className="mt-8 border-t border-[#dce7d8] pt-5">
               <button type="button" className="inline-flex items-center gap-2 rounded-lg bg-[#dce7d8] px-4 py-2 font-bold text-[#27512b] hover:bg-[#c9ddb9]" onClick={() => setShowCard(true)}><Share2 aria-hidden="true" className="h-4 w-4" />{t.share}</button>
             </div>

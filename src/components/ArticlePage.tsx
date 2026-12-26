@@ -58,9 +58,9 @@ export default function ArticlePage({ story, lang, origin, loading, failed, rela
         {story && content ? <>
           <article aria-labelledby="article-heading" className="min-w-0">
             <div className="mb-2"><NewsCategoryBadge story={story} showFallback /></div>
-            <h1 id="article-heading" tabIndex={-1} style={{ color: breakingHeadlineColor(story) }} className="break-words text-3xl font-extrabold leading-tight text-[#202020] focus:outline-none sm:text-5xl">{content.title}</h1>
+            <h1 id="article-heading" tabIndex={-1} style={{ color: breakingHeadlineColor(story) }} className="ao-article-title break-words text-3xl font-extrabold leading-[1.3] text-[#202020] focus:outline-none sm:text-5xl">{content.title}</h1>
             <div className="mt-3 flex flex-wrap items-center gap-x-3 gap-y-1 text-sm text-slate-600">
-              <span lang="en" className="font-semibold">Attappadi Online</span>
+              <a lang="en" href={`/about/${lang}`} className="font-semibold hover:underline">Attappadi Online</a>
               <time dateTime={story.publishedAt}>{articleDate(story.publishedAt, lang)}</time>
               <span className="inline-flex items-center gap-1.5"><Eye className="size-4" aria-hidden="true" />{(story.views ?? 0).toLocaleString("en-IN")} {familiarMediaTerms.views[lang]}</span>
             </div>
@@ -75,8 +75,8 @@ export default function ArticlePage({ story, lang, origin, loading, failed, rela
             <div className="my-5 flex flex-wrap items-center justify-between gap-3 border-y border-slate-200 py-3">
               <ShareButtons lang={lang} title={content.title} url={link(story.id)} showCopyLink layout="row" />
               <div className="flex flex-wrap gap-2">
-                <button type="button" onClick={onCard} className="inline-flex min-h-10 items-center gap-1.5 rounded border border-slate-200 px-3 text-sm font-bold text-[#202020] hover:bg-slate-100"><Share2 className="size-4" />{labels.card}</button>
-                <button type="button" onClick={onBookmark} aria-pressed={bookmarked} className="inline-flex min-h-10 items-center gap-1.5 rounded border border-slate-200 px-3 text-sm font-bold text-[#202020] hover:bg-slate-100"><Bookmark className={`size-4 ${bookmarked ? "fill-current" : ""}`} />{bookmarked ? labels.saved : labels.save}</button>
+                <button type="button" onClick={onCard} className="inline-flex min-h-11 items-center gap-1.5 rounded border border-slate-200 px-3 text-sm font-bold text-[#202020] hover:bg-slate-100"><Share2 className="size-4" />{labels.card}</button>
+                <button type="button" onClick={onBookmark} aria-pressed={bookmarked} className="inline-flex min-h-11 items-center gap-1.5 rounded border border-slate-200 px-3 text-sm font-bold text-[#202020] hover:bg-slate-100"><Bookmark className={`size-4 ${bookmarked ? "fill-current" : ""}`} />{bookmarked ? labels.saved : labels.save}</button>
               </div>
             </div>
             <div className="max-w-[68ch] space-y-4 break-words text-[1.1rem] leading-[1.8] sm:text-xl">
@@ -97,7 +97,7 @@ export default function ArticlePage({ story, lang, origin, loading, failed, rela
           </section>}
         </> : <h1 id="article-heading" tabIndex={-1} className="text-2xl font-bold text-[#202020]">{loading ? labels.loading : failed ? labels.unavailable : labels.missing}</h1>}
       </main>
-      <footer lang="en" className="border-t border-slate-200 px-4 py-6 text-center text-sm text-slate-600">Attappadi Online · Local news and community</footer>
+      <footer lang="en" className="border-t border-slate-200 px-4 py-6 text-center text-sm text-slate-600">Attappadi Online · Local news and community <span className="block mt-2"><a href={`/editorial-policy/${lang}`} className="underline">Editorial Policy</a> · <a href={`/contact/${lang}`} className="underline">Contact</a></span></footer>
     </div>
   );
 }

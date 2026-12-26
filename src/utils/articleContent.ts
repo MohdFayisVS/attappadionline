@@ -31,11 +31,49 @@ export function articleCaptionParts(caption: string) {
   });
 }
 
+// Archive covers generated during the December image refresh. Match the exact
+// original cover, not just the story ID, so a later real photo is never mislabelled.
+const illustrativeArchiveCovers = new Set([
+  "news_1796891899272",
+  "news_1796925952099",
+  "news_1796979936679",
+  "news_1797065894022",
+  "news_1797077019944",
+  "news_1797138145979",
+  "news_1797157037660",
+  "news_1797161070752",
+  "news_1797239116245",
+  "news_1797249583267",
+  "news_1797411874426",
+  "news_1797500572023",
+  "news_1797500592585",
+  "news_1797511141095",
+  "news_1797584683707",
+  "news_1797677645214",
+  "news_1797678373336",
+  "news_1797686963893",
+  "news_1797791869339",
+  "news_1797794811176",
+  "news_1797841239984",
+  "news_1798048987530",
+  "news_1798054253369"
+]);
+export function knownIllustrativeCover(story: Pick<NewsPost,"id"|"image">) {
+  if (!illustrativeArchiveCovers.has(story.id)) return false;
+  try {
+    const url = new URL(story.image, "https://www.attappadionline.in");
+    return (url.hostname === "www.attappadionline.in" || url.hostname === "attappadionline.in") &&
+      url.pathname === `/news-covers/${story.id}.webp`;
+  } catch { return false; }
+}
+const illustrationCaption = {en:"Illustration: AI-generated visual.",ml:"ചിത്രം: എഐ ഉപയോഗിച്ച് തയ്യാറാക്കിയ പ്രതീകാത്മക ചിത്രം.",ta:"படம்: AI மூலம் உருவாக்கப்பட்ட விளக்கப்படம்."};
+
 export function articleContent(story: NewsPost, lang: ArticleLanguage) {
   const title = lang === "ml" ? story.titleMl : lang === "ta" ? story.titleTa : story.titleEn;
   const body = lang === "ml" ? story.contentMl : lang === "ta" ? story.contentTa : story.contentEn;
   const localized = body || story.contentEn;
-  return { title: title || story.titleEn, ...(story.image ? splitArticleCaption(localized) : { body: localized, caption: "" }) };
+  const parts = story.image ? splitArticleCaption(localized) : { body: localized, caption: "" };
+  return { title: title || story.titleEn, ...parts, caption: parts.caption || (knownIllustrativeCover(story) ? illustrationCaption[lang] : "") };
 }
 
 export function articleDate(publishedAt: string, lang: ArticleLanguage) {

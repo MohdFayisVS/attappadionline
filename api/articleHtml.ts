@@ -4,12 +4,16 @@ import { articleCaptionParts, articleContent, articleDate, articleLanguages, lan
 
 import { articleCategoryBadge, articleTopic, breakingHeadlineColor } from "../src/utils/articleTopics.js";
 
-const origin = "https://www.attappadionline.in";
+export const origin = "https://www.attappadionline.in";
+
+export function stripDefaultSeo(template: string) {
+  return template.replace(/<(?:meta|link)\b[^>]*\bdata-site-default\b[^>]*>/gi, "").replace(/<script\b[^>]*\bdata-site-default\b[^>]*>[\s\S]*?<\/script>/gi, "");
+}
 const locale = { ml: "ml_IN", en: "en_IN", ta: "ta_IN" };
-const escapeHtml = (value: string) => value.replace(/[&<>"']/g, char => ({
+export const escapeHtml = (value: string) => value.replace(/[&<>"']/g, char => ({
   "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;",
 })[char]!);
-const safeJson = (value: unknown) => JSON.stringify(value).replace(/</g, "\\u003c");
+export const safeJson = (value: unknown) => JSON.stringify(value).replace(/</g, "\\u003c");
 const dataImage = /^data:(image\/(?:jpeg|png|webp|gif));base64,([a-z0-9+/]+={0,2})$/i;
 
 export function articleImageBytes(value: string | undefined) {
@@ -70,12 +74,14 @@ export function articleHtml(template: string, story: NewsPost, lang: ArticleLang
     `<meta property="og:title" content="${e(title)}">`,
     `<meta property="og:description" content="${e(desc)}">`,
     `<meta property="article:published_time" content="${e(story.publishedAt)}">`,
-    `<meta name="twitter:card" content="${image ? "summary_large_image" : "summary"}">`,
-    ...(image ? [`<meta property="og:image" content="${e(imageAbsolute)}">`] : []),
+    `<meta name="twitter:card" content="${"summary_large_image"}">`,
+    `<meta property="og:image" content="${e(imageAbsolute || origin + "/social-preview.jpg")}">`,
+    `<meta property="og:image:alt" content="${e(image ? title : "Attappadi Online")}">`,
     `<script type="application/ld+json">${safeJson({
       "@context": "https://schema.org", "@type": "NewsArticle", mainEntityOfPage: uri, headline: title,
       description: desc, datePublished: story.publishedAt, inLanguage: lang,
-      publisher: { "@type": "Organization", name: "Attappadi Online", url: origin },
+      author: { "@type": "Organization", name: "Attappadi Online", url: origin + "/about/en" },
+      publisher: { "@type": "Organization", name: "Attappadi Online", url: origin, logo: { "@type": "ImageObject", url: origin + "/attappadi-mark.svg" } },
       ...(image ? { image: [imageAbsolute] } : {}),
     })}</script>`,
   ].join("\n    ");
@@ -110,7 +116,7 @@ export function articleHtml(template: string, story: NewsPost, lang: ArticleLang
     views: story.views,
     ...(topic || story.topic === "" ? { topic } : {}),
   };
-  return template.replace('<html lang="en">', `<html lang="${lang}">`)
+  return stripDefaultSeo(template).replace('<html lang="en">', `<html lang="${lang}">`)
     .replace("<title>Attappadi Online</title>", () => `<title>${e(title)} | Attappadi Online</title>\n    ${tags}`)
     .replace('<div id="root"></div>', () => `<div id="root">${sourceArticle}</div>\n    <script type="application/json" id="article-bootstrap">${safeJson(seed)}</script>`);
 }
@@ -118,7 +124,7 @@ export function articleHtml(template: string, story: NewsPost, lang: ArticleLang
 export function missingArticleHtml(template: string, lang: ArticleLanguage, unavailable = false) {
   const labels = storyLabels[lang];
   const heading = unavailable ? labels.unavailable : labels.missing;
-  return template.replace('<html lang="en">', `<html lang="${lang}">`)
+  return stripDefaultSeo(template).replace('<html lang="en">', `<html lang="${lang}">`)
     .replace("<title>Attappadi Online</title>", `<title>${heading} | Attappadi Online</title><meta name="robots" content="noindex">`)
     .replace('<div id="root"></div>', `<div id="root"><main class="mx-auto max-w-3xl p-6"><h1 class="text-2xl font-bold">${heading}</h1><a href="/" class="underline">${labels.back}</a></main></div>`);
 }
