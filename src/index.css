@@ -713,3 +713,121 @@ header[lang="en"], footer[lang="en"], .ao-edition-strip[lang="en"] {
 :lang(ml) .ao-news-card h4, :lang(ta) .ao-news-card h4 { line-height: 1.42; letter-spacing: normal; }
 @media(min-width:1024px){.ao-more-navigation{grid-column:1/-1;grid-row:3;}}
 @media(max-width:639px){.ao-more-navigation > :is(button,a){flex:1 0 45%;} .ao-primary-nav > button{padding-inline:10px;} }
+
+/* Phone verification: the calendar and language picker must never overlap.
+   Keep full-size touch targets, but bring the editorial content higher. */
+@media (max-width: 639px) {
+  .ao-masthead-row {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 6px;
+    padding: 7px 12px 9px;
+  }
+  .ao-masthead-calendar {
+    grid-column: 1;
+    grid-row: 1;
+    display: flex;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 4px 8px;
+    width: 100%;
+    min-width: 0;
+    min-height: 34px;
+    padding: 1px 0;
+    border: 0;
+    border-radius: 0;
+    background: transparent;
+    white-space: normal;
+  }
+  .ao-masthead-calendar-day { display: none; }
+  .ao-masthead-calendar-date { font-size: .8rem; white-space: nowrap; }
+  .ao-masthead-calendar-clock { font-size: .67rem; white-space: nowrap; }
+  .ao-masthead-calendar .ao-header-weather {
+    margin: 0 0 0 auto;
+    border-top: 0;
+  }
+  .ao-masthead-calendar .ao-header-weather summary {
+    gap: 4px;
+    min-height: 34px;
+    padding: 0;
+    white-space: nowrap;
+  }
+  .ao-masthead-calendar .ao-weather-chip { font-size: .68rem; gap: 2px; }
+  .ao-masthead-calendar .ao-weather-chip svg { width: 13px; height: 13px; }
+  .ao-masthead-calendar .ao-weather-chip + .ao-weather-chip { padding-inline-start: 4px; }
+  .ao-masthead-calendar .ao-weather-popover {
+    inset-inline-start: auto;
+    inset-inline-end: 0;
+  }
+  .ao-masthead-brand { grid-row: 2; grid-column: 1; width: 100%; min-width: 0; gap: 8px; }
+  .ao-masthead-brand .ao-brand-mark { width: clamp(34px, 9vw, 46px); }
+  .ao-header-wordmark { font-size: clamp(1.35rem, 7vw, 2.25rem); }
+  .ao-masthead-tagline { margin-top: 3px; font-size: .6rem; }
+  .ao-header-languages {
+    grid-column: 1;
+    grid-row: 3;
+    justify-self: stretch;
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0,1fr));
+    width: 100%;
+  }
+  .ao-header-languages > button {
+    min-width: 0;
+    min-height: 44px;
+    padding: 3px 6px;
+    font-size: .8rem;
+  }
+  .ao-header-core { padding: 7px 12px; gap: 6px; }
+  .ao-header-shortcuts { grid-template-columns: repeat(4, minmax(0,1fr)); gap: 4px; }
+  .ao-header-shortcuts > button {
+    flex-direction: column;
+    min-width: 0;
+    min-height: 58px;
+    gap: 3px;
+    padding: 5px 3px;
+    font-size: .73rem;
+    line-height: 1.12;
+    text-align: center;
+    white-space: normal;
+  }
+  .ao-header-shortcuts > button > svg { flex-shrink: 0; width: 17px; height: 17px; }
+  .ao-header-shortcuts > button > span { min-width: 0; overflow-wrap: anywhere; }
+  .ao-primary-nav {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0,1fr));
+    gap: 4px;
+  }
+  .ao-primary-nav > button {
+    min-width: 0;
+    min-height: 44px;
+    white-space: normal;
+    padding: 6px;
+    font-size: .86rem;
+    line-height: 1.2;
+    text-align: center;
+  }
+  .ao-more-navigation {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0,1fr));
+    gap: 4px;
+    padding: 5px;
+  }
+  .ao-more-navigation > :is(button,a) {
+    justify-content: center;
+    min-width: 0;
+    min-height: 44px;
+    padding: 5px 3px;
+    font-size: .82rem;
+    line-height: 1.2;
+    text-align: center;
+    overflow-wrap: anywhere;
+  }
+  /* Standalone trust and notice pages must wrap long Malayalam/Tamil words. */
+  #root[data-static-public-page] main { min-width: 0; overflow-wrap: anywhere; }
+  #root[data-static-public-page] main h1 { font-size: clamp(1.65rem, 7vw, 2rem); line-height: 1.35; overflow-wrap: anywhere; }
+  #root[data-static-public-page] main :is(h2,p,a) { min-width: 0; overflow-wrap: anywhere; }
+  #root[data-static-public-page] header > div { padding-inline: 12px; padding-block: 9px; gap: 5px; }
+  #root[data-static-public-page] header nav { width: 100%; justify-content: stretch; }
+  #root[data-static-public-page] header nav a { flex: 1 1 0; justify-content: center; }
+  #root[data-static-public-page] footer nav { gap: 5px 12px; }
+  #root[data-static-public-page] footer nav a { display: inline-flex; min-height: 44px; align-items: center; }
+}
