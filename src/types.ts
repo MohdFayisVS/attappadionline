@@ -52,7 +52,10 @@ export interface EmergencyContact {
   type: "ambulance" | "police" | "fire" | "hospital" | "forest";
 }
 
+export type ColumnSection = "editorial" | "readers";
+
 export interface OpinionItem {
+  section?: ColumnSection;
   id: string;
   authorName: string;
   titleEn: string;

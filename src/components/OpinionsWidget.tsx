@@ -1,8 +1,9 @@
 import React, { useState, useEffect } from "react";
 import { ChevronDown, Send, CheckCircle2, User, Sparkles, BookOpen } from "lucide-react";
-import { OpinionItem } from "../types";
+import { OpinionItem, ColumnSection } from "../types";
+import { publishedColumns } from "../utils/columnSection";
 
-export default function OpinionsWidget({ lang, children }: { lang: "en" | "ml" | "ta"; children: React.ReactNode }) {
+export default function OpinionsWidget({ lang, children, section = "readers" }: { lang: "en" | "ml" | "ta"; children?: React.ReactNode; section?: ColumnSection }) {
   const [opinions, setOpinions] = useState<OpinionItem[]>([]);
   const [loading, setLoading] = useState(true);
   const [loadError, setLoadError] = useState(false);
@@ -37,7 +38,7 @@ export default function OpinionsWidget({ lang, children }: { lang: "en" | "ml" |
       if (!res.ok) throw new Error("Opinions unavailable");
       const data = await res.json();
       // Only show approved columns
-      setOpinions(data.filter((op: OpinionItem) => op.approved));
+      setOpinions(data);
     } catch (err) {
       setLoadError(true);
       console.error("Opinion loading error", err);
@@ -83,18 +84,20 @@ export default function OpinionsWidget({ lang, children }: { lang: "en" | "ml" |
     }
   };
 
-  const readLabel = { en: "Read opinion", ml: "അഭിപ്രായം വായിക്കുക", ta: "கருத்தைப் படிக்கவும்" }[lang];
+  const visibleOpinions = publishedColumns(opinions, section);
+  const editorial = section === "editorial";
+  const readLabel = editorial ? { en: "Read column", ml: "ലേഖനം വായിക്കുക", ta: "கட்டுரையைப் படிக்கவும்" }[lang] : { en: "Read opinion", ml: "അഭിപ്രായം വായിക്കുക", ta: "கருத்தைப் படிக்கவும்" }[lang];
   return (
     <div lang={lang} className="ao-localized-content space-y-5 text-[#202020]">
-      <section aria-label="Published Opinions" className="ao-reader-panel">
+      <section aria-label={editorial ? "Editorial Columns" : "Published Opinions"} className="ao-reader-panel">
         <h3 lang="en" className="ao-reader-panel-title">
-          <BookOpen className="size-5 shrink-0" aria-hidden="true" /> PUBLISHED OPINIONS
+          <BookOpen className="size-5 shrink-0" aria-hidden="true" /> {editorial ? "EDITORIAL COLUMNS" : "PUBLISHED OPINIONS"}
         </h3>
-        {loading || loadError || opinions.length === 0 ? (
-          <p role="status" className="text-sm text-[#525952]">{loading ? labels.loading : loadError ? labels.failed : labels.empty}</p>
+        {loading || loadError || visibleOpinions.length === 0 ? (
+          <p role="status" className="text-sm text-[#525952]">{loading ? labels.loading : loadError ? labels.failed : editorial ? ({en: "No columns have been published yet.", ml: "ലേഖനങ്ങൾ ഇതുവരെ പ്രസിദ്ധീകരിച്ചിട്ടില്ല.", ta: "இதுவரை கட்டுரைகள் வெளியிடப்படவில்லை."}[lang]) : labels.empty}</p>
         ) : (
           <div className="grid gap-3">
-            {opinions.map(op => (
+            {visibleOpinions.map(op => (
               <details key={op.id} className="ao-opinion-entry">
                 <summary className="ao-opinion-summary">
                   <span className="min-w-0">
@@ -114,7 +117,7 @@ export default function OpinionsWidget({ lang, children }: { lang: "en" | "ml" |
         )}
       </section>
 
-      <div className="grid min-w-0 gap-5 md:grid-cols-2 md:items-stretch">
+      {!editorial && <div className="grid min-w-0 gap-5 md:grid-cols-2 md:items-stretch">
         {/* SUBMISSION FORM */}
         <div className="ao-reader-panel flex flex-col justify-between">
           <div>
@@ -205,7 +208,7 @@ export default function OpinionsWidget({ lang, children }: { lang: "en" | "ml" |
           </div>
         </div>
         {children}
-      </div>
+      </div>}
     </div>
   );
 }

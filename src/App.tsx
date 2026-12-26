@@ -1366,7 +1366,7 @@ export default function App() {
                 <h2 lang="en" className="font-anek-english font-extrabold text-[#202020] text-2xl mt-1">Valley Columns & Commentary</h2>
                 <p className="text-sm leading-relaxed text-gray-500 mt-2">{lang === "ta" ? "அட்டப்பாடி பற்றிய ஆய்வுக் கட்டுரைகளும் கருத்துப் பதிவுகளும் ஆசிரியர் குழு வெளியிட்ட பிறகு இங்கே தோன்றும்." : lang === "ml" ? "അട്ടപ്പാടിയെക്കുറിച്ചുള്ള ലേഖനങ്ങളും വിശകലനങ്ങളും എഡിറ്റോറിയൽ ടീം പ്രസിദ്ധീകരിച്ച ശേഷം ഇവിടെ ലഭ്യമാകും." : "Editorial articles and commentary will appear here after publication."}</p>
               </div>
-              <div className="rounded-xl border border-dashed border-slate-300 bg-slate-50 p-10 text-center text-sm text-slate-600">{lang === "ta" ? "இதுவரை கட்டுரைகள் வெளியிடப்படவில்லை." : lang === "ml" ? "ലേഖനങ്ങൾ ഇതുവരെ പ്രസിദ്ധീകരിച്ചിട്ടില്ല." : "No columns have been published yet."}</div>
+              <OpinionsWidget lang={lang} section="editorial" />
             </section>
           ) : activeSection === "readers-column" ? (
             <div lang={lang} className={`bg-white border border-gray-100 rounded-lg shadow-xs p-5 md:p-6 space-y-6 animate-fade-in ${lang === "ta" ? "font-anek-tamil" : lang === "ml" ? "font-anek-malayalam" : "font-anek-english"}`}>

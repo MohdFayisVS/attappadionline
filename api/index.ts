@@ -1,3 +1,4 @@
+import { isColumnSection, columnSection } from "../src/utils/columnSection.js";
 import { editorialLanguageGuidance, exactMediaTerm } from "../src/utils/editorialLanguage.js";
 import express from "express";
 import path from "path";
@@ -1021,6 +1022,7 @@ app.post("/api/opinions/submit", async (req, res) => {
     contentTa: language === "ta" ? body : "",
     createdAt: new Date(now).toISOString(),
     approved: false,
+    section: "readers",
   };
   try {
     await writeItemToFirestore("opinions", newOpinion.id, newOpinion);
@@ -1031,7 +1033,8 @@ app.post("/api/opinions/submit", async (req, res) => {
 });
 
 app.post("/api/opinions", async (req, res) => {
-  const { authorName, titleEn, titleMl, titleTa, contentEn, contentMl, contentTa, approved } = req.body;
+  const { authorName, titleEn, titleMl, titleTa, contentEn, contentMl, contentTa, approved, section } = req.body;
+  if (section !== undefined && !isColumnSection(section)) return res.status(400).json({ error: "Invalid column section." });
   if (!authorName || !(titleEn || titleMl || titleTa) || !(contentEn || contentMl || contentTa)) {
     return res.status(400).json({ error: "Missing author name, title, or opinion content." });
   }
@@ -1046,7 +1049,8 @@ app.post("/api/opinions", async (req, res) => {
     contentMl: contentMl || "",
     contentTa: contentTa || "",
     createdAt: new Date().toISOString(),
-    approved: approved !== undefined ? !!approved : false
+    approved: approved !== undefined ? !!approved : false,
+    section: section ?? "readers"
   };
 
   try {
@@ -1062,7 +1066,8 @@ app.post("/api/opinions", async (req, res) => {
 
 app.put("/api/opinions/:id", async (req, res) => {
   const { id } = req.params;
-  const { authorName, titleEn, titleMl, titleTa, contentEn, contentMl, contentTa, approved } = req.body;
+  const { authorName, titleEn, titleMl, titleTa, contentEn, contentMl, contentTa, approved, section } = req.body;
+  if (section !== undefined && !isColumnSection(section)) return res.status(400).json({ error: "Invalid column section." });
   
   const opinionsList = await getCollectionData("opinions");
   const itemIndex = opinionsList.findIndex((op: any) => op.id === id);
@@ -1077,7 +1082,8 @@ app.put("/api/opinions/:id", async (req, res) => {
       contentEn: contentEn !== undefined ? contentEn : opinionsList[itemIndex].contentEn,
       contentMl: contentMl !== undefined ? contentMl : opinionsList[itemIndex].contentMl,
       contentTa: contentTa !== undefined ? contentTa : opinionsList[itemIndex].contentTa,
-      approved: approved !== undefined ? !!approved : opinionsList[itemIndex].approved
+      approved: approved !== undefined ? !!approved : opinionsList[itemIndex].approved,
+      section: section ?? columnSection(opinionsList[itemIndex])
     };
 
     try {

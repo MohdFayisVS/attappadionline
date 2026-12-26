@@ -1,3 +1,5 @@
+import { columnSection } from "../utils/columnSection";
+import type { ColumnSection } from "../types";
 import { articleTopic, articleTopics } from "../utils/articleTopics";
 import React, { useState, useEffect, useRef } from "react";
 import { groupAdminDates } from "../utils/adminDateFolders";
@@ -170,7 +172,7 @@ export default function AdminDashboard({ onBack }: { onBack: () => void }) {
 
   // 2. Opinions Form
   const [opinionForm, setOpinionForm] = useState({
-    authorName: "", titleEn: "", titleMl: "", titleTa: "", contentEn: "", contentMl: "", contentTa: "", approved: true
+    authorName: "", titleEn: "", titleMl: "", titleTa: "", contentEn: "", contentMl: "", contentTa: "", approved: true, section: "editorial" as ColumnSection
   });
 
   // 3. Events Form
@@ -371,7 +373,7 @@ export default function AdminDashboard({ onBack }: { onBack: () => void }) {
       category: "latest", topic: "", regions: [], image: "", isSlide: false, isCard: true
     });
     setOpinionForm({
-      authorName: "", titleEn: "", titleMl: "", titleTa: "", contentEn: "", contentMl: "", contentTa: "", approved: true
+      authorName: "", titleEn: "", titleMl: "", titleTa: "", contentEn: "", contentMl: "", contentTa: "", approved: true, section: "editorial" as ColumnSection
     });
     setEventForm({
       titleEn: "", titleMl: "", titleTa: "", date: "", time: "", locationEn: "", locationMl: "", locationTa: "", descriptionEn: "", descriptionMl: "", descriptionTa: ""
@@ -1079,7 +1081,8 @@ export default function AdminDashboard({ onBack }: { onBack: () => void }) {
       contentEn: item.contentEn,
       contentMl: item.contentMl || "",
       contentTa: item.contentTa || "",
-      approved: item.approved !== undefined ? item.approved : true
+      approved: item.approved !== undefined ? item.approved : true,
+      section: columnSection(item)
     });
     setEditingId(item.id);
     setEditingType("opinions");
@@ -1113,10 +1116,12 @@ export default function AdminDashboard({ onBack }: { onBack: () => void }) {
     });
     if (response.ok) {
       triggerToast(isEdit ? "Opinion column updated successfully." : "Opinion column published successfully.");
-      setOpinionForm({ authorName: "", titleEn: "", titleMl: "", titleTa: "", contentEn: "", contentMl: "", contentTa: "", approved: true });
+      setOpinionForm({ authorName: "", titleEn: "", titleMl: "", titleTa: "", contentEn: "", contentMl: "", contentTa: "", approved: true, section: "editorial" as ColumnSection });
       setEditingId(null);
       setEditingType(null);
       fetchOpinions();
+    } else {
+      alert("Column could not be saved. Please try again.");
     }
   };
 
@@ -3188,7 +3193,7 @@ export default function AdminDashboard({ onBack }: { onBack: () => void }) {
               {/* Creator block */}
               <div className="bg-white rounded-lg p-6 border shadow-xs space-y-4">
                 <h3 className="font-serif font-bold text-[#282828] text-sm border-b pb-2 flex items-center gap-1.5">
-                  <PlusCircle className="w-5 h-5 text-[#3a3a3a]" /> {editingId && editingType === "opinions" ? "Edit Opinion Column" : "Publish Expert Column / Opinion"}
+                  <PlusCircle className="w-5 h-5 text-[#3a3a3a]" /> {editingId && editingType === "opinions" ? "Edit Opinion Column" : "Publish Column / Readers’ Opinion"}
                 </h3>
 
                 {editingId && editingType === "opinions" && (
@@ -3201,6 +3206,12 @@ export default function AdminDashboard({ onBack }: { onBack: () => void }) {
                 )}
 
                 <form onSubmit={handleCreateOpinion} className="space-y-3.5">
+                  <label className="block font-bold text-slate-700">Publish to
+                    <select value={opinionForm.section} onChange={e => setOpinionForm(prev => ({...prev, section: e.target.value as ColumnSection}))} className="mt-1 block w-full rounded-md border border-slate-300 bg-white p-2 text-sm">
+                      <option value="editorial">Column (Editorial)</option>
+                      <option value="readers">Readers' Column</option>
+                    </select>
+                  </label>
                   
                   
                   <div>
@@ -3283,6 +3294,7 @@ export default function AdminDashboard({ onBack }: { onBack: () => void }) {
                           </button>
                         </div>
                       </div>
+                      <span className="inline-block rounded bg-slate-200 px-2 py-0.5 font-bold">{columnSection(op) === "editorial" ? "Editorial Column" : "Readers’ Column"}</span>
                       <p className="font-bold text-slate-800">{op.titleEn}</p>
                       <p className="text-slate-500 leading-normal line-clamp-3 italic">"{op.contentEn}"</p>
                     </div>
