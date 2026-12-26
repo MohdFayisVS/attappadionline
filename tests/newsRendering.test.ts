@@ -159,8 +159,8 @@ test("homepage and archive use identical colour-coded English category badges", 
         news: stories, lang, today: day, tab, activeRegion: "all",
         onPostSelect() {}, showControls: false,
       }));
-      for (const [key, label, color] of [["wildlife","Wildlife","#166534"], ["crime","Crime","#9f1239"], ["breaking","Breaking News","#991b1b"]]) {
-        assert.match(html, new RegExp('lang="en" data-category="' + key + '"[^>]*color:' + color + '[^>]*>' + label + '</span>'));
+      for (const [key, label, color] of [["wildlife","Wildlife","#166534"], ["crime","Crime","#9f1239"], ["breaking","Breaking News","#ffffff"]]) {
+        assert.match(html, new RegExp('lang="en" data-category="' + key + '"[^>]*color:' + color + '[^>]*background-color:' + (key === "breaking" ? "#b91c1c" : "transparent") + '[^>]*>' + label + '</span>'));
       }
     }
   }

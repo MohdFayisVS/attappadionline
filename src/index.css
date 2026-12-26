@@ -691,13 +691,19 @@ header[lang="en"], footer[lang="en"], .ao-edition-strip[lang="en"] {
   display: inline-flex;
   align-items: center;
   max-width: 100%;
-  border: 1px solid;
-  border-radius: 4px;
-  padding: 1px 6px;
+  border: 0;
+  border-radius: 0;
+  padding: 0;
   font: 700 0.75rem/1.35 "Anek Latin", sans-serif;
   letter-spacing: .01em;
   vertical-align: baseline;
   overflow-wrap: anywhere;
+}
+
+.ao-category-badge[data-category="breaking"] {
+  padding: 2px 7px;
+  background-color: #b91c1c;
+  color: #ffffff;
 }
 
 /* Homepage inspection refinement: preserve the charcoal/green/yellow brand. */

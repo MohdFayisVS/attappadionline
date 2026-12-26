@@ -261,9 +261,7 @@ function ShareCardContent({ data, lang: defaultLang, onClose }: Omit<ShareCardMo
     const topicWidth = Math.min(innerWidth - 200 - topicPadding * 2, ctx.measureText(badgeText).width);
     if (breakingStyle) {
       ctx.fillStyle = breakingStyle.banner;
-      ctx.beginPath();
-      ctx.roundRect(pad, metaY - breakingStyle.height / 2, topicWidth + topicPadding * 2, breakingStyle.height, 6);
-      ctx.fill();
+      ctx.fillRect(pad, metaY - breakingStyle.height / 2, topicWidth + topicPadding * 2, breakingStyle.height);
     }
     ctx.fillStyle = breakingStyle?.label || (isNews ? (articleCategoryBadge(data as NewsPost, true)?.style.color || green) : green);
     ctx.fillText(badgeText, pad + topicPadding, metaY, topicWidth);

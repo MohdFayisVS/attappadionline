@@ -46,7 +46,7 @@ test("only promoted Breaking News cards receive the red banner and white label",
   }
   const component = read("ShareCardModal");
   assert.match(component, /breakingStyle\?\.banner \|\| CARD_BRAND\.accent/);
-  assert.match(component, /ctx\.roundRect\(pad, metaY - breakingStyle\.height \/ 2/);
+  assert.match(component, /ctx\.fillRect\(pad, metaY - breakingStyle\.height \/ 2/);
   assert.match(component, /breakingStyle\?\.label/);
 });
 

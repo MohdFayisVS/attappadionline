@@ -1145,7 +1145,7 @@ export default function SocialCardGenerator({
                           className="w-full text-left p-2 rounded hover:bg-slate-50 transition block text-[11px] border-b border-slate-100 last:border-0"
                         >
                           <div className="flex items-center justify-between font-bold mb-0.5">
-                            <span lang="en" className="ao-category-badge ao-fixed-ui" style={item.categoryStyle || { color: "#075985", backgroundColor: "#e0f2fe", borderColor: "#7dd3fc" }}>{item.categoryLabel}</span>
+                            <span lang="en" data-category={item.categoryLabel === "Breaking News" ? "breaking" : undefined} className="ao-category-badge ao-fixed-ui" style={item.categoryStyle || { color: "#075985" }}>{item.categoryLabel}</span>
                             <span className="text-[9px] text-slate-400 font-medium">{item.date}</span>
                           </div>
                           <p className="font-bold text-slate-800 truncate">{item.titleEn}</p>

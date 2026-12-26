@@ -34,7 +34,9 @@ test("every topic has a readable, unique English badge and palette", () => {
   for (const { color, backgroundColor } of Object.values(articleCategoryPalettes)) {
     assert(!colors.has(color));
     colors.add(color);
-    assert((lum(backgroundColor) + .05) / (lum(color) + .05) >= 4.5);
+    const bg = lum(backgroundColor === "transparent" ? "#ffffff" : backgroundColor);
+    const fg = lum(color);
+    assert((Math.max(bg, fg) + .05) / (Math.min(bg, fg) + .05) >= 4.5);
   }
 });
 
@@ -45,4 +47,13 @@ test("breaking is red regardless of topic, and unclassified archive stories have
   assert.equal(articleTopic(story), "wildlife");
   assert.equal(articleCardLabel({ id: "fresh", category: "latest" }, "ta"), "");
   assert.equal(articleCategoryLabel({ id: "fresh", category: "latest" }, "ta"), "News");
+});
+
+
+test("ordinary category labels have no container and only breaking uses solid red", () => {
+  for (const [key, palette] of Object.entries(articleCategoryPalettes)) {
+    assert.equal(palette.backgroundColor, key === "breaking" ? "#b91c1c" : "transparent");
+    assert.equal(palette.borderColor, key === "breaking" ? "#b91c1c" : "transparent");
+  }
+  assert.equal(articleCategoryPalettes.breaking.color, "#ffffff");
 });

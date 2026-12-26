@@ -34,22 +34,22 @@ const archiveTopics: Readonly<Record<string, Topic>> = {
 
 // Use a stable English editorial taxonomy, separate from the reading language.
 export const articleCategoryPalettes = {
-  breaking:  { label: "Breaking News", color: "#991b1b", backgroundColor: "#fee2e2", borderColor: "#fca5a5" },
-  crime:     { label: "Crime", color: "#9f1239", backgroundColor: "#ffe4e6", borderColor: "#fda4af" },
-  wildlife:  { label: "Wildlife", color: "#166534", backgroundColor: "#dcfce7", borderColor: "#86efac" },
-  health:    { label: "Health", color: "#115e59", backgroundColor: "#ccfbf1", borderColor: "#5eead4" },
-  jobs:      { label: "Jobs", color: "#1e40af", backgroundColor: "#dbeafe", borderColor: "#93c5fd" },
-  transport: { label: "Transport", color: "#075985", backgroundColor: "#e0f2fe", borderColor: "#7dd3fc" },
-  education: { label: "Education", color: "#5b21b6", backgroundColor: "#ede9fe", borderColor: "#c4b5fd" },
-  welfare:   { label: "Welfare", color: "#9a3412", backgroundColor: "#ffedd5", borderColor: "#fdba74" },
-  law:       { label: "Law", color: "#3730a3", backgroundColor: "#e0e7ff", borderColor: "#a5b4fc" },
-  power:     { label: "Electricity", color: "#854d0e", backgroundColor: "#fef9c3", borderColor: "#fde047" },
-  missing:   { label: "Missing persons", color: "#9d174d", backgroundColor: "#fce7f3", borderColor: "#f9a8d4" },
-  lostFound: { label: "Lost and found", color: "#92400e", backgroundColor: "#fef3c7", borderColor: "#fcd34d" },
-  weather:   { label: "Weather", color: "#155e75", backgroundColor: "#cffafe", borderColor: "#67e8f9" },
-  community: { label: "Community", color: "#3f6212", backgroundColor: "#ecfccb", borderColor: "#bef264" },
-  updates:   { label: "Updates", color: "#404040", backgroundColor: "#f5f5f5", borderColor: "#d4d4d4" },
-  latest:    { label: "News", color: "#374151", backgroundColor: "#f3f4f6", borderColor: "#d1d5db" },
+  breaking:  { label: "Breaking News", color: "#ffffff", backgroundColor: "#b91c1c", borderColor: "#b91c1c" },
+  crime:     { label: "Crime", color: "#9f1239", backgroundColor: "transparent", borderColor: "transparent" },
+  wildlife:  { label: "Wildlife", color: "#166534", backgroundColor: "transparent", borderColor: "transparent" },
+  health:    { label: "Health", color: "#115e59", backgroundColor: "transparent", borderColor: "transparent" },
+  jobs:      { label: "Jobs", color: "#1e40af", backgroundColor: "transparent", borderColor: "transparent" },
+  transport: { label: "Transport", color: "#075985", backgroundColor: "transparent", borderColor: "transparent" },
+  education: { label: "Education", color: "#5b21b6", backgroundColor: "transparent", borderColor: "transparent" },
+  welfare:   { label: "Welfare", color: "#9a3412", backgroundColor: "transparent", borderColor: "transparent" },
+  law:       { label: "Law", color: "#3730a3", backgroundColor: "transparent", borderColor: "transparent" },
+  power:     { label: "Electricity", color: "#854d0e", backgroundColor: "transparent", borderColor: "transparent" },
+  missing:   { label: "Missing persons", color: "#9d174d", backgroundColor: "transparent", borderColor: "transparent" },
+  lostFound: { label: "Lost and found", color: "#92400e", backgroundColor: "transparent", borderColor: "transparent" },
+  weather:   { label: "Weather", color: "#155e75", backgroundColor: "transparent", borderColor: "transparent" },
+  community: { label: "Community", color: "#3f6212", backgroundColor: "transparent", borderColor: "transparent" },
+  updates:   { label: "Updates", color: "#404040", backgroundColor: "transparent", borderColor: "transparent" },
+  latest:    { label: "News", color: "#374151", backgroundColor: "transparent", borderColor: "transparent" },
 } satisfies Record<Topic | NewsPost["category"], { label: string; color: string; backgroundColor: string; borderColor: string }>;
 
 type CategoryStory = Pick<NewsPost, "id" | "topic" | "category">;
