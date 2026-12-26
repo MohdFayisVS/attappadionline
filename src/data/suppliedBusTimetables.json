@@ -1,0 +1,1610 @@
+[
+  {
+    "route": {
+      "id": "bus_1798223178525",
+      "routeEn": "Thamarassery - Coimbatore",
+      "routeMl": "താമരശ്ശേരി - കോയമ്പത്തൂർ",
+      "routeTa": "தாமரச்சேரி - கோயம்புத்தூர்",
+      "type": "KSRTC",
+      "busTypeEn": "Fast Passenger",
+      "busTypeMl": "ഫാസ്റ്റ് പാസഞ്ചർ",
+      "busTypeTa": "ஃபாஸ்ட் பேசஞ்சர்",
+      "privateBusName": "",
+      "serviceStatus": "active",
+      "runsEn": "Community timetable; confirm with operator",
+      "runsMl": "ലഭ്യമായ സമയക്രമം; യാത്രയ്ക്കുമുമ്പ് ഉറപ്പാക്കുക",
+      "runsTa": "கிடைத்த நேர அட்டவணை; பயணத்திற்கு முன் உறுதி செய்யவும்",
+      "frequencyEn": "Attappadi Hillstation, 11 Nov 2025. 05:30 departure and FP corroborated by current listings; intermediate times vary.",
+      "frequencyMl": "Attappadi Hillstation, 11 Nov 2025",
+      "frequencyTa": "Attappadi Hillstation, 11 Nov 2025",
+      "timingsEn": "05:30 – 11:50",
+      "timingsMl": "05:30 – 11:50",
+      "timingsTa": "05:30 – 11:50",
+      "list": [
+        {
+          "time": "05:30",
+          "typeEn": "Thamarassery",
+          "typeMl": "താമരശ്ശേരി",
+          "typeTa": "தாமரச்சேரி",
+          "viaCodeEn": "",
+          "viaCodeMl": "",
+          "viaCodeTa": ""
+        },
+        {
+          "time": "05:50",
+          "typeEn": "Mukkam",
+          "typeMl": "മുക്കം",
+          "typeTa": "முக்கம்",
+          "viaCodeEn": "",
+          "viaCodeMl": "",
+          "viaCodeTa": ""
+        },
+        {
+          "time": "06:20",
+          "typeEn": "Areekode",
+          "typeMl": "അരീക്കോട്",
+          "typeTa": "அரீக்கோடு",
+          "viaCodeEn": "",
+          "viaCodeMl": "",
+          "viaCodeTa": ""
+        },
+        {
+          "time": "06:55",
+          "typeEn": "Manjeri",
+          "typeMl": "മഞ്ചേരി",
+          "typeTa": "மஞ்சேரி",
+          "viaCodeEn": "",
+          "viaCodeMl": "",
+          "viaCodeTa": ""
+        },
+        {
+          "time": "07:30",
+          "typeEn": "Melattur",
+          "typeMl": "മേലാറ്റൂർ",
+          "typeTa": "மேலாற்றூர்",
+          "viaCodeEn": "",
+          "viaCodeMl": "",
+          "viaCodeTa": ""
+        },
+        {
+          "time": "08:30",
+          "typeEn": "Mannarkkad",
+          "typeMl": "മണ്ണാർക്കാട്",
+          "typeTa": "மண்ணார்க்காடு",
+          "viaCodeEn": "",
+          "viaCodeMl": "",
+          "viaCodeTa": ""
+        },
+        {
+          "time": "09:50",
+          "typeEn": "Mukkali",
+          "typeMl": "മുക്കാലി",
+          "typeTa": "முக்காலி",
+          "viaCodeEn": "",
+          "viaCodeMl": "",
+          "viaCodeTa": ""
+        },
+        {
+          "time": "10:00",
+          "typeEn": "Thavalam",
+          "typeMl": "താവളം",
+          "typeTa": "தாவளம்",
+          "viaCodeEn": "",
+          "viaCodeMl": "",
+          "viaCodeTa": ""
+        },
+        {
+          "time": "10:25",
+          "typeEn": "Agali",
+          "typeMl": "അഗളി",
+          "typeTa": "அகளி",
+          "viaCodeEn": "",
+          "viaCodeMl": "",
+          "viaCodeTa": ""
+        },
+        {
+          "time": "11:00",
+          "typeEn": "Anaikatty",
+          "typeMl": "ആനക്കട്ടി",
+          "typeTa": "ஆனைக்கட்டி",
+          "viaCodeEn": "",
+          "viaCodeMl": "",
+          "viaCodeTa": ""
+        },
+        {
+          "time": "11:50",
+          "typeEn": "Coimbatore",
+          "typeMl": "കോയമ്പത്തൂർ",
+          "typeTa": "கோயம்புத்தூர்",
+          "viaCodeEn": "",
+          "viaCodeMl": "",
+          "viaCodeTa": ""
+        }
+      ]
+    },
+    "mode": "update"
+  },
+  {
+    "route": {
+      "id": "bus_ref_cbe_thamarassery",
+      "routeEn": "Coimbatore - Thamarassery",
+      "routeMl": "കോയമ്പത്തൂർ - താമരശ്ശേരി",
+      "routeTa": "கோயம்புத்தூர் - தாமரச்சேரி",
+      "type": "KSRTC",
+      "busTypeEn": "Fast Passenger",
+      "busTypeMl": "ഫാസ്റ്റ് പാസഞ്ചർ",
+      "busTypeTa": "ஃபாஸ்ட் பேசஞ்சர்",
+      "privateBusName": "",
+      "serviceStatus": "active",
+      "runsEn": "Community timetable; confirm with operator",
+      "runsMl": "ലഭ്യമായ സമയക്രമം; യാത്രയ്ക്കുമുമ്പ് ഉറപ്പാക്കുക",
+      "runsTa": "கிடைத்த நேர அட்டவணை; பயணத்திற்கு முன் உறுதி செய்யவும்",
+      "frequencyEn": "Attappadi Hillstation, 11 Nov 2025. Corroborated by Kbuses.",
+      "frequencyMl": "Attappadi Hillstation, 11 Nov 2025",
+      "frequencyTa": "Attappadi Hillstation, 11 Nov 2025",
+      "timingsEn": "14:30 – 21:00",
+      "timingsMl": "14:30 – 21:00",
+      "timingsTa": "14:30 – 21:00",
+      "list": [
+        {
+          "time": "14:30",
+          "typeEn": "Coimbatore",
+          "typeMl": "കോയമ്പത്തൂർ",
+          "typeTa": "கோயம்புத்தூர்",
+          "viaCodeEn": "",
+          "viaCodeMl": "",
+          "viaCodeTa": ""
+        },
+        {
+          "time": "15:20",
+          "typeEn": "Anaikatty",
+          "typeMl": "ആനക്കട്ടി",
+          "typeTa": "ஆனைக்கட்டி",
+          "viaCodeEn": "",
+          "viaCodeMl": "",
+          "viaCodeTa": ""
+        },
+        {
+          "time": "15:55",
+          "typeEn": "Agali",
+          "typeMl": "അഗളി",
+          "typeTa": "அகளி",
+          "viaCodeEn": "",
+          "viaCodeMl": "",
+          "viaCodeTa": ""
+        },
+        {
+          "time": "16:20",
+          "typeEn": "Thavalam",
+          "typeMl": "താവളം",
+          "typeTa": "தாவளம்",
+          "viaCodeEn": "",
+          "viaCodeMl": "",
+          "viaCodeTa": ""
+        },
+        {
+          "time": "16:35",
+          "typeEn": "Mukkali",
+          "typeMl": "മുക്കാലി",
+          "typeTa": "முக்காலி",
+          "viaCodeEn": "",
+          "viaCodeMl": "",
+          "viaCodeTa": ""
+        },
+        {
+          "time": "17:40",
+          "typeEn": "Mannarkkad",
+          "typeMl": "മണ്ണാർക്കാട്",
+          "typeTa": "மண்ணார்க்காடு",
+          "viaCodeEn": "",
+          "viaCodeMl": "",
+          "viaCodeTa": ""
+        },
+        {
+          "time": "18:40",
+          "typeEn": "Melattur",
+          "typeMl": "മേലാറ്റൂർ",
+          "typeTa": "மேலாற்றூர்",
+          "viaCodeEn": "",
+          "viaCodeMl": "",
+          "viaCodeTa": ""
+        },
+        {
+          "time": "19:00",
+          "typeEn": "Pandikkad",
+          "typeMl": "പാണ്ടിക്കാട്",
+          "typeTa": "பாண்டிக்காடு",
+          "viaCodeEn": "",
+          "viaCodeMl": "",
+          "viaCodeTa": ""
+        },
+        {
+          "time": "19:25",
+          "typeEn": "Manjeri",
+          "typeMl": "മഞ്ചേരി",
+          "typeTa": "மஞ்சேரி",
+          "viaCodeEn": "",
+          "viaCodeMl": "",
+          "viaCodeTa": ""
+        },
+        {
+          "time": "20:15",
+          "typeEn": "Areekode",
+          "typeMl": "അരീക്കോട്",
+          "typeTa": "அரீக்கோடு",
+          "viaCodeEn": "",
+          "viaCodeMl": "",
+          "viaCodeTa": ""
+        },
+        {
+          "time": "20:40",
+          "typeEn": "Mukkam",
+          "typeMl": "മുക്കം",
+          "typeTa": "முக்கம்",
+          "viaCodeEn": "",
+          "viaCodeMl": "",
+          "viaCodeTa": ""
+        },
+        {
+          "time": "21:00",
+          "typeEn": "Thamarassery",
+          "typeMl": "താമരശ്ശേരി",
+          "typeTa": "தாமரச்சேரி",
+          "viaCodeEn": "",
+          "viaCodeMl": "",
+          "viaCodeTa": ""
+        }
+      ]
+    },
+    "mode": "add"
+  },
+  {
+    "route": {
+      "id": "bus_ref_kms_anaikatty_palakkad",
+      "routeEn": "Anaikatty - Palakkad",
+      "routeMl": "ആനക്കട്ടി - പാലക്കാട്",
+      "routeTa": "ஆனைக்கட்டி - பாலக்காடு",
+      "type": "PRIVATE",
+      "busTypeEn": "Service type unconfirmed",
+      "busTypeMl": "ബസ് കാറ്റഗറി സ്ഥിരീകരിക്കണം",
+      "busTypeTa": "பேருந்து வகையை உறுதி செய்யவும்",
+      "privateBusName": "KMS",
+      "serviceStatus": "unconfirmed",
+      "runsEn": "Community timetable; confirm with operator",
+      "runsMl": "ലഭ്യമായ സമയക്രമം; യാത്രയ്ക്കുമുമ്പ് ഉറപ്പാക്കുക",
+      "runsTa": "கிடைத்த நேர அட்டவணை; பயணத்திற்கு முன் உறுதி செய்யவும்",
+      "frequencyEn": "Attappadi Hillstation, 18 Nov 2025. Bus name visible; service class not stated.",
+      "frequencyMl": "Attappadi Hillstation, 18 Nov 2025",
+      "frequencyTa": "Attappadi Hillstation, 18 Nov 2025",
+      "timingsEn": "05:13 – 08:36",
+      "timingsMl": "05:13 – 08:36",
+      "timingsTa": "05:13 – 08:36",
+      "list": [
+        {
+          "time": "05:13",
+          "typeEn": "Anaikatty",
+          "typeMl": "ആനക്കട്ടി",
+          "typeTa": "ஆனைக்கட்டி",
+          "viaCodeEn": "",
+          "viaCodeMl": "",
+          "viaCodeTa": ""
+        },
+        {
+          "time": "06:00",
+          "typeEn": "Goolikkadavu",
+          "typeMl": "ഗൂളിക്കടവ്",
+          "typeTa": "கூளிக்கடவு",
+          "viaCodeEn": "",
+          "viaCodeMl": "",
+          "viaCodeTa": ""
+        },
+        {
+          "time": "06:18",
+          "typeEn": "Thavalam",
+          "typeMl": "താവളം",
+          "typeTa": "தாவளம்",
+          "viaCodeEn": "",
+          "viaCodeMl": "",
+          "viaCodeTa": ""
+        },
+        {
+          "time": "06:35",
+          "typeEn": "Mukkali",
+          "typeMl": "മുക്കാലി",
+          "typeTa": "முக்காலி",
+          "viaCodeEn": "",
+          "viaCodeMl": "",
+          "viaCodeTa": ""
+        },
+        {
+          "time": "07:28",
+          "typeEn": "Mannarkkad",
+          "typeMl": "മണ്ണാർക്കാട്",
+          "typeTa": "மண்ணார்க்காடு",
+          "viaCodeEn": "",
+          "viaCodeMl": "",
+          "viaCodeTa": ""
+        },
+        {
+          "time": "08:00",
+          "typeEn": "Kalladikode",
+          "typeMl": "കല്ലടിക്കോട്",
+          "typeTa": "கல்லடிக்கோடு",
+          "viaCodeEn": "",
+          "viaCodeMl": "",
+          "viaCodeTa": ""
+        },
+        {
+          "time": "08:36",
+          "typeEn": "Palakkad",
+          "typeMl": "പാലക്കാട്",
+          "typeTa": "பாலக்காடு",
+          "viaCodeEn": "",
+          "viaCodeMl": "",
+          "viaCodeTa": ""
+        }
+      ]
+    },
+    "mode": "add"
+  },
+  {
+    "route": {
+      "id": "bus_ref_kms_palakkad_anaikatty",
+      "routeEn": "Palakkad - Anaikatty",
+      "routeMl": "പാലക്കാട് - ആനക്കട്ടി",
+      "routeTa": "பாலக்காடு - ஆனைக்கட்டி",
+      "type": "PRIVATE",
+      "busTypeEn": "Service type unconfirmed",
+      "busTypeMl": "ബസ് കാറ്റഗറി സ്ഥിരീകരിക്കണം",
+      "busTypeTa": "பேருந்து வகையை உறுதி செய்யவும்",
+      "privateBusName": "KMS",
+      "serviceStatus": "unconfirmed",
+      "runsEn": "Community timetable; confirm with operator",
+      "runsMl": "ലഭ്യമായ സമയക്രമം; യാത്രയ്ക്കുമുമ്പ് ഉറപ്പാക്കുക",
+      "runsTa": "கிடைத்த நேர அட்டவணை; பயணத்திற்கு முன் உறுதி செய்யவும்",
+      "frequencyEn": "Attappadi Hillstation, 18 Nov 2025. Mannarkkad arrival 10:05, departure 10:45. Class not stated.",
+      "frequencyMl": "Attappadi Hillstation, 18 Nov 2025",
+      "frequencyTa": "Attappadi Hillstation, 18 Nov 2025",
+      "timingsEn": "08:45 – 13:00",
+      "timingsMl": "08:45 – 13:00",
+      "timingsTa": "08:45 – 13:00",
+      "list": [
+        {
+          "time": "08:45",
+          "typeEn": "Palakkad",
+          "typeMl": "പാലക്കാട്",
+          "typeTa": "பாலக்காடு",
+          "viaCodeEn": "",
+          "viaCodeMl": "",
+          "viaCodeTa": ""
+        },
+        {
+          "time": "09:35",
+          "typeEn": "Kalladikode",
+          "typeMl": "കല്ലടിക്കോട്",
+          "typeTa": "கல்லடிக்கோடு",
+          "viaCodeEn": "",
+          "viaCodeMl": "",
+          "viaCodeTa": ""
+        },
+        {
+          "time": "10:45",
+          "typeEn": "Mannarkkad",
+          "typeMl": "മണ്ണാർക്കാട്",
+          "typeTa": "மண்ணார்க்காடு",
+          "viaCodeEn": "",
+          "viaCodeMl": "",
+          "viaCodeTa": ""
+        },
+        {
+          "time": "11:45",
+          "typeEn": "Mukkali",
+          "typeMl": "മുക്കാലി",
+          "typeTa": "முக்காலி",
+          "viaCodeEn": "",
+          "viaCodeMl": "",
+          "viaCodeTa": ""
+        },
+        {
+          "time": "12:05",
+          "typeEn": "Thavalam",
+          "typeMl": "താവളം",
+          "typeTa": "தாவளம்",
+          "viaCodeEn": "",
+          "viaCodeMl": "",
+          "viaCodeTa": ""
+        },
+        {
+          "time": "12:25",
+          "typeEn": "Goolikkadavu",
+          "typeMl": "ഗൂളിക്കടവ്",
+          "typeTa": "கூளிக்கடவு",
+          "viaCodeEn": "",
+          "viaCodeMl": "",
+          "viaCodeTa": ""
+        },
+        {
+          "time": "13:00",
+          "typeEn": "Anaikatty",
+          "typeMl": "ആനക്കട്ടി",
+          "typeTa": "ஆனைக்கட்டி",
+          "viaCodeEn": "",
+          "viaCodeMl": "",
+          "viaCodeTa": ""
+        }
+      ]
+    },
+    "mode": "add"
+  },
+  {
+    "route": {
+      "id": "bus_ref_valparai_mannarkkad",
+      "routeEn": "Valparai - Mannarkkad",
+      "routeMl": "വാൽപ്പാറ - മണ്ണാർക്കാട്",
+      "routeTa": "வால்பாறை - மண்ணார்க்காடு",
+      "type": "TNSTC",
+      "busTypeEn": "Interstate",
+      "busTypeMl": "അന്തർസംസ്ഥാന സർവീസ്",
+      "busTypeTa": "மாநிலங்களுக்கு இடையிலான சேவை",
+      "privateBusName": "",
+      "serviceStatus": "unconfirmed",
+      "runsEn": "Community timetable; confirm with operator",
+      "runsMl": "ലഭ്യമായ സമയക്രമം; യാത്രയ്ക്കുമുമ്പ് ഉറപ്പാക്കുക",
+      "runsTa": "கிடைத்த நேர அட்டவணை; பயணத்திற்கு முன் உறுதி செய்யவும்",
+      "frequencyEn": "Attappadi Hillstation, 3 Dec 2025. Coimbatore AM/PM unclear; newer community timetable gives different departure times.",
+      "frequencyMl": "Attappadi Hillstation, 3 Dec 2025",
+      "frequencyTa": "Attappadi Hillstation, 3 Dec 2025",
+      "timingsEn": "04:30 – 12:40",
+      "timingsMl": "04:30 – 12:40",
+      "timingsTa": "04:30 – 12:40",
+      "list": [
+        {
+          "time": "04:30",
+          "typeEn": "Valparai",
+          "typeMl": "വാൽപ്പാറ",
+          "typeTa": "வால்பாறை",
+          "viaCodeEn": "",
+          "viaCodeMl": "",
+          "viaCodeTa": ""
+        },
+        {
+          "time": "07:20",
+          "typeEn": "Pollachi",
+          "typeMl": "പൊള്ളാച്ചി",
+          "typeTa": "பொள்ளாச்சி",
+          "viaCodeEn": "",
+          "viaCodeMl": "",
+          "viaCodeTa": ""
+        },
+        {
+          "time": "10:30",
+          "typeEn": "Anaikatty",
+          "typeMl": "ആനക്കട്ടി",
+          "typeTa": "ஆனைக்கட்டி",
+          "viaCodeEn": "",
+          "viaCodeMl": "",
+          "viaCodeTa": ""
+        },
+        {
+          "time": "11:10",
+          "typeEn": "Agali",
+          "typeMl": "അഗളി",
+          "typeTa": "அகளி",
+          "viaCodeEn": "",
+          "viaCodeMl": "",
+          "viaCodeTa": ""
+        },
+        {
+          "time": "12:00",
+          "typeEn": "Mukkali",
+          "typeMl": "മുക്കാലി",
+          "typeTa": "முக்காலி",
+          "viaCodeEn": "",
+          "viaCodeMl": "",
+          "viaCodeTa": ""
+        },
+        {
+          "time": "12:40",
+          "typeEn": "Mannarkkad",
+          "typeMl": "മണ്ണാർക്കാട്",
+          "typeTa": "மண்ணார்க்காடு",
+          "viaCodeEn": "",
+          "viaCodeMl": "",
+          "viaCodeTa": ""
+        }
+      ]
+    },
+    "mode": "add"
+  },
+  {
+    "route": {
+      "id": "bus_ref_mannarkkad_valparai",
+      "routeEn": "Mannarkkad - Valparai",
+      "routeMl": "മണ്ണാർക്കാട് - വാൽപ്പാറ",
+      "routeTa": "மண்ணார்க்காடு - வால்பாறை",
+      "type": "TNSTC",
+      "busTypeEn": "Interstate",
+      "busTypeMl": "അന്തർസംസ്ഥാന സർവീസ്",
+      "busTypeTa": "மாநிலங்களுக்கு இடையிலான சேவை",
+      "privateBusName": "",
+      "serviceStatus": "unconfirmed",
+      "runsEn": "Community timetable; confirm with operator",
+      "runsMl": "ലഭ്യമായ സമയക്രമം; യാത്രയ്ക്കുമുമ്പ് ഉറപ്പാക്കുക",
+      "runsTa": "கிடைத்த நேர அட்டவணை; பயணத்திற்கு முன் உறுதி செய்யவும்",
+      "frequencyEn": "Attappadi Hillstation, 3 Dec 2025. Newer community timetable gives 13:00 departure; check service.",
+      "frequencyMl": "Attappadi Hillstation, 3 Dec 2025",
+      "frequencyTa": "Attappadi Hillstation, 3 Dec 2025",
+      "timingsEn": "13:40 – 22:00",
+      "timingsMl": "13:40 – 22:00",
+      "timingsTa": "13:40 – 22:00",
+      "list": [
+        {
+          "time": "13:40",
+          "typeEn": "Mannarkkad",
+          "typeMl": "മണ്ണാർക്കാട്",
+          "typeTa": "மண்ணார்க்காடு",
+          "viaCodeEn": "",
+          "viaCodeMl": "",
+          "viaCodeTa": ""
+        },
+        {
+          "time": "14:30",
+          "typeEn": "Mukkali",
+          "typeMl": "മുക്കാലി",
+          "typeTa": "முக்காலி",
+          "viaCodeEn": "",
+          "viaCodeMl": "",
+          "viaCodeTa": ""
+        },
+        {
+          "time": "15:00",
+          "typeEn": "Agali",
+          "typeMl": "അഗളി",
+          "typeTa": "அகளி",
+          "viaCodeEn": "",
+          "viaCodeMl": "",
+          "viaCodeTa": ""
+        },
+        {
+          "time": "15:35",
+          "typeEn": "Anaikatty",
+          "typeMl": "ആനക്കട്ടി",
+          "typeTa": "ஆனைக்கட்டி",
+          "viaCodeEn": "",
+          "viaCodeMl": "",
+          "viaCodeTa": ""
+        },
+        {
+          "time": "16:45",
+          "typeEn": "Coimbatore",
+          "typeMl": "കോയമ്പത്തൂർ",
+          "typeTa": "கோயம்புத்தூர்",
+          "viaCodeEn": "",
+          "viaCodeMl": "",
+          "viaCodeTa": ""
+        },
+        {
+          "time": "18:30",
+          "typeEn": "Pollachi",
+          "typeMl": "പൊള്ളാച്ചി",
+          "typeTa": "பொள்ளாச்சி",
+          "viaCodeEn": "",
+          "viaCodeMl": "",
+          "viaCodeTa": ""
+        },
+        {
+          "time": "22:00",
+          "typeEn": "Valparai",
+          "typeMl": "വാൽപ്പാറ",
+          "typeTa": "வால்பாறை",
+          "viaCodeEn": "",
+          "viaCodeMl": "",
+          "viaCodeTa": ""
+        }
+      ]
+    },
+    "mode": "add"
+  },
+  {
+    "route": {
+      "id": "bus_ref_ponkunnam_anaikatty",
+      "routeEn": "Ponkunnam - Anaikatty",
+      "routeMl": "പൊൻകുന്നം - ആനക്കട്ടി",
+      "routeTa": "பொன்குன்னம் - ஆனைக்கட்டி",
+      "type": "KSRTC",
+      "busTypeEn": "Fast Passenger",
+      "busTypeMl": "ഫാസ്റ്റ് പാസഞ്ചർ",
+      "busTypeTa": "ஃபாஸ்ட் பேசஞ்சர்",
+      "privateBusName": "",
+      "serviceStatus": "temporarily-stopped",
+      "runsEn": "Temporarily stopped; historical timetable only",
+      "runsMl": "താൽക്കാലികമായി നിർത്തിവെച്ച സർവീസ്",
+      "runsTa": "தற்காலிகமாக நிறுத்தப்பட்ட சேவை",
+      "frequencyEn": "Attappadi Hillstation, 6 Feb 2026. User reports service stopped. Arrival Thrissur 11:00, Palakkad 13:20, Mannarkkad 15:00.",
+      "frequencyMl": "Attappadi Hillstation, 6 Feb 2026",
+      "frequencyTa": "Attappadi Hillstation, 6 Feb 2026",
+      "timingsEn": "07:00 – 17:20",
+      "timingsMl": "07:00 – 17:20",
+      "timingsTa": "07:00 – 17:20",
+      "list": [
+        {
+          "time": "07:00",
+          "typeEn": "Ponkunnam",
+          "typeMl": "പൊൻകുന്നം",
+          "typeTa": "பொன்குன்னம்",
+          "viaCodeEn": "",
+          "viaCodeMl": "",
+          "viaCodeTa": ""
+        },
+        {
+          "time": "07:30",
+          "typeEn": "Pala",
+          "typeMl": "പാലാ",
+          "typeTa": "பாலா",
+          "viaCodeEn": "",
+          "viaCodeMl": "",
+          "viaCodeTa": ""
+        },
+        {
+          "time": "08:15",
+          "typeEn": "Koothattukulam",
+          "typeMl": "കൂത്താട്ടുകുളം",
+          "typeTa": "கூத்தாட்டுக்குளம்",
+          "viaCodeEn": "",
+          "viaCodeMl": "",
+          "viaCodeTa": ""
+        },
+        {
+          "time": "09:45",
+          "typeEn": "Angamaly",
+          "typeMl": "അങ്കമാലി",
+          "typeTa": "அங்கமாலி",
+          "viaCodeEn": "",
+          "viaCodeMl": "",
+          "viaCodeTa": ""
+        },
+        {
+          "time": "11:20",
+          "typeEn": "Thrissur",
+          "typeMl": "തൃശ്ശൂർ",
+          "typeTa": "திருச்சூர்",
+          "viaCodeEn": "",
+          "viaCodeMl": "",
+          "viaCodeTa": ""
+        },
+        {
+          "time": "12:20",
+          "typeEn": "Vadakkencherry",
+          "typeMl": "വടക്കഞ്ചേരി",
+          "typeTa": "வடக்கஞ்சேரி",
+          "viaCodeEn": "",
+          "viaCodeMl": "",
+          "viaCodeTa": ""
+        },
+        {
+          "time": "13:50",
+          "typeEn": "Palakkad",
+          "typeMl": "പാലക്കാട്",
+          "typeTa": "பாலக்காடு",
+          "viaCodeEn": "",
+          "viaCodeMl": "",
+          "viaCodeTa": ""
+        },
+        {
+          "time": "15:10",
+          "typeEn": "Mannarkkad",
+          "typeMl": "മണ്ണാർക്കാട്",
+          "typeTa": "மண்ணார்க்காடு",
+          "viaCodeEn": "",
+          "viaCodeMl": "",
+          "viaCodeTa": ""
+        },
+        {
+          "time": "17:20",
+          "typeEn": "Anaikatty",
+          "typeMl": "ആനക്കട്ടി",
+          "typeTa": "ஆனைக்கட்டி",
+          "viaCodeEn": "",
+          "viaCodeMl": "",
+          "viaCodeTa": ""
+        }
+      ]
+    },
+    "mode": "add"
+  },
+  {
+    "route": {
+      "id": "bus_ref_anaikatty_ponkunnam",
+      "routeEn": "Anaikatty - Ponkunnam",
+      "routeMl": "ആനക്കട്ടി - പൊൻകുന്നം",
+      "routeTa": "ஆனைக்கட்டி - பொன்குன்னம்",
+      "type": "KSRTC",
+      "busTypeEn": "Fast Passenger",
+      "busTypeMl": "ഫാസ്റ്റ് പാസഞ്ചർ",
+      "busTypeTa": "ஃபாஸ்ட் பேசஞ்சர்",
+      "privateBusName": "",
+      "serviceStatus": "temporarily-stopped",
+      "runsEn": "Temporarily stopped; historical timetable only",
+      "runsMl": "താൽക്കാലികമായി നിർത്തിവെച്ച സർവീസ്",
+      "runsTa": "தற்காலிகமாக நிறுத்தப்பட்ட சேவை",
+      "frequencyEn": "Attappadi Hillstation, 6 Feb 2026. Next-day times after midnight. User reports stopped. Arrival Mannarkkad 22:10, Palakkad 23:30, Thrissur 01:40, Thodupuzha 04:35.",
+      "frequencyMl": "Attappadi Hillstation, 6 Feb 2026",
+      "frequencyTa": "Attappadi Hillstation, 6 Feb 2026",
+      "timingsEn": "20:00 – 06:05",
+      "timingsMl": "20:00 – 06:05",
+      "timingsTa": "20:00 – 06:05",
+      "list": [
+        {
+          "time": "20:00",
+          "typeEn": "Anaikatty",
+          "typeMl": "ആനക്കട്ടി",
+          "typeTa": "ஆனைக்கட்டி",
+          "viaCodeEn": "",
+          "viaCodeMl": "",
+          "viaCodeTa": ""
+        },
+        {
+          "time": "22:20",
+          "typeEn": "Mannarkkad",
+          "typeMl": "മണ്ണാർക്കാട്",
+          "typeTa": "மண்ணார்க்காடு",
+          "viaCodeEn": "",
+          "viaCodeMl": "",
+          "viaCodeTa": ""
+        },
+        {
+          "time": "23:40",
+          "typeEn": "Palakkad",
+          "typeMl": "പാലക്കാട്",
+          "typeTa": "பாலக்காடு",
+          "viaCodeEn": "",
+          "viaCodeMl": "",
+          "viaCodeTa": ""
+        },
+        {
+          "time": "00:40",
+          "typeEn": "Vadakkencherry",
+          "typeMl": "വടക്കഞ്ചേരി",
+          "typeTa": "வடக்கஞ்சேரி",
+          "viaCodeEn": "",
+          "viaCodeMl": "",
+          "viaCodeTa": ""
+        },
+        {
+          "time": "01:50",
+          "typeEn": "Thrissur",
+          "typeMl": "തൃശ്ശൂർ",
+          "typeTa": "திருச்சூர்",
+          "viaCodeEn": "",
+          "viaCodeMl": "",
+          "viaCodeTa": ""
+        },
+        {
+          "time": "03:05",
+          "typeEn": "Angamaly",
+          "typeMl": "അങ്കമാലി",
+          "typeTa": "அங்கமாலி",
+          "viaCodeEn": "",
+          "viaCodeMl": "",
+          "viaCodeTa": ""
+        },
+        {
+          "time": "04:05",
+          "typeEn": "Muvattupuzha",
+          "typeMl": "മൂവാറ്റുപുഴ",
+          "typeTa": "மூவாற்றுப்புழா",
+          "viaCodeEn": "",
+          "viaCodeMl": "",
+          "viaCodeTa": ""
+        },
+        {
+          "time": "04:45",
+          "typeEn": "Thodupuzha",
+          "typeMl": "തൊടുപുഴ",
+          "typeTa": "தொடுபுழா",
+          "viaCodeEn": "",
+          "viaCodeMl": "",
+          "viaCodeTa": ""
+        },
+        {
+          "time": "05:35",
+          "typeEn": "Pala",
+          "typeMl": "പാലാ",
+          "typeTa": "பாலா",
+          "viaCodeEn": "",
+          "viaCodeMl": "",
+          "viaCodeTa": ""
+        },
+        {
+          "time": "06:05",
+          "typeEn": "Ponkunnam",
+          "typeMl": "പൊൻകുന്നം",
+          "typeTa": "பொன்குன்னம்",
+          "viaCodeEn": "",
+          "viaCodeMl": "",
+          "viaCodeTa": ""
+        }
+      ]
+    },
+    "mode": "add"
+  },
+  {
+    "route": {
+      "id": "bus_ref_anaikatty_kattappana",
+      "routeEn": "Anaikatty - Kattappana",
+      "routeMl": "ആനക്കട്ടി - കട്ടപ്പന",
+      "routeTa": "ஆனைக்கட்டி - கட்டப்பனை",
+      "type": "KSRTC",
+      "busTypeEn": "Fast Passenger",
+      "busTypeMl": "ഫാസ്റ്റ് പാസഞ്ചർ",
+      "busTypeTa": "ஃபாஸ்ட் பேசஞ்சர்",
+      "privateBusName": "",
+      "serviceStatus": "unconfirmed",
+      "runsEn": "Community timetable; confirm with operator",
+      "runsMl": "ലഭ്യമായ സമയക്രമം; യാത്രയ്ക്കുമുമ്പ് ഉറപ്പാക്കുക",
+      "runsTa": "கிடைத்த நேர அட்டவணை; பயணத்திற்கு முன் உறுதி செய்யவும்",
+      "frequencyEn": "Attappadi Hillstation, 6 Dec 2025. Alternating/changed route mentioned in later post; timings require confirmation.",
+      "frequencyMl": "Attappadi Hillstation, 6 Dec 2025",
+      "frequencyTa": "Attappadi Hillstation, 6 Dec 2025",
+      "timingsEn": "05:30 – 15:35",
+      "timingsMl": "05:30 – 15:35",
+      "timingsTa": "05:30 – 15:35",
+      "list": [
+        {
+          "time": "05:30",
+          "typeEn": "Anaikatty",
+          "typeMl": "ആനക്കട്ടി",
+          "typeTa": "ஆனைக்கட்டி",
+          "viaCodeEn": "",
+          "viaCodeMl": "",
+          "viaCodeTa": ""
+        },
+        {
+          "time": "05:55",
+          "typeEn": "Goolikkadavu",
+          "typeMl": "ഗൂളിക്കടവ്",
+          "typeTa": "கூளிக்கடவு",
+          "viaCodeEn": "",
+          "viaCodeMl": "",
+          "viaCodeTa": ""
+        },
+        {
+          "time": "06:05",
+          "typeEn": "Thavalam",
+          "typeMl": "താവളം",
+          "typeTa": "தாவளம்",
+          "viaCodeEn": "",
+          "viaCodeMl": "",
+          "viaCodeTa": ""
+        },
+        {
+          "time": "06:15",
+          "typeEn": "Mukkali",
+          "typeMl": "മുക്കാലി",
+          "typeTa": "முக்காலி",
+          "viaCodeEn": "",
+          "viaCodeMl": "",
+          "viaCodeTa": ""
+        },
+        {
+          "time": "07:10",
+          "typeEn": "Mannarkkad",
+          "typeMl": "മണ്ണാർക്കാട്",
+          "typeTa": "மண்ணார்க்காடு",
+          "viaCodeEn": "",
+          "viaCodeMl": "",
+          "viaCodeTa": ""
+        },
+        {
+          "time": "08:00",
+          "typeEn": "Palakkad",
+          "typeMl": "പാലക്കാട്",
+          "typeTa": "பாலக்காடு",
+          "viaCodeEn": "",
+          "viaCodeMl": "",
+          "viaCodeTa": ""
+        },
+        {
+          "time": "08:50",
+          "typeEn": "Vadakkencherry",
+          "typeMl": "വടക്കഞ്ചേരി",
+          "typeTa": "வடக்கஞ்சேரி",
+          "viaCodeEn": "",
+          "viaCodeMl": "",
+          "viaCodeTa": ""
+        },
+        {
+          "time": "09:30",
+          "typeEn": "Thrissur",
+          "typeMl": "തൃശ്ശൂർ",
+          "typeTa": "திருச்சூர்",
+          "viaCodeEn": "",
+          "viaCodeMl": "",
+          "viaCodeTa": ""
+        },
+        {
+          "time": "10:15",
+          "typeEn": "Puthukkad",
+          "typeMl": "പുതുക്കാട്",
+          "typeTa": "புதுக்காடு",
+          "viaCodeEn": "",
+          "viaCodeMl": "",
+          "viaCodeTa": ""
+        },
+        {
+          "time": "10:35",
+          "typeEn": "Chalakudy",
+          "typeMl": "ചാലക്കുടി",
+          "typeTa": "சாலக்குடி",
+          "viaCodeEn": "",
+          "viaCodeMl": "",
+          "viaCodeTa": ""
+        },
+        {
+          "time": "11:00",
+          "typeEn": "Angamaly",
+          "typeMl": "അങ്കമാലി",
+          "typeTa": "அங்கமாலி",
+          "viaCodeEn": "",
+          "viaCodeMl": "",
+          "viaCodeTa": ""
+        },
+        {
+          "time": "11:25",
+          "typeEn": "Perumbavoor",
+          "typeMl": "പെരുമ്പാവൂർ",
+          "typeTa": "பெரும்பாவூர்",
+          "viaCodeEn": "",
+          "viaCodeMl": "",
+          "viaCodeTa": ""
+        },
+        {
+          "time": "11:55",
+          "typeEn": "Muvattupuzha",
+          "typeMl": "മൂവാറ്റുപുഴ",
+          "typeTa": "மூவாற்றுப்புழா",
+          "viaCodeEn": "",
+          "viaCodeMl": "",
+          "viaCodeTa": ""
+        },
+        {
+          "time": "12:40",
+          "typeEn": "Pothanicad",
+          "typeMl": "പോത്താനിക്കാട്",
+          "typeTa": "போத்தானிக்காடு",
+          "viaCodeEn": "",
+          "viaCodeMl": "",
+          "viaCodeTa": ""
+        },
+        {
+          "time": "12:50",
+          "typeEn": "Paingottoor",
+          "typeMl": "പൈങ്ങോട്ടൂർ",
+          "typeTa": "பைங்கோட்டூர்",
+          "viaCodeEn": "",
+          "viaCodeMl": "",
+          "viaCodeTa": ""
+        },
+        {
+          "time": "13:00",
+          "typeEn": "Vannapuram",
+          "typeMl": "വണ്ണപ്പുറം",
+          "typeTa": "வண்ணப்புரம்",
+          "viaCodeEn": "",
+          "viaCodeMl": "",
+          "viaCodeTa": ""
+        },
+        {
+          "time": "13:15",
+          "typeEn": "Venmany",
+          "typeMl": "വെൺമണി",
+          "typeTa": "வெண்மணி",
+          "viaCodeEn": "",
+          "viaCodeMl": "",
+          "viaCodeTa": ""
+        },
+        {
+          "time": "13:50",
+          "typeEn": "Chelachuvadu",
+          "typeMl": "ചേലച്ചുവട്",
+          "typeTa": "சேலச்சுவடு",
+          "viaCodeEn": "",
+          "viaCodeMl": "",
+          "viaCodeTa": ""
+        },
+        {
+          "time": "14:00",
+          "typeEn": "Karimban",
+          "typeMl": "കരിമ്പൻ",
+          "typeTa": "கரிம்பன்",
+          "viaCodeEn": "",
+          "viaCodeMl": "",
+          "viaCodeTa": ""
+        },
+        {
+          "time": "14:15",
+          "typeEn": "Murikkassery",
+          "typeMl": "മുരിക്കാശ്ശേരി",
+          "typeTa": "முரிக்காச்சேரி",
+          "viaCodeEn": "",
+          "viaCodeMl": "",
+          "viaCodeTa": ""
+        },
+        {
+          "time": "14:25",
+          "typeEn": "Thopramkudy",
+          "typeMl": "തോപ്രാംകുടി",
+          "typeTa": "தோப்ராம்குடி",
+          "viaCodeEn": "",
+          "viaCodeMl": "",
+          "viaCodeTa": ""
+        },
+        {
+          "time": "14:35",
+          "typeEn": "Prakash",
+          "typeMl": "പ്രകാശ്",
+          "typeTa": "பிரகாஷ்",
+          "viaCodeEn": "",
+          "viaCodeMl": "",
+          "viaCodeTa": ""
+        },
+        {
+          "time": "14:50",
+          "typeEn": "Thankamani",
+          "typeMl": "തങ്കമണി",
+          "typeTa": "தங்கமணி",
+          "viaCodeEn": "",
+          "viaCodeMl": "",
+          "viaCodeTa": ""
+        },
+        {
+          "time": "15:15",
+          "typeEn": "Santhigram",
+          "typeMl": "ശാന്തിഗ്രാം",
+          "typeTa": "சாந்திகிராம்",
+          "viaCodeEn": "",
+          "viaCodeMl": "",
+          "viaCodeTa": ""
+        },
+        {
+          "time": "15:20",
+          "typeEn": "Erattayar",
+          "typeMl": "ഇരട്ടയാർ",
+          "typeTa": "இரட்டையார்",
+          "viaCodeEn": "",
+          "viaCodeMl": "",
+          "viaCodeTa": ""
+        },
+        {
+          "time": "15:35",
+          "typeEn": "Kattappana",
+          "typeMl": "കട്ടപ്പന",
+          "typeTa": "கட்டப்பனை",
+          "viaCodeEn": "",
+          "viaCodeMl": "",
+          "viaCodeTa": ""
+        }
+      ]
+    },
+    "mode": "add"
+  },
+  {
+    "route": {
+      "id": "bus_ref_kattappana_anaikatty",
+      "routeEn": "Kattappana - Anaikatty",
+      "routeMl": "കട്ടപ്പന - ആനക്കട്ടി",
+      "routeTa": "கட்டப்பனை - ஆனைக்கட்டி",
+      "type": "KSRTC",
+      "busTypeEn": "Fast Passenger",
+      "busTypeMl": "ഫാസ്റ്റ് പാസഞ്ചർ",
+      "busTypeTa": "ஃபாஸ்ட் பேசஞ்சர்",
+      "privateBusName": "",
+      "serviceStatus": "unconfirmed",
+      "runsEn": "Community timetable; confirm with operator",
+      "runsMl": "ലഭ്യമായ സമയക്രമം; യാത്രയ്ക്കുമുമ്പ് ഉറപ്പാക്കുക",
+      "runsTa": "கிடைத்த நேர அட்டவணை; பயணத்திற்கு முன் உறுதி செய்யவும்",
+      "frequencyEn": "Attappadi Hillstation, 6 Dec 2025. Palakkad arrival 12:40 and Mannarkkad 14:10. Alternative March timetable differs.",
+      "frequencyMl": "Attappadi Hillstation, 6 Dec 2025",
+      "frequencyTa": "Attappadi Hillstation, 6 Dec 2025",
+      "timingsEn": "04:30 – 16:00",
+      "timingsMl": "04:30 – 16:00",
+      "timingsTa": "04:30 – 16:00",
+      "list": [
+        {
+          "time": "04:30",
+          "typeEn": "Kattappana",
+          "typeMl": "കട്ടപ്പന",
+          "typeTa": "கட்டப்பனை",
+          "viaCodeEn": "",
+          "viaCodeMl": "",
+          "viaCodeTa": ""
+        },
+        {
+          "time": "04:40",
+          "typeEn": "Erattayar",
+          "typeMl": "ഇരട്ടയാർ",
+          "typeTa": "இரட்டையார்",
+          "viaCodeEn": "",
+          "viaCodeMl": "",
+          "viaCodeTa": ""
+        },
+        {
+          "time": "04:45",
+          "typeEn": "Santhigram",
+          "typeMl": "ശാന്തിഗ്രാം",
+          "typeTa": "சாந்திகிராம்",
+          "viaCodeEn": "",
+          "viaCodeMl": "",
+          "viaCodeTa": ""
+        },
+        {
+          "time": "04:55",
+          "typeEn": "Thankamani",
+          "typeMl": "തങ്കമണി",
+          "typeTa": "தங்கமணி",
+          "viaCodeEn": "",
+          "viaCodeMl": "",
+          "viaCodeTa": ""
+        },
+        {
+          "time": "05:05",
+          "typeEn": "Prakash",
+          "typeMl": "പ്രകാശ്",
+          "typeTa": "பிரகாஷ்",
+          "viaCodeEn": "",
+          "viaCodeMl": "",
+          "viaCodeTa": ""
+        },
+        {
+          "time": "05:15",
+          "typeEn": "Thopramkudy",
+          "typeMl": "തോപ്രാംകുടി",
+          "typeTa": "தோப்ராம்குடி",
+          "viaCodeEn": "",
+          "viaCodeMl": "",
+          "viaCodeTa": ""
+        },
+        {
+          "time": "05:25",
+          "typeEn": "Murikkassery",
+          "typeMl": "മുരിക്കാശ്ശേരി",
+          "typeTa": "முரிக்காச்சேரி",
+          "viaCodeEn": "",
+          "viaCodeMl": "",
+          "viaCodeTa": ""
+        },
+        {
+          "time": "05:40",
+          "typeEn": "Karimban",
+          "typeMl": "കരിമ്പൻ",
+          "typeTa": "கரிம்பன்",
+          "viaCodeEn": "",
+          "viaCodeMl": "",
+          "viaCodeTa": ""
+        },
+        {
+          "time": "05:50",
+          "typeEn": "Chelachuvadu",
+          "typeMl": "ചേലച്ചുവട്",
+          "typeTa": "சேலச்சுவடு",
+          "viaCodeEn": "",
+          "viaCodeMl": "",
+          "viaCodeTa": ""
+        },
+        {
+          "time": "06:20",
+          "typeEn": "Venmany",
+          "typeMl": "വെൺമണി",
+          "typeTa": "வெண்மணி",
+          "viaCodeEn": "",
+          "viaCodeMl": "",
+          "viaCodeTa": ""
+        },
+        {
+          "time": "06:50",
+          "typeEn": "Vannapuram",
+          "typeMl": "വണ്ണപ്പുറം",
+          "typeTa": "வண்ணப்புரம்",
+          "viaCodeEn": "",
+          "viaCodeMl": "",
+          "viaCodeTa": ""
+        },
+        {
+          "time": "07:20",
+          "typeEn": "Paingottoor",
+          "typeMl": "പൈങ്ങോട്ടൂർ",
+          "typeTa": "பைங்கோட்டூர்",
+          "viaCodeEn": "",
+          "viaCodeMl": "",
+          "viaCodeTa": ""
+        },
+        {
+          "time": "07:55",
+          "typeEn": "Muvattupuzha",
+          "typeMl": "മൂവാറ്റുപുഴ",
+          "typeTa": "மூவாற்றுப்புழா",
+          "viaCodeEn": "",
+          "viaCodeMl": "",
+          "viaCodeTa": ""
+        },
+        {
+          "time": "08:35",
+          "typeEn": "Perumbavoor",
+          "typeMl": "പെരുമ്പാവൂർ",
+          "typeTa": "பெரும்பாவூர்",
+          "viaCodeEn": "",
+          "viaCodeMl": "",
+          "viaCodeTa": ""
+        },
+        {
+          "time": "09:00",
+          "typeEn": "Angamaly",
+          "typeMl": "അങ്കമാലി",
+          "typeTa": "அங்கமாலி",
+          "viaCodeEn": "",
+          "viaCodeMl": "",
+          "viaCodeTa": ""
+        },
+        {
+          "time": "09:20",
+          "typeEn": "Chalakudy",
+          "typeMl": "ചാലക്കുടി",
+          "typeTa": "சாலக்குடி",
+          "viaCodeEn": "",
+          "viaCodeMl": "",
+          "viaCodeTa": ""
+        },
+        {
+          "time": "09:40",
+          "typeEn": "Puthukkad",
+          "typeMl": "പുതുക്കാട്",
+          "typeTa": "புதுக்காடு",
+          "viaCodeEn": "",
+          "viaCodeMl": "",
+          "viaCodeTa": ""
+        },
+        {
+          "time": "10:20",
+          "typeEn": "Thrissur",
+          "typeMl": "തൃശ്ശൂർ",
+          "typeTa": "திருச்சூர்",
+          "viaCodeEn": "",
+          "viaCodeMl": "",
+          "viaCodeTa": ""
+        },
+        {
+          "time": "11:30",
+          "typeEn": "Vadakkencherry",
+          "typeMl": "വടക്കഞ്ചേരി",
+          "typeTa": "வடக்கஞ்சேரி",
+          "viaCodeEn": "",
+          "viaCodeMl": "",
+          "viaCodeTa": ""
+        },
+        {
+          "time": "13:00",
+          "typeEn": "Palakkad",
+          "typeMl": "പാലക്കാട്",
+          "typeTa": "பாலக்காடு",
+          "viaCodeEn": "",
+          "viaCodeMl": "",
+          "viaCodeTa": ""
+        },
+        {
+          "time": "14:20",
+          "typeEn": "Mannarkkad",
+          "typeMl": "മണ്ണാർക്കാട്",
+          "typeTa": "மண்ணார்க்காடு",
+          "viaCodeEn": "",
+          "viaCodeMl": "",
+          "viaCodeTa": ""
+        },
+        {
+          "time": "15:00",
+          "typeEn": "Thavalam",
+          "typeMl": "താവളം",
+          "typeTa": "தாவளம்",
+          "viaCodeEn": "",
+          "viaCodeMl": "",
+          "viaCodeTa": ""
+        },
+        {
+          "time": "16:00",
+          "typeEn": "Anaikatty",
+          "typeMl": "ആനക്കട്ടി",
+          "typeTa": "ஆனைக்கட்டி",
+          "viaCodeEn": "",
+          "viaCodeMl": "",
+          "viaCodeTa": ""
+        }
+      ]
+    },
+    "mode": "add"
+  },
+  {
+    "route": {
+      "id": "bus_ref_chola_agali_kozhikode",
+      "routeEn": "Agali - Kozhikode",
+      "routeMl": "അഗളി - കോഴിക്കോട്",
+      "routeTa": "அகளி - கோழிக்கோடு",
+      "type": "PRIVATE",
+      "busTypeEn": "Limited Stop Ordinary",
+      "busTypeMl": "ലിമിറ്റഡ് സ്റ്റോപ്പ് ഓർഡിനറി",
+      "busTypeTa": "லிமிடெட் ஸ்டாப் ஆர்டினரி",
+      "privateBusName": "CHOLA",
+      "serviceStatus": "active",
+      "runsEn": "Community timetable; confirm with operator",
+      "runsMl": "ലഭ്യമായ സമയക്രമം; യാത്രയ്ക്കുമുമ്പ് ഉറപ്പാക്കുക",
+      "runsTa": "கிடைத்த நேர அட்டவணை; பயணத்திற்கு முன் உறுதி செய்யவும்",
+      "frequencyEn": "Attappadi Hillstation, 20 Nov 2025. Mannarkkad arrival 08:45; service class and departure corroborated by Evidebus.",
+      "frequencyMl": "Attappadi Hillstation, 20 Nov 2025",
+      "frequencyTa": "Attappadi Hillstation, 20 Nov 2025",
+      "timingsEn": "07:05 – 12:10",
+      "timingsMl": "07:05 – 12:10",
+      "timingsTa": "07:05 – 12:10",
+      "list": [
+        {
+          "time": "07:05",
+          "typeEn": "Agali",
+          "typeMl": "അഗളി",
+          "typeTa": "அகளி",
+          "viaCodeEn": "",
+          "viaCodeMl": "",
+          "viaCodeTa": ""
+        },
+        {
+          "time": "07:15",
+          "typeEn": "Goolikkadavu",
+          "typeMl": "ഗൂളിക്കടവ്",
+          "typeTa": "கூளிக்கடவு",
+          "viaCodeEn": "",
+          "viaCodeMl": "",
+          "viaCodeTa": ""
+        },
+        {
+          "time": "07:35",
+          "typeEn": "Thavalam",
+          "typeMl": "താവളം",
+          "typeTa": "தாவளம்",
+          "viaCodeEn": "",
+          "viaCodeMl": "",
+          "viaCodeTa": ""
+        },
+        {
+          "time": "07:55",
+          "typeEn": "Mukkali",
+          "typeMl": "മുക്കാലി",
+          "typeTa": "முக்காலி",
+          "viaCodeEn": "",
+          "viaCodeMl": "",
+          "viaCodeTa": ""
+        },
+        {
+          "time": "09:00",
+          "typeEn": "Mannarkkad",
+          "typeMl": "മണ്ണാർക്കാട്",
+          "typeTa": "மண்ணார்க்காடு",
+          "viaCodeEn": "",
+          "viaCodeMl": "",
+          "viaCodeTa": ""
+        },
+        {
+          "time": "09:34",
+          "typeEn": "Alanallur",
+          "typeMl": "അലനല്ലൂർ",
+          "typeTa": "அலநல்லூர்",
+          "viaCodeEn": "",
+          "viaCodeMl": "",
+          "viaCodeTa": ""
+        },
+        {
+          "time": "09:50",
+          "typeEn": "Melattur",
+          "typeMl": "മേലാറ്റൂർ",
+          "typeTa": "மேலாற்றூர்",
+          "viaCodeEn": "",
+          "viaCodeMl": "",
+          "viaCodeTa": ""
+        },
+        {
+          "time": "10:09",
+          "typeEn": "Pandikkad",
+          "typeMl": "പാണ്ടിക്കാട്",
+          "typeTa": "பாண்டிக்காடு",
+          "viaCodeEn": "",
+          "viaCodeMl": "",
+          "viaCodeTa": ""
+        },
+        {
+          "time": "10:42",
+          "typeEn": "Manjeri",
+          "typeMl": "മഞ്ചേരി",
+          "typeTa": "மஞ்சேரி",
+          "viaCodeEn": "",
+          "viaCodeMl": "",
+          "viaCodeTa": ""
+        },
+        {
+          "time": "10:55",
+          "typeEn": "Valluvambram",
+          "typeMl": "വള്ളുവമ്പ്രം",
+          "typeTa": "வள்ளுவம்பிரம்",
+          "viaCodeEn": "",
+          "viaCodeMl": "",
+          "viaCodeTa": ""
+        },
+        {
+          "time": "11:17",
+          "typeEn": "Kondotty",
+          "typeMl": "കൊണ്ടോട്ടി",
+          "typeTa": "கொண்டோட்டி",
+          "viaCodeEn": "",
+          "viaCodeMl": "",
+          "viaCodeTa": ""
+        },
+        {
+          "time": "11:39",
+          "typeEn": "Ramanattukara",
+          "typeMl": "രാമനാട്ടുകര",
+          "typeTa": "ராமநாட்டுக்கரை",
+          "viaCodeEn": "",
+          "viaCodeMl": "",
+          "viaCodeTa": ""
+        },
+        {
+          "time": "12:10",
+          "typeEn": "Kozhikode",
+          "typeMl": "കോഴിക്കോട്",
+          "typeTa": "கோழிக்கோடு",
+          "viaCodeEn": "",
+          "viaCodeMl": "",
+          "viaCodeTa": ""
+        }
+      ]
+    },
+    "mode": "add"
+  },
+  {
+    "route": {
+      "id": "bus_ref_chola_kozhikode_agali",
+      "routeEn": "Kozhikode - Agali",
+      "routeMl": "കോഴിക്കോട് - അഗളി",
+      "routeTa": "கோழிக்கோடு - அகளி",
+      "type": "PRIVATE",
+      "busTypeEn": "Limited Stop Ordinary",
+      "busTypeMl": "ലിമിറ്റഡ് സ്റ്റോപ്പ് ഓർഡിനറി",
+      "busTypeTa": "லிமிடெட் ஸ்டாப் ஆர்டினரி",
+      "privateBusName": "CHOLA",
+      "serviceStatus": "active",
+      "runsEn": "Community timetable; confirm with operator",
+      "runsMl": "ലഭ്യമായ സമയക്രമം; യാത്രയ്ക്കുമുമ്പ് ഉറപ്പാക്കുക",
+      "runsTa": "கிடைத்த நேர அட்டவணை; பயணத்திற்கு முன் உறுதி செய்யவும்",
+      "frequencyEn": "Attappadi Hillstation, 20 Nov 2025. Mannarkkad arrival 16:45; service class and departure corroborated by Evidebus.",
+      "frequencyMl": "Attappadi Hillstation, 20 Nov 2025",
+      "frequencyTa": "Attappadi Hillstation, 20 Nov 2025",
+      "timingsEn": "13:50 – 19:00",
+      "timingsMl": "13:50 – 19:00",
+      "timingsTa": "13:50 – 19:00",
+      "list": [
+        {
+          "time": "13:50",
+          "typeEn": "Kozhikode",
+          "typeMl": "കോഴിക്കോട്",
+          "typeTa": "கோழிக்கோடு",
+          "viaCodeEn": "",
+          "viaCodeMl": "",
+          "viaCodeTa": ""
+        },
+        {
+          "time": "14:20",
+          "typeEn": "Ramanattukara",
+          "typeMl": "രാമനാട്ടുകര",
+          "typeTa": "ராமநாட்டுக்கரை",
+          "viaCodeEn": "",
+          "viaCodeMl": "",
+          "viaCodeTa": ""
+        },
+        {
+          "time": "14:42",
+          "typeEn": "Kondotty",
+          "typeMl": "കൊണ്ടോട്ടി",
+          "typeTa": "கொண்டோட்டி",
+          "viaCodeEn": "",
+          "viaCodeMl": "",
+          "viaCodeTa": ""
+        },
+        {
+          "time": "14:57",
+          "typeEn": "Valluvambram",
+          "typeMl": "വള്ളുവമ്പ്രം",
+          "typeTa": "வள்ளுவம்பிரம்",
+          "viaCodeEn": "",
+          "viaCodeMl": "",
+          "viaCodeTa": ""
+        },
+        {
+          "time": "15:18",
+          "typeEn": "Manjeri",
+          "typeMl": "മഞ്ചേരി",
+          "typeTa": "மஞ்சேரி",
+          "viaCodeEn": "",
+          "viaCodeMl": "",
+          "viaCodeTa": ""
+        },
+        {
+          "time": "15:38",
+          "typeEn": "Pandikkad",
+          "typeMl": "പാണ്ടിക്കാട്",
+          "typeTa": "பாண்டிக்காடு",
+          "viaCodeEn": "",
+          "viaCodeMl": "",
+          "viaCodeTa": ""
+        },
+        {
+          "time": "15:55",
+          "typeEn": "Melattur",
+          "typeMl": "മേലാറ്റൂർ",
+          "typeTa": "மேலாற்றூர்",
+          "viaCodeEn": "",
+          "viaCodeMl": "",
+          "viaCodeTa": ""
+        },
+        {
+          "time": "16:18",
+          "typeEn": "Alanallur",
+          "typeMl": "അലനല്ലൂർ",
+          "typeTa": "அலநல்லூர்",
+          "viaCodeEn": "",
+          "viaCodeMl": "",
+          "viaCodeTa": ""
+        },
+        {
+          "time": "17:10",
+          "typeEn": "Mannarkkad",
+          "typeMl": "മണ്ണാർക്കാട്",
+          "typeTa": "மண்ணார்க்காடு",
+          "viaCodeEn": "",
+          "viaCodeMl": "",
+          "viaCodeTa": ""
+        },
+        {
+          "time": "18:05",
+          "typeEn": "Mukkali",
+          "typeMl": "മുക്കാലി",
+          "typeTa": "முக்காலி",
+          "viaCodeEn": "",
+          "viaCodeMl": "",
+          "viaCodeTa": ""
+        },
+        {
+          "time": "18:30",
+          "typeEn": "Thavalam",
+          "typeMl": "താവളം",
+          "typeTa": "தாவளம்",
+          "viaCodeEn": "",
+          "viaCodeMl": "",
+          "viaCodeTa": ""
+        },
+        {
+          "time": "18:45",
+          "typeEn": "Goolikkadavu",
+          "typeMl": "ഗൂളിക്കടവ്",
+          "typeTa": "கூளிக்கடவு",
+          "viaCodeEn": "",
+          "viaCodeMl": "",
+          "viaCodeTa": ""
+        },
+        {
+          "time": "19:00",
+          "typeEn": "Agali",
+          "typeMl": "അഗളി",
+          "typeTa": "அகளி",
+          "viaCodeEn": "",
+          "viaCodeMl": "",
+          "viaCodeTa": ""
+        }
+      ]
+    },
+    "mode": "add"
+  }
+]

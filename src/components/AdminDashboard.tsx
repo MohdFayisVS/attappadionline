@@ -1,5 +1,6 @@
+import { busIdentity, busServiceCode, busStatusLabel } from "../utils/busService";
 import { columnSection } from "../utils/columnSection";
-import type { ColumnSection } from "../types";
+import type { ColumnSection, BusServiceStatus } from "../types";
 import { articleTopic, articleTopics } from "../utils/articleTopics";
 import React, { useState, useEffect, useRef } from "react";
 import { groupAdminDates } from "../utils/adminDateFolders";
@@ -22,6 +23,8 @@ import CitizenReportReview from "./CitizenReportReview";
 import ExploreAttappadi, { DEFAULT_MAP_NODES } from "./ExploreAttappadi";
 import ShopManager from "./ShopManager";
 import { adminFetch, subscribeAdmin, signInAdmin, signOutAdmin } from "../services/adminAuth";
+
+const SuppliedBusTimetables = React.lazy(()=>import("./SuppliedBusTimetables"));
 
 function dateFolders<T>(items: readonly T[], dateOf: (item: T) => unknown, render: (item: T) => React.ReactNode) {
   return groupAdminDates<T>(items, dateOf).map((group, index) => (
@@ -206,6 +209,7 @@ export default function AdminDashboard({ onBack }: { onBack: () => void }) {
     if (authority === "KSRTC") {
       return [
         { value: "Ordinary", labelEn: "Ordinary", labelMl: "ഓർഡിനറി" },
+        { value: "Limited Stop", labelEn: "Limited Stop Ordinary", labelMl: "ലിമിറ്റഡ് സ്റ്റോപ്പ് ഓർഡിനറി" },
         { value: "Fast Passenger", labelEn: "Fast Passenger", labelMl: "ഫാസ്റ്റ് പാസഞ്ചർ" },
         { value: "Superfast", labelEn: "Superfast", labelMl: "സൂപ്പർ ഫാസ്റ്റ്" },
         { value: "Special", labelEn: "Special Service", labelMl: "പ്രത്യേക സർവീസ്" },
@@ -217,6 +221,7 @@ export default function AdminDashboard({ onBack }: { onBack: () => void }) {
     } else if (authority === "PRIVATE") {
       return [
         { value: "Ordinary", labelEn: "Ordinary Private", labelMl: "ഓർഡിനറി പ്രൈവറ്റ്" },
+        { value: "Unconfirmed", labelEn: "Service type unconfirmed", labelMl: "ബസ് കാറ്റഗറി സ്ഥിരീകരിക്കണം" },
         { value: "Limited Stop", labelEn: "Limited Stop", labelMl: "ലിമിറ്റഡ് സ്റ്റോപ്പ്" },
         { value: "City Bus", labelEn: "City Bus", labelMl: "സിറ്റി ബസ്" },
         { value: "Interstate", labelEn: "Interstate Private", labelMl: "അന്തർസംസ്ഥാന സർവീസ്" }
@@ -234,7 +239,7 @@ export default function AdminDashboard({ onBack }: { onBack: () => void }) {
   const [busForm, setBusForm] = useState({
     routeEn: "", routeMl: "", routeTa: "", type: "KSRTC", busTypeEn: "", busTypeMl: "", busTypeTa: "",
     runsEn: "Daily Line", runsMl: "എല്ലാ ദിവസവും", runsTa: "தினசரி", frequencyEn: "", frequencyMl: "", frequencyTa: "",
-    timingsEn: "", timingsMl: "", timingsTa: "", privateBusName: ""
+    timingsEn: "", timingsMl: "", timingsTa: "", privateBusName: "", serviceStatus: "active" as BusServiceStatus
   });
   const [busTransitList, setBusTransitList] = useState<BusStopTransit[]>([]);
   const [routeForm, setRouteForm] = useState({ routeEn: "", routeMl: "", routeTa: "" });
@@ -400,7 +405,7 @@ export default function AdminDashboard({ onBack }: { onBack: () => void }) {
     setBusForm({
       routeEn: "", routeMl: "", routeTa: "", type: "KSRTC", busTypeEn: "", busTypeMl: "", busTypeTa: "",
       runsEn: "Daily Line", runsMl: "എല്ലാ ദിവസവും", runsTa: "தினசரி", frequencyEn: "", frequencyMl: "", frequencyTa: "",
-      timingsEn: "", timingsMl: "", timingsTa: "", privateBusName: ""
+      timingsEn: "", timingsMl: "", timingsTa: "", privateBusName: "", serviceStatus: "active" as BusServiceStatus
     });
     setBusTransitList([]);
     setDirForm({
@@ -1630,7 +1635,7 @@ export default function AdminDashboard({ onBack }: { onBack: () => void }) {
       timingsEn: item.timingsEn || "",
       timingsMl: item.timingsMl || "",
       timingsTa: item.timingsTa || "",
-      privateBusName: item.privateBusName || ""
+      privateBusName: item.privateBusName || "", serviceStatus: item.serviceStatus || "active"
     });
     setBusTransitList(item.list || []);
     setEditingTransitStopIndex(null);
@@ -1690,7 +1695,7 @@ export default function AdminDashboard({ onBack }: { onBack: () => void }) {
     });
     if (response.ok) {
       triggerToast(isEdit ? "Trans-valley bus timetable updated!" : "Trans-valley bus timetable registered!");
-      setBusForm({ routeEn: "", routeMl: "", routeTa: "", type: "KSRTC", busTypeEn: "", busTypeMl: "", busTypeTa: "", runsEn: "Daily Line", runsMl: "എല്ലാ ദിവസവും", runsTa: "தினசரி", frequencyEn: "", frequencyMl: "", frequencyTa: "", timingsEn: "", timingsMl: "", timingsTa: "", privateBusName: "" });
+      setBusForm({ routeEn: "", routeMl: "", routeTa: "", type: "KSRTC", busTypeEn: "", busTypeMl: "", busTypeTa: "", runsEn: "Daily Line", runsMl: "എല്ലാ ദിവസവും", runsTa: "தினசரி", frequencyEn: "", frequencyMl: "", frequencyTa: "", timingsEn: "", timingsMl: "", timingsTa: "", privateBusName: "", serviceStatus: "active" as BusServiceStatus });
       setBusTransitList([]);
       setEditingTransitStopIndex(null);
       setBusEditorNotice("");
@@ -4058,6 +4063,7 @@ export default function AdminDashboard({ onBack }: { onBack: () => void }) {
             <div className="grid grid-cols-1 lg:grid-cols-2 gap-5">
               
               {busAdminView === "timetables" && (<>
+              <div className="lg:col-span-2"><React.Suspense fallback={<p className="text-xs text-slate-500">Loading timetable drafts…</p>}><SuppliedBusTimetables refresh={()=>{fetchRoutes();fetchBusRoutes();}} /></React.Suspense></div>
               {/* Bus Form block */}
               <div className="bg-white rounded-lg p-6 border shadow-xs space-y-4">
                 <div className="border-b pb-2">
@@ -4184,13 +4190,21 @@ export default function AdminDashboard({ onBack }: { onBack: () => void }) {
                       >
                         {standardTypes.map(opt => (
                           <option key={opt.value} value={opt.value}>
-                            {opt.value} ({opt.labelMl})
+                            {busServiceCode(opt.labelEn) ? `${busServiceCode(opt.labelEn)} · ` : ""}{opt.value} ({opt.labelMl})
                           </option>
                         ))}
                       </select>
                     </div>
                   </div>
 
+                  <label className="block text-xs font-bold text-slate-700">Service status
+                    <select value={busForm.serviceStatus} onChange={e=>setBusForm(prev=>({...prev,serviceStatus:e.target.value as BusServiceStatus}))} className="mt-1 block w-full rounded-lg border border-slate-300 p-2 text-sm">
+                      <option value="active">Active / scheduled</option>
+                      <option value="temporarily-stopped">TEMPORARILY STOPPED</option>
+                      <option value="unconfirmed">CHECK SERVICE (unconfirmed)</option>
+                    </select>
+                    <span className="mt-1 block text-[10px] font-normal text-slate-500">Stopped and unconfirmed trips remain searchable but are not shown as upcoming trips.</span>
+                  </label>
                   {/* Private Bus Name input if authority is PRIVATE */}
                   {busForm.type === "PRIVATE" && (
                     <div className="bg-emerald-50 border border-emerald-100 p-3 rounded-lg space-y-1">
@@ -4203,7 +4217,7 @@ export default function AdminDashboard({ onBack }: { onBack: () => void }) {
                         className="w-full border rounded p-1.5 text-xs font-black bg-white focus:ring-1 focus:ring-emerald-500" 
                         placeholder="e.g. Anaswara, SMR, Attappadi Travels" 
                       />
-                      <p className="text-[9px] text-emerald-700 leading-tight">This name will replace "PRIVATE" in client-facing timetables for easier identification.</p>
+                      <p className="text-[9px] text-emerald-700 leading-tight">Use the confirmed bus name (e.g. CHOLA, KMS); if unknown, keep its registration number. The service code is displayed alongside it.</p>
                     </div>
                   )}
 
@@ -4376,12 +4390,13 @@ export default function AdminDashboard({ onBack }: { onBack: () => void }) {
                 </h3>
                 <input type="search" value={busAdminSearch} onChange={e => setBusAdminSearch(e.target.value)} placeholder="Search bus name, route or operator..." aria-label="Search bus schedules" className="w-full rounded-lg border border-slate-300 bg-slate-50 px-4 py-3 text-sm focus:border-blue-500 focus:outline-none" />
                 <div className="space-y-3 max-h-[650px] overflow-y-auto pr-2">
-                  {busRoutesList.filter(route => !busAdminSearch.trim() || [route.routeEn,route.routeMl,route.privateBusName,route.type].some(value => String(value || "").toLowerCase().includes(busAdminSearch.toLowerCase()))).map((route) => (
+                  {busRoutesList.filter(route => !busAdminSearch.trim() || [route.routeEn,route.routeMl,route.privateBusName,route.type,route.busTypeEn,busServiceCode(route.busTypeEn)].some(value => String(value || "").toLowerCase().includes(busAdminSearch.toLowerCase()))).map((route) => (
                     <div key={route.id} className="p-4 border border-slate-200 rounded-xl bg-white hover:border-blue-200 hover:shadow-sm transition flex flex-col sm:flex-row sm:items-center justify-between gap-3">
                       <div className="space-y-0.5 truncate flex-1">
                         <span className="text-[8px] bg-[#282828] text-white px-1.5 py-0.2 rounded font-black">
-                          {route.type === "PRIVATE" && route.privateBusName ? `PRIVATE - ${route.privateBusName.toUpperCase()}` : route.type}
+                          {busIdentity(route.type, route.privateBusName, route.busTypeEn)}
                         </span>
+                        {busStatusLabel(route.serviceStatus) && <span className="ml-2 text-xs font-bold text-red-700">{busStatusLabel(route.serviceStatus)}</span>}
                         <h4 className="font-extrabold text-slate-800 pt-0.5 font-anek-malayalam">{route.routeMl}</h4>
                         <p className="text-[10px] text-slate-400 font-bold truncate uppercase">{route.routeEn}</p>
                         <p className="text-[9px] text-[#c70000] font-bold">{route.list.length} Stops defined</p>

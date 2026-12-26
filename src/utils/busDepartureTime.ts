@@ -1,3 +1,4 @@
+import { isUpcomingService } from "./busService";
 // All schedules on this site use the local time at the boarding station (IST),
 // not the viewer's device timezone. Use a 00–23 clock including midnight.
 const indiaClock = new Intl.DateTimeFormat('en-GB', {
@@ -15,12 +16,12 @@ export function scheduledMinute(time: string): number | null {
   return match ? Number(match[1]) * 60 + Number(match[2]) : null;
 }
 
-export function visibleStationDepartures<T extends {time: string}>(trips: T[], currentTime: string, upcomingOnly: boolean): T[] {
+export function visibleStationDepartures<T extends {time: string;serviceStatus?: string}>(trips: T[], currentTime: string, upcomingOnly: boolean): T[] {
   if (!upcomingOnly) return trips;
   const current = scheduledMinute(currentTime);
   if (current === null) return trips;
   return trips.filter(trip => {
     const minute = scheduledMinute(trip.time);
-    return minute !== null && minute >= current;
+    return isUpcomingService(trip.serviceStatus) && minute !== null && minute >= current;
   });
 }

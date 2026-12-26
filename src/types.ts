@@ -189,6 +189,8 @@ export interface BusStopTransit {
   viaCodeMl: string;
 }
 
+export type BusServiceStatus = "active" | "temporarily-stopped" | "unconfirmed";
+
 export interface BusRouteItem {
   id: string;
   routeEn: string;
@@ -209,6 +211,7 @@ export interface BusRouteItem {
   timingsMl: string;
   list: BusStopTransit[];
   privateBusName?: string;
+  serviceStatus?: BusServiceStatus;
 }
 
 export interface NoticeItem {
