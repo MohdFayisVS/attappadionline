@@ -1,7 +1,7 @@
 import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
 import test from "node:test";
-import { NEWS_SHARE_WIDTH, NEWS_SHARE_HEIGHT, fitNewsShareHeadline } from "../src/utils/newsShareLayout";
+import { NEWS_SHARE_WIDTH, NEWS_SHARE_HEIGHT, fitNewsShareHeadline, breakingNewsShareStyle } from "../src/utils/newsShareLayout";
 import { CARD_BRAND } from "../src/utils/portraitCardBrand";
 
 const read = (name: string) => readFileSync(new URL(`../src/components/${name}.tsx`, import.meta.url), "utf8");
@@ -33,4 +33,18 @@ test("LPG keeps delivery details in their selected language and hides missing ho
   assert.match(source, /if \(lpg\) return await renderLpgRouteCard/);
   assert.match(source, /new File\(\[currentOutput\.blob\]/);
   assert.match(source, /link\.href = currentOutput\.url/);
+});
+
+
+test("only promoted Breaking News cards receive the red banner and white label", () => {
+  assert.deepEqual(breakingNewsShareStyle("breaking"), {
+    banner: "#b91c1c", label: "#ffffff", horizontalPadding: 12, height: 36,
+  });
+  for (const category of ["latest", "updates", "crime", undefined]) {
+    assert.equal(breakingNewsShareStyle(category), null);
+  }
+  const component = read("ShareCardModal");
+  assert.match(component, /breakingStyle\?\.banner \|\| CARD_BRAND\.accent/);
+  assert.match(component, /ctx\.roundRect\(pad, metaY - breakingStyle\.height \/ 2/);
+  assert.match(component, /breakingStyle\?\.label/);
 });

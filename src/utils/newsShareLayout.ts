@@ -3,6 +3,14 @@ import { wrapCardText } from "./cardText";
 export const NEWS_SHARE_WIDTH = 1080;
 export const NEWS_SHARE_HEIGHT = 1350;
 
+// Breaking articles get a distinct urgency treatment without replacing the
+// masthead's established charcoal/green brand, or changing regular cards.
+export function breakingNewsShareStyle(category: unknown) {
+  return category === "breaking"
+    ? { banner: "#b91c1c", label: "#ffffff", horizontalPadding: 12, height: 36 }
+    : null;
+}
+
 type LineMetrics = { width: number; actualBoundingBoxAscent?: number; actualBoundingBoxDescent?: number };
 export function fitNewsShareHeadline(title: string, width: number, maxHeight: number, measure: (line: string, size: number) => LineMetrics) {
   for (let size = 69; ; size = size > 6 ? size - 1 : size * 0.8) {

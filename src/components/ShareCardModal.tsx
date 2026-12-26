@@ -6,7 +6,7 @@ import { articleShareUrl } from "../utils/articleLinks";
 import { useState, useEffect } from "react";
 import { wrapCardText } from "../utils/cardText";
 import { newsShareArtworkCrop } from "../utils/newsShareArtwork";
-import { fitNewsShareHeadline, newsShareSummaryLines, NEWS_SHARE_HEIGHT, NEWS_SHARE_WIDTH } from "../utils/newsShareLayout";
+import { breakingNewsShareStyle, fitNewsShareHeadline, newsShareSummaryLines, NEWS_SHARE_HEIGHT, NEWS_SHARE_WIDTH } from "../utils/newsShareLayout";
 import { X, Download, Share2, Copy, Check, Languages } from "lucide-react";
 import { NewsPost, EventItem, NoticeItem, LpgDelivery } from "../types";
 
@@ -119,6 +119,7 @@ function ShareCardContent({ data, lang: defaultLang, onClose }: Omit<ShareCardMo
   const paintEditorialCard = async (): Promise<Blob | null> => {
     const ink = CARD_BRAND.ink;
     const green = CARD_BRAND.green;
+    const breakingStyle = breakingNewsShareStyle(isNews ? (data as NewsPost).category : undefined);
     const width = 800;
     const pad = 44;
     const innerWidth = width - pad * 2;
@@ -196,7 +197,7 @@ function ShareCardContent({ data, lang: defaultLang, onClose }: Omit<ShareCardMo
     ctx.scale(scale, scale);
     ctx.fillStyle = "#fff";
     ctx.fillRect(0, 0, width, NEWS_SHARE_HEIGHT / scale);
-    ctx.fillStyle = CARD_BRAND.accent;
+    ctx.fillStyle = breakingStyle?.banner || CARD_BRAND.accent;
     ctx.fillRect(0, 0, width, 6);
 
     if (cover) {
@@ -256,12 +257,19 @@ function ShareCardContent({ data, lang: defaultLang, onClose }: Omit<ShareCardMo
     ctx.textAlign = "left";
     ctx.textBaseline = "middle";
     ctx.font = `800 22px '${isNews ? "Anek Latin" : font}', sans-serif`;
-    ctx.fillStyle = isNews ? (articleCategoryBadge(data as NewsPost, true)?.style.color || green) : green;
-    const topicWidth = Math.min(innerWidth - 200, ctx.measureText(badgeText).width);
-    ctx.fillText(badgeText, pad, metaY, topicWidth);
+    const topicPadding = breakingStyle?.horizontalPadding || 0;
+    const topicWidth = Math.min(innerWidth - 200 - topicPadding * 2, ctx.measureText(badgeText).width);
+    if (breakingStyle) {
+      ctx.fillStyle = breakingStyle.banner;
+      ctx.beginPath();
+      ctx.roundRect(pad, metaY - breakingStyle.height / 2, topicWidth + topicPadding * 2, breakingStyle.height, 6);
+      ctx.fill();
+    }
+    ctx.fillStyle = breakingStyle?.label || (isNews ? (articleCategoryBadge(data as NewsPost, true)?.style.color || green) : green);
+    ctx.fillText(badgeText, pad + topicPadding, metaY, topicWidth);
     ctx.font = "600 21px 'Anek Latin', sans-serif";
     ctx.fillStyle = "#565e56";
-    if (dateStr !== "Invalid Date") ctx.fillText(dateStr, pad + topicWidth + 24, metaY);
+    if (dateStr !== "Invalid Date") ctx.fillText(dateStr, pad + topicWidth + topicPadding * 2 + 24, metaY);
 
     ctx.textBaseline = "alphabetic";
     ctx.font = headlineFont(fit.size);
