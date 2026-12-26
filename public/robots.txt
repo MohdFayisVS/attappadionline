@@ -1,3 +1,4 @@
 User-agent: *
-Disallow: /api/
+Disallow: /api/admin/
+Disallow: /api/citizen-reports
 Sitemap: https://www.attappadionline.in/sitemap.xml
