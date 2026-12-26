@@ -13,6 +13,8 @@ test("editorial columns and reader submissions are mutually exclusive; legacy re
   assert.deepEqual(publishedColumns(entries, "editorial").map(i => i.id), ["editorial"]);
   assert.deepEqual(publishedColumns(entries, "readers").map(i => i.id), ["reader", "legacy"]);
   assert.equal(columnSection(entries[0]), "readers");
+  assert.equal(columnSection(item("opinion_1798278042444")), "editorial");
+  assert.equal(columnSection(item("opinion_1798278042444", {section: "readers"})), "readers");
   assert.equal(isColumnSection("editorial"), true);
   assert.equal(isColumnSection("unknown"), false);
 });
