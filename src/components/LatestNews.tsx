@@ -1,5 +1,6 @@
 import { familiarMediaTerms } from "../utils/editorialLanguage";
 import { articlePath } from "../utils/articleLinks";
+import { breakingHeadlineColor } from "../utils/articleTopics";
 import NewsCategoryBadge from "./NewsCategoryBadge";
 import { archiveCategoryOptions, archiveNews } from "../utils/newsArchive";
 import { followArticleLink } from "./ArticlePage";
@@ -212,7 +213,7 @@ export default function LatestNews({
         <ul aria-label={lang === "ml" ? "ഇന്നത്തെ വാർത്താ തലക്കെട്ടുകൾ" : lang === "ta" ? "இன்றைய செய்தித் தலைப்புகள்" : "Today’s headlines"} className="list-disc space-y-3 rounded-lg border border-gray-100 bg-white py-5 pl-9 pr-5 shadow-sm marker:text-[#3a3a3a] dark:border-slate-800 dark:bg-slate-900 dark:marker:text-sky-400">
           {[...filteredPosts].sort((a, b) => Date.parse(b.publishedAt) - Date.parse(a.publishedAt)).map(post => (
             <li key={post.id} className="pl-1">
-              <a href={storyUrl(post.id)} onClick={event => followArticleLink(event, () => onPostSelect(post))} className="cursor-pointer rounded-sm text-left font-semibold leading-snug text-[#202020] hover:underline focus-visible:outline focus-visible:outline-2 dark:text-sky-200">
+              <a href={storyUrl(post.id)} onClick={event => followArticleLink(event, () => onPostSelect(post))} style={{ color: breakingHeadlineColor(post) }} className="cursor-pointer rounded-sm text-left font-semibold leading-snug text-[#202020] hover:underline focus-visible:outline focus-visible:outline-2 dark:text-sky-200">
                 {newsTitle(post)}
               </a>
             </li>
@@ -236,7 +237,7 @@ export default function LatestNews({
                     {post.image && <img src={post.image} alt="" loading="lazy" decoding="async" referrerPolicy="no-referrer" className="block size-full object-cover" />}
                   </div>
                   <div className="ao-localized-content min-w-0 [overflow-wrap:anywhere]">
-                    <h4 className="text-sm font-extrabold leading-snug text-[#202020] group-hover:underline sm:text-base dark:text-slate-100">
+                    <h4 style={{ color: breakingHeadlineColor(post) }} className="text-sm font-extrabold leading-snug text-[#202020] group-hover:underline sm:text-base dark:text-slate-100">
                       {newsTitle(post)}
                     </h4>
                     <p className="mt-0.5 flex flex-wrap items-baseline gap-x-2 text-xs text-slate-500 dark:text-slate-400">
@@ -332,7 +333,7 @@ export default function LatestNews({
                   <NewsCategoryBadge story={post} />
 
                   {/* Headline */}
-                  <h4 className="font-serif-guardian font-extrabold text-[#202020] dark:text-slate-100 leading-snug group-hover:text-[#3a3a3a] dark:group-hover:text-blue-400 transition-colors text-lg sm:text-xl line-clamp-3">
+                  <h4 style={{ color: breakingHeadlineColor(post) }} className="font-serif-guardian font-extrabold text-[#202020] dark:text-slate-100 leading-snug group-hover:text-[#3a3a3a] dark:group-hover:text-blue-400 transition-colors text-lg sm:text-xl line-clamp-3">
                     {newsTitle(post)}
                   </h4>
 

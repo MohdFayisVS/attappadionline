@@ -4,6 +4,7 @@ import { ArrowLeft, ArrowUpRight, Bookmark, Share2, Eye } from "lucide-react";
 import type { NewsPost } from "../types";
 import { articleShareUrl, type ArticleLanguage } from "../utils/articleLinks";
 import { articleCaptionParts, articleContent, articleDate, articleLanguages, languageLabel, storyLabels } from "../utils/articleContent";
+import { breakingHeadlineColor } from "../utils/articleTopics";
 import NewsCategoryBadge from "./NewsCategoryBadge";
 import ShareButtons from "./ShareButtons";
 
@@ -57,7 +58,7 @@ export default function ArticlePage({ story, lang, origin, loading, failed, rela
         {story && content ? <>
           <article aria-labelledby="article-heading" className="min-w-0">
             <div className="mb-2"><NewsCategoryBadge story={story} showFallback /></div>
-            <h1 id="article-heading" tabIndex={-1} className="break-words text-3xl font-extrabold leading-tight text-[#202020] focus:outline-none sm:text-5xl">{content.title}</h1>
+            <h1 id="article-heading" tabIndex={-1} style={{ color: breakingHeadlineColor(story) }} className="break-words text-3xl font-extrabold leading-tight text-[#202020] focus:outline-none sm:text-5xl">{content.title}</h1>
             <div className="mt-3 flex flex-wrap items-center gap-x-3 gap-y-1 text-sm text-slate-600">
               <span lang="en" className="font-semibold">Attappadi Online</span>
               <time dateTime={story.publishedAt}>{articleDate(story.publishedAt, lang)}</time>
@@ -89,7 +90,7 @@ export default function ArticlePage({ story, lang, origin, loading, failed, rela
                 <a href={link(other.id)} onClick={event => followArticleLink(event, () => onRead(other))}
                   className="flex h-full items-center gap-3 rounded-lg border border-slate-200 bg-white p-3 font-bold leading-snug text-[#202020] hover:border-[#3a3a3a] hover:underline">
                   {other.image && <img src={other.image} alt="" className="aspect-video w-20 shrink-0 rounded object-cover" loading="lazy" />}
-                  <span className="flex-1 break-words">{articleContent(other, lang).title}</span><ArrowUpRight className="size-4 shrink-0" />
+                  <span style={{ color: breakingHeadlineColor(other) }} className="flex-1 break-words">{articleContent(other, lang).title}</span><ArrowUpRight className="size-4 shrink-0" />
                 </a>
               </li>)}
             </ul>

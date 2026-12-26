@@ -98,3 +98,11 @@ test("explicit terminal photo credits are captions directly beneath the cover, n
   assert(!regular.includes("<figcaption"));
   assert(regular.includes("The photo depicts a community meeting."));
 });
+
+test("breaking article headlines are red before hydration in all languages; regular news is unchanged", () => {
+  for (const lang of ["ml", "en", "ta"] as const) {
+    const breaking = articleHtml(template, {...story, category:"breaking"}, lang);
+    assert.match(breaking, /<h1 class="break-words[^"]+" style="color:#b91c1c">/);
+    assert.doesNotMatch(articleHtml(template, story, lang), /<h1[^>]+style="color:#b91c1c"/);
+  }
+});

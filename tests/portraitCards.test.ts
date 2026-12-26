@@ -2,6 +2,7 @@ import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
 import test from "node:test";
 import { NEWS_SHARE_WIDTH, NEWS_SHARE_HEIGHT, fitNewsShareHeadline, breakingNewsShareStyle } from "../src/utils/newsShareLayout";
+import { breakingHeadlineColor } from "../src/utils/articleTopics";
 import { CARD_BRAND } from "../src/utils/portraitCardBrand";
 
 const read = (name: string) => readFileSync(new URL(`../src/components/${name}.tsx`, import.meta.url), "utf8");
@@ -47,4 +48,13 @@ test("only promoted Breaking News cards receive the red banner and white label",
   assert.match(component, /breakingStyle\?\.banner \|\| CARD_BRAND\.accent/);
   assert.match(component, /ctx\.roundRect\(pad, metaY - breakingStyle\.height \/ 2/);
   assert.match(component, /breakingStyle\?\.label/);
+});
+
+test("breaking headlines use red on the site and share canvas, including list and detailed versions", () => {
+  assert.equal(breakingHeadlineColor({category:"breaking"}), "#b91c1c");
+  assert.equal(breakingHeadlineColor({category:"latest"}), undefined);
+  assert.equal(breakingHeadlineColor({category:"updates"}), undefined);
+  assert.equal((read("LatestNews").match(/color: breakingHeadlineColor\(post\)/g) || []).length, 3);
+  assert.match(read("ArticlePage"), /color: breakingHeadlineColor\(story\)/);
+  assert.match(read("ShareCardModal"), /ctx.fillStyle = breakingStyle\?\.banner \|\| ink/);
 });

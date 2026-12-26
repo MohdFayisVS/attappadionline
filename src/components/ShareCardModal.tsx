@@ -273,7 +273,7 @@ function ShareCardContent({ data, lang: defaultLang, onClose }: Omit<ShareCardMo
 
     ctx.textBaseline = "alphabetic";
     ctx.font = headlineFont(fit.size);
-    ctx.fillStyle = ink;
+    ctx.fillStyle = breakingStyle?.banner || ink;
     fit.lines.forEach((line, index) => ctx.fillText(line, pad, titleY + fit.ascent + index * fit.step));
     ctx.font = summaryFont;
     ctx.fillStyle = "#404940";

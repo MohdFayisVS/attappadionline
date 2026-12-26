@@ -2,6 +2,7 @@ import { articleLocation, articleShareUrl, findLinkedArticle, withoutArticleLink
 import { getInternationalDay } from "./utils/internationalDays";
 import { isNewsOnDay, newsDay, NEWS_TIME_ZONE, olderHomepageNews } from "./utils/newsDay";
 import { archiveNews } from "./utils/newsArchive";
+import { breakingHeadlineColor } from "./utils/articleTopics";
 import NewsCategoryBadge from "./components/NewsCategoryBadge";
 import React, { useState, useEffect, useRef, useLayoutEffect } from "react";
 import { 
@@ -1037,7 +1038,7 @@ export default function App() {
                 ))}
               </div>
 
-              <h2 className="text-2xl sm:text-3xl md:text-4xl lg:text-5xl font-serif-guardian font-extrabold text-white leading-tight tracking-tight">
+              <h2 className="text-2xl sm:text-3xl md:text-4xl lg:text-5xl font-serif-guardian font-extrabold text-white leading-tight tracking-tight" style={breakingHeadlineColor(sliderPosts[currSliderIdx]) ? { backgroundColor: breakingHeadlineColor(sliderPosts[currSliderIdx]), padding: "0.4em", borderRadius: "0.25em" } : undefined}>
                 {true ? sliderPosts[currSliderIdx].titleEn : sliderPosts[currSliderIdx].titleMl}
               </h2>
 
@@ -1143,7 +1144,7 @@ export default function App() {
                               <NewsCategoryBadge story={item} />
                               <span className="text-[9px] text-gray-400 font-bold">{new Date(item.publishedAt).toLocaleDateString()}</span>
                             </div>
-                            <h5 className="font-serif-guardian font-extrabold text-sm text-[#202020] group-hover:text-[#c70000] leading-snug transition-colors line-clamp-1">
+                            <h5 style={{ color: breakingHeadlineColor(item) }} className="font-serif-guardian font-extrabold text-sm text-[#202020] group-hover:text-[#c70000] leading-snug transition-colors line-clamp-1">
                               {lang === "ml" ? item.titleMl : lang === "ta" ? (item.titleTa || item.titleEn) : item.titleEn}
                             </h5>
                             <p className="text-xs text-gray-500 line-clamp-2 leading-relaxed">

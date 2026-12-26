@@ -89,3 +89,9 @@ export function articleCategoryLabel(story: CategoryStory, _lang?: ArticleLangua
 export function articleCardLabel(story: CategoryStory, _lang?: ArticleLanguage) {
   return articleCategoryBadge(story)?.label ?? "";
 }
+
+
+// Readable red on white for breaking headlines, not every red-toned topic.
+export function breakingHeadlineColor(story: Pick<NewsPost, "category">): string | undefined {
+  return story.category === "breaking" ? "#b91c1c" : undefined;
+}
