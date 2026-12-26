@@ -13,7 +13,8 @@ export function columnSection(item: Pick<OpinionItem, "id" | "section">): Column
   return item.id === "opinion_1798278042444" ? "editorial" : "readers";
 }
 
-export function publishedColumns(items: OpinionItem[], section: ColumnSection): OpinionItem[] {
-  return items.filter(item => item.approved === true && columnSection(item) === section)
+export function publishedColumns(items: OpinionItem[], section: ColumnSection, limit?: number): OpinionItem[] {
+  const sorted = items.filter(item => item.approved === true && columnSection(item) === section)
     .sort((a, b) => b.createdAt.localeCompare(a.createdAt));
+  return limit === undefined ? sorted : sorted.slice(0, limit);
 }

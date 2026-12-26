@@ -1572,6 +1572,7 @@ export default function App() {
       {isNewsSection && (
         <section className="bg-[#f4f8ef] border-y border-[#dce7d8] mt-5 py-8 px-4 md:py-12 md:px-8">
           <div className="max-w-7xl mx-auto">
+            {isHomepage && <OpinionsWidget lang={lang} section="editorial" latestOnly onViewAll={() => { setActiveSection("column"); setSearchQuery(""); window.scrollTo({ top: 0, behavior: "smooth" }); }} />}
             <div className="border-b border-gray-200 pb-3 mb-8">
               <h3 lang="en" className="ao-home-section-heading font-anek-english uppercase">
                 READERS' COLUMN

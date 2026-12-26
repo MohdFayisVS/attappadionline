@@ -3,7 +3,7 @@ import { ChevronDown, Send, CheckCircle2, User, Sparkles, BookOpen } from "lucid
 import { OpinionItem, ColumnSection } from "../types";
 import { publishedColumns } from "../utils/columnSection";
 
-export default function OpinionsWidget({ lang, children, section = "readers" }: { lang: "en" | "ml" | "ta"; children?: React.ReactNode; section?: ColumnSection }) {
+export default function OpinionsWidget({ lang, children, section = "readers", latestOnly = false, onViewAll }: { lang: "en" | "ml" | "ta"; children?: React.ReactNode; section?: ColumnSection; latestOnly?: boolean; onViewAll?: () => void }) {
   const [opinions, setOpinions] = useState<OpinionItem[]>([]);
   const [loading, setLoading] = useState(true);
   const [loadError, setLoadError] = useState(false);
@@ -84,15 +84,20 @@ export default function OpinionsWidget({ lang, children, section = "readers" }: 
     }
   };
 
-  const visibleOpinions = publishedColumns(opinions, section);
+  const visibleOpinions = publishedColumns(opinions, section, latestOnly ? 1 : undefined);
   const editorial = section === "editorial";
   const readLabel = editorial ? { en: "Read column", ml: "ലേഖനം വായിക്കുക", ta: "கட்டுரையைப் படிக்கவும்" }[lang] : { en: "Read opinion", ml: "അഭിപ്രായം വായിക്കുക", ta: "கருத்தைப் படிக்கவும்" }[lang];
+  if (latestOnly && (loading || loadError || visibleOpinions.length === 0)) return null;
   return (
-    <div lang={lang} className="ao-localized-content space-y-5 text-[#202020]">
+    <div lang={lang} className={`ao-localized-content space-y-5 text-[#202020] ${latestOnly ? "mb-8" : ""}`}>
+      {latestOnly && <div className="flex flex-wrap items-center justify-between gap-3 border-b border-gray-200 pb-3">
+        <h3 lang="en" className="ao-home-section-heading font-anek-english uppercase">COLUMN</h3>
+        {onViewAll && <button type="button" onClick={onViewAll} lang="en" className="rounded-md bg-[#ffe500] px-4 py-2 text-sm font-anek-english font-extrabold text-[#202020] hover:bg-[#f3d900] focus-visible:outline-2 focus-visible:outline-offset-2">ALL COLUMNS →</button>}
+      </div>}
       <section aria-label={editorial ? "Editorial Columns" : "Published Opinions"} className="ao-reader-panel">
-        <h3 lang="en" className="ao-reader-panel-title">
+        {!latestOnly && <h3 lang="en" className="ao-reader-panel-title">
           <BookOpen className="size-5 shrink-0" aria-hidden="true" /> {editorial ? "EDITORIAL COLUMNS" : "PUBLISHED OPINIONS"}
-        </h3>
+        </h3>}
         {loading || loadError || visibleOpinions.length === 0 ? (
           <p role="status" className="text-sm text-[#525952]">{loading ? labels.loading : loadError ? labels.failed : editorial ? ({en: "No columns have been published yet.", ml: "ലേഖനങ്ങൾ ഇതുവരെ പ്രസിദ്ധീകരിച്ചിട്ടില്ല.", ta: "இதுவரை கட்டுரைகள் வெளியிடப்படவில்லை."}[lang]) : labels.empty}</p>
         ) : (
