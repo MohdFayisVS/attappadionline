@@ -1,0 +1,29 @@
+name: Mobile viewport inspection
+on:
+  push:
+    branches: [inspection-mobile-check]
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  mobile:
+    runs-on: ubuntu-latest
+    timeout-minutes: 8
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020
+        with:
+          node-version: '22'
+      - run: npm install --no-save --package-lock=false --ignore-scripts playwright@1.55.0
+      - run: |
+          command -v google-chrome
+          google-chrome --version
+          node tests/mobile-inspection.mjs
+      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+        if: always()
+        with:
+          name: mobile-proof
+          path: mobile-proof/
+          retention-days: 3
