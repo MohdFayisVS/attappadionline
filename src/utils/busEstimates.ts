@@ -84,5 +84,11 @@ export function withEstimatedBusStops(route: BusRouteItem): BusRouteItem {
   const finalStop = result.at(-1);
   const markArrival = approximateArrival && finalStop && finalStop.time === `${approximateArrival[1]}:${approximateArrival[2]}`;
   if (markArrival && finalStop) result[result.length - 1] = { ...finalStop, time: `${finalStop.time} ≈` };
-  return added.size || markArrival ? { ...route, list: result } : route;
+  // A locally calculated return departure must not look like a supplied time.
+  // The admin can prefix both endpoints in its note: "approx. 05:30 – approx. 06:45".
+  const approximateDeparture = /^\s*approx(?:imately)?\.?\s*([01]\d|2[0-3]):([0-5]\d)\b/i.exec(route.timingsEn || '');
+  const firstStop = result[0];
+  const markDeparture = approximateDeparture && firstStop && firstStop.time === `${approximateDeparture[1]}:${approximateDeparture[2]}`;
+  if (markDeparture && firstStop) result[0] = { ...firstStop, time: `${firstStop.time} ≈` };
+  return added.size || markArrival || markDeparture ? { ...route, list: result } : route;
 }
