@@ -1334,20 +1334,21 @@ export default function ExploreAttappadi({ lang, initialTab = "destinations", is
                       <div className="mt-1 text-xs font-bold tabular-nums text-[#303030]">{registration.toUpperCase()}</div>
                     </div>
                   </div>
-                  <div className="grid grid-cols-[minmax(0,1.05fr)_minmax(0,0.85fr)_minmax(0,1fr)] divide-x divide-[#303030]/10 rounded-lg border border-[#303030]/10 bg-[#f7f8f4]">
-                    <div className="min-w-0 px-2 py-2.5">
-                      <div lang="en" className="font-anek-english text-[9px] font-bold tracking-wide text-[#60665d] sm:text-[10px]">DESTINATION</div>
-                      <div className="mt-1 break-words text-sm font-black leading-tight text-[#303030] sm:text-base">{targetName}</div>
-                      {options.to && target?.time && <div className="mt-1 text-xs font-bold tabular-nums">{target.time}</div>}
+                  <div className="overflow-hidden rounded-lg border border-[#303030]/10 bg-[#f7f8f4]">
+                    <div className="grid grid-cols-[minmax(0,1.75fr)_minmax(0,1fr)] divide-x divide-[#303030]/10">
+                      <div className="min-w-0 px-2.5 py-2.5">
+                        <div lang="en" className="font-anek-english text-[9px] font-bold tracking-wide text-[#60665d] sm:text-[10px]">DESTINATION</div>
+                        <div className="mt-1 break-words text-[clamp(0.87rem,3.7vw,1.1rem)] font-black leading-snug text-[#303030]">{targetName}</div>
+                        {options.to && target?.time && <div className="mt-1 text-xs font-bold tabular-nums">{target.time}</div>}
+                      </div>
+                      <div className="min-w-0 px-2 py-2.5 text-right">
+                        <div lang="en" className="break-words font-anek-english text-[9px] font-bold leading-tight tracking-wide text-[#60665d] sm:text-[10px]">{stationLabel}</div>
+                        <div className="mt-1 inline-block min-h-[30px] rounded-md bg-[#e4efce] px-2 py-1 text-lg font-black leading-tight tabular-nums text-[#303030] sm:text-2xl">{origin?.time || ""}</div>
+                      </div>
                     </div>
-                    <div className="min-w-0 px-2 py-2.5 text-center font-anek-english" lang="en">
-                      <div className="text-[9px] font-bold tracking-wide text-[#60665d] sm:text-[10px]">ARRIVE IN</div>
-                      <div className="mt-1 min-h-[24px] text-lg font-black leading-tight tabular-nums text-[#303030] sm:text-2xl" title="Time remaining until the listed schedule, not live GPS">{countdown}</div>
-                      <div className="text-[8px] font-bold text-[#60665d] sm:text-[9px]">NOT LIVE · HH:MM</div>
-                    </div>
-                    <div className="min-w-0 px-2 py-2.5 text-right">
-                      <div lang="en" className="break-words font-anek-english text-[9px] font-bold leading-tight tracking-wide text-[#60665d] sm:text-[10px]">{stationLabel}</div>
-                      <div className="mt-1 inline-block min-h-[30px] rounded-md bg-[#e4efce] px-2 py-1 text-lg font-black leading-tight tabular-nums text-[#303030] sm:text-2xl">{origin?.time || ""}</div>
+                    <div className="flex min-h-7 items-center justify-between gap-1.5 border-t border-[#303030]/10 bg-[#edf0e9] px-2.5 py-1 font-anek-english text-[10px] font-bold leading-none text-[#60665d]" lang="en">
+                      <span className="flex min-w-0 items-baseline gap-1.5 whitespace-nowrap">ARRIVE IN <span className="text-sm font-black tabular-nums text-[#303030]" title="Time remaining until the listed schedule, not live GPS">{countdown}</span></span>
+                      <span className="shrink-0 whitespace-nowrap text-[9px]">NOT LIVE · HH:MM</span>
                     </div>
                   </div>
                   <div className="min-w-0">
