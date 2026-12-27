@@ -1310,6 +1310,16 @@ export default function ExploreAttappadi({ lang, initialTab = "destinations", is
             const identity = isPrivate ? busName || "STAGE CARRIER" : operator;
             const serviceLine = [isPrivate ? "PRIVATE" : "", service].filter(Boolean).join(" · ");
             const title = busCardRouteName(route)?.replace(/\s*\((?:KSRTC|TNSTC|PRIVATE)\)\s*$/i, "").trim() || [stops[0] ? stopName(stops[0]) : "", targetName].filter(Boolean).join(" – ");
+            // Preserve the route's declared endpoints, even when only some timing points are supplied.
+            const titleParts = title.split(/\s+[-–—→]\s+|\s*[–—→]\s*/).map(part => part.trim()).filter(Boolean);
+            const endpointTitle = titleParts.length > 1 ? [titleParts[0], titleParts[titleParts.length - 1]].join(" – ") : title;
+            const declaredVia = titleParts.slice(1, -1);
+            const majorStops = new Set(["MANNARKKAD","MUKKALI","THAVALAM","AGALI","KOTTATHARA","SHOLAYUR","PUDUR","PALOOR","ANAIKKATTY","PALAKKAD","KOZHIKODE","COIMBATORE","THRISSUR","GURUVAYUR","METTUPALAYAM","MANJERI","CHERPULASSERY","PATTAMBI","POLLACHI"]);
+            const namedVia = new Set(declaredVia.map(name => name.trim().toLocaleUpperCase()));
+            const intermediate = stops.slice(1, -1);
+            const viaStops = intermediate.filter(stop => majorStops.has(normalizeStopName(stop.typeEn)) || namedVia.has(stopName(stop).trim().toLocaleUpperCase())).map(stopName);
+            const viaNames = [...new Set(viaStops.length ? viaStops : declaredVia.length ? declaredVia : intermediate.slice(0, 3).map(stopName))].filter(name => name && name !== titleParts[0] && name !== titleParts[titleParts.length - 1]);
+            const viaTitle = viaNames.slice(0, 5).join(" – ") + (viaNames.length > 5 ? " …" : "");
             const now = scheduledMinute(stationClock), when = origin?.time ? scheduledMinute(origin.time) : null;
             const delta = now !== null && when !== null ? when - now : null;
             const countdown = !isAdmin && isUpcomingService(route.serviceStatus) && delta !== null && delta >= 0
@@ -1320,7 +1330,10 @@ export default function ExploreAttappadi({ lang, initialTab = "destinations", is
             return (
               <article className="min-w-0 overflow-hidden rounded-xl border border-[#303030]/20 bg-white shadow-sm" aria-label={title}>
                 <div className="flex min-w-0 items-center justify-between gap-2 bg-[#303030] px-3 py-2.5 text-[#ffe500]">
-                  <h6 className="min-w-0 break-words text-[clamp(0.95rem,2.9vw,1.25rem)] font-black leading-snug">{title}</h6>
+                  <div className="min-w-0 flex-1">
+                    <h6 className="break-words text-[clamp(0.95rem,2.9vw,1.25rem)] font-black leading-snug">{endpointTitle}</h6>
+                    {viaTitle && <p className="mt-1 break-words text-xs font-normal leading-snug text-[#ffe500]/85" title={viaNames.join(" – ")}>{viaTitle}</p>}
+                  </div>
                   {tripShareButton(routeId)}
                 </div>
                 <div className="space-y-3 p-3 sm:p-4">
