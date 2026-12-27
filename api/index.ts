@@ -1,4 +1,5 @@
 import { isColumnSection, columnSection } from "../src/utils/columnSection.js";
+import { normalizeTownTnstcClass } from "../src/utils/busService.js";
 import { editorialLanguageGuidance, exactMediaTerm } from "../src/utils/editorialLanguage.js";
 import express from "express";
 import path from "path";
@@ -2068,10 +2069,10 @@ app.delete("/api/photos/:id", async (req, res) => {
 // BUS TIMINGS/ROUTES
 app.get("/api/busroutes", async (req, res) => {
   const data = await getCollectionData("busRoutes");
-  res.json(data);
+  res.json(data.map(normalizeTownTnstcClass));
 });
 app.post("/api/busroutes", async (req, res) => {
-  const item = { id: "bus_" + Date.now().toString(), ...req.body };
+  const item = normalizeTownTnstcClass({ id: "bus_" + Date.now().toString(), ...req.body });
   try {
     await writeItemToFirestore("busRoutes", item.id, item);
   } catch (error) {
@@ -2086,7 +2087,7 @@ app.put("/api/busroutes/:id", async (req, res) => {
   const { id } = req.params;
   const list = await getCollectionData("busRoutes");
   const current = list.find((x: any) => x.id === id) || {};
-  const updatedItem = { ...current, ...req.body, id };
+  const updatedItem = normalizeTownTnstcClass({ ...current, ...req.body, id });
   try {
     await writeItemToFirestore("busRoutes", id, updatedItem);
   } catch (error) {

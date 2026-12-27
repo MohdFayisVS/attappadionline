@@ -1,4 +1,4 @@
-import { busIdentity, busServiceCode, busStatusLabel } from "../utils/busService";
+import { busIdentity, busServiceCode, busStatusLabel, isLocalTownTnstc, normalizeTownTnstcClass } from "../utils/busService";
 import { columnSection } from "../utils/columnSection";
 import type { ColumnSection, BusServiceStatus } from "../types";
 import { articleTopic, articleTopics } from "../utils/articleTopics";
@@ -205,7 +205,7 @@ export default function AdminDashboard({ onBack }: { onBack: () => void }) {
   });
 
   // Helper to get standard bus types for selected Authority
-  const getStandardBusTypes = (authority: string) => {
+  const getStandardBusTypes = (authority: string): Array<{value:string; labelEn:string; labelMl:string; labelTa?:string}> => {
     if (authority === "KSRTC") {
       return [
         { value: "Ordinary", labelEn: "Ordinary", labelMl: "ഓർഡിനറി" },
@@ -228,8 +228,9 @@ export default function AdminDashboard({ onBack }: { onBack: () => void }) {
       ];
     } else if (authority === "TNSTC" || authority === "TNRTC") {
       return [
-        { value: "Interstate", labelEn: "Interstate", labelMl: "അന്തർസംസ്ഥാന സർവീസ്" },
-        { value: "Interstate Express", labelEn: "Interstate Express", labelMl: "അന്തർസംസ്ഥാന എക്സ്പ്രസ്സ്" }
+        { value: "Interstate", labelEn: "Interstate", labelMl: "അന്തർസംസ്ഥാന സർവീസ്", labelTa:"மாநிலங்களுக்கு இடையேயான சேவை" },
+        { value: "Ordinary", labelEn: "Ordinary", labelMl: "ഓർഡിനറി", labelTa:"சாதாரண பேருந்து" },
+        { value: "Interstate Express", labelEn: "Interstate Express", labelMl: "അന്തർസംസ്ഥാന എക്സ്പ്രസ്സ്", labelTa:"மாநிலங்களுக்கு இடையேயான விரைவுப் பேருந்து" }
       ];
     }
     return [];
@@ -656,7 +657,7 @@ export default function AdminDashboard({ onBack }: { onBack: () => void }) {
   const fetchExploreStays = () => adminFetch("/api/stays").then(r => r.json()).then(setStaysList).catch(console.error);
   const fetchExploreTravelogues = () => adminFetch("/api/travelogues").then(r => r.json()).then(setTraveloguesList).catch(console.error);
   const fetchExplorePhotos = () => adminFetch("/api/photos").then(r => r.json()).then(setPhotosList).catch(console.error);
-  const fetchBusRoutes = () => adminFetch("/api/busroutes").then(r => r.json()).then(setBusRoutesList).catch(console.error);
+  const fetchBusRoutes = () => adminFetch("/api/busroutes").then(r => r.json()).then((routes:BusRouteItem[])=>setBusRoutesList(routes.map(normalizeTownTnstcClass))).catch(console.error);
   const fetchRoutes = () => adminFetch("/api/routes").then(r => r.json()).then(setRoutesList).catch(console.error);
   const fetchNotices = () => adminFetch("/api/notices").then(r => r.json()).then(setNoticesList).catch(console.error);
   const fetchLpg = () => adminFetch("/api/lpg").then(r => r.json()).then(setLpgList).catch(console.error);
@@ -4086,12 +4087,12 @@ export default function AdminDashboard({ onBack }: { onBack: () => void }) {
                         onChange={e => {
                           const selected = routesList.find(r => r.id === e.target.value);
                           if (selected) {
-                            setBusForm({
+                            setBusForm(normalizeTownTnstcClass({
                               ...busForm,
                               routeEn: selected.routeEn,
                               routeMl: selected.routeMl,
                               routeTa: selected.routeTa || ""
-                            });
+                            }));
                             if (autoTranslateOnSubmit && !selected.routeTa?.trim()) {
                               autoTranslateField(selected.routeMl || selected.routeEn, selected.routeMl ? "routeMl" : "routeEn", "routeTa", setBusForm, "ta");
                             }
@@ -4149,12 +4150,14 @@ export default function AdminDashboard({ onBack }: { onBack: () => void }) {
                         onChange={e => {
                           const selectedType = e.target.value;
                           const standardTypesForSelected = getStandardBusTypes(selectedType);
-                          const firstOption = standardTypesForSelected[0];
+                          const firstOption = isLocalTownTnstc({ type:selectedType, routeEn:busForm.routeEn })
+                            ? standardTypesForSelected.find(opt=>opt.value==="Ordinary") : standardTypesForSelected[0];
                           setBusForm({
                             ...busForm, 
                             type: selectedType, 
                             busTypeEn: firstOption?.labelEn || "", 
                             busTypeMl: firstOption?.labelMl || "",
+                            busTypeTa: firstOption?.labelTa || "",
                             privateBusName: selectedType === "PRIVATE" ? (busForm.privateBusName || "") : ""
                           });
                         }} 
@@ -4162,7 +4165,7 @@ export default function AdminDashboard({ onBack }: { onBack: () => void }) {
                       >
                         <option value="KSRTC">KSRTC (State Government)</option>
                         <option value="PRIVATE">PRIVATE Local Bus</option>
-                        <option value="TNSTC">TNSTC / TNRTC (Tamil Nadu Interstate)</option>
+                        <option value="TNSTC">TNSTC / TNRTC (Tamil Nadu)</option>
                       </select>
                     </div>
                     <div>
@@ -4182,7 +4185,8 @@ export default function AdminDashboard({ onBack }: { onBack: () => void }) {
                             setBusForm({
                               ...busForm,
                               busTypeEn: optionEntity?.labelEn || "",
-                              busTypeMl: optionEntity?.labelMl || ""
+                              busTypeMl: optionEntity?.labelMl || "",
+                              busTypeTa: optionEntity?.labelTa || ""
                             });
                           }
                         }}

@@ -50,3 +50,49 @@ export function specificBusKey(route: BusPresentationInput): string | null {
   if (info.operator !== "PRIVATE" || !info.name || /^(stage\s*carrier|private(?:\s*bus)?|unknown|unconfirmed)$/i.test(info.name) || /[–—→]/.test(info.name)) return null;
   return "name:" + info.name.trim().toUpperCase().replace(/\s+/g," ") + ":" + info.service.toUpperCase();
 }
+
+
+/** Local TNSTC town route ends at the Tamil Nadu side of Anaikkatty.
+ * Correct only the legacy category on this exact two-terminal route; do not
+ * relabel services which continue into Kerala or explicit express services. */
+type TownRouteInput = { type?: string; routeEn?: string; busTypeEn?: string; busTypeMl?: string; busTypeTa?: string };
+function townRouteDirection(route: TownRouteInput): { from: string; to: string } | null {
+  if (!/^(TNSTC|TNRTC)$/i.test(route.type?.trim() || "")) return null;
+  const parts = (route.routeEn || "").replace(/\s*\((?:TNSTC|TNRTC)\)\s*$/i,"").split(/\s*[-–—→]\s*/).map(part=>part.trim());
+  if (parts.length !== 2) return null;
+  const isAnaikatty = (name:string) => /^(?:A?ANAIK{1,2}ATT[IY]|ANAKKATT[IY])$/i.test(name.replace(/\s/g,""));
+  const isCoimbatore = (name:string) => /^COIMBATORE$/i.test(name);
+  if (isAnaikatty(parts[0]) && isCoimbatore(parts[1])) return { from: "Anaikatty", to: "Coimbatore" };
+  if (isCoimbatore(parts[0]) && isAnaikatty(parts[1])) return { from: "Coimbatore", to: "Anaikatty" };
+  return null;
+}
+export const isLocalTownTnstc = (route: TownRouteInput) => Boolean(townRouteDirection(route));
+export function normalizeTownTnstcClass<T extends TownRouteInput>(route: T): T {
+  if (!isLocalTownTnstc(route) || !/^(?:TNSTC\s+)?Interstate$/i.test(route.busTypeEn?.trim() || "")) return route;
+  return { ...route, busTypeEn:"Ordinary", busTypeMl:"ഓർഡിനറി", busTypeTa:"சாதாரண பேருந்து" };
+}
+
+/** Frequency-only records intentionally store one source anchor at the
+ * beginning of the reported window, not an individual bus departure. */
+type FrequencyRouteInput = TownRouteInput & { frequencyEn?: string; timingsEn?: string; serviceStatus?: string };
+const clockMinute = (value: string): number | null => {
+  const match = /^([01]\d|2[0-3]):([0-5]\d)$/.exec(value);
+  return match ? Number(match[1])*60+Number(match[2]) : null;
+};
+export function townFrequencySchedule(route: FrequencyRouteInput) {
+  const direction = townRouteDirection(route);
+  const interval = /^Frequency only:\s*approximately every (\d{1,3}) minutes\s*$/i.exec(route.frequencyEn || "");
+  const hours = /^\s*([01]\d|2[0-3]):([0-5]\d)\s*[-–—]\s*([01]\d|2[0-3]):([0-5]\d)\s*$/.exec(route.timingsEn || "");
+  if (!direction || !interval || !hours) return null;
+  const minutes = Number(interval[1]), startTime = `${hours[1]}:${hours[2]}`, endTime = `${hours[3]}:${hours[4]}`;
+  const startMinute = clockMinute(startTime)!, endMinute = clockMinute(endTime)!;
+  if (minutes < 1 || minutes > 180 || startMinute >= endMinute) return null;
+  return { ...direction, minutes, startTime, endTime, startMinute, endMinute, range: `${startTime}–${endTime}` };
+}
+export function townFrequencyVisible(route: FrequencyRouteInput, clock: string, upcomingOnly: boolean): boolean {
+  const schedule = townFrequencySchedule(route);
+  if (!schedule) return false;
+  if (!upcomingOnly) return true;
+  const now = clockMinute(clock);
+  return isUpcomingService(route.serviceStatus) && now !== null && now <= schedule.endMinute;
+}

@@ -1,4 +1,4 @@
-import { busIdentity, busServiceCode, busStatusLabel, isUpcomingService, describeBus, specificBusKey } from "../utils/busService";
+import { busIdentity, busServiceCode, busStatusLabel, isUpcomingService, describeBus, specificBusKey, normalizeTownTnstcClass, townFrequencySchedule, townFrequencyVisible } from "../utils/busService";
 import { CARD_BRAND, loadCardMark, paintCardBrand } from "../utils/portraitCardBrand";
 import { fitNewsShareHeadline, NEWS_SHARE_WIDTH, NEWS_SHARE_HEIGHT } from "../utils/newsShareLayout";
 import CardExportProof from "./CardExportProof";
@@ -1058,7 +1058,8 @@ export default function ExploreAttappadi({ lang, initialTab = "destinations", is
         {/* 6. BUS TIMINGS TAB */}
         {activeTab === "busTimings" && (() => {
           // Public results include calculated intermediate times; admin edits the original source trips.
-          const displayBusRoutes = isAdmin ? busRoutesList : busRoutesList.map(withEstimatedBusStops);
+          const normalizedBusRoutes = busRoutesList.map(normalizeTownTnstcClass);
+          const displayBusRoutes = isAdmin ? normalizedBusRoutes : normalizedBusRoutes.map(withEstimatedBusStops);
           // Normalize stop names to match against user inputs safely
           const normalizeStopName = (name: string): string => {
             if (!name) return "";
@@ -1213,7 +1214,14 @@ export default function ExploreAttappadi({ lang, initialTab = "destinations", is
 
           // 1. Departures Lookup (Station Board)
           const currentMapStopEntity = stopChoices.find(sc => sc.id === selectedMapStop) || stopChoices[0];
+          const frequencyRoutes = displayBusRoutes.filter(route=>Boolean(townFrequencySchedule(route)));
+          const frequencyStationRoutes = frequencyRoutes.filter(route=>{
+            const schedule = townFrequencySchedule(route)!;
+            return normalizeStopName(schedule.from) === normalizeStopName(selectedMapStop) &&
+              townFrequencyVisible(route,stationClock,!isAdmin && upcomingOnly);
+          });
           const allStopDepartures = displayBusRoutes.flatMap((route) => {
+            if(townFrequencySchedule(route)) return [];
             const normSearch = normalizeStopName(selectedMapStop);
             const stopIndex = route.list.findIndex(item => normalizeStopName(item.typeEn) === normSearch);
             
@@ -1277,6 +1285,13 @@ export default function ExploreAttappadi({ lang, initialTab = "destinations", is
             const viaNames=[...new Set(viaStops.length?viaStops:declaredVia.length?declaredVia:intermediate.slice(0,3).map(stopName))].filter(name=>name&&name!==parts[0]&&name!==parts.at(-1));
             return {title,endpointTitle,viaTitle:viaNames.slice(0,5).join(" – ")+(viaNames.length>5?" …":""),viaNames};
           };
+          const frequencyLabel = (minutes:number) => lang === "ml" ? `ഏകദേശം ഓരോ ${minutes} മിനിറ്റിലും` : lang === "ta" ? `சுமார் ${minutes} நிமிடங்களுக்கு ஒரு பேருந்து` : `Approximately every ${minutes} minutes`;
+          const frequencyOnlyLabel = lang === "ml" ? "കൃത്യമായ പുറപ്പെടൽ സമയം ലഭ്യമല്ല" : lang === "ta" ? "தனிப்பட்ட புறப்படும் நேரங்கள் கிடைக்கவில்லை" : "Individual departure times unavailable";
+          const frequencyCardRow = (route:BusRouteItem) => {
+            const schedule = townFrequencySchedule(route)!;
+            const info=describeBus(route);
+            return {time:schedule.range,label:`${stationName(schedule.to)} · ${frequencyLabel(schedule.minutes)}`,detail:[info.identity,info.serviceLine,frequencyOnlyLabel,busStatusLabel(route.serviceStatus)].filter(Boolean).join(" · ")};
+          };
           const tripCardData = (route: BusRouteItem, options: {from?: string; to?: string} = {}): BusCardTrip => {
             const stops=route.list||[],info=describeBus(route),display=routePresentation(route);
             const from=options.from?stops.find(st=>normalizeStopName(st.typeEn)===normalizeStopName(options.from!)):stops[0];
@@ -1291,6 +1306,12 @@ export default function ExploreAttappadi({ lang, initialTab = "destinations", is
           const openTripCard = (routeId: string, options: {from?:string;to?:string} = {}) => {
             const route=displayBusRoutes.find(entry=>entry.id===routeId);
             if(!route?.list.length)return;
+            const frequency = townFrequencySchedule(route);
+            if(frequency) {
+              setBusCard({kind:"station",lang,title:routePresentation(route).endpointTitle,
+                subtitle:`TNSTC · ORD · ${frequencyOnlyLabel}`,date:cardDate,filename:`attappadi-online-service-${safeFilename(route.id)}`,rows:[frequencyCardRow(route)]});
+              return;
+            }
             const trip=tripCardData(route,options);
             setBusCard({kind:"trip",lang,title:trip.title,subtitle:trip.serviceLine,date:cardDate,filename:`attappadi-online-bus-${safeFilename(route.id)}`,rows:trip.rows,trip});
           };
@@ -1308,19 +1329,19 @@ export default function ExploreAttappadi({ lang, initialTab = "destinations", is
               filename:`attappadi-online-all-trips-${safeFilename(info.identity)}-${safeFilename(key)}`});
           };
           const openStationCard = () => {
-            if(!currentMapStopEntity||!stopDepartures.length)return;
+            if(!currentMapStopEntity||(!stopDepartures.length&&!frequencyStationRoutes.length))return;
             const station=lang==="ml"?currentMapStopEntity.ml:lang==="ta"?currentMapStopEntity.ta:currentMapStopEntity.en;
             const subtitle=upcomingOnly
               ? (lang==="ml"?`${stationClock} IST മുതൽ ലഭ്യമായ ട്രിപ്പുകൾ`:lang==="ta"?`${stationClock} IST முதல் கிடைக்கும் பயணங்கள்`:`Upcoming listed trips from ${stationClock} IST`)
               : (lang==="ml"?"ദിവസത്തെ മുഴുവൻ സമയക്രമം":lang==="ta"?"முழு நாள் நேர அட்டவணை":"Full day's listed timetable");
             setBusCard({kind:"station",lang,title:station,subtitle,date:cardDate,filename:`attappadi-online-timetable-${safeFilename(currentMapStopEntity.id)}`,
-              rows:stopDepartures.map(item=>{
+              rows:[...frequencyStationRoutes.map(frequencyCardRow),...stopDepartures.map(item=>{
                 const route=displayBusRoutes.find(entry=>entry.id===item.routeId);
                 if(!route)return {time:item.time,label:busCardRouteName(item),detail:busIdentity(item.typeLabel,item.privateBusName,item.busTypeEn)};
                 const info=describeBus(route),display=routePresentation(route);
                 const target=lang==="ml"?item.headingToMl:lang==="ta"?item.headingToTa:item.headingToEn;
                 return {time:item.time,label:target||display.endpointTitle,detail:[info.identity,info.serviceLine,info.registration,busStatusLabel(route.serviceStatus),display.endpointTitle].filter(Boolean).join(" · ")};
-              })
+              })]
             });
           };
           const tripShareButton = (routeId:string,options:{from?:string;to?:string}) => !isAdmin && <button type="button"
@@ -1332,6 +1353,32 @@ export default function ExploreAttappadi({ lang, initialTab = "destinations", is
           const board = (routeId: string, options: { from?: string; to?: string; allowEdit?: boolean } = {}) => {
             const route = displayBusRoutes.find(entry => entry.id === routeId);
             if (!route) return null;
+            const frequency = townFrequencySchedule(route);
+            if(frequency) {
+              const info=describeBus(route), display=routePresentation(route);
+              return <article className="min-w-0 overflow-hidden rounded-xl border border-[#303030]/20 bg-white shadow-sm" aria-label={display.title}>
+                <div className="flex min-w-0 items-center justify-between gap-2 bg-[#303030] px-3 py-2.5 text-[#ffe500]">
+                  <h6 className="break-words text-[clamp(0.95rem,2.9vw,1.25rem)] font-black leading-snug">{display.endpointTitle}</h6>
+                  {tripShareButton(routeId,options)}
+                </div>
+                <div className="space-y-3 p-3 sm:p-4">
+                  <div className="flex items-center justify-between gap-3 border-b border-[#303030]/10 pb-3" lang="en">
+                    <div><div className="font-anek-english text-2xl font-black text-[#303030]">{info.identity}</div><div className="text-xs font-bold text-[#555]">{info.serviceLine}</div></div>
+                    {serviceStatusBadge(route.serviceStatus)}
+                  </div>
+                  <div className="rounded-lg border border-[#8dc63f] bg-[#f5faed] p-3">
+                    <div className="text-[10px] font-black tracking-wide text-[#60665d]" lang="en">FREQUENCY SERVICE · IST</div>
+                    <p className="mt-1 text-lg font-black text-[#303030]">{frequencyLabel(frequency.minutes)}</p>
+                    <p className="mt-1 font-anek-english text-xl font-black tabular-nums text-[#303030]" lang="en">{frequency.range}</p>
+                    <p className="mt-2 text-xs font-semibold text-[#555]">{frequencyOnlyLabel}. {lang==="ml"?"യാത്രയ്ക്കുമുമ്പ് സർവീസ് സ്ഥിരീകരിക്കുക.":lang==="ta"?"பயணத்திற்கு முன் சேவையை உறுதி செய்யுங்கள்.":"Confirm service before travel."}</p>
+                  </div>
+                  {isAdmin && options.allowEdit && <div className="flex flex-wrap gap-2">
+                    <button type="button" onClick={() => onEditBusRoute?.(routeId)} className="rounded-lg bg-[#e4efce] px-3 py-2 text-xs font-bold text-[#303030]">Edit frequency service</button>
+                    <button type="button" onClick={() => onDeleteBusRoute?.(routeId)} className="rounded-lg bg-red-100 px-3 py-2 text-xs font-bold text-red-800">Delete service</button>
+                  </div>}
+                </div>
+              </article>;
+            }
             const stops = route.list || [];
             const origin = options.from ? stops.find(st => normalizeStopName(st.typeEn) === normalizeStopName(options.from!)) : stops[0];
             const target = options.to ? stops.find(st => normalizeStopName(st.typeEn) === normalizeStopName(options.to!)) : stops.at(-1);
@@ -1415,7 +1462,12 @@ export default function ExploreAttappadi({ lang, initialTab = "destinations", is
           };
 
           // 2. Directions Router Search
+          const frequencyDirections = frequencyRoutes.filter(route=>{
+            const schedule=townFrequencySchedule(route)!;
+            return normalizeStopName(navSource)===normalizeStopName(schedule.from) && normalizeStopName(navDest)===normalizeStopName(schedule.to);
+          });
           const directionsResults = displayBusRoutes.flatMap((route) => {
+            if(townFrequencySchedule(route)) return [];
             const normSrc = normalizeStopName(navSource);
             const normDst = normalizeStopName(navDest);
             
@@ -2340,9 +2392,10 @@ export default function ExploreAttappadi({ lang, initialTab = "destinations", is
                           </h5>
                           <div className="flex shrink-0 items-center gap-2">
                             <span className="text-[10.5px] font-black text-slate-400">
-                              {lang === "ta" ? `${stopDepartures.length} சேவைகள்` : lang === "ml" ? `${stopDepartures.length} ട്രിപ്പുകൾ` : `${stopDepartures.length} trips found`}
+                              {lang === "ta" ? `${stopDepartures.length} பயணங்கள்` : lang === "ml" ? `${stopDepartures.length} ട്രിപ്പുകൾ` : `${stopDepartures.length} trips found`}
+                              {frequencyStationRoutes.length>0 && <span className="block">{lang==="ml"?`+ ${frequencyStationRoutes.length} ഇടവിട്ടുള്ള സർവീസ്`:lang==="ta"?`+ ${frequencyStationRoutes.length} இடைவெளி சேவை`:`+ ${frequencyStationRoutes.length} frequency service`}</span>}
                             </span>
-                            {!isAdmin && stopDepartures.length > 0 && <button type="button" onClick={openStationCard}
+                            {!isAdmin && (stopDepartures.length > 0 || frequencyStationRoutes.length>0) && <button type="button" onClick={openStationCard}
                               aria-label={stationCardButtonLabel} title={stationCardButtonLabel}
                               className="inline-flex min-h-9 items-center gap-1.5 rounded-lg bg-[#303030] px-2.5 py-1.5 text-[11px] font-bold text-white hover:bg-[#405040] focus-visible:outline-2 focus-visible:outline-[#8dc63f]" lang="en">
                               <Share2 className="size-4" aria-hidden="true" /><span className="hidden sm:inline">Share timetable</span>
@@ -2350,8 +2403,9 @@ export default function ExploreAttappadi({ lang, initialTab = "destinations", is
                           </div>
                         </div>
 
-                        {stopDepartures.length > 0 ? (
+                        {stopDepartures.length > 0 || frequencyStationRoutes.length>0 ? (
                           <div className="space-y-3 max-h-[700px] overflow-y-auto pr-1">
+                            {frequencyStationRoutes.map(route=><React.Fragment key={route.id}>{board(route.id,{from:selectedMapStop,allowEdit:true})}</React.Fragment>)}
                             {stopDepartures.map((item, idx) => <React.Fragment key={`${item.routeId}-${idx}`}>{board(item.routeId, {from:selectedMapStop, allowEdit:true})}</React.Fragment>)}
                           </div>
                         ) : (
@@ -2460,12 +2514,13 @@ export default function ExploreAttappadi({ lang, initialTab = "destinations", is
                             🧭 {lang === "ta" ? "கிடைக்கும் பேருந்துகள்" : lang === "ml" ? "ലഭ്യമായ ബസ് സർവീസുകൾ" : "Available Bus Trips"}
                           </h5>
                           <span className="text-[10.5px] font-black text-slate-400">
-                            {directionsResults.length} {lang === "ta" ? "சேவைகள்" : lang === "ml" ? "സർവീസുകൾ" : "services"}
+                            {directionsResults.length+frequencyDirections.length} {lang === "ta" ? "சேவைகள்" : lang === "ml" ? "സർവീസുകൾ" : "services"}
                           </span>
                         </div>
 
-                        {directionsResults.length > 0 ? (
+                        {directionsResults.length > 0 || frequencyDirections.length>0 ? (
                           <div className="space-y-3 max-h-[700px] overflow-y-auto pr-1">
+                            {frequencyDirections.map(route=><React.Fragment key={route.id}>{board(route.id,{from:navSource,to:navDest})}</React.Fragment>)}
                             {directionsResults.map((item, idx) => <React.Fragment key={`${item.routeId}-${idx}`}>{board(item.routeId, {from:navSource,to:navDest})}</React.Fragment>)}
                           </div>
                         ) : (
