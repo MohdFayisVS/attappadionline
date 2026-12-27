@@ -1106,6 +1106,21 @@ export default function ExploreAttappadi({ lang, initialTab = "destinations", is
           const tamilStopName = (id: string, saved?: string) =>
             saved?.trim() || tamilStopDefaults[normalizeStopName(id)] || id;
 
+          // Keep detailed Kattappana trip timings intact; omit minor, route-only stops from public selection.
+          // If another route later serves one of these stops, show it again automatically.
+          const kattappanaMinorStops = new Set([
+            "ERATTAYAR","IRATTAYAR","SANTHIGRAM","SHANTHIGRAM","SHAMTHIGRAM",
+            "THANKAMANI","THANKAMANY","THANGAMANI","PRAKASH","THOPRAMKUDY","THOPRAMKUDI",
+            "MURIKKASSERY","MURIKKASSERI","KARIMBAN","CHELACHUVADU","CHELACHUVAD",
+            "VENMANY","VENMANI","VANNAPURAM","VANNAPPURAM","PAINGOTTOOR","PAINGOTTOUR","PAINGOTTUR",
+            "POTHANICAD","POTHANIKKAD","POTHANIKAD"
+          ]);
+          const isKattappanaKsrtc = (route: BusRouteItem) =>
+            route.type?.toUpperCase() === "KSRTC" && (/kattappana/i.test(route.routeEn || "") || route.list.some(stop => normalizeStopName(stop.typeEn) === "KATTAPPANA"));
+          const otherRouteStops = new Set(displayBusRoutes.filter(route => !isKattappanaKsrtc(route)).flatMap(route => route.list.map(stop => normalizeStopName(stop.typeEn))));
+          const showStationChoice = (id: string) =>
+            isAdmin || !kattappanaMinorStops.has(normalizeStopName(id)) || otherRouteStops.has(normalizeStopName(id));
+
           // Define all unique stops for dropdown choices mapped dynamically from state
           const stopChoices = [
             ...mapNodes.map(node => ({ id: node.id, en: node.nameEn, ml: node.nameMl, ta: tamilStopName(node.id, node.nameTa) })),
@@ -1119,7 +1134,7 @@ export default function ExploreAttappadi({ lang, initialTab = "destinations", is
               ml: stop.typeMl,
               ta: tamilStopName(stop.typeEn, stop.typeTa)
             }))
-          ];
+          ].filter(stop => showStationChoice(stop.id));
 
           // Sightseeing hotspots and their corresponding transit stops
           interface AssistHotspot {
