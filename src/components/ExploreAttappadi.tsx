@@ -12,7 +12,7 @@ import { motion, AnimatePresence } from "motion/react";
 import { MapPin, Compass, UtensilsCrossed, Hotel, BookOpen, Image as ImageIcon, X, ChevronLeft, ChevronRight, Share2, Volume2, Bus, Clock, Search, Info, Sliders, Plus, Trash, Link, RotateCcw, Copy, Check, Move } from "lucide-react";
 import { DestinationItem, CultureItem, StayItem, TravelogueItem, PhotoItem, BusRouteItem } from "../types";
 import { withEstimatedBusStops } from "../utils/busEstimates";
-import { currentIndiaTime, visibleStationDepartures } from "../utils/busDepartureTime";
+import { currentIndiaTime, scheduledMinute, visibleStationDepartures } from "../utils/busDepartureTime";
 
 interface ExploreAttappadiProps {
   lang: "en" | "ml" | "ta";
@@ -1251,7 +1251,7 @@ export default function ExploreAttappadi({ lang, initialTab = "destinations", is
             const type = busCardType(route);
             setBusCard({
               kind: "trip", lang, title: busCardRouteName(route), date: cardDate,
-              subtitle: [busIdentity(route.type, route.privateBusName, route.busTypeEn), busServiceCode(route.busTypeEn) ? "" : type, busStatusLabel(route.serviceStatus), lang === "ta" ? route.runsTa || route.runsEn : lang === "ml" ? route.runsMl || route.runsEn : route.runsEn].filter(Boolean).join(" · "),
+              subtitle: [busIdentity(route.type === "PRIVATE" && !route.privateBusName ? "STAGE CARRIER" : route.type, route.privateBusName, route.busTypeEn), busServiceCode(route.busTypeEn) ? "" : type, busStatusLabel(route.serviceStatus), lang === "ta" ? route.runsTa || route.runsEn : lang === "ml" ? route.runsMl || route.runsEn : route.runsEn].filter(Boolean).join(" · "),
               filename: `attappadi-online-bus-${safeFilename(route.id)}`,
               rows: route.list.map(stop => ({
                 time: stop.time,
@@ -1281,6 +1281,101 @@ export default function ExploreAttappadi({ lang, initialTab = "destinations", is
             className="grid size-9 shrink-0 place-items-center rounded-lg border border-[#303030]/10 bg-white text-[#303030] hover:border-[#8dc63f] hover:bg-[#f5faed] focus-visible:outline-2 focus-visible:outline-[#8dc63f]">
             <Share2 className="size-4" aria-hidden="true" />
           </button>;
+
+          // Shared public timetable board, used by every bus search mode.
+          const stationName = (id: string) => {
+            const st = stopChoices.find(choice => normalizeStopName(choice.id) === normalizeStopName(id));
+            return lang === "ml" ? st?.ml || id : lang === "ta" ? st?.ta || tamilStopName(id) : st?.en || id;
+          };
+          const stopName = (stop: BusRouteItem["list"][number]) =>
+            lang === "ml" ? stop.typeMl || stop.typeEn : lang === "ta" ? tamilStopName(stop.typeEn, stop.typeTa) : stop.typeEn;
+          const board = (routeId: string, options: { from?: string; to?: string; allowEdit?: boolean } = {}) => {
+            const route = displayBusRoutes.find(entry => entry.id === routeId);
+            if (!route) return null;
+            const stops = route.list || [];
+            const origin = options.from ? stops.find(st => normalizeStopName(st.typeEn) === normalizeStopName(options.from!)) : stops[0];
+            const target = options.to ? stops.find(st => normalizeStopName(st.typeEn) === normalizeStopName(options.to!)) : stops.at(-1);
+            const originName = origin ? stopName(origin) : options.from ? stationName(options.from) : "";
+            const targetName = target ? stopName(target) : options.to ? stationName(options.to) : "";
+            const originEnglish = origin?.typeEn || options.from || "";
+            const operator = route.type?.trim().toUpperCase() || "";
+            // Registration is displayed only when present in the supplied metadata.
+            const regPattern = /\b(?:KL|TN|KA)\s*[-.]?\s*\d{1,2}\s*[-.]?\s*[A-Z]{1,3}\s*[-.]?\s*\d{3,4}\b/i;
+            const suppliedName = route.privateBusName?.trim() || "";
+            const registration = [suppliedName, route.frequencyEn, route.timingsEn].map(value => value?.match(regPattern)?.[0]).find(Boolean) || "";
+            const busName = suppliedName.replace(regPattern, "").replace(/^[\s()·,–-]+|[\s()·,–-]+$/g, "").trim();
+            const isPrivate = operator === "PRIVATE";
+            const rawClass = route.busTypeEn?.trim() || "";
+            const service = busServiceCode(rawClass) || (/unconfirmed|unknown/i.test(rawClass) ? "" : rawClass.replace(/^(KSRTC|TNSTC|PRIVATE)\s*[-·]?\s*/i, "").trim());
+            const identity = isPrivate ? busName || "STAGE CARRIER" : operator;
+            const serviceLine = [isPrivate ? "PRIVATE" : "", service].filter(Boolean).join(" · ");
+            const title = busCardRouteName(route)?.replace(/\s*\((?:KSRTC|TNSTC|PRIVATE)\)\s*$/i, "").trim() || [stops[0] ? stopName(stops[0]) : "", targetName].filter(Boolean).join(" – ");
+            const now = scheduledMinute(stationClock), when = origin?.time ? scheduledMinute(origin.time) : null;
+            const delta = now !== null && when !== null ? when - now : null;
+            const countdown = !isAdmin && isUpcomingService(route.serviceStatus) && delta !== null && delta >= 0
+              ? `${String(Math.floor(delta / 60)).padStart(2,"0")}:${String(delta % 60).padStart(2,"0")}` : "";
+            const focusId = normalizeStopName(origin?.typeEn || "");
+            const targetId = normalizeStopName(target?.typeEn || "");
+            const stationLabel = originEnglish ? `TIME AT ${originEnglish.toUpperCase()}` : "STATION TIME";
+            return (
+              <article className="min-w-0 overflow-hidden rounded-xl border border-[#303030]/20 bg-white shadow-sm" aria-label={title}>
+                <div className="flex min-w-0 items-center justify-between gap-2 bg-[#303030] px-3 py-2.5 text-[#ffe500]">
+                  <h6 className="min-w-0 break-words text-[clamp(0.95rem,2.9vw,1.25rem)] font-black leading-snug">{title}</h6>
+                  {tripShareButton(routeId)}
+                </div>
+                <div className="space-y-3 p-3 sm:p-4">
+                  <div className="flex min-h-[66px] items-center justify-between gap-3 border-b border-[#303030]/10 pb-3" lang="en">
+                    <div className="min-w-0">
+                      <div className="break-words font-anek-english text-[clamp(1.2rem,4.7vw,1.9rem)] leading-none font-black text-[#303030]">{identity}</div>
+                      <div className="mt-1 min-h-4 text-[11px] font-bold tracking-wide text-[#555]">{serviceLine}</div>
+                    </div>
+                    <div className="shrink-0 text-right">
+                      {serviceStatusBadge(route.serviceStatus)}
+                      <div className="mt-1 text-xs font-bold tabular-nums text-[#303030]">{registration.toUpperCase()}</div>
+                    </div>
+                  </div>
+                  <div className="grid grid-cols-[minmax(0,1.05fr)_minmax(0,0.85fr)_minmax(0,1fr)] divide-x divide-[#303030]/10 rounded-lg border border-[#303030]/10 bg-[#f7f8f4]">
+                    <div className="min-w-0 px-2 py-2.5">
+                      <div lang="en" className="font-anek-english text-[9px] font-bold tracking-wide text-[#60665d] sm:text-[10px]">DESTINATION</div>
+                      <div className="mt-1 break-words text-sm font-black leading-tight text-[#303030] sm:text-base">{targetName}</div>
+                      {options.to && target?.time && <div className="mt-1 text-xs font-bold tabular-nums">{target.time}</div>}
+                    </div>
+                    <div className="min-w-0 px-2 py-2.5 text-center font-anek-english" lang="en">
+                      <div className="text-[9px] font-bold tracking-wide text-[#60665d] sm:text-[10px]">ARRIVE IN</div>
+                      <div className="mt-1 min-h-[24px] text-lg font-black leading-tight tabular-nums text-[#303030] sm:text-2xl" title="Time remaining until the listed schedule, not live GPS">{countdown}</div>
+                      <div className="text-[8px] font-bold text-[#60665d] sm:text-[9px]">NOT LIVE · HH:MM</div>
+                    </div>
+                    <div className="min-w-0 px-2 py-2.5 text-right">
+                      <div lang="en" className="break-words font-anek-english text-[9px] font-bold leading-tight tracking-wide text-[#60665d] sm:text-[10px]">{stationLabel}</div>
+                      <div className="mt-1 inline-block min-h-[30px] rounded-md bg-[#e4efce] px-2 py-1 text-lg font-black leading-tight tabular-nums text-[#303030] sm:text-2xl">{origin?.time || ""}</div>
+                    </div>
+                  </div>
+                  <div className="min-w-0">
+                    <div className="mb-1 flex items-center justify-between" lang="en"><span className="text-[9px] font-black tracking-widest text-[#60665d]">ROUTE STOPS</span><span className="text-[9px] text-[#60665d]">SWIPE →</span></div>
+                    <div className="flex min-w-0 items-center gap-1.5 overflow-x-auto pb-2" style={{scrollbarWidth:"thin",scrollbarColor:"#8dc63f #edf0e9"}} tabIndex={0} aria-label="Scheduled route stops">
+                      {stops.map((stop, idx) => {
+                        const id = normalizeStopName(stop.typeEn);
+                        const selected = id === focusId;
+                        const end = id === targetId && Boolean(options.to);
+                        return <React.Fragment key={idx}>
+                          {idx > 0 && <span aria-hidden="true" className="shrink-0 text-[#888]">→</span>}
+                          <div className={`min-w-max shrink-0 rounded-md px-2 py-1.5 text-[11px] leading-tight ${selected ? "bg-[#303030] text-white" : end ? "bg-[#ffe500] text-[#303030]" : "bg-[#edf0e9] text-[#303030]"}`}>
+                            <span className="block font-black tabular-nums">{stop.time}</span>
+                            <span className="block font-semibold">{stopName(stop)}</span>
+                          </div>
+                        </React.Fragment>;
+                      })}
+                    </div>
+                  </div>
+                  {isAdmin && options.allowEdit && <div className="flex flex-wrap gap-2">
+                    <button type="button" onClick={() => onEditBusRoute?.(routeId)} className="rounded-lg bg-[#e4efce] px-3 py-2 text-xs font-bold text-[#303030]">Edit trip & stops</button>
+                    <button type="button" onClick={() => onDeleteBusRoute?.(routeId)} className="rounded-lg bg-red-100 px-3 py-2 text-xs font-bold text-red-800">Delete trip</button>
+                    <span className="self-center text-[10px] text-slate-500">Deleting removes the source timetable and its derived station cards.</span>
+                  </div>}
+                </div>
+              </article>
+            );
+          };
 
           // 2. Directions Router Search
           const directionsResults = displayBusRoutes.flatMap((route) => {
@@ -2219,79 +2314,8 @@ export default function ExploreAttappadi({ lang, initialTab = "destinations", is
                         </div>
 
                         {stopDepartures.length > 0 ? (
-                          <div className="space-y-3 max-h-[460px] overflow-y-auto pr-1">
-                            {stopDepartures.map((item, idx) => {
-                              const isKsrtc = item.typeLabel === "KSRTC";
-                              const isTnstc = item.typeLabel === "TNSTC";
-                              const badgeClass = 
-                                isKsrtc 
-                                  ? "bg-blue-50 text-blue-800 border-blue-200" 
-                                  : isTnstc 
-                                    ? "bg-amber-50 text-amber-800 border-amber-200"
-                                    : "bg-emerald-50 text-emerald-800 border-emerald-200";
-
-                              return (
-                                <motion.div
-                                  initial={{ opacity: 0, x: -10 }}
-                                  animate={{ opacity: 1, x: 0 }}
-                                  key={`${item.routeId}-${idx}`} 
-                                  className="p-3.5 border border-slate-155 rounded-xl bg-slate-50/70 hover:bg-slate-50 transition duration-150 block space-y-2.5"
-                                >
-                                  <div className="flex items-center justify-between flex-wrap gap-2">
-                                    <div className="space-y-0.5">
-                                      <h6 className="font-extrabold text-slate-800 text-[14px] leading-tight">
-                                        {lang === "ml" ? item.routeMl : lang === "ta" ? (item.routeTa || item.routeEn) : item.routeEn}
-                                      </h6>
-                                      <p className="text-[11px] text-slate-400 font-extrabold uppercase tracking-wide">
-                                        {lang === "ml" ? item.busTypeMl : lang === "ta" ? (item.busTypeTa || item.busTypeEn) : item.busTypeEn}
-                                      </p>
-                                    </div>
-                                    <div className="flex shrink-0 items-center gap-2">
-                                      <span className={`text-[10px] font-black px-2.5 py-0.5 rounded-md border uppercase ${badgeClass}`}>
-                                        {busIdentity(item.typeLabel, item.privateBusName, item.busTypeEn)}
-                                      </span>
-                                      {tripShareButton(item.routeId)}
-                                      {serviceStatusBadge(item.serviceStatus)}
-                                    </div>
-                                  </div>
-
-                                  {isAdmin && <div className="flex flex-wrap gap-2">
-                                    <button type="button" onClick={() => onEditBusRoute?.(item.routeId)} className="rounded-lg bg-blue-100 px-3 py-2 text-xs font-bold text-blue-900">Edit trip & stops</button>
-                                    <button type="button" onClick={() => onDeleteBusRoute?.(item.routeId)} className="rounded-lg bg-red-100 px-3 py-2 text-xs font-bold text-red-800">Delete trip</button>
-                                    <span className="self-center text-[10px] text-slate-500">Deleting removes the source timetable and its derived station cards.</span>
-                                  </div>}
-                                  <div className="flex items-center justify-between gap-3 bg-white px-3.5 py-2 rounded-lg border border-slate-150">
-                                    <div className="text-[11px]">
-                                      <span className="text-slate-400 font-bold block text-[9px] uppercase leading-none">DESTINATION</span>
-                                      <span className="font-extrabold text-[#202020]">
-                                        <strong className="text-red-700">{lang === "ml" ? item.headingToMl : lang === "ta" ? item.headingToTa : item.headingToEn.toUpperCase()}</strong>
-                                      </span>
-                                    </div>
-                                    <div className="text-right">
-                                      <span className="text-slate-400 font-bold block text-[9px] uppercase leading-none">TIME AT {currentMapStopEntity?.en?.toUpperCase() || selectedMapStop.toUpperCase()}</span>
-                                      <span className="text-sm font-black text-[#202020] bg-[#202020]/5 border border-[#202020]/10 px-2.5 py-0.5 rounded inline-block select-all">
-                                        {item.time}
-                                      </span>
-                                    </div>
-                                  </div>
-
-                                  {/* Line stops sequence map timeline snippet */}
-                                  <div className="flex items-center gap-1 py-1 overflow-x-auto text-[9.5px] font-bold text-slate-400 whitespace-nowrap">
-                                    {item.fullList.map((stopItem, sIdx) => {
-                                      const isSelf = normalizeStopName(stopItem.typeEn) === normalizeStopName(selectedMapStop);
-                                      return (
-                                        <div key={sIdx} className="flex items-center gap-1 shrink-0 last:mr-0 mr-1.5">
-                                          <span className={`px-1.5 py-0.5 rounded text-[9px] ${isSelf ? "bg-[#202020] text-white font-black" : "bg-slate-200 text-slate-600 font-medium"}`}>
-                                            {stopItem.time} {lang === "ml" ? stopItem.typeMl : lang === "ta" ? tamilStopName(stopItem.typeEn, stopItem.typeTa) : stopItem.typeEn.toUpperCase()}
-                                          </span>
-                                          {sIdx < item.fullList.length - 1 && <span className="text-slate-300">→</span>}
-                                        </div>
-                                      );
-                                    })}
-                                  </div>
-                                </motion.div>
-                              );
-                            })}
+                          <div className="space-y-3 max-h-[700px] overflow-y-auto pr-1">
+                            {stopDepartures.map((item, idx) => <React.Fragment key={`${item.routeId}-${idx}`}>{board(item.routeId, {from:selectedMapStop, allowEdit:true})}</React.Fragment>)}
                           </div>
                         ) : (
                           <div className="py-12 text-center space-y-2 border border-dashed border-slate-200 rounded-lg">
@@ -2323,7 +2347,7 @@ export default function ExploreAttappadi({ lang, initialTab = "destinations", is
                       {(() => {
                         const q = busNameQuery.trim().toLocaleLowerCase();
                         const matches = q ? displayBusRoutes.filter(route => [
-                          route.id, route.routeEn, route.routeMl, route.routeTa, route.privateBusName,
+                          route.id, route.routeEn, route.routeMl, route.routeTa, route.privateBusName, route.frequencyEn, route.timingsEn,
                           route.busTypeEn, route.busTypeMl, route.busTypeTa, route.type, busServiceCode(route.busTypeEn), busIdentity(route.type, route.privateBusName, route.busTypeEn), busStatusLabel(route.serviceStatus),
                           ...(route.list || []).flatMap(stop => [stop.typeEn, stop.typeMl, stop.typeTa])
                         ].some(value => String(value || "").toLocaleLowerCase().includes(q))) : [];
@@ -2332,29 +2356,9 @@ export default function ExploreAttappadi({ lang, initialTab = "destinations", is
                         ) : matches.length === 0 ? (
                           <p className="text-sm text-slate-500">{lang === "ta" ? "பொருத்தமான பேருந்து சேவைகள் இல்லை." : lang === "ml" ? "പൊരുത്തപ്പെടുന്ന ബസ് സർവീസുകളില്ല." : "No matching bus services found."}</p>
                         ) : (
-                          <div className="space-y-3">
+                          <div className="space-y-3 max-h-[700px] overflow-y-auto pr-1">
                             <p className="text-xs text-slate-500">{matches.length} {lang === "ta" ? "சேவைகள்" : lang === "ml" ? "സർവീസുകൾ" : "services found"}</p>
-                            {matches.map(route => (
-                              <div key={route.id} className="rounded-xl border border-slate-200 p-4 space-y-2">
-                                <div className="flex flex-wrap justify-between gap-2">
-                                  <h5 className="font-bold text-[#202020]">{lang === "ta" ? route.routeTa || route.routeEn : lang === "ml" ? route.routeMl : route.routeEn}</h5>
-                                  <div className="flex shrink-0 items-center gap-2">
-                                    <span className="text-xs font-bold">{busIdentity(route.type, route.privateBusName, route.busTypeEn)}</span>
-                                    {tripShareButton(route.id)}
-                                    {serviceStatusBadge(route.serviceStatus)}
-                                  </div>
-                                </div>
-                                <p className="text-xs text-slate-500">{lang === "ta" ? route.busTypeTa || route.busTypeEn : lang === "ml" ? route.busTypeMl : route.busTypeEn}</p>
-                                <div className="flex flex-wrap gap-2">
-                                  {(route.list || []).map((stop, idx) => (
-                                    <div key={idx} className="rounded-lg bg-slate-50 border border-slate-100 px-3 py-2 text-xs">
-                                      <strong className="block text-[#202020]">{stop.time}</strong>
-                                      {lang === "ta" ? stop.typeTa || tamilStopName(stop.typeEn) : lang === "ml" ? stop.typeMl : stop.typeEn}
-                                    </div>
-                                  ))}
-                                </div>
-                              </div>
-                            ))}
+                            {matches.map(route => <React.Fragment key={route.id}>{board(route.id)}</React.Fragment>)}
                           </div>
                         );
                       })()}
@@ -2424,88 +2428,8 @@ export default function ExploreAttappadi({ lang, initialTab = "destinations", is
                         </div>
 
                         {directionsResults.length > 0 ? (
-                          <div className="space-y-3 max-h-[380px] overflow-y-auto pr-1">
-                            {directionsResults.map((item, idx) => {
-                              const isKsrtc = item.typeLabel === "KSRTC";
-                              const isTnstc = item.typeLabel === "TNSTC";
-                              const badgeClass = 
-                                isKsrtc 
-                                  ? "bg-blue-50 text-blue-800 border-blue-200" 
-                                  : isTnstc 
-                                    ? "bg-amber-50 text-amber-800 border-amber-200"
-                                    : "bg-emerald-50 text-emerald-800 border-emerald-250";
-
-                              return (
-                                <motion.div
-                                  initial={{ opacity: 0, y: 10 }}
-                                  animate={{ opacity: 1, y: 0 }}
-                                  key={`${item.routeId}-${idx}`}
-                                  className="p-3.5 border border-slate-150 rounded-xl bg-slate-50/70 space-y-2.5"
-                                >
-                                  <div className="flex items-center justify-between flex-wrap gap-2">
-                                    <div>
-                                      <h6 className="font-extrabold text-slate-800 text-[13.5px]">
-                                        {lang === "ml" ? item.routeMl : lang === "ta" ? (item.routeTa || item.routeEn) : item.routeEn}
-                                      </h6>
-                                      <p className="text-[10.5px] text-slate-400 font-bold uppercase">
-                                        {lang === "ml" ? item.busTypeMl : lang === "ta" ? (item.busTypeTa || item.busTypeEn) : item.busTypeEn}
-                                      </p>
-                                    </div>
-                                    <div className="flex shrink-0 items-center gap-2">
-                                      <span className={`text-[9.5px] font-extrabold px-2 py-0.5 rounded-md border ${badgeClass}`}>
-                                        {busIdentity(item.typeLabel, item.privateBusName, item.busTypeEn)}
-                                      </span>
-                                      {tripShareButton(item.routeId)}
-                                      {serviceStatusBadge(item.serviceStatus)}
-                                    </div>
-                                  </div>
-
-                                  <div className="grid grid-cols-2 gap-3 bg-white p-3 rounded-lg border border-slate-150 relative overflow-hidden">
-                                    <div className="border-r border-slate-100 pr-1 select-all">
-                                      <span className="text-[8.5px] font-bold text-slate-400 block uppercase">START TIME</span>
-                                      <span className="text-slate-800 text-xs font-black block">
-                                        {lang === "ta" ? stopChoices.find(sc => sc.id === navSource)?.ta : lang === "ml" ? stopChoices.find(sc => sc.id === navSource)?.ml : navSource}
-                                      </span>
-                                      <span className="text-[14px] font-black text-[#202020] mt-0.5 inline-block">
-                                        {item.depTime}
-                                      </span>
-                                    </div>
-                                    <div className="pl-1 select-all">
-                                      <span className="text-[8.5px] font-bold text-slate-400 block uppercase">ARRIVAL TIME</span>
-                                      <span className="text-slate-800 text-xs font-black block">
-                                        {lang === "ta" ? stopChoices.find(sc => sc.id === navDest)?.ta : lang === "ml" ? stopChoices.find(sc => sc.id === navDest)?.ml : navDest}
-                                      </span>
-                                      <span className="text-[14px] font-black text-red-700 mt-0.5 inline-block">
-                                        {item.arrTime}
-                                      </span>
-                                    </div>
-                                  </div>
-
-                                  {/* Stops Timeline path */}
-                                  <div className="flex items-center gap-1 overflow-x-auto text-[9px] font-bold text-slate-400 whitespace-nowrap pt-1">
-                                    {item.fullList.map((stopItem, sIdx) => {
-                                      const isSrc = normalizeStopName(stopItem.typeEn) === normalizeStopName(navSource);
-                                      const isDst = normalizeStopName(stopItem.typeEn) === normalizeStopName(navDest);
-                                      return (
-                                        <div key={sIdx} className="flex items-center gap-1 shrink-0">
-                                          <span className={`px-1.5 py-0.5 rounded ${
-                                            isSrc 
-                                              ? "bg-[#202020] text-white font-black"
-                                              : isDst 
-                                                ? "bg-red-700 text-white font-black animate-pulse" 
-                                                : "bg-slate-150 text-slate-650"
-                                          }`}>
-                                            {stopItem.time} {lang === "ml" ? stopItem.typeMl : lang === "ta" ? tamilStopName(stopItem.typeEn, stopItem.typeTa) : stopItem.typeEn.toUpperCase()}
-                                          </span>
-                                          {sIdx < item.fullList.length - 1 && <span className="text-slate-300">→</span>}
-                                        </div>
-                                      );
-                                    })}
-                                  </div>
-
-                                </motion.div>
-                              );
-                            })}
+                          <div className="space-y-3 max-h-[700px] overflow-y-auto pr-1">
+                            {directionsResults.map((item, idx) => <React.Fragment key={`${item.routeId}-${idx}`}>{board(item.routeId, {from:navSource,to:navDest})}</React.Fragment>)}
                           </div>
                         ) : (
                           <div className="py-14 text-center space-y-2.5 border border-dashed border-slate-200 rounded-lg">
@@ -2538,7 +2462,7 @@ export default function ExploreAttappadi({ lang, initialTab = "destinations", is
                         </div>
                       ) : (
                         <div className="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-3 gap-4">
-                          {destinationsList.filter(destination=>Boolean(destination.nearestStop?.trim())).map(destination => { const stop = destination.nearestStop?.trim().toUpperCase(); const direct = stop ? displayBusRoutes.filter(route => isUpcomingService(route.serviceStatus)).flatMap(route => route.list.flatMap((entry,idx) => entry.typeEn?.trim().toUpperCase() === stop ? route.list.slice(0,idx).filter((origin,i)=>i===0 || ["MANNARKKAD","AGALI","ANAIKKATTY","COIMBATORE","PALAKKAD","MUKKALI"].includes(origin.typeEn?.trim().toUpperCase())).map(origin=>({origin:lang === "ta" ? tamilStopName(origin.typeEn, origin.typeTa) : lang === "ml" ? origin.typeMl : origin.typeEn,departure:origin.time,arrival:entry.time,bus:lang === "ta" ? route.routeTa || route.routeEn : lang === "ml" ? route.routeMl : route.routeEn,id:route.id, service:busIdentity(route.type, route.privateBusName, route.busTypeEn)})) : [])) : []; return (
+                          {destinationsList.filter(destination=>Boolean(destination.nearestStop?.trim())).map(destination => { const stop = destination.nearestStop?.trim().toUpperCase(); const direct = stop ? displayBusRoutes.filter(route => isUpcomingService(route.serviceStatus)).flatMap(route => route.list.flatMap((entry,idx) => entry.typeEn?.trim().toUpperCase() === stop ? route.list.slice(0,idx).filter((origin,i)=>i===0 || ["MANNARKKAD","AGALI","ANAIKKATTY","COIMBATORE","PALAKKAD","MUKKALI"].includes(origin.typeEn?.trim().toUpperCase())).map(origin=>({origin:lang === "ta" ? tamilStopName(origin.typeEn, origin.typeTa) : lang === "ml" ? origin.typeMl : origin.typeEn,departure:origin.time,arrival:entry.time,bus:lang === "ta" ? route.routeTa || route.routeEn : lang === "ml" ? route.routeMl : route.routeEn,id:route.id, originId:origin.typeEn, destinationId:entry.typeEn, service:busIdentity(route.type, route.privateBusName, route.busTypeEn)})) : [])) : []; return (
                             <article key={destination.id} className="rounded-xl border border-slate-200 overflow-hidden">
                               {destination.image && <img src={destination.image} alt={destination.nameEn} className="w-full h-40 object-cover" loading="lazy" />}
                               <div className="p-4 space-y-2">
@@ -2546,7 +2470,7 @@ export default function ExploreAttappadi({ lang, initialTab = "destinations", is
                                 <p className="text-xs text-slate-500">{lang === "ta" ? destination.locationTa || destination.locationEn : lang === "ml" ? destination.locationMl : destination.locationEn}</p>
                                 {destination.nearestStop && <p className="rounded-lg bg-blue-50 p-2 text-xs font-bold text-blue-900">{lang==="ml"?"അടുത്ത ബസ് സ്റ്റോപ്പ്":lang==="ta"?"அருகிலுள்ள பேருந்து நிறுத்தம்":"Nearest bus stop"}: {lang === "ta" ? tamilStopName(destination.nearestStop) : lang === "ml" ? stopChoices.find(st => st.id === normalizeStopName(destination.nearestStop!))?.ml || destination.nearestStop : destination.nearestStop}</p>}
                                 {direct.length===0 && <p className="text-xs text-slate-500">{lang==="ml"?"നേരിട്ടുള്ള ബസ് സർവീസുകൾ നിലവിൽ ലഭ്യമല്ല":lang==="ta"?"தற்போது நேரடி பேருந்து சேவைகள் இல்லை":"No direct buses currently listed for this stop."}</p>}
-                                {direct.length>0 && <div className="rounded-lg border border-blue-100 p-2"><p className="mb-1 text-xs font-black text-blue-900">{lang==="ml"?"നേരിട്ടുള്ള ബസ് സമയങ്ങൾ":lang==="ta"?"நேரடி பேருந்து நேரங்கள்":"Direct bus timings"}</p>{direct.slice(0,8).map((trip,i)=><p key={trip.id+i} className="text-xs">{trip.origin} {trip.departure} → {trip.arrival} · {trip.bus} · {trip.service}</p>)}</div>}
+                                {direct.length>0 && <div className="rounded-lg border border-blue-100 p-2"><p className="mb-1 text-xs font-black text-blue-900">{lang==="ml"?"നേരിട്ടുള്ള ബസ് സമയങ്ങൾ":lang==="ta"?"நேரடி பேருந்து நேரங்கள்":"Direct bus timings"}</p>{direct.slice(0,8).map((trip,i)=><React.Fragment key={trip.id+i}>{board(trip.id,{from:trip.originId,to:trip.destinationId})}</React.Fragment>)}</div>}
                               </div>
                             </article>
                           ); })}
