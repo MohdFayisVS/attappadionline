@@ -77,5 +77,12 @@ export function withEstimatedBusStops(route: BusRouteItem): BusRouteItem {
       added.add(key);
     }
   }
-  return added.size ? { ...route, list: result } : route;
+  // The admin's operating-hours note can also identify a supplied endpoint
+  // time as approximate (e.g. "15:20 – approx. 18:45"). Mark it only at
+  // the final stop, after interpolation has used the numeric time.
+  const approximateArrival = /\bapprox(?:imately)?\.?\s*([01]\d|2[0-3]):([0-5]\d)\s*$/i.exec(route.timingsEn || '');
+  const finalStop = result.at(-1);
+  const markArrival = approximateArrival && finalStop && finalStop.time === `${approximateArrival[1]}:${approximateArrival[2]}`;
+  if (markArrival && finalStop) result[result.length - 1] = { ...finalStop, time: `${finalStop.time} ≈` };
+  return added.size || markArrival ? { ...route, list: result } : route;
 }
