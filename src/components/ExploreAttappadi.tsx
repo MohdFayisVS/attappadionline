@@ -1,9 +1,9 @@
-import { busIdentity, busServiceCode, busStatusLabel, isUpcomingService } from "../utils/busService";
+import { busIdentity, busServiceCode, busStatusLabel, isUpcomingService, describeBus, specificBusKey } from "../utils/busService";
 import { CARD_BRAND, loadCardMark, paintCardBrand } from "../utils/portraitCardBrand";
 import { fitNewsShareHeadline, NEWS_SHARE_WIDTH, NEWS_SHARE_HEIGHT } from "../utils/newsShareLayout";
 import CardExportProof from "./CardExportProof";
 import BusTimetableCardModal from "./BusTimetableCardModal";
-import type { BusCardData } from "../utils/busShareCard";
+import type { BusCardData, BusCardTrip } from "../utils/busShareCard";
 import { wrapCardText } from "../utils/cardText";
 import { adminFetch } from "../services/adminAuth";
 import React, { useState, useEffect, useRef } from "react";
@@ -1250,7 +1250,6 @@ export default function ExploreAttappadi({ lang, initialTab = "destinations", is
 
           const cardDate = new Intl.DateTimeFormat("en-GB", { timeZone: "Asia/Kolkata", day: "2-digit", month: "short", year: "numeric" }).format(new Date()).toUpperCase();
           const busCardRouteName = (route: Pick<BusRouteItem, "routeEn" | "routeMl" | "routeTa">) => lang === "ta" ? route.routeTa || route.routeEn : lang === "ml" ? route.routeMl || route.routeEn : route.routeEn;
-          const busCardType = (route: Pick<BusRouteItem, "busTypeEn" | "busTypeMl" | "busTypeTa">) => lang === "ta" ? route.busTypeTa || route.busTypeEn : lang === "ml" ? route.busTypeMl || route.busTypeEn : route.busTypeEn;
           const serviceStatusBadge = (status?: string) => {
             const label = busStatusLabel(status);
             if (!label) return null;
@@ -1259,51 +1258,77 @@ export default function ExploreAttappadi({ lang, initialTab = "destinations", is
           const tripCardButtonLabel = lang === "ml" ? "ബസ് ട്രിപ്പ് ഷെയർ കാർഡ്" : lang === "ta" ? "பஸ் பயண ஷேர் கார்டு" : "Share bus trip card";
           const stationCardButtonLabel = lang === "ml" ? "സ്റ്റേഷൻ ടൈംടേബിൾ ഷെയർ" : lang === "ta" ? "நிறுத்த நேர அட்டவணை ஷேர்" : "Share station timetable";
           const safeFilename = (value: string) => value.replace(/[^a-z0-9_-]/gi, "-").toLowerCase();
-          const openTripCard = (routeId: string) => {
-            const route = displayBusRoutes.find(entry => entry.id === routeId);
-            if (!route?.list.length) return;
-            const focusedStops = busTimingMode === "stop" ? [selectedMapStop] : busTimingMode === "directions" ? [navSource, navDest] : [];
-            const type = busCardType(route);
-            setBusCard({
-              kind: "trip", lang, title: busCardRouteName(route), date: cardDate,
-              subtitle: [busIdentity(route.type === "PRIVATE" && !route.privateBusName ? "STAGE CARRIER" : route.type, route.privateBusName, route.busTypeEn), busServiceCode(route.busTypeEn) ? "" : type, busStatusLabel(route.serviceStatus), lang === "ta" ? route.runsTa || route.runsEn : lang === "ml" ? route.runsMl || route.runsEn : route.runsEn].filter(Boolean).join(" · "),
-              filename: `attappadi-online-bus-${safeFilename(route.id)}`,
-              rows: route.list.map(stop => ({
-                time: stop.time,
-                label: lang === "ta" ? tamilStopName(stop.typeEn, stop.typeTa) : lang === "ml" ? stop.typeMl || stop.typeEn : stop.typeEn,
-                highlight: focusedStops.some(id => normalizeStopName(id) === normalizeStopName(stop.typeEn)),
-              })),
-            });
-          };
-          const openStationCard = () => {
-            if (!currentMapStopEntity || !stopDepartures.length) return;
-            const station = lang === "ml" ? currentMapStopEntity.ml : lang === "ta" ? currentMapStopEntity.ta : currentMapStopEntity.en;
-            const subtitle = upcomingOnly
-              ? (lang === "ml" ? `${stationClock} IST മുതൽ ലഭ്യമായ ട്രിപ്പുകൾ` : lang === "ta" ? `${stationClock} IST முதல் கிடைக்கும் பயணங்கள்` : `Upcoming listed trips from ${stationClock} IST`)
-              : (lang === "ml" ? "ദിവസത്തെ മുഴുവൻ സമയക്രമം" : lang === "ta" ? "முழு நாள் நேர அட்டவணை" : "Full day's listed timetable");
-            setBusCard({
-              kind: "station", lang, title: station, subtitle, date: cardDate,
-              filename: `attappadi-online-timetable-${safeFilename(currentMapStopEntity.id)}`,
-              rows: stopDepartures.map(item => ({
-                time: item.time,
-                label: busCardRouteName(item),
-                detail: [busIdentity(item.typeLabel, item.privateBusName, item.busTypeEn), busServiceCode(item.busTypeEn) ? "" : busCardType(item), busStatusLabel(item.serviceStatus)].filter(Boolean).join(" · "),
-              })),
-            });
-          };
-          const tripShareButton = (routeId: string) => !isAdmin && <button type="button"
-            aria-label={tripCardButtonLabel} title={tripCardButtonLabel} onClick={() => openTripCard(routeId)}
-            className="grid size-9 shrink-0 place-items-center rounded-lg border border-[#303030]/10 bg-white text-[#303030] hover:border-[#8dc63f] hover:bg-[#f5faed] focus-visible:outline-2 focus-visible:outline-[#8dc63f]">
-            <Share2 className="size-4" aria-hidden="true" />
-          </button>;
-
-          // Shared public timetable board, used by every bus search mode.
           const stationName = (id: string) => {
             const st = stopChoices.find(choice => normalizeStopName(choice.id) === normalizeStopName(id));
             return lang === "ml" ? st?.ml || id : lang === "ta" ? st?.ta || tamilStopName(id) : st?.en || id;
           };
           const stopName = (stop: BusRouteItem["list"][number]) =>
             lang === "ml" ? stop.typeMl || stop.typeEn : lang === "ta" ? tamilStopName(stop.typeEn, stop.typeTa) : stop.typeEn;
+          const routePresentation = (route: BusRouteItem) => {
+            const stops = route.list || [];
+            const title = busCardRouteName(route)?.replace(/\s*\((?:KSRTC|TNSTC|PRIVATE)\)\s*$/i,"").trim() || [stops[0] ? stopName(stops[0]) : "",stops.at(-1) ? stopName(stops.at(-1)!) : ""].filter(Boolean).join(" – ");
+            const parts = title.split(/\s+[-–—→]\s+|\s*[–—→]\s*/).map(part=>part.trim()).filter(Boolean);
+            const endpointTitle = parts.length>1 ? [parts[0],parts.at(-1)].join(" – ") : title;
+            const declaredVia = parts.slice(1,-1);
+            const majorStops = new Set(["MANNARKKAD","MUKKALI","THAVALAM","AGALI","KOTTATHARA","SHOLAYUR","PUDUR","PALOOR","ANAIKKATTY","PALAKKAD","KOZHIKODE","COIMBATORE","THRISSUR","GURUVAYUR","METTUPALAYAM","MANJERI","CHERPULASSERY","PATTAMBI","POLLACHI"]);
+            const namedVia = new Set(declaredVia.map(name=>name.trim().toLocaleUpperCase()));
+            const intermediate=stops.slice(1,-1);
+            const viaStops=intermediate.filter(stop=>majorStops.has(normalizeStopName(stop.typeEn))||namedVia.has(stopName(stop).trim().toLocaleUpperCase())).map(stopName);
+            const viaNames=[...new Set(viaStops.length?viaStops:declaredVia.length?declaredVia:intermediate.slice(0,3).map(stopName))].filter(name=>name&&name!==parts[0]&&name!==parts.at(-1));
+            return {title,endpointTitle,viaTitle:viaNames.slice(0,5).join(" – ")+(viaNames.length>5?" …":""),viaNames};
+          };
+          const tripCardData = (route: BusRouteItem, options: {from?: string; to?: string} = {}): BusCardTrip => {
+            const stops=route.list||[],info=describeBus(route),display=routePresentation(route);
+            const from=options.from?stops.find(st=>normalizeStopName(st.typeEn)===normalizeStopName(options.from!)):stops[0];
+            const to=options.to?stops.find(st=>normalizeStopName(st.typeEn)===normalizeStopName(options.to!)):stops.at(-1);
+            const focus=[from?.typeEn,to?.typeEn].filter(Boolean).map(id=>normalizeStopName(id!));
+            return {
+              title:display.endpointTitle,via:display.viaTitle,identity:info.identity,serviceLine:info.serviceLine,registration:info.registration,status:busStatusLabel(route.serviceStatus),
+              fromName:from?stopName(from):"",fromTime:from?.time||"",toName:to?stopName(to):"",toTime:to?.time||"",
+              rows:stops.map((stop,i)=>({time:stop.time,label:stopName(stop),highlight:focus.includes(normalizeStopName(stop.typeEn))||i===0||i===stops.length-1}))
+            };
+          };
+          const openTripCard = (routeId: string, options: {from?:string;to?:string} = {}) => {
+            const route=displayBusRoutes.find(entry=>entry.id===routeId);
+            if(!route?.list.length)return;
+            const trip=tripCardData(route,options);
+            setBusCard({kind:"trip",lang,title:trip.title,subtitle:trip.serviceLine,date:cardDate,filename:`attappadi-online-bus-${safeFilename(route.id)}`,rows:trip.rows,trip});
+          };
+          const uniqueBusTrips = (route: BusRouteItem) => {
+            const key=specificBusKey(route);
+            if(!key)return [];
+            return displayBusRoutes.filter(entry=>specificBusKey(entry)===key&&entry.list.length>0).sort((a,b)=>a.list[0].time.localeCompare(b.list[0].time));
+          };
+          const openSpecificBusCard = (route: BusRouteItem) => {
+            const key=specificBusKey(route),all=uniqueBusTrips(route);
+            if(!key||!all.length)return;
+            const info=describeBus(route);
+            const count=lang==="ml"?`${all.length} ട്രിപ്പുകൾ · സമയക്രമം`:lang==="ta"?`${all.length} பயணங்கள் · நேர அட்டவணை`:`${all.length} listed trips · timetable`;
+            setBusCard({kind:"bus",lang,title:info.identity,subtitle:[info.serviceLine,count].filter(Boolean).join(" · "),registration:info.registration,rows:[],trips:all.map(entry=>tripCardData(entry)),date:cardDate,
+              filename:`attappadi-online-all-trips-${safeFilename(info.identity)}-${safeFilename(key)}`});
+          };
+          const openStationCard = () => {
+            if(!currentMapStopEntity||!stopDepartures.length)return;
+            const station=lang==="ml"?currentMapStopEntity.ml:lang==="ta"?currentMapStopEntity.ta:currentMapStopEntity.en;
+            const subtitle=upcomingOnly
+              ? (lang==="ml"?`${stationClock} IST മുതൽ ലഭ്യമായ ട്രിപ്പുകൾ`:lang==="ta"?`${stationClock} IST முதல் கிடைக்கும் பயணங்கள்`:`Upcoming listed trips from ${stationClock} IST`)
+              : (lang==="ml"?"ദിവസത്തെ മുഴുവൻ സമയക്രമം":lang==="ta"?"முழு நாள் நேர அட்டவணை":"Full day's listed timetable");
+            setBusCard({kind:"station",lang,title:station,subtitle,date:cardDate,filename:`attappadi-online-timetable-${safeFilename(currentMapStopEntity.id)}`,
+              rows:stopDepartures.map(item=>{
+                const route=displayBusRoutes.find(entry=>entry.id===item.routeId);
+                if(!route)return {time:item.time,label:busCardRouteName(item),detail:busIdentity(item.typeLabel,item.privateBusName,item.busTypeEn)};
+                const info=describeBus(route),display=routePresentation(route);
+                const target=lang==="ml"?item.headingToMl:lang==="ta"?item.headingToTa:item.headingToEn;
+                return {time:item.time,label:target||display.endpointTitle,detail:[info.identity,info.serviceLine,info.registration,busStatusLabel(route.serviceStatus),display.endpointTitle].filter(Boolean).join(" · ")};
+              })
+            });
+          };
+          const tripShareButton = (routeId:string,options:{from?:string;to?:string}) => !isAdmin && <button type="button"
+            aria-label={tripCardButtonLabel} title={tripCardButtonLabel} onClick={()=>openTripCard(routeId,options)}
+            className="grid size-9 shrink-0 place-items-center rounded-lg border border-[#303030]/10 bg-white text-[#303030] hover:border-[#8dc63f] hover:bg-[#f5faed] focus-visible:outline-2 focus-visible:outline-[#8dc63f]">
+            <Share2 className="size-4" aria-hidden="true" />
+          </button>;
+          // Shared public board, also used to create the export.
           const board = (routeId: string, options: { from?: string; to?: string; allowEdit?: boolean } = {}) => {
             const route = displayBusRoutes.find(entry => entry.id === routeId);
             if (!route) return null;
@@ -1313,28 +1338,10 @@ export default function ExploreAttappadi({ lang, initialTab = "destinations", is
             const originName = origin ? stopName(origin) : options.from ? stationName(options.from) : "";
             const targetName = target ? stopName(target) : options.to ? stationName(options.to) : "";
             const originEnglish = origin?.typeEn || options.from || "";
-            const operator = route.type?.trim().toUpperCase() || "";
-            // Registration is displayed only when present in the supplied metadata.
-            const regPattern = /\b(?:KL|TN|KA)\s*[-.]?\s*\d{1,2}\s*[-.]?\s*[A-Z]{1,3}\s*[-.]?\s*\d{3,4}\b/i;
-            const suppliedName = route.privateBusName?.trim() || "";
-            const registration = [suppliedName, route.frequencyEn, route.timingsEn].map(value => value?.match(regPattern)?.[0]).find(Boolean) || "";
-            const busName = suppliedName.replace(regPattern, "").replace(/^[\s()·,–-]+|[\s()·,–-]+$/g, "").trim();
-            const isPrivate = operator === "PRIVATE";
-            const rawClass = route.busTypeEn?.trim() || "";
-            const service = busServiceCode(rawClass) || (/unconfirmed|unknown/i.test(rawClass) ? "" : rawClass.replace(/^(KSRTC|TNSTC|PRIVATE)\s*[-·]?\s*/i, "").trim());
-            const identity = isPrivate ? busName || "STAGE CARRIER" : operator;
-            const serviceLine = [isPrivate ? "PRIVATE" : "", service].filter(Boolean).join(" · ");
-            const title = busCardRouteName(route)?.replace(/\s*\((?:KSRTC|TNSTC|PRIVATE)\)\s*$/i, "").trim() || [stops[0] ? stopName(stops[0]) : "", targetName].filter(Boolean).join(" – ");
-            // Preserve the route's declared endpoints, even when only some timing points are supplied.
-            const titleParts = title.split(/\s+[-–—→]\s+|\s*[–—→]\s*/).map(part => part.trim()).filter(Boolean);
-            const endpointTitle = titleParts.length > 1 ? [titleParts[0], titleParts[titleParts.length - 1]].join(" – ") : title;
-            const declaredVia = titleParts.slice(1, -1);
-            const majorStops = new Set(["MANNARKKAD","MUKKALI","THAVALAM","AGALI","KOTTATHARA","SHOLAYUR","PUDUR","PALOOR","ANAIKKATTY","PALAKKAD","KOZHIKODE","COIMBATORE","THRISSUR","GURUVAYUR","METTUPALAYAM","MANJERI","CHERPULASSERY","PATTAMBI","POLLACHI"]);
-            const namedVia = new Set(declaredVia.map(name => name.trim().toLocaleUpperCase()));
-            const intermediate = stops.slice(1, -1);
-            const viaStops = intermediate.filter(stop => majorStops.has(normalizeStopName(stop.typeEn)) || namedVia.has(stopName(stop).trim().toLocaleUpperCase())).map(stopName);
-            const viaNames = [...new Set(viaStops.length ? viaStops : declaredVia.length ? declaredVia : intermediate.slice(0, 3).map(stopName))].filter(name => name && name !== titleParts[0] && name !== titleParts[titleParts.length - 1]);
-            const viaTitle = viaNames.slice(0, 5).join(" – ") + (viaNames.length > 5 ? " …" : "");
+            const {identity,serviceLine,registration}=describeBus(route);
+            const {title,endpointTitle,viaTitle,viaNames}=routePresentation(route);
+            const groupKey=specificBusKey(route);
+            const allTripsCount=groupKey?uniqueBusTrips(route).length:0;
             const now = scheduledMinute(stationClock), when = origin?.time ? scheduledMinute(origin.time) : null;
             const delta = now !== null && when !== null ? when - now : null;
             const countdown = !isAdmin && isUpcomingService(route.serviceStatus) && delta !== null && delta >= 0
@@ -1349,7 +1356,7 @@ export default function ExploreAttappadi({ lang, initialTab = "destinations", is
                     <h6 className="break-words text-[clamp(0.95rem,2.9vw,1.25rem)] font-black leading-snug">{endpointTitle}</h6>
                     {viaTitle && <p className="mt-1 break-words text-xs font-normal leading-snug text-[#ffe500]/85" title={viaNames.join(" – ")}>{viaTitle}</p>}
                   </div>
-                  {tripShareButton(routeId)}
+                  {tripShareButton(routeId,options)}
                 </div>
                 <div className="space-y-3 p-3 sm:p-4">
                   <div className="flex min-h-[66px] items-center justify-between gap-3 border-b border-[#303030]/10 pb-3" lang="en">
@@ -1360,6 +1367,7 @@ export default function ExploreAttappadi({ lang, initialTab = "destinations", is
                     <div className="shrink-0 text-right">
                       {serviceStatusBadge(route.serviceStatus)}
                       <div className="mt-1 text-xs font-bold tabular-nums text-[#303030]">{registration.toUpperCase()}</div>
+                      {!isAdmin && allTripsCount>0 && <button type="button" onClick={()=>openSpecificBusCard(route)} aria-label={`Download all trips for ${identity}${registration?` (${registration})`:""}`} title="Download all trips for this bus" className="mt-1 inline-flex items-center gap-1 rounded-md bg-[#ffe500] px-2 py-1.5 text-[10px] font-black text-[#303030] hover:bg-[#f2d900]"><Share2 className="size-3" aria-hidden="true"/> ALL TRIPS ({allTripsCount})</button>}
                     </div>
                   </div>
                   <div className="overflow-hidden rounded-lg border border-[#303030]/10 bg-[#f7f8f4]">
