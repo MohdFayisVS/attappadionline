@@ -12,7 +12,7 @@ import { motion, AnimatePresence } from "motion/react";
 import { MapPin, Compass, UtensilsCrossed, Hotel, BookOpen, Image as ImageIcon, X, ChevronLeft, ChevronRight, Share2, Volume2, Bus, Clock, Search, Info, Sliders, Plus, Trash, Link, RotateCcw, Copy, Check, Move } from "lucide-react";
 import { DestinationItem, CultureItem, StayItem, TravelogueItem, PhotoItem, BusRouteItem } from "../types";
 import { withEstimatedBusStops } from "../utils/busEstimates";
-import { currentIndiaTime, scheduledMinute, visibleStationDepartures } from "../utils/busDepartureTime";
+import { currentIndiaTimeWithSeconds, scheduledCountdown, stationDepartureIndex, visibleStationDepartures } from "../utils/busDepartureTime";
 
 interface ExploreAttappadiProps {
   lang: "en" | "ml" | "ta";
@@ -640,7 +640,8 @@ export default function ExploreAttappadi({ lang, initialTab = "destinations", is
   const [busTypeFilter, setBusTypeFilter] = useState("ALL");
   const [selectedMapStop, setSelectedMapStop] = useState<string>("AGALI");
   const [upcomingOnly, setUpcomingOnly] = useState(true);
-  const [stationClock, setStationClock] = useState(() => currentIndiaTime());
+  const [stationClockSeconds, setStationClockSeconds] = useState(() => currentIndiaTimeWithSeconds());
+  const stationClock = stationClockSeconds.slice(0,5);
   const [navSource, setNavSource] = useState<string>("MANNARKKAD");
   const [navDest, setNavDest] = useState<string>("ANAIKKATTY");
   const [selectedAssistPlace, setSelectedAssistPlace] = useState<string>("silent_valley");
@@ -649,9 +650,9 @@ export default function ExploreAttappadi({ lang, initialTab = "destinations", is
 
   useEffect(() => {
     if (activeTab !== "busTimings" || isAdmin) return;
-    const update = () => setStationClock(currentIndiaTime());
+    const update = () => setStationClockSeconds(currentIndiaTimeWithSeconds());
     update();
-    const timer = window.setInterval(update, 10_000);
+    const timer = window.setInterval(update, 1_000);
     window.addEventListener("focus", update);
     document.addEventListener("visibilitychange", update);
     return () => {
@@ -1223,15 +1224,14 @@ export default function ExploreAttappadi({ lang, initialTab = "destinations", is
           const allStopDepartures = displayBusRoutes.flatMap((route) => {
             if(townFrequencySchedule(route)) return [];
             const normSearch = normalizeStopName(selectedMapStop);
-            const stopIndex = route.list.findIndex(item => normalizeStopName(item.typeEn) === normSearch);
+            const stopIndex = stationDepartureIndex(route.list,normSearch,normalizeStopName);
             
             if (stopIndex !== -1) {
               const transitStop = route.list[stopIndex];
-              const remainingStops = route.list.slice(stopIndex + 1);
-              const headingToEn = remainingStops.length > 0 ? remainingStops[remainingStops.length - 1].typeEn : "Terminus";
-              const headingToMl = remainingStops.length > 0 ? remainingStops[remainingStops.length - 1].typeMl : "അവസാന സ്റ്റേഷൻ";
-              const finalStop = remainingStops[remainingStops.length - 1];
-              const headingToTa = finalStop ? tamilStopName(finalStop.typeEn, finalStop.typeTa) : "கடைசி நிறுத்தம்";
+              const finalStop = route.list[route.list.length - 1];
+              const headingToEn = finalStop.typeEn;
+              const headingToMl = finalStop.typeMl || finalStop.typeEn;
+              const headingToTa = tamilStopName(finalStop.typeEn, finalStop.typeTa);
               
               return {
                 routeId: route.id,
@@ -1389,10 +1389,8 @@ export default function ExploreAttappadi({ lang, initialTab = "destinations", is
             const {title,endpointTitle,viaTitle,viaNames}=routePresentation(route);
             const groupKey=specificBusKey(route);
             const allTripsCount=groupKey?uniqueBusTrips(route).length:0;
-            const now = scheduledMinute(stationClock), when = origin?.time ? scheduledMinute(origin.time) : null;
-            const delta = now !== null && when !== null ? when - now : null;
-            const countdown = !isAdmin && isUpcomingService(route.serviceStatus) && delta !== null && delta >= 0
-              ? `${String(Math.floor(delta / 60)).padStart(2,"0")}:${String(delta % 60).padStart(2,"0")}` : "";
+            const countdown = !isAdmin && isUpcomingService(route.serviceStatus) && origin?.time
+              ? scheduledCountdown(origin.time,stationClockSeconds) : "";
             const focusId = normalizeStopName(origin?.typeEn || "");
             const targetId = normalizeStopName(target?.typeEn || "");
             const stationLabel = originEnglish ? `TIME AT ${originEnglish.toUpperCase()}` : "STATION TIME";
@@ -1430,8 +1428,8 @@ export default function ExploreAttappadi({ lang, initialTab = "destinations", is
                       </div>
                     </div>
                     <div className="flex min-h-7 items-center justify-between gap-1.5 border-t border-[#303030]/10 bg-[#edf0e9] px-2.5 py-1 font-anek-english text-[10px] font-bold leading-none text-[#60665d]" lang="en">
-                      <span className="flex min-w-0 items-baseline gap-1.5 whitespace-nowrap">ARRIVE IN <span className="text-sm font-black tabular-nums text-[#303030]" title="Time remaining until the listed schedule, not live GPS">{countdown}</span></span>
-                      <span className="shrink-0 whitespace-nowrap text-[9px]">NOT LIVE · HH:MM</span>
+                      {countdown ? <span className="flex min-w-0 items-baseline gap-1.5 whitespace-nowrap">ARRIVE IN <span className="text-sm font-black tabular-nums text-[#303030]" title="Time until the listed schedule, not live GPS">{countdown}</span></span> : <span />}
+                      <span className="shrink-0 whitespace-nowrap text-[9px]">{countdown?"NOT LIVE · HH:MM:SS":"NOT LIVE · SCHEDULED"}</span>
                     </div>
                   </div>
                   <div className="min-w-0">
@@ -1501,15 +1499,14 @@ export default function ExploreAttappadi({ lang, initialTab = "destinations", is
           const activeSpot = assistHotspots.find(ah => ah.id === selectedAssistPlace) || assistHotspots[0];
           const spotDepartures = displayBusRoutes.flatMap((route) => {
             const normSearch = normalizeStopName(activeSpot.nearestStop);
-            const stopIndex = route.list.findIndex(item => normalizeStopName(item.typeEn) === normSearch);
+            const stopIndex = stationDepartureIndex(route.list,normSearch,normalizeStopName);
             
             if (stopIndex !== -1) {
               const transitStop = route.list[stopIndex];
-              const remainingStops = route.list.slice(stopIndex + 1);
-              const headingToEn = remainingStops.length > 0 ? remainingStops[remainingStops.length - 1].typeEn : "Terminus";
-              const headingToMl = remainingStops.length > 0 ? remainingStops[remainingStops.length - 1].typeMl : "അവസാന സ്റ്റേഷൻ";
-              const finalStop = remainingStops[remainingStops.length - 1];
-              const headingToTa = finalStop ? tamilStopName(finalStop.typeEn, finalStop.typeTa) : "கடைசி நிறுத்தம்";
+              const finalStop = route.list[route.list.length - 1];
+              const headingToEn = finalStop.typeEn;
+              const headingToMl = finalStop.typeMl || finalStop.typeEn;
+              const headingToTa = tamilStopName(finalStop.typeEn, finalStop.typeTa);
               
               return {
                 routeId: route.id,

@@ -1,6 +1,6 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { currentIndiaTime, scheduledMinute, visibleStationDepartures } from '../src/utils/busDepartureTime';
+import { currentIndiaTime, currentIndiaTimeWithSeconds, scheduledMinute, scheduledCountdown, stationDepartureIndex, visibleStationDepartures } from '../src/utils/busDepartureTime';
 
 test('the timetable uses Indian local time, including midnight and visitors outside India', () => {
   assert.equal(currentIndiaTime(new Date('2026-12-25T18:29:00Z')), '23:59');
@@ -14,4 +14,34 @@ test('default upcoming filter includes estimated and published current-minute an
   assert.equal(visibleStationDepartures(trips,'09:00',false),trips);
   assert.equal(scheduledMinute('06:55 ≈'),415);
   assert.equal(scheduledMinute('24:00'),null);
+});
+
+test('seconds countdown appears from one hour until the scheduled instant', () => {
+  assert.equal(currentIndiaTimeWithSeconds(new Date('2026-12-25T18:29:59Z')), '23:59:59');
+  assert.equal(currentIndiaTimeWithSeconds(new Date('2026-12-25T18:30:00Z')), '00:00:00');
+  assert.equal(currentIndiaTimeWithSeconds(new Date('2026-12-26T03:30:25Z')), '09:00:25');
+  assert.equal(scheduledCountdown('10:00','08:59:59'),'');
+  assert.equal(scheduledCountdown('10:00','09:00:00'),'01:00:00');
+  assert.equal(scheduledCountdown('10:00 ≈','09:00:01'),'00:59:59');
+  assert.equal(scheduledCountdown('10:00','09:59:59'),'00:00:01');
+  assert.equal(scheduledCountdown('10:00','10:00:00'),'00:00:00');
+  assert.equal(scheduledCountdown('10:00','10:00:01'),'');
+  assert.equal(scheduledCountdown('00:00','23:59:59'),'');
+  assert.equal(scheduledCountdown('unknown','10:00:00'),'');
+  assert.equal(scheduledCountdown('10:00','10:00'),'');
+});
+
+test('station results exclude incoming terminals but keep separate departures and full stop arrays', () => {
+  const normalize=(name:string)=>name.toLowerCase().replace(/\s/g,'');
+  const incoming=[{typeEn:'Coimbatore'},{typeEn:'Anaikatty'}];
+  const onward=[{typeEn:'Anaikatty'},{typeEn:'Mannarkkad'}];
+  const loop=[{typeEn:'Anaikatty'},{typeEn:'Agali'},{typeEn:'Anaikatty'}];
+  assert.equal(stationDepartureIndex(incoming,'ANAIKATTY',normalize),-1);
+  assert.equal(stationDepartureIndex(incoming,'Coimbatore',normalize),0);
+  assert.equal(stationDepartureIndex(onward,'Anaikatty',normalize),0);
+  assert.equal(stationDepartureIndex(onward,'Mannarkkad',normalize),-1);
+  assert.equal(stationDepartureIndex(loop,'Anaikatty',normalize),0);
+  assert.equal(stationDepartureIndex([{typeEn:'Anaikatty'}],'Anaikatty',normalize),-1);
+  assert.equal(stationDepartureIndex(onward,'',normalize),-1);
+  assert.equal(incoming.length,2);
 });
