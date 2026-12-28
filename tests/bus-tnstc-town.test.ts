@@ -1,6 +1,6 @@
 import test from "node:test";
 import assert from "node:assert/strict";
-import { isLocalTownTnstc, normalizeTownTnstcClass, describeBus, townFrequencySchedule, townFrequencyVisible } from "../src/utils/busService";
+import { isLocalTownTnstc, normalizeTownTnstcClass, describeBus, townFrequencySchedule, townFrequencyVisible, isTamilNaduAnaikkatti } from "../src/utils/busService";
 
 test("only legacy direct town TNSTC/TNRTC Interstate is normalized to Ordinary",()=>{
   const direct = {type:"TNSTC",routeEn:"COIMBATORE - ANAIKKATTY",busTypeEn:"Interstate",busTypeMl:"അന്തർസംസ്ഥാന സർവീസ്",busTypeTa:"மாநிலங்களுக்கு இடையேயான சேவை",id:"town"};
@@ -28,4 +28,22 @@ test("frequency-only return window is not turned into fictional exact trips",()=
   assert.equal(townFrequencySchedule({...service,frequencyEn:"Every 30 minutes"}),null);
   assert.equal(townFrequencySchedule({...service,timingsEn:"21:30–05:30"}),null);
   assert.equal(townFrequencySchedule({...service,routeEn:"Anaikatty - Agali - Coimbatore"}),null);
+});
+
+test("TN station split keeps the town service distinct from Kerala-side trips",()=>{
+  const direct={type:"TNSTC",routeEn:"Anaikkatti (TN) - Coimbatore",busTypeEn:"Interstate"};
+  assert.equal(normalizeTownTnstcClass(direct).busTypeEn,"Ordinary");
+  assert.equal(normalizeTownTnstcClass({...direct,routeEn:"Coimbatore - Anaikkatti (TN)"}).busTypeEn,"Ordinary");
+  assert.equal(normalizeTownTnstcClass({...direct,routeEn:"ANAIKKATTI_TN - Coimbatore"}).busTypeEn,"Ordinary");
+  assert.equal(normalizeTownTnstcClass({...direct,routeEn:"Anaikkatti (KL) - Coimbatore"}).busTypeEn,"Interstate");
+  assert.equal(normalizeTownTnstcClass({...direct,busTypeEn:"Express"}).busTypeEn,"Express");
+  const window={...direct,frequencyEn:"Frequency only: approximately every 30 minutes",timingsEn:"05:30–21:30"};
+  assert.equal(townFrequencySchedule(window)?.from,"Anaikkatti (TN)");
+  assert.equal(townFrequencySchedule({...window,routeEn:"Coimbatore – Anaikkatti (TN)"})?.to,"Anaikkatti (TN)");
+  assert.equal(townFrequencySchedule({...window,routeEn:"Anaikkatti (KL) - Coimbatore"}),null);
+});
+
+test("only explicit TN-side aliases get the Tamil Nadu station identity",()=>{
+  for(const name of ["ANAIKKATTI_TN","ANAIKKATTY_TN","Anaikkatti (TN)","Anaikatty (tn)"]) assert.equal(isTamilNaduAnaikkatti(name),true);
+  for(const name of ["ANAIKKATTY","Anaikkatti","Anaikkatti (KL)","Anaikkatti (TN) extra","Mannarkkad"]) assert.equal(isTamilNaduAnaikkatti(name),false);
 });

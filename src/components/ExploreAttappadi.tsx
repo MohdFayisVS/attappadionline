@@ -1,4 +1,4 @@
-import { busIdentity, busServiceCode, busStatusLabel, isUpcomingService, describeBus, specificBusKey, normalizeTownTnstcClass, townFrequencySchedule, townFrequencyVisible } from "../utils/busService";
+import { busIdentity, busServiceCode, busStatusLabel, isUpcomingService, describeBus, specificBusKey, normalizeTownTnstcClass, townFrequencySchedule, townFrequencyVisible, isTamilNaduAnaikkatti } from "../utils/busService";
 import { CARD_BRAND, loadCardMark, paintCardBrand } from "../utils/portraitCardBrand";
 import { fitNewsShareHeadline, NEWS_SHARE_WIDTH, NEWS_SHARE_HEIGHT } from "../utils/newsShareLayout";
 import CardExportProof from "./CardExportProof";
@@ -1065,7 +1065,8 @@ export default function ExploreAttappadi({ lang, initialTab = "destinations", is
           const normalizeStopName = (name: string): string => {
             if (!name) return "";
             const n = name.toUpperCase().replace(/\s+/g, "").trim();
-            if (n.includes("ANAIKKATTY") || n.includes("ANAIKATTY") || n.includes("ANAIKKATI") || n.includes("ANAIKATI") || n.includes("ANAKKATTI") || n.includes("ANAKKATTY")) return "ANAIKKATTY";
+            if (isTamilNaduAnaikkatti(n)) return "ANAIKKATTI_TN";
+            if (n.includes("ANAIKKATTI") || n.includes("ANAIKATTI") || n.includes("ANAIKKATTY") || n.includes("ANAIKATTY") || n.includes("ANAIKKATI") || n.includes("ANAIKATI") || n.includes("ANAKKATTI") || n.includes("ANAKKATTY")) return "ANAIKKATTY";
             if (n.includes("MULLI")) return "MULLI";
             if (n.includes("PUDUR")) return "PUDUR";
             if (n.includes("AGALI")) return "AGALI";
@@ -1101,7 +1102,7 @@ export default function ExploreAttappadi({ lang, initialTab = "destinations", is
             THAVALAM: "தாவளம்", GOOLIKKADAVU: "கூலிக்கடவு",
             AGALI: "அகளி", JELLIPPARA: "ஜெல்லிப்பாறை", PALOOR: "பாலூர்",
             PUDUR: "புதூர்", CHITTUR: "சித்தூர்", MULLI: "முள்ளி",
-            SHOLAYUR: "சோலையூர்", ANAIKKATTY: "ஆனைக்கட்டி",
+            SHOLAYUR: "சோலையூர்", ANAIKKATTY: "ஆனைக்கட்டி", ANAIKKATTI_TN: "ஆனைக்கட்டி (TN)",
             METTUPALAYAM: "மேட்டுப்பாளையம்", COIMBATORE: "கோயம்புத்தூர்",
             KOTTATHARA: "கோட்டத்தறை", PATTAMBI: "பட்டாம்பி", PALA: "பாலா"
           };
@@ -1278,7 +1279,7 @@ export default function ExploreAttappadi({ lang, initialTab = "destinations", is
             const parts = title.split(/\s+[-–—→]\s+|\s*[–—→]\s*/).map(part=>part.trim()).filter(Boolean);
             const endpointTitle = parts.length>1 ? [parts[0],parts.at(-1)].join(" – ") : title;
             const declaredVia = parts.slice(1,-1);
-            const majorStops = new Set(["MANNARKKAD","MUKKALI","THAVALAM","AGALI","KOTTATHARA","SHOLAYUR","PUDUR","PALOOR","ANAIKKATTY","PALAKKAD","KOZHIKODE","COIMBATORE","THRISSUR","GURUVAYUR","METTUPALAYAM","MANJERI","CHERPULASSERY","PATTAMBI","POLLACHI"]);
+            const majorStops = new Set(["MANNARKKAD","MUKKALI","THAVALAM","AGALI","KOTTATHARA","SHOLAYUR","PUDUR","PALOOR","ANAIKKATTY","ANAIKKATTI_TN","PALAKKAD","KOZHIKODE","COIMBATORE","THRISSUR","GURUVAYUR","METTUPALAYAM","MANJERI","CHERPULASSERY","PATTAMBI","POLLACHI"]);
             const namedVia = new Set(declaredVia.map(name=>name.trim().toLocaleUpperCase()));
             const intermediate=stops.slice(1,-1);
             const viaStops=intermediate.filter(stop=>majorStops.has(normalizeStopName(stop.typeEn))||namedVia.has(stopName(stop).trim().toLocaleUpperCase())).map(stopName);
@@ -2551,7 +2552,7 @@ export default function ExploreAttappadi({ lang, initialTab = "destinations", is
                         </div>
                       ) : (
                         <div className="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-3 gap-4">
-                          {destinationsList.filter(destination=>Boolean(destination.nearestStop?.trim())).map(destination => { const stop = destination.nearestStop?.trim().toUpperCase(); const direct = stop ? displayBusRoutes.filter(route => isUpcomingService(route.serviceStatus)).flatMap(route => route.list.flatMap((entry,idx) => entry.typeEn?.trim().toUpperCase() === stop ? route.list.slice(0,idx).filter((origin,i)=>i===0 || ["MANNARKKAD","AGALI","ANAIKKATTY","COIMBATORE","PALAKKAD","MUKKALI"].includes(origin.typeEn?.trim().toUpperCase())).map(origin=>({origin:lang === "ta" ? tamilStopName(origin.typeEn, origin.typeTa) : lang === "ml" ? origin.typeMl : origin.typeEn,departure:origin.time,arrival:entry.time,bus:lang === "ta" ? route.routeTa || route.routeEn : lang === "ml" ? route.routeMl : route.routeEn,id:route.id, originId:origin.typeEn, destinationId:entry.typeEn, service:busIdentity(route.type, route.privateBusName, route.busTypeEn)})) : [])) : []; return (
+                          {destinationsList.filter(destination=>Boolean(destination.nearestStop?.trim())).map(destination => { const stop = destination.nearestStop?.trim().toUpperCase(); const direct = stop ? displayBusRoutes.filter(route => isUpcomingService(route.serviceStatus)).flatMap(route => route.list.flatMap((entry,idx) => entry.typeEn?.trim().toUpperCase() === stop ? route.list.slice(0,idx).filter((origin,i)=>i===0 || ["MANNARKKAD","AGALI","ANAIKKATTY","ANAIKKATTI_TN","COIMBATORE","PALAKKAD","MUKKALI"].includes(origin.typeEn?.trim().toUpperCase())).map(origin=>({origin:lang === "ta" ? tamilStopName(origin.typeEn, origin.typeTa) : lang === "ml" ? origin.typeMl : origin.typeEn,departure:origin.time,arrival:entry.time,bus:lang === "ta" ? route.routeTa || route.routeEn : lang === "ml" ? route.routeMl : route.routeEn,id:route.id, originId:origin.typeEn, destinationId:entry.typeEn, service:busIdentity(route.type, route.privateBusName, route.busTypeEn)})) : [])) : []; return (
                             <article key={destination.id} className="rounded-xl border border-slate-200 overflow-hidden">
                               {destination.image && <img src={destination.image} alt={destination.nameEn} className="w-full h-40 object-cover" loading="lazy" />}
                               <div className="p-4 space-y-2">

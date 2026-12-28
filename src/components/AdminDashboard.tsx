@@ -1,4 +1,5 @@
 import { busIdentity, busServiceCode, busStatusLabel, isLocalTownTnstc, normalizeTownTnstcClass } from "../utils/busService";
+import { planAnaikkattiTownMove } from "../utils/busTownStationMove";
 import { columnSection } from "../utils/columnSection";
 import type { ColumnSection, BusServiceStatus } from "../types";
 import { articleTopic, articleTopics } from "../utils/articleTopics";
@@ -82,14 +83,14 @@ export default function AdminDashboard({ onBack }: { onBack: () => void }) {
     let cancelled = false;
     const load = async () => {
       try {
-        const response = await fetch("/api/station-chart");
+        const response = await fetch("/api/station-chart", {cache:"no-store"});
         if (!response.ok) throw new Error("Station chart unavailable");
         const data = await response.json();
         if (!cancelled) {
           const savedNodes = Array.isArray(data.nodes) ? data.nodes : null;
           const cachedNodes = (() => { try { const nodes = JSON.parse(localStorage.getItem("attappadi_map_nodes2") || "null"); return Array.isArray(nodes) ? nodes : DEFAULT_MAP_NODES; } catch { return DEFAULT_MAP_NODES; } })();
           const nodes = savedNodes || cachedNodes;
-          setRegisteredStops(nodes.filter((n: any) => n && n.id && (n.nameEn || n.nameMl)));
+          setRegisteredStops(nodes.filter((n: any, index:number, all:any[]) => n && n.id && (n.nameEn || n.nameMl) && all.findIndex(other=>other?.id===n.id)===index));
           setRegisteredStopsError(savedNodes ? "" : "Station chart is not yet saved in the database. Showing chart stations; save the chart to synchronize devices.");
         }
       } catch {
@@ -98,7 +99,7 @@ export default function AdminDashboard({ onBack }: { onBack: () => void }) {
     };
     void load();
     return () => { cancelled = true; };
-  }, [isAuthenticated, activeTab, busAdminView]);
+  }, [isAuthenticated, activeTab, busAdminView, busMapRevision]);
   const [noticesList, setNoticesList] = useState<NoticeItem[]>([]);
   const [lpgList, setLpgList] = useState<LpgDelivery[]>([]);
 
@@ -1704,6 +1705,39 @@ export default function AdminDashboard({ onBack }: { onBack: () => void }) {
       setEditingType(null);
       fetchBusRoutes();
     }
+  };
+
+  const [townMoveBusy,setTownMoveBusy]=useState(false);
+  const [townMoveStatus,setTownMoveStatus]=useState("");
+  const moveAnaikkattiTownServices=async()=>{
+    setTownMoveBusy(true);
+    try {
+      const [stationResponse,routeResponse,scheduleResponse]=await Promise.all([
+        fetch("/api/station-chart",{cache:"no-store"}),adminFetch("/api/routes",{cache:"no-store"}),adminFetch("/api/busroutes",{cache:"no-store"})
+      ]);
+      if(!stationResponse.ok||!routeResponse.ok||!scheduleResponse.ok)throw new Error("Could not refresh station, route and schedule data. No changes made.");
+      const [chart,registry,schedules]=await Promise.all([stationResponse.json(),routeResponse.json(),scheduleResponse.json()]);
+      if(!Array.isArray(chart.nodes)||!Array.isArray(registry)||!Array.isArray(schedules))throw new Error("Missing station, route or schedule data. No changes made.");
+      const plan=planAnaikkattiTownMove(schedules,registry,chart.nodes);
+      const outbound=plan.updates.filter(item=>item.direction==="outbound").length;
+      const inbound=plan.updates.length-outbound;
+      const summary=`${outbound} departures from Anaikkatti and ${inbound} arrivals at Anaikkatti; ${plan.blocked.length} blocked records.`;
+      setTownMoveStatus(summary+(plan.blocked.length?" "+plan.blocked.slice(0,5).join("; "):""));
+      if(!plan.updates.length)return;
+      if(!window.confirm("Move "+summary+" Only direct TNSTC/private services will change. Times, service types, IDs and intermediate stops stay unchanged. Continue?"))return;
+      let done=0;const failures:string[]=[];
+      for(const item of plan.updates) {
+        try {
+          const response=await adminFetch("/api/busroutes/"+encodeURIComponent(item.id),{method:"PUT",headers:{"Content-Type":"application/json"},body:JSON.stringify(item.patch)});
+          if(!response.ok)throw new Error("HTTP "+response.status);
+          done++;
+        } catch(error:any) { failures.push(item.id+": "+(error.message||"failed")); }
+        setTownMoveStatus(`Updated ${done}/${plan.updates.length}; ${failures.length} failed; ${plan.blocked.length} skipped.`);
+      }
+      setTownMoveStatus(`Updated ${done}/${plan.updates.length}; ${failures.length} failed; ${plan.blocked.length} skipped.`+[...failures,...plan.blocked].slice(0,5).map(message=>" "+message).join(";"));
+      await fetchBusRoutes();setBusMapRevision(prev=>prev+1);
+    } catch(error:any) {setTownMoveStatus(error.message||"Unable to move services.");}
+    finally {setTownMoveBusy(false);}
   };
 
   const handleDeleteBusRoute = async (id: string) => {
@@ -4064,6 +4098,15 @@ export default function AdminDashboard({ onBack }: { onBack: () => void }) {
             <div className="grid grid-cols-1 lg:grid-cols-2 gap-5">
               
               {busAdminView === "timetables" && (<>
+                <section className="rounded-xl border border-slate-200 bg-white p-4 space-y-2">
+                  <h3 className="font-black text-sm">Anaikkatti (TN) service migration</h3>
+                  <p className="text-xs text-slate-600">Move existing direct Coimbatore town services in both directions to the registered Tamil Nadu stop. Preview the count before saving; already moved and through services are excluded.</p>
+                  <div className="flex flex-wrap gap-2">
+                    <button type="button" disabled={townMoveBusy} onClick={moveAnaikkattiTownServices} className="rounded-lg bg-[#303030] text-white px-3 py-2 font-bold disabled:opacity-50">{townMoveBusy?"Working…":"Preview & move direct services"}</button>
+                    <button type="button" onClick={()=>setBusMapRevision(prev=>prev+1)} className="rounded-lg border px-3 py-2 font-bold">Refresh registered stops</button>
+                  </div>
+                  {townMoveStatus&&<p className="text-xs font-semibold break-words" role="status">{townMoveStatus}</p>}
+                </section>
               <div className="lg:col-span-2"><React.Suspense fallback={<p className="text-xs text-slate-500">Loading timetable drafts…</p>}><SuppliedBusTimetables refresh={()=>{fetchRoutes();fetchBusRoutes();}} /></React.Suspense></div>
               {/* Bus Form block */}
               <div className="bg-white rounded-lg p-6 border shadow-xs space-y-4">

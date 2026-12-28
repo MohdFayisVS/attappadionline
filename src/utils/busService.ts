@@ -52,6 +52,11 @@ export function specificBusKey(route: BusPresentationInput): string | null {
 }
 
 
+/** Explicit Tamil Nadu side aliases must be recognized before legacy Anaikatty. */
+export function isTamilNaduAnaikkatti(name?: string): boolean {
+  return /^(?:A?ANAIK{1,2}ATT[IY]|ANAKKATT[IY])(?:\(TN\)|_TN)$/i.test((name || "").replace(/\s/g,""));
+}
+
 /** Local TNSTC town route ends at the Tamil Nadu side of Anaikkatty.
  * Correct only the legacy category on this exact two-terminal route; do not
  * relabel services which continue into Kerala or explicit express services. */
@@ -60,10 +65,16 @@ function townRouteDirection(route: TownRouteInput): { from: string; to: string }
   if (!/^(TNSTC|TNRTC)$/i.test(route.type?.trim() || "")) return null;
   const parts = (route.routeEn || "").replace(/\s*\((?:TNSTC|TNRTC)\)\s*$/i,"").split(/\s*[-–—→]\s*/).map(part=>part.trim());
   if (parts.length !== 2) return null;
-  const isAnaikatty = (name:string) => /^(?:A?ANAIK{1,2}ATT[IY]|ANAKKATT[IY])$/i.test(name.replace(/\s/g,""));
+  const anaikattyName = (name:string): string | null => {
+    const compact = name.replace(/\s/g,"");
+    const match = /^(?:A?ANAIK{1,2}ATT[IY]|ANAKKATT[IY])(\(TN\)|_TN)?$/i.exec(compact);
+    if (!match) return null;
+    return match[1] ? "Anaikkatti (TN)" : "Anaikatty";
+  };
   const isCoimbatore = (name:string) => /^COIMBATORE$/i.test(name);
-  if (isAnaikatty(parts[0]) && isCoimbatore(parts[1])) return { from: "Anaikatty", to: "Coimbatore" };
-  if (isCoimbatore(parts[0]) && isAnaikatty(parts[1])) return { from: "Coimbatore", to: "Anaikatty" };
+  const from = anaikattyName(parts[0]), to = anaikattyName(parts[1]);
+  if (from && isCoimbatore(parts[1])) return { from, to: "Coimbatore" };
+  if (isCoimbatore(parts[0]) && to) return { from: "Coimbatore", to };
   return null;
 }
 export const isLocalTownTnstc = (route: TownRouteInput) => Boolean(townRouteDirection(route));
