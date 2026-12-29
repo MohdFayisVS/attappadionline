@@ -18,6 +18,7 @@ import {
   NoticeItem, LpgDelivery, LostAndFoundItem
 } from "../types";
 import SocialCardGenerator from "./SocialCardGenerator";
+const AdminCardStudio = React.lazy(()=>import("./AdminCardStudio"));
 import NewsQuickArtMaker from "./NewsQuickArtMaker";
 import AdMaker from "./AdMaker";
 import CitizenReportReview from "./CitizenReportReview";
@@ -47,6 +48,8 @@ export default function AdminDashboard({ onBack }: { onBack: () => void }) {
   const [password, setPassword] = useState("");
   const [loginError, setLoginError] = useState("");
   const [activeTab, setActiveTab] = useState<"news" | "opinions" | "events" | "explore" | "buses" | "directory" | "emergency" | "notices" | "lpg" | "ads" | "card-generator" | "tickers" | "lostfound" | "shops">("news");
+  const [cardSourceId,setCardSourceId]=useState("");
+  const [legacyCardStudio,setLegacyCardStudio]=useState(false);
   const [sidebarOpen, setSidebarOpen] = useState(false);
   const [sidebarCollapsed, setSidebarCollapsed] = useState(false);
   const [navSearch, setNavSearch] = useState("");
@@ -588,7 +591,7 @@ export default function AdminDashboard({ onBack }: { onBack: () => void }) {
       case "lpg": fetchLpg(); break;
       case "lostfound": fetchLostFound(); break;
       case "ads": fetchAdConfig(); break;
-      case "card-generator": fetchNews(); fetchNotices(); fetchEvents(); fetchLpg(); break;
+      case "card-generator": fetchNews(); fetchNotices(); fetchEvents(); fetchLpg(); fetchOpinions(); fetchExplorePhotos(); fetchBusRoutes(); break;
     }
   };
 
@@ -2341,13 +2344,13 @@ export default function AdminDashboard({ onBack }: { onBack: () => void }) {
           {[
             { group: "Publishing", items: [{id:"news",label:"Newsroom",icon:FileText},{id:"tickers",label:"Breaking & Live Tickers",icon:Activity},{id:"opinions",label:"Opinions & Columns",icon:BookOpen},{id:"notices",label:"Notices & Alerts",icon:Megaphone},{id:"events",label:"Events Calendar",icon:Calendar}] },
             { group: "Community", items: [{id:"explore",label:"Explore Attappadi",icon:Compass},{id:"buses",label:"Bus Timetable",icon:Bus},{id:"directory",label:"Phone Directory",icon:Phone},{id:"emergency",label:"Emergency Numbers",icon:AlertCircle},{id:"lpg",label:"LPG Delivery",icon:Truck},{id:"lostfound",label:"Lost & Found",icon:Search},{id:"shops",label:"Local Shopping",icon:UtensilsCrossed}] },
-            { group: "Creative & Revenue", items: [{id:"ads",label:"Advertising",icon:Megaphone},{id:"card-generator",label:"Social Card Maker",icon:ImageIcon}] }
+            { group: "Creative & Revenue", items: [{id:"ads",label:"Advertising",icon:Megaphone},{id:"card-generator",label:"Card Studio",icon:ImageIcon}] }
           ].map(section => {
             const items = section.items.filter(item => (item.label + " " + item.id).toLowerCase().includes(navSearch.toLowerCase()));
             if (!items.length) return null;
             return <div key={section.group}>
               <p className={`mb-2 px-3 text-[10px] font-bold uppercase tracking-[0.16em] text-slate-500 ${sidebarCollapsed ? "lg:hidden" : ""}`}>{section.group}</p>
-              <div className="space-y-1">{items.map(item => {const Icon = item.icon; return <button type="button" key={item.id} title={item.label} onClick={() => {setActiveTab(item.id as typeof activeTab);setSidebarOpen(false);}} aria-current={activeTab === item.id ? "page" : undefined} className={`flex w-full items-center gap-3 rounded-xl px-3 py-3 text-left text-sm font-semibold transition-colors focus-visible:outline focus-visible:outline-2 focus-visible:outline-[#ffe500] ${activeTab === item.id ? "bg-[#ffe500] text-[#202020] shadow-md" : "text-slate-300 hover:bg-white/10 hover:text-white"}`}><Icon className="h-[18px] w-[18px] shrink-0"/><span className={`flex-1 ${sidebarCollapsed ? "lg:hidden" : ""}`}>{item.label}</span>{activeTab === item.id && <ChevronRight className={`h-4 w-4 ${sidebarCollapsed ? "lg:hidden" : ""}`}/>}</button>})}</div>
+              <div className="space-y-1">{items.map(item => {const Icon = item.icon; return <button type="button" key={item.id} title={item.label} onClick={() => {setActiveTab(item.id as typeof activeTab);if(item.id==="card-generator"){setCardSourceId("");setLegacyCardStudio(false);}setSidebarOpen(false);}} aria-current={activeTab === item.id ? "page" : undefined} className={`flex w-full items-center gap-3 rounded-xl px-3 py-3 text-left text-sm font-semibold transition-colors focus-visible:outline focus-visible:outline-2 focus-visible:outline-[#ffe500] ${activeTab === item.id ? "bg-[#ffe500] text-[#202020] shadow-md" : "text-slate-300 hover:bg-white/10 hover:text-white"}`}><Icon className="h-[18px] w-[18px] shrink-0"/><span className={`flex-1 ${sidebarCollapsed ? "lg:hidden" : ""}`}>{item.label}</span>{activeTab === item.id && <ChevronRight className={`h-4 w-4 ${sidebarCollapsed ? "lg:hidden" : ""}`}/>}</button>})}</div>
             </div>;
           })}
         </nav>
@@ -2363,7 +2366,7 @@ export default function AdminDashboard({ onBack }: { onBack: () => void }) {
           <div className="flex flex-wrap items-start justify-between gap-4">
             <div className="flex min-w-0 items-start gap-3">
               <button type="button" onClick={() => setSidebarOpen(true)} aria-label="Open navigation" className="rounded-xl border border-slate-200 p-2.5 text-slate-700 lg:hidden"><Menu size={21}/></button>
-              <div><p className="mb-1 text-xs font-bold uppercase tracking-[0.16em] text-[#3a3a3a]">Admin Studio / Workspace</p><h2 className="text-2xl font-extrabold tracking-tight text-[#202020] sm:text-3xl font-anek-english">{({news:"Newsroom",tickers:"Breaking & Live Tickers",opinions:"Opinions & Columns",events:"Events Calendar",explore:"Explore Attappadi",buses:"Bus Timetable",directory:"Phone Directory",emergency:"Emergency Numbers",notices:"Notices & Alerts",lpg:"LPG Delivery",lostfound:"Lost & Found",shops:"Local Shopping",ads:"Advertising", "card-generator":"Social Card Maker"} as Record<typeof activeTab,string>)[activeTab]}</h2><p className="mt-2 text-sm text-slate-500">Manage and publish content to Attappadi Online.</p></div>
+              <div><p className="mb-1 text-xs font-bold uppercase tracking-[0.16em] text-[#3a3a3a]">Admin Studio / Workspace</p><h2 className="text-2xl font-extrabold tracking-tight text-[#202020] sm:text-3xl font-anek-english">{({news:"Newsroom",tickers:"Breaking & Live Tickers",opinions:"Opinions & Columns",events:"Events Calendar",explore:"Explore Attappadi",buses:"Bus Timetable",directory:"Phone Directory",emergency:"Emergency Numbers",notices:"Notices & Alerts",lpg:"LPG Delivery",lostfound:"Lost & Found",shops:"Local Shopping",ads:"Advertising", "card-generator":"Card Studio"} as Record<typeof activeTab,string>)[activeTab]}</h2><p className="mt-2 text-sm text-slate-500">Manage and publish content to Attappadi Online.</p></div>
             </div>
             <div className="flex flex-wrap items-center gap-2">
               <button type="button" onClick={refreshPanel} className="inline-flex items-center gap-2 rounded-xl border border-slate-200 bg-white px-4 py-2.5 text-xs font-bold text-slate-700 hover:bg-slate-50"><RefreshCw size={15}/> Refresh data</button>
@@ -3201,7 +3204,8 @@ export default function AdminDashboard({ onBack }: { onBack: () => void }) {
                         <h4 className="font-bold text-slate-800 text-sm truncate">{item.titleEn}</h4>
                         <p className="text-[10px] text-[#3a3a3a] truncate font-anek-malayalam font-bold">{item.titleMl}</p>
                       </div>
-                      <div className="flex w-full sm:w-auto items-center justify-end gap-2 shrink-0">
+                      <div className="flex w-full sm:w-auto flex-wrap items-center justify-end gap-2 shrink-0">
+                        <button type="button" onClick={()=>{setCardSourceId("news-"+item.id);setLegacyCardStudio(false);setActiveTab("card-generator");}} className="inline-flex items-center gap-1.5 rounded-lg bg-[#202020] px-3 py-2 font-bold text-white" aria-label={"Design card: "+item.titleEn}><ImageIcon className="w-4 h-4"/> Card</button>
                         <button
                           onClick={() => handleStartEditNews(item)}
                           className="inline-flex items-center gap-1.5 px-3 py-2 text-amber-900 bg-amber-100 hover:bg-amber-200 rounded-lg transition font-bold"
@@ -3319,7 +3323,7 @@ export default function AdminDashboard({ onBack }: { onBack: () => void }) {
                               Approve
                             </button>
                           )}
-                          <button
+                          {op.approved&&<button type="button" onClick={()=>{setCardSourceId("opinion-"+op.id);setLegacyCardStudio(false);setActiveTab("card-generator");}} className="inline-flex items-center gap-1 rounded bg-[#202020] px-2 py-1.5 font-bold text-white" title="Design column card" aria-label="Design column card"><ImageIcon className="h-3.5 w-3.5"/> Card</button>}<button
                             onClick={() => handleStartEditOpinion(op)}
                             className="p-1.5 bg-amber-100 text-slate-800 hover:bg-amber-200 rounded cursor-pointer transition"
                             title="Edit opinion column"
@@ -3400,7 +3404,7 @@ export default function AdminDashboard({ onBack }: { onBack: () => void }) {
                         <h4 className="font-bold text-slate-800 pt-0.5">{ev.titleEn}</h4>
                         <p className="text-[10px] text-gray-500 font-semibold font-anek-malayalam">{ev.titleMl}</p>
                       </div>
-                      <button type="button" onClick={() => handleStartEditEvent(ev)} title="Edit event" aria-label="Edit event" className="rounded bg-blue-700 px-2 py-1.5 text-xs font-bold text-white hover:bg-blue-800">Edit</button>
+                      <button type="button" onClick={()=>{setCardSourceId("event-"+ev.id);setLegacyCardStudio(false);setActiveTab("card-generator");}} className="inline-flex items-center gap-1 rounded bg-[#202020] px-2 py-1.5 font-bold text-white" title="Design event card" aria-label="Design event card"><ImageIcon className="h-3.5 w-3.5"/> Card</button><button type="button" onClick={() => handleStartEditEvent(ev)} title="Edit event" aria-label="Edit event" className="rounded bg-blue-700 px-2 py-1.5 text-xs font-bold text-white hover:bg-blue-800">Edit</button>
                       <button onClick={() => handleDeleteEvent(ev.id)}
                         className="p-1.5 bg-red-800 text-white rounded hover:bg-red-650 cursor-pointer"
                       >
@@ -4448,7 +4452,7 @@ export default function AdminDashboard({ onBack }: { onBack: () => void }) {
                         <p className="text-[10px] text-slate-400 font-bold truncate uppercase">{route.routeEn}</p>
                         <p className="text-[9px] text-[#c70000] font-bold">{route.list.length} Stops defined</p>
                       </div>
-                      <div className="flex shrink-0 flex-wrap items-center gap-2"><button type="button" onClick={() => handleStartEditBusRoute(route)} aria-label={`Edit bus route: ${route.routeEn}`} className="inline-flex items-center gap-1.5 rounded-lg bg-amber-100 px-3 py-2 font-bold text-amber-900 hover:bg-amber-200"><Pencil className="h-4 w-4" /> Edit</button><button type="button" onClick={() => handleDeleteBusRoute(route.id as string)} aria-label={`Delete bus route: ${route.routeEn}`} className="inline-flex items-center gap-1.5 rounded-lg bg-red-700 px-3 py-2 font-bold text-white hover:bg-red-800"><Trash2 className="h-4 w-4" /> Delete</button></div>
+                      <div className="flex shrink-0 flex-wrap items-center gap-2"><button type="button" onClick={()=>{setCardSourceId("bus-"+route.id);setLegacyCardStudio(false);setActiveTab("card-generator");}} className="inline-flex items-center gap-1 rounded bg-[#202020] px-2 py-1.5 font-bold text-white" title="Design bus card" aria-label="Design bus card"><ImageIcon className="h-3.5 w-3.5"/> Card</button><button type="button" onClick={() => handleStartEditBusRoute(route)} aria-label={`Edit bus route: ${route.routeEn}`} className="inline-flex items-center gap-1.5 rounded-lg bg-amber-100 px-3 py-2 font-bold text-amber-900 hover:bg-amber-200"><Pencil className="h-4 w-4" /> Edit</button><button type="button" onClick={() => handleDeleteBusRoute(route.id as string)} aria-label={`Delete bus route: ${route.routeEn}`} className="inline-flex items-center gap-1.5 rounded-lg bg-red-700 px-3 py-2 font-bold text-white hover:bg-red-800"><Trash2 className="h-4 w-4" /> Delete</button></div>
                     </div>
                   ))}
                   {busRoutesList.length === 0 && (
@@ -4880,7 +4884,7 @@ export default function AdminDashboard({ onBack }: { onBack: () => void }) {
                         </div>
 
                         <div className="flex flex-col gap-1.5 shrink-0">
-                          <button 
+                          <button type="button" onClick={()=>{setCardSourceId("notice-"+not.id);setLegacyCardStudio(false);setActiveTab("card-generator");}} className="inline-flex items-center gap-1 rounded bg-[#202020] px-2 py-1.5 font-bold text-white" title="Design notice card" aria-label="Design notice card"><ImageIcon className="h-3.5 w-3.5"/> Card</button><button 
                             onClick={() => handleStartEditNotice(not)} 
                             className="p-1.5 bg-slate-50 text-slate-700 rounded-lg hover:bg-[#ffe500] hover:text-[#202020] border transition cursor-pointer"
                             title="Edit Notice"
@@ -4996,7 +5000,7 @@ export default function AdminDashboard({ onBack }: { onBack: () => void }) {
                         </div>
 
                         <div className="flex flex-col gap-1.5 shrink-0">
-                          <button 
+                          <button type="button" onClick={()=>{setCardSourceId("lpg-"+item.id);setLegacyCardStudio(false);setActiveTab("card-generator");}} className="inline-flex items-center gap-1 rounded bg-[#202020] px-2 py-1.5 font-bold text-white" title="Design LPG card" aria-label="Design LPG card"><ImageIcon className="h-3.5 w-3.5"/> Card</button><button 
                             type="button"
                             onClick={() => handleStartEditLpg(item)} 
                             className="p-1.5 bg-slate-50 text-slate-700 rounded hover:bg-[#ffe500] hover:text-[#202020] border transition cursor-pointer"
@@ -5535,8 +5539,9 @@ export default function AdminDashboard({ onBack }: { onBack: () => void }) {
             </form>
           </div>
         )}
-        {activeTab === "card-generator" && (
-          <SocialCardGenerator
+        {activeTab === "card-generator" && (<div className="space-y-3">
+          <div className="flex flex-wrap gap-2"><button type="button" onClick={()=>setLegacyCardStudio(false)} className={"rounded-lg px-4 py-2 text-sm font-bold "+(!legacyCardStudio?"bg-[#202020] text-white":"bg-white border")}>Custom Card Studio</button><button type="button" onClick={()=>setLegacyCardStudio(true)} className={"rounded-lg px-4 py-2 text-sm font-bold "+(legacyCardStudio?"bg-[#202020] text-white":"bg-white border")}>Freeform & Classic Designer</button></div>
+          {!legacyCardStudio ? <React.Suspense fallback={<p>Loading Card Studio…</p>}><AdminCardStudio key={cardSourceId} initialSource={cardSourceId} newsList={newsList} opinionsList={opinionsList} eventsList={eventsList} photosList={photosList} noticesList={noticesList} lpgList={lpgList} busRoutesList={busRoutesList}/></React.Suspense> : <SocialCardGenerator
             newsList={newsList}
             opinionsList={opinionsList}
             eventsList={eventsList}
@@ -5544,7 +5549,7 @@ export default function AdminDashboard({ onBack }: { onBack: () => void }) {
             noticesList={noticesList}
             lpgList={lpgList}
             triggerToast={triggerToast}
-          />
+          />}</div>
         )}
 
       </main>
