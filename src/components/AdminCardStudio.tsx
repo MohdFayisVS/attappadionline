@@ -10,6 +10,15 @@ type Palette={bg:string;bg2:string;text:string;secondary:string;accent:string};
 type Design={format:string;layout:"split"|"overlay"|"side"|"text";texture:"solid"|"gradient"|"dots"|"lines"|"contour";palette:Palette;font:string;weight:number;titleSize:number;bodySize:number;align:"left"|"center";spacing:number;photo:boolean;photoPosition:number;scrim:number;summary:boolean;date:boolean;badge:boolean};
 const defaults:Design={format:"portrait",layout:"split",texture:"solid",palette:{...CARD_THEMES[0]},font:"auto",weight:700,titleSize:68,bodySize:38,align:"left",spacing:1.24,photo:true,photoPosition:50,scrim:72,summary:true,date:true,badge:true};
 const localFonts:{family:string;name:string}[]=[];
+const TANHA_FAMILY="AO Tanha";
+let tanhaLoading:Promise<FontFace>|undefined;
+function ensureTanha(){
+  if(!tanhaLoading){
+    const face=new FontFace(TANHA_FAMILY,'url("/fonts/card-studio/tanha.ttf") format("truetype")');
+    tanhaLoading=face.load().then(loaded=>{document.fonts.add(loaded);return loaded}).catch(error=>{tanhaLoading=undefined;throw error});
+  }
+  return tanhaLoading;
+}
 const anek:Record<CardLanguage,string>={ml:"Anek Malayalam",en:"Anek Latin",ta:"Anek Tamil"};
 const currentDate=()=>new Date().toLocaleDateString("en-IN",{day:"numeric",month:"short",year:"numeric",timeZone:"Asia/Kolkata"});
 const displayDate=(value?:string)=>{if(!value)return "";const d=new Date(value);return Number.isNaN(d.getTime())?value:d.toLocaleDateString("en-IN",{day:"numeric",month:"short",year:"numeric",timeZone:"Asia/Kolkata"})};
@@ -53,6 +62,7 @@ async function renderCard(d:Design,lang:CardLanguage,title:string,body:string,ba
   const c=document.createElement("canvas");c.width=w;c.height=h;
   const ctx=c.getContext("2d");if(!ctx)throw new Error("Canvas is unavailable.");
   const family=d.font==="auto"?anek[lang]:d.font;
+  if(family===TANHA_FAMILY)await ensureTanha();
   const font=(size:number,weight:number)=>weight+" "+size+'px "'+family+'", "'+anek[lang]+'", sans-serif';
   await Promise.all([document.fonts.load(font(d.titleSize,d.weight),title||"News"),document.fonts.load(font(d.bodySize,500),body||"News"),document.fonts.load('italic 800 44px "Playfair Display"')]);
   paintTexture(ctx,d,w,h);const p=d.palette, pad=Math.round(Math.min(w,h)*.054), headerH=Math.round(Math.min(w,h)*.092), footerH=Math.round(Math.min(w,h)*.057);
@@ -172,7 +182,7 @@ export default function AdminCardStudio(props:Props){
           <label className={label}>Photo focal position ({d.photoPosition}%)<input className="w-full" type="range" min="0" max="100" value={d.photoPosition} onChange={e=>change({photoPosition:+e.target.value})}/></label>
           {d.layout==="overlay"&&<label className={label}>Text overlay opacity ({d.scrim}%)<input className="w-full" type="range" min="38" max="100" value={d.scrim} onChange={e=>change({scrim:+e.target.value})}/></label>}
         </div>
-        <div className={panel}><h3 className="font-bold">03 · Typography</h3><label className={label}>Font family<select className={control} value={d.font} onChange={e=>change({font:e.target.value})}><option value="auto">Anek · auto by language</option>{["Anek Malayalam","Anek Latin","Anek Tamil","Arial","Georgia","Playfair Display"].map(f=><option key={f}>{f}</option>)}{fonts.map(f=><option key={f.family} value={f.family}>{f.name} (uploaded)</option>)}</select></label><label className={label}>Upload custom font (.TTF, .OTF, .WOFF)<input type="file" accept=".ttf,.otf,.woff,.woff2" className={control} onChange={e=>{void uploadFont(e.target.files?.[0]);e.target.value=""}}/></label>{fontStatus&&<p role="status" className="text-xs text-[#315d37]">{fontStatus}</p>}
+        <div className={panel}><h3 className="font-bold">03 · Typography</h3><label className={label}>Font family<select className={control} value={d.font} onChange={e=>change({font:e.target.value})}><option value="auto">Anek · auto by language</option><option value={TANHA_FAMILY}>Tanha (Baloo Chettan 2)</option>{["Anek Malayalam","Anek Latin","Anek Tamil","Arial","Georgia","Playfair Display"].map(f=><option key={f}>{f}</option>)}{fonts.map(f=><option key={f.family} value={f.family}>{f.name} (uploaded)</option>)}</select></label><label className={label}>Upload custom font (.TTF, .OTF, .WOFF)<input type="file" accept=".ttf,.otf,.woff,.woff2" className={control} onChange={e=>{void uploadFont(e.target.files?.[0]);e.target.value=""}}/></label>{fontStatus&&<p role="status" className="text-xs text-[#315d37]">{fontStatus}</p>}
           <div className="grid grid-cols-2 gap-2"><label className={label}>Headline weight<select className={control} value={d.weight} onChange={e=>change({weight:+e.target.value})}>{[[400,"Regular"],[500,"Medium"],[600,"Semibold"],[700,"Bold"],[800,"Extra bold"],[900,"Black"]].map(([v,k])=><option key={v} value={v}>{k}</option>)}</select></label><label className={label}>Alignment<select className={control} value={d.align} onChange={e=>change({align:e.target.value as Design["align"]})}><option value="left">Left</option><option value="center">Center</option></select></label></div>
           {([["titleSize","Headline size",26,120,1],["bodySize","Summary size",18,70,1],["spacing","Line spacing",1,1.75,.05]] as const).map(([key,caption,min,max,step])=><label className={label} key={key}>{caption} · {d[key]}<input className="w-full" type="range" min={min} max={max} step={step} value={d[key]} onChange={e=>change({[key]:+e.target.value})}/></label>)}
         </div>
