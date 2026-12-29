@@ -60,7 +60,7 @@ export default function App() {
   // Section Navigation: Supporting all main header sections including bookmarks
   const [activeSection, setActiveSection] = useState<
     "news" | "latest-updates" | "events" | "photos" | "videos" | "explore" | "column" | "readers-column" | "local-services" | "bookmarks" | "busTimings" | "autorikshaw" | "shopping" | "travelFood"
-  >("latest-updates");
+  >(()=>new URLSearchParams(window.location.search).has("explorePlace") ? "explore":"latest-updates");
   const isNewsSection = activeSection === "news" || activeSection === "latest-updates";
 
   // Bookmarking storage state
@@ -1206,7 +1206,7 @@ export default function App() {
           ) : activeSection === "shopping" ? (
             <DirectoryWidget lang={lang} onDownloadCard={setShareCardTarget} initialTab="shopping" hideHeaderTabs={true} />
           ) : activeSection === "explore" ? (
-            <ExploreAttappadi lang={lang} initialTab={exploreTab} />
+            <ExploreAttappadi lang={lang} initialTab={exploreTab} onOpenTransport={section=>{setActiveSection(section);setSearchQuery("");}} />
           ) : activeSection === "photos" ? (
             <ExploreAttappadi lang={lang} initialTab="photos" />
           ) : isHomepage ? (

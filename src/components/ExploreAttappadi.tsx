@@ -1,3 +1,4 @@
+import ExplorePlaces from "./ExplorePlaces";
 import { busIdentity, busServiceCode, busStatusLabel, isUpcomingService, describeBus, specificBusKey, normalizeTownTnstcClass, townFrequencySchedule, townFrequencyVisible, isTamilNaduAnaikkatti } from "../utils/busService";
 import { CARD_BRAND, loadCardMark, paintCardBrand } from "../utils/portraitCardBrand";
 import { fitNewsShareHeadline, NEWS_SHARE_WIDTH, NEWS_SHARE_HEIGHT } from "../utils/newsShareLayout";
@@ -23,6 +24,7 @@ interface ExploreAttappadiProps {
   hideTabsSelection?: boolean;
   onEditBusRoute?: (id: string) => void;
   onDeleteBusRoute?: (id: string) => void;
+  onOpenTransport?: (section:"busTimings"|"autorikshaw")=>void;
 }
 
 // Default backup data lists
@@ -421,7 +423,7 @@ const DEFAULT_MAP_LINES = [
   { from: "COIMBATORE", to: "METTUPALAYAM" }
 ];
 
-export default function ExploreAttappadi({ lang, initialTab = "destinations", isAdmin = false, adminMapOnly = false, hideTabsSelection = false, onEditBusRoute, onDeleteBusRoute }: ExploreAttappadiProps) {
+export default function ExploreAttappadi({ lang, initialTab = "destinations", isAdmin = false, adminMapOnly = false, hideTabsSelection = false, onEditBusRoute, onDeleteBusRoute, onOpenTransport }: ExploreAttappadiProps) {
   const safeParseArray = (val: any): string[] => {
     if (Array.isArray(val)) return val;
     if (typeof val === "string") return val.split(",").map(x => x.trim()).filter(Boolean);
@@ -663,161 +665,49 @@ export default function ExploreAttappadi({ lang, initialTab = "destinations", is
     };
   }, [activeTab, isAdmin]);
 
-  const refreshDynamicContent = () => {
-    fetch("/api/destinations")
-      .then(res => res.json())
-      .then(data => { if (Array.isArray(data)) setDestinationsList(data); })
-      .catch(err => console.error("Error loading destinations:", err));
-
-    fetch("/api/cultures")
-      .then(res => res.json())
-      .then(data => { if (Array.isArray(data)) setCulturesList(data); })
-      .catch(err => console.error("Error loading cultures:", err));
-
-    fetch("/api/stays")
-      .then(res => res.json())
-      .then(data => { if (Array.isArray(data)) setStaysList(data); })
-      .catch(err => console.error("Error loading stays:", err));
-
-    fetch("/api/travelogues")
-      .then(res => res.json())
-      .then(data => { if (Array.isArray(data)) setTraveloguesList(data); })
-      .catch(err => console.error("Error loading travelogues:", err));
-
-    fetch("/api/photos")
-      .then(res => res.json())
-      .then(data => { if (Array.isArray(data)) setPhotosList(data); })
-      .catch(err => console.error("Error loading photos:", err));
-
-    fetch("/api/bus-information").then(res => res.ok ? res.json() : []).then(data => { if (Array.isArray(data)) setBusInformation(data); }).catch(console.error);
-    fetch("/api/busroutes")
-      .then(res => res.json())
-      .then(data => { if (Array.isArray(data)) setBusRoutesList(data); })
-      .catch(err => console.error("Error loading bus routes:", err));
-  };
-
-  // Fetch when segment boots
   useEffect(() => {
-    refreshDynamicContent();
-    const interval = setInterval(refreshDynamicContent, 8000); // live sync
-    return () => clearInterval(interval);
-  }, []);
+    let active = true;
+    const fetchList = <T,>(url:string, set:(value:T[])=>void) => fetch(url)
+      .then(r=>{if(!r.ok) throw Error("Unable to load "+url); return r.json();})
+      .then(data=>{if(active&&Array.isArray(data))set(data);}).catch(console.error);
+    const update=()=>{
+      if(activeTab==="destinations"||activeTab==="busTimings")void fetchList<DestinationItem>("/api/destinations",setDestinationsList);
+      if(activeTab==="culture"||activeTab==="food")void fetchList<CultureItem>("/api/cultures",setCulturesList);
+      if(activeTab==="stays")void fetchList<StayItem>("/api/stays",setStaysList);
+      if(activeTab==="travelogues")void fetchList<TravelogueItem>("/api/travelogues",setTraveloguesList);
+      if(activeTab==="photos")void fetchList<PhotoItem>("/api/photos",setPhotosList);
+      if(activeTab==="busTimings"){
+        void fetchList<BusRouteItem>("/api/busroutes",setBusRoutesList);
+        void fetchList<{id:string;contentMl:string;contentEn:string;contentTa:string}>("/api/bus-information",setBusInformation);
+      }
+    };
+    update();const interval=window.setInterval(update,activeTab==="busTimings"?8000:120000);
+    return ()=>{active=false;window.clearInterval(interval);};
+  },[activeTab]);
 
   return (
     <div id="explore-attappadi-section" className={hideTabsSelection 
       ? "bg-white space-y-4 animate-fade-in" 
-      : "bg-white border-t-4 border-[#202020] rounded-lg shadow-sm p-5 md:p-8 space-y-8 animate-fade-in"
+      : "bg-white rounded-xl p-2 sm:p-4 md:p-6 space-y-4 animate-fade-in min-w-0 text-[#202020]"
     }>
       
-      {/* Editorial Header — only on Explore pages, never Bus Timings */}
       {!hideTabsSelection && activeTab !== "busTimings" && (
-        <div className="border-b border-gray-200 pb-5">
-          <div className="flex items-center gap-2 mb-1.5">
-            <Compass className="w-5 h-5 text-[#c70000] animate-spin" style={{ animationDuration: '6s' }} />
-            <span className="text-[10px] bg-[#c70000] text-white font-extrabold px-2 py-0.5 rounded uppercase tracking-wider">
-              INTERACTIVE TRAVEL DESK
-            </span>
-          </div>
-          <h2 lang="en" className="font-anek-english font-extrabold text-[#202020] text-2xl md:text-4.5xl leading-tight">
-            EXPLORE ATTAPPADI VALLEY
-          </h2>
-          <p lang={lang} className={`text-xs md:text-sm text-gray-500 mt-2 max-w-3xl leading-relaxed ${lang === "ta" ? "font-anek-tamil" : lang === "ml" ? "font-anek-malayalam" : "font-anek-english"}`}>
-            {lang === "en" 
-              ? "Immerse yourself in India's richest biodiversity, pristine flowing rivers, spiritual peaks, rare tribal gastronomy, and organic eco-tourism experiences from Silent Valley to Sholayur."
-              : lang === "ta" ? "சைலண்ட் வேலி முதல் சோலையூர் வரை அட்டப்பாடியின் பசுமையான காடுகள், ஆறுகள், புனித மலைச்சிகரங்கள், பழங்குடியின உணவு மரபுகள் மற்றும் இயற்கைச் சுற்றுலா அனுபவங்களை அறிந்துகொள்ளுங்கள்." : "സൈലന്റ് വാലി മുതൽ ഷോളയൂർ വരെയുള്ള അട്ടപ്പാടിയുടെ സമൃദ്ധമായ വനസംസ്കാരം, ഒഴുകുന്ന നിത്യഹരിത പുഴകൾ, ആത്മീയ കൊടുമുടികൾ, അപൂർവ ഗോത്രവിഭവങ്ങൾ, പ്രകൃതി സ്നേഹികളുടെ താമസ സൗകര്യങ്ങൾ എന്നിവ ഇവിടെ കണ്ടെത്താം."
-            }
-          </p>
-        </div>
-      )}
-
-      {/* Modern Filter Strip — only on Explore pages */}
-      {!hideTabsSelection && activeTab !== "busTimings" && (
-        <div className="flex flex-wrap gap-2 border-b border-gray-100 pb-4">
+        <nav aria-label="Explore sections" className="flex flex-wrap gap-2 pb-3 border-b border-[#dce4d7]">
           {[
-            { key: "destinations", labelEn: "Destinations", icon: <Compass className="w-3.5 h-3.5" /> },
-            { key: "stays", labelEn: "Nature Stays", icon: <Hotel className="w-3.5 h-3.5" /> },
-            { key: "travelogues", labelEn: "Travelogues", icon: <BookOpen className="w-3.5 h-3.5" /> },
-            { key: "photos", labelEn: "Photo Hub", icon: <ImageIcon className="w-3.5 h-3.5" /> }
-          ].map((tab) => (
-            <button
-              key={tab.key}
-              onClick={() => setActiveTab(tab.key as any)}
-              className={`px-4 py-2.5 rounded-md text-xs font-bold transition duration-200 flex items-center gap-1.5 focus:outline-none cursor-pointer ${
-                (activeTab === tab.key || (tab.key === "culture" && activeTab === "food"))
-                  ? "bg-[#202020] text-[#ffe500] shadow"
-                  : "bg-gray-100 text-gray-700 hover:bg-gray-200"
-              }`}
-            >
-              {tab.icon}
-              {tab.labelEn}
-            </button>
-          ))}
-        </div>
+            {key:"destinations",label:"Discover",icon:Compass},
+            {key:"culture",label:"Food & Culture",icon:UtensilsCrossed},
+            {key:"stays",label:"Stays",icon:Hotel},
+            {key:"travelogues",label:"Travelogues",icon:BookOpen},
+            {key:"photos",label:"Photo Hub",icon:ImageIcon}
+          ].map(({key,label,icon:Icon})=><button key={key} aria-pressed={activeTab===key || (key==="culture"&&activeTab==="food")} onClick={()=>setActiveTab(key as typeof activeTab)} className={"px-3 py-2.5 rounded-lg text-sm font-bold flex items-center gap-1.5 focus-visible:outline-2 "+((activeTab===key || (key==="culture"&&activeTab==="food")) ? "bg-[#202020] text-[#ffe500]":"bg-[#edf3e9] text-[#202020]")}><Icon className="w-4 h-4"/>{label}</button>)}
+        </nav>
       )}
 
       {/* Dynamic Tab Contents */}
       <div className={hideTabsSelection ? "" : "pt-2"}>
 
         {/* 1. DESTINATIONS TAB */}
-        {activeTab === "destinations" && (
-          <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
-            {destinationsList.map((dest) => (
-              <motion.div 
-                initial={{ opacity: 0, y: 10 }}
-                animate={{ opacity: 1, y: 0 }}
-                key={dest.id} 
-                className="bg-[#fcfcfb] border border-gray-100 rounded-lg overflow-hidden flex flex-col justify-between hover:shadow-md transition duration-300"
-              >
-                <div>
-                  <div className="relative aspect-video w-full bg-slate-100">
-                    <img 
-                      src={dest.image} 
-                      alt={dest.nameEn} 
-                      className="w-full h-full object-cover"
-                      referrerPolicy="no-referrer"
-                    />
-                    {(() => {
-                      const bookingUrl = dest.bookingUrl?.trim();
-                      const contactPhone = dest.contactPhone?.trim();
-                      let safeBookingUrl = "";
-                      if (bookingUrl) {
-                        try { const parsed = new URL(bookingUrl); if (["http:", "https:"].includes(parsed.protocol)) safeBookingUrl = bookingUrl; } catch {}
-                      }
-                      const dialNumber = contactPhone?.replace(/[ ()-]/g, "") || "";
-                      const safePhone = /^\+?[0-9]{6,18}$/.test(dialNumber) ? dialNumber : "";
-                      if (!safeBookingUrl && !safePhone) return null;
-                      return <div className="absolute bottom-3 right-3 z-10 flex flex-col items-end gap-2">
-                        {safePhone && <a href={`tel:${safePhone}`} aria-label={`Call ${dest.nameEn}`} className="rounded-md bg-emerald-700 px-3 py-2 text-xs font-black text-white shadow-lg hover:bg-emerald-800 focus-visible:outline focus-visible:outline-2 focus-visible:outline-white">CONTACT ☎</a>}
-                        {safeBookingUrl && <a href={safeBookingUrl} target="_blank" rel="noopener noreferrer" aria-label={`Book ${dest.nameEn}`} className="rounded-md bg-[#202020] px-3 py-2 text-xs font-black text-white shadow-lg hover:bg-[#3a3a3a] focus-visible:outline focus-visible:outline-2 focus-visible:outline-white">BOOK NOW ↗</a>}
-                      </div>;
-                    })()}
-                    <span className="absolute bottom-3 left-3 bg-slate-900/80 text-white font-bold text-[10px] px-2 py-0.5 rounded tracking-wide uppercase flex items-center gap-1">
-                      <MapPin className="w-3 h-3 text-[#ffe500]" />
-                      {lang === "ml" ? dest.locationMl : lang === "ta" ? (((dest as any).locationTa) || dest.locationEn) : dest.locationEn}
-                    </span>
-                  </div>
-                  <div className="p-4 space-y-2">
-                    <h3 className="font-serif-guardian font-extrabold text-[#202020] text-lg md:text-xl">
-                      {lang === "ml" ? dest.nameMl : lang === "ta" ? (((dest as any).nameTa) || dest.nameEn) : dest.nameEn}
-                    </h3>
-                    <p className="text-xs text-gray-500 leading-relaxed font-light">
-                      {lang === "ml" ? dest.descriptionMl : lang === "ta" ? (((dest as any).descriptionTa) || dest.descriptionEn) : dest.descriptionEn}
-                    </p>
-                  </div>
-                </div>
-                <div className="px-4 pb-4 pt-1">
-                  <div className="border-t border-gray-100 pt-3 flex flex-wrap gap-1.5">
-                    {safeParseArray(lang === "ml" ? dest.highlightsMl : lang === "ta" ? (((dest as any).highlightsTa) || dest.highlightsEn) : dest.highlightsEn).map((highlight, index) => (
-                      <span key={index} className="text-[10px] bg-slate-100 text-slate-800 font-bold px-2 py-0.5 rounded">
-                        ✓ {highlight}
-                      </span>
-                    ))}
-                  </div>
-                </div>
-              </motion.div>
-            ))}
-          </div>
-        )}
+        {activeTab === "destinations" && <ExplorePlaces lang={lang} destinations={destinationsList} onExploreTab={setActiveTab} onTransport={onOpenTransport} />}
 
         {/* 2. CULTURE & FOOD TAB */}
         {(activeTab === "culture" || activeTab === "food") && (

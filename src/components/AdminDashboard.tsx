@@ -1,3 +1,4 @@
+import { guidePlaces, guideMatch, type ExplorePlace } from "../utils/explorePlaces";
 import { busIdentity, busServiceCode, busStatusLabel, isLocalTownTnstc, normalizeTownTnstcClass } from "../utils/busService";
 import { planAnaikkattiTownMove } from "../utils/busTownStationMove";
 import { columnSection } from "../utils/columnSection";
@@ -42,6 +43,7 @@ function dateFolders<T>(items: readonly T[], dateOf: (item: T) => unknown, rende
   ));
 }
 
+const blankExploreMeta = {guideKey:"",category:"",accessStatus:"check",aliases:"",photoCredit:"",photoSource:"",photoLicense:"",guideSource:"",reviewedOn:"",visitHours:"",entryFee:"",visitDuration:"",facilities:"",latitude:"",longitude:"",locationVerified:false};
 export default function AdminDashboard({ onBack }: { onBack: () => void }) {
   const [isAuthenticated, setIsAuthenticated] = useState(false);
   const [username, setUsername] = useState("");
@@ -188,6 +190,7 @@ export default function AdminDashboard({ onBack }: { onBack: () => void }) {
   });
 
   // 4. Explore sub-forms
+  const [destMeta,setDestMeta] = useState(blankExploreMeta);
   const [destForm, setDestForm] = useState({
     nameEn: "", nameMl: "", nameTa: "", bookingUrl: "", contactPhone: "", nearestStop: "", instructionsEn: "", instructionsMl: "", instructionsTa: "", locationEn: "", locationMl: "", locationTa: "", image: "",
     descriptionEn: "", descriptionMl: "", descriptionTa: "", highlightsEn: "", highlightsMl: "", highlightsTa: ""
@@ -388,9 +391,10 @@ export default function AdminDashboard({ onBack }: { onBack: () => void }) {
     setEventForm({
       titleEn: "", titleMl: "", titleTa: "", date: "", time: "", locationEn: "", locationMl: "", locationTa: "", descriptionEn: "", descriptionMl: "", descriptionTa: ""
     });
+    setDestMeta(blankExploreMeta);
     setDestForm({
-      nameEn: "", nameMl: "", nameTa: "", nearestStop: "", instructionsEn: "", instructionsMl: "", instructionsTa: "", locationEn: "", locationMl: "", locationTa: "", image: "",
-      descriptionEn: "", descriptionMl: "", highlightsEn: "", highlightsMl: ""
+      nameEn: "", nameMl: "", nameTa: "", bookingUrl:"", contactPhone:"", nearestStop: "", instructionsEn: "", instructionsMl: "", instructionsTa: "", locationEn: "", locationMl: "", locationTa: "", image: "",
+      descriptionEn: "", descriptionMl: "", descriptionTa:"", highlightsEn: "", highlightsMl: "", highlightsTa:""
     });
     setCultureForm({
       type: "culture", titleEn: "", titleMl: "", titleTa: "", subtitleEn: "", subtitleMl: "", subtitleTa: "", image: "",
@@ -1234,6 +1238,9 @@ export default function AdminDashboard({ onBack }: { onBack: () => void }) {
 
   // EXPLORE DESTINATIONS ACTIONS
   const handleStartEditDestination = (item: any) => {
+    const imported = guideMatch(item);
+    if(imported && !item.guideKey) item = {...item,...imported,id:item.id,nearestStop:item.nearestStop||imported.nearestStop};
+    setDestMeta({guideKey:item.guideKey||"",category:item.category||"",accessStatus:item.accessStatus||"check",aliases:item.aliases||"",photoCredit:item.photoCredit||"",photoSource:item.photoSource||"",photoLicense:item.photoLicense||"",guideSource:item.guideSource||"",reviewedOn:item.reviewedOn||"",visitHours:item.visitHours||"",entryFee:item.entryFee||"",visitDuration:item.visitDuration||"",facilities:item.facilities||"",latitude:String(item.latitude??""),longitude:String(item.longitude??""),locationVerified:item.locationVerified===true});
     setDestForm({
       nameEn: item.nameEn,
       nameMl: item.nameMl,
@@ -1258,6 +1265,7 @@ export default function AdminDashboard({ onBack }: { onBack: () => void }) {
     setDestImgSourceMode("url");
     triggerToast("✏️ Loaded destination for editing.");
   };
+  const loadGuideDraft=(key:string)=>{const guide=guidePlaces.find(g=>g.guideKey===key);if(!guide)return;const existing=destinationsList.find(d=>guideMatch(d)?.guideKey===key);handleStartEditDestination(existing?{...guide,id:existing.id,nearestStop:existing.nearestStop||guide.nearestStop}:guide);if(!existing){setEditingId(null);setEditingType(null);}triggerToast("Guide loaded. Review facts, access and original photo before saving.");};
 
   const handleCreateDestination = async (e: React.FormEvent) => {
     e.preventDefault();
@@ -1278,6 +1286,7 @@ export default function AdminDashboard({ onBack }: { onBack: () => void }) {
         alert("Enter a valid phone number including country code, for example +919876543210."); return;
       }
     }
+    if(destMeta.locationVerified && (!destMeta.latitude.trim()||!destMeta.longitude.trim()||!Number.isFinite(Number(destMeta.latitude))||!Number.isFinite(Number(destMeta.longitude))||Math.abs(Number(destMeta.latitude))>90||Math.abs(Number(destMeta.longitude))>180||!destMeta.guideSource.trim())){alert("A verified public access pin needs valid coordinates and a source.");return;}
     const highlightsEnArr = translatedDestForm.highlightsEn.split(",").map(x => x.trim()).filter(Boolean);
     const highlightsMlArr = translatedDestForm.highlightsMl.split(",").map(x => x.trim()).filter(Boolean);
     const highlightsTaArr = translatedDestForm.highlightsTa.split(",").map(x => x.trim()).filter(Boolean);
@@ -1295,6 +1304,7 @@ export default function AdminDashboard({ onBack }: { onBack: () => void }) {
       headers: { "Content-Type": "application/json" },
       body: JSON.stringify({
         ...translatedDestForm,
+        ...destMeta,
         highlightsEn: highlightsEnArr,
         highlightsMl: highlightsMlArr,
         highlightsTa: highlightsTaArr
@@ -1302,7 +1312,8 @@ export default function AdminDashboard({ onBack }: { onBack: () => void }) {
     });
     if (response.ok) {
       triggerToast(isEdit ? "Tourist destination updated!" : "New Tourist destination added!");
-      setDestForm({ nameEn: "", nameMl: "", nameTa: "", nearestStop: "", instructionsEn: "", instructionsMl: "", instructionsTa: "", locationEn: "", locationMl: "", locationTa: "", image: "", descriptionEn: "", descriptionMl: "", descriptionTa: "", highlightsEn: "", highlightsMl: "", highlightsTa: "" });
+      setDestMeta(blankExploreMeta);
+      setDestForm({ nameEn: "", nameMl: "", nameTa: "", bookingUrl:"", contactPhone:"", nearestStop: "", instructionsEn: "", instructionsMl: "", instructionsTa: "", locationEn: "", locationMl: "", locationTa: "", image: "", descriptionEn: "", descriptionMl: "", descriptionTa: "", highlightsEn: "", highlightsMl: "", highlightsTa: "" });
       setEditingId(null);
       setEditingType(null);
       fetchExploreDestinations();
@@ -3468,6 +3479,15 @@ export default function AdminDashboard({ onBack }: { onBack: () => void }) {
                     </label>
                     <p className="text-xs text-slate-500">The contact button calls this number. Booking opens the external URL in a new tab. Each button appears only when its field is filled.</p>
                   </section>
+<section className="space-y-3 rounded-xl border border-[#dce4d7] bg-[#f0f5ec] p-4">
+ <h4 className="font-bold text-sm text-[#202020]">Explore visitor information</h4>
+ <label className="block text-xs font-bold">Load researched destination draft<select className="block w-full rounded-md border bg-white p-2 mt-1 text-sm" value="" onChange={e=>loadGuideDraft(e.target.value)}><option value="">Choose a draft</option>{guidePlaces.map(g=><option key={g.id} value={g.guideKey}>{g.nameEn}</option>)}</select></label>
+ <p className="text-xs text-slate-600">Review the real location, permitted access and photo rights before publishing. Leave unknown details blank; never guess a map pin.</p>
+ <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
+ <label className="text-xs font-bold">Category<select className="block w-full rounded-md border bg-white p-2 mt-1" value={destMeta.category} onChange={e=>setDestMeta(p=>({...p,category:e.target.value}))}><option value="">Automatic</option>{["Nature","Viewpoints","Rivers","Heritage","Scenic drives","Other"].map(v=><option key={v}>{v}</option>)}</select></label>
+ <label className="text-xs font-bold">Access<select className="block w-full rounded-md border bg-white p-2 mt-1" value={destMeta.accessStatus} onChange={e=>setDestMeta(p=>({...p,accessStatus:e.target.value}))}><option value="check">Check locally</option><option value="public">Public access</option><option value="permit">Permit required</option><option value="view-only">View only</option><option value="restricted">Restricted / not a tourist access point</option></select></label>
+ {([["aliases","Search aliases"],["photoCredit","Photo creator and licence"],["photoSource","Photo source URL"],["photoLicense","Photo licence URL"],["guideSource","Visitor information / pin source URL"],["reviewedOn","Date reviewed (YYYY-MM-DD)"],["visitHours","Verified opening hours"],["entryFee","Verified fees"],["visitDuration","Expected visit duration"],["facilities","Verified visitor facilities"],["latitude","Verified public entry latitude"],["longitude","Verified public entry longitude"]] as const).map(([key,label])=><label className="text-xs font-bold" key={key}>{label}<input className="block w-full rounded-md border bg-white p-2 mt-1" value={destMeta[key]} onChange={e=>setDestMeta(p=>({...p,[key]:e.target.value}))}/></label>)}
+ </div><label className="flex gap-2 items-center text-xs font-bold"><input type="checkbox" checked={destMeta.locationVerified} onChange={e=>setDestMeta(p=>({...p,locationVerified:e.target.checked}))}/> Confirmed public access point (not a viewpoint photographed from elsewhere)</label></section>
                   {/* Photo selection targeting local files or links */}
                   <div className="bg-slate-50 rounded-lg p-3 border border-slate-200/50 space-y-2">
                     <div className="flex items-center justify-between">
