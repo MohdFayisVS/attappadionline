@@ -38,7 +38,7 @@ const experiences = [
 export default function ExplorePlaces({lang,destinations,onExploreTab,onTransport}:Props) {
  const L=(en:string,ml:string,ta:string)=>choose(lang,en,ml,ta);
  const font=lang==="ml"?"font-anek-malayalam":lang==="ta"?"font-anek-tamil":"font-anek-english";
- const all=useMemo(()=>mergeExplorePlaces(destinations),[destinations]);
+ const all:ExplorePlace[]=useMemo(()=>mergeExplorePlaces(destinations),[destinations]);
  const [query,setQuery]=useState("");const [category,setCategory]=useState<typeof cats[number]>("All");
  const [region,setRegion]=useState("all");const [mode,setMode]=useState<Mode>("places");
  const [selected,setSelected]=useState<string|null>(()=>new URLSearchParams(window.location.search).get("explorePlace"));
@@ -49,7 +49,7 @@ export default function ExplorePlaces({lang,destinations,onExploreTab,onTranspor
  const detailRef=useRef<HTMLDivElement>(null);
  const key=(p:ExplorePlace)=>p.guideKey||p.id;
  const place=all.find(p=>p.id===selected||key(p)===selected);
- const regions=Array.from(new Map<string,ExplorePlace>(all.filter(p=>p.locationEn).map(p=>[p.locationEn.toLowerCase(),p] as const)).values()).sort((a,b)=>a.locationEn.localeCompare(b.locationEn));
+ const regions:ExplorePlace[]=all.filter((p,i)=>p.locationEn&&all.findIndex(other=>other.locationEn?.toLowerCase()===p.locationEn.toLowerCase())===i).sort((a,b)=>a.locationEn.localeCompare(b.locationEn));
  const filtered=all.filter(p=>(category==="All"||categoryFor(p)===category)&&(region==="all"||p.locationEn.toLowerCase()===region)&&(!savedOnly||saved.includes(key(p)))&&matchesPlace(p,query));
  const distance=(p:ExplorePlace)=>position&&placePoint(p)?kmBetween(position,placePoint(p)!):Infinity;
  if(sort==="name")filtered.sort((a,b)=>textOf(a,lang,"name").localeCompare(textOf(b,lang,"name")));
