@@ -1,4 +1,5 @@
 import { useEffect, useMemo, useState } from "react";
+import { adminFetch } from "../services/adminAuth";
 import { Download, Share2, ImagePlus, RotateCcw } from "lucide-react";
 import { CARD_BRAND, loadCardMark } from "../utils/portraitCardBrand";
 import { CARD_FORMATS, CARD_THEMES, cardSourceText, searchCardSources, fitStudioText, type CardLanguage, type CardSource } from "../utils/adminCardStudio";
@@ -9,7 +10,6 @@ type Props={newsList:NewsPost[];opinionsList:OpinionItem[];eventsList:EventItem[
 type Palette={bg:string;bg2:string;text:string;secondary:string;accent:string};
 type Design={format:string;layout:"split"|"overlay"|"side"|"text";texture:"solid"|"gradient"|"dots"|"lines"|"contour";palette:Palette;font:string;weight:number;titleSize:number;bodySize:number;align:"left"|"center";spacing:number;photo:boolean;photoPosition:number;scrim:number;summary:boolean;date:boolean;badge:boolean};
 const defaults:Design={format:"portrait",layout:"split",texture:"solid",palette:{...CARD_THEMES[0]},font:"auto",weight:700,titleSize:68,bodySize:38,align:"left",spacing:1.24,photo:true,photoPosition:50,scrim:72,summary:true,date:true,badge:true};
-const localFonts:{family:string;name:string}[]=[];
 const TANHA_FAMILY="AO Tanha";
 let tanhaLoading:Promise<FontFace>|undefined;
 function ensureTanha(){
@@ -19,6 +19,29 @@ function ensureTanha(){
   }
   return tanhaLoading;
 }
+type PrivateFont={id:string;name:string;bytes:number;mime:string};
+const PRIVATE_PREFIX="AO Private ";
+const privateLoads=new Map<string,Promise<FontFace>>();
+const fontWeight=(name:string)=>/FKL-Tharam-VariableFont/i.test(name)?"100 800":/FKL-Dhikk-VariableFont/i.test(name)?"300 950":"normal";
+async function ensurePrivateFont(family:string){
+  const id=family.slice(PRIVATE_PREFIX.length);
+  if(!/^[a-f0-9]{64}$/.test(id))throw new Error("Invalid saved font");
+  let pending=privateLoads.get(id);
+  if(!pending){
+    pending=(async()=>{
+      const response=await adminFetch("/api/admin/card-fonts/"+id);
+      if(!response.ok)throw new Error("Saved font unavailable. Please sign in again.");
+      const fileName=response.headers.get("X-Card-Font-Name")||"";
+      const face=new FontFace(family,await response.arrayBuffer(),{weight:fontWeight(fileName)});
+      await face.load();document.fonts.add(face);return face;
+    })().catch(error=>{privateLoads.delete(id);throw error});
+    privateLoads.set(id,pending);
+  }
+  return pending;
+}
+const toBase64=(file:File)=>new Promise<string>((resolve,reject)=>{
+  const reader=new FileReader();reader.onerror=()=>reject(new Error("Unable to read font"));reader.onload=()=>resolve(String(reader.result).split(",")[1]);reader.readAsDataURL(file);
+});
 const anek:Record<CardLanguage,string>={ml:"Anek Malayalam",en:"Anek Latin",ta:"Anek Tamil"};
 const currentDate=()=>new Date().toLocaleDateString("en-IN",{day:"numeric",month:"short",year:"numeric",timeZone:"Asia/Kolkata"});
 const displayDate=(value?:string)=>{if(!value)return "";const d=new Date(value);return Number.isNaN(d.getTime())?value:d.toLocaleDateString("en-IN",{day:"numeric",month:"short",year:"numeric",timeZone:"Asia/Kolkata"})};
@@ -63,6 +86,7 @@ async function renderCard(d:Design,lang:CardLanguage,title:string,body:string,ba
   const ctx=c.getContext("2d");if(!ctx)throw new Error("Canvas is unavailable.");
   const family=d.font==="auto"?anek[lang]:d.font;
   if(family===TANHA_FAMILY)await ensureTanha();
+  if(family.startsWith(PRIVATE_PREFIX))await ensurePrivateFont(family);
   const font=(size:number,weight:number)=>weight+" "+size+'px "'+family+'", "'+anek[lang]+'", sans-serif';
   await Promise.all([document.fonts.load(font(d.titleSize,d.weight),title||"News"),document.fonts.load(font(d.bodySize,500),body||"News"),document.fonts.load('italic 800 44px "Playfair Display"')]);
   paintTexture(ctx,d,w,h);const p=d.palette, pad=Math.round(Math.min(w,h)*.054), headerH=Math.round(Math.min(w,h)*.092), footerH=Math.round(Math.min(w,h)*.057);
@@ -123,7 +147,8 @@ export default function AdminCardStudio(props:Props){
   const sources=useMemo(()=>makeSources(props),[props.newsList,props.opinionsList,props.eventsList,props.photosList,props.noticesList,props.lpgList,props.busRoutesList]);
   const [query,setQuery]=useState("");const [kind,setKind]=useState("All");const [source,setSource]=useState<CardSource|null>(null);
   const [lang,setLang]=useState<CardLanguage>("ml");const [title,setTitle]=useState("");const [body,setBody]=useState("");const [badge,setBadge]=useState("NEWS");const [date,setDate]=useState(currentDate);const [image,setImage]=useState("");
-  const [d,setD]=useState<Design>(defaults);const [fonts,setFonts]=useState(()=>[...localFonts]);const [fontStatus,setFontStatus]=useState("");
+  const [d,setD]=useState<Design>(defaults);const [fontStatus,setFontStatus]=useState("");const [privateFonts,setPrivateFonts]=useState<PrivateFont[]>([]);const [savingFonts,setSavingFonts]=useState(false);
+  useEffect(()=>{let active=true;adminFetch("/api/admin/card-fonts").then(async r=>{if(r.ok&&active)setPrivateFonts(await r.json())}).catch(()=>{});return()=>{active=false}},[]);
   const [asset,setAsset]=useState<{url:string;photo:HTMLImageElement|null;error:string}|null>(null);
   const [mark,setMark]=useState<HTMLImageElement|null>(null);const [markReady,setMarkReady]=useState(false);
   const [rendered,setOutput]=useState<{blob:Blob;url:string;width:number;height:number;adjusted:boolean;design:Design;lang:CardLanguage;title:string;body:string;badge:string;date:string;image:string}|null>(null);
@@ -152,11 +177,33 @@ export default function AdminCardStudio(props:Props){
   const reset=()=>{setD({...defaults,palette:{...CARD_THEMES[0]}});setExportMessage("")};
   const blank=()=>{setSource(null);setTitle("");setBody("");setImage("");setBadge("NEWS");setDate(currentDate());reset()};
   const uploadPhoto=(file?:File)=>{if(!file)return;if(!file.type.startsWith("image/")||file.size>15*1024*1024){setExportMessage("Choose an image under 15 MB.");return}const reader=new FileReader();reader.onload=()=>{setImage(String(reader.result));change({photo:true,layout:d.layout==="text"?"split":d.layout})};reader.readAsDataURL(file)};
-  const uploadFont=async(file?:File)=>{if(!file)return;setFontStatus("Loading font…");try{
-    if(!/\.(ttf|otf|woff2?)$/i.test(file.name)||file.size>15*1024*1024)throw new Error("Use a TTF, OTF, WOFF or WOFF2 file under 15 MB.");
-    const family="AO Custom "+crypto.randomUUID();const face=new FontFace(family,await file.arrayBuffer());await face.load();document.fonts.add(face);
-    const entry={family,name:file.name.replace(/\.[^.]+$/,"")};localFonts.push(entry);setFonts([...localFonts]);change({font:family});setFontStatus("Font loaded for this browser session. Use a font that supports your chosen language.");
-  }catch(e){setFontStatus(e instanceof Error?e.message:"Unable to load this font.")}};
+  const uploadFonts=async(files:File[])=>{
+    if(!files.length)return;
+    setSavingFonts(true);setFontStatus("Checking and saving fonts…");
+    let saved=0;const errors:string[]=[];
+    for(const file of files){
+      try{
+        if(!/\.(ttf|otf|woff2?)$/i.test(file.name)||file.size>3*1024*1024)throw new Error("Choose TTF, OTF, WOFF or WOFF2 under 3 MB.");
+        const probe=new FontFace("AO Validate "+crypto.randomUUID(),await file.arrayBuffer(),{weight:fontWeight(file.name)});
+        await probe.load();
+        const response=await adminFetch("/api/admin/card-fonts",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({name:file.name,data:await toBase64(file)})});
+        if(!response.ok){const err=await response.json().catch(()=>({}));throw new Error(err.error||"Could not save font")}
+        const entry:PrivateFont=await response.json();
+        setPrivateFonts(old=>[...old.filter(f=>f.id!==entry.id),entry]);change({font:PRIVATE_PREFIX+entry.id});saved++;
+      }catch(e){errors.push(file.name+": "+(e instanceof Error?e.message:"Unable to save"))}
+    }
+    setSavingFonts(false);setFontStatus([saved?String(saved)+" font(s) saved for admins.":"",...errors].filter(Boolean).join(" "));
+  };
+  const removePrivateFont=async()=>{
+    const id=d.font.slice(PRIVATE_PREFIX.length);
+    if(!window.confirm("Remove this saved font from Card Studio for all admins?"))return;
+    try{
+      const r=await adminFetch("/api/admin/card-fonts/"+id,{method:"DELETE"});
+      if(!r.ok)throw new Error("Unable to remove font");
+      const face=privateLoads.get(id);if(face)void face.then(f=>document.fonts.delete(f)).catch(()=>{});
+      privateLoads.delete(id);setPrivateFonts(old=>old.filter(f=>f.id!==id));change({font:"auto"});setFontStatus("Font removed.");
+    }catch(e){setFontStatus(e instanceof Error?e.message:"Unable to remove font")}
+  };
   const share=async()=>{if(!output)return;const file=new File([output.blob],"attappadi-online-card.png",{type:"image/png"});try{
     if(navigator.share&&navigator.canShare?.({files:[file]})){await navigator.share({files:[file],title:title||"Attappadi Online"});setExportMessage("Card shared.");}
     else{setExportMessage("Image sharing is not supported by this browser. Download the PNG and share it from your device.");}
@@ -182,8 +229,8 @@ export default function AdminCardStudio(props:Props){
           <label className={label}>Photo focal position ({d.photoPosition}%)<input className="w-full" type="range" min="0" max="100" value={d.photoPosition} onChange={e=>change({photoPosition:+e.target.value})}/></label>
           {d.layout==="overlay"&&<label className={label}>Text overlay opacity ({d.scrim}%)<input className="w-full" type="range" min="38" max="100" value={d.scrim} onChange={e=>change({scrim:+e.target.value})}/></label>}
         </div>
-        <div className={panel}><h3 className="font-bold">03 · Typography</h3><label className={label}>Font family<select className={control} value={d.font} onChange={e=>change({font:e.target.value})}><option value="auto">Anek · auto by language</option><option value={TANHA_FAMILY}>Tanha (Baloo Chettan 2)</option>{["Anek Malayalam","Anek Latin","Anek Tamil","Arial","Georgia","Playfair Display"].map(f=><option key={f}>{f}</option>)}{fonts.map(f=><option key={f.family} value={f.family}>{f.name} (uploaded)</option>)}</select></label><label className={label}>Upload custom font (.TTF, .OTF, .WOFF)<input type="file" accept=".ttf,.otf,.woff,.woff2" className={control} onChange={e=>{void uploadFont(e.target.files?.[0]);e.target.value=""}}/></label>{fontStatus&&<p role="status" className="text-xs text-[#315d37]">{fontStatus}</p>}
-          <div className="grid grid-cols-2 gap-2"><label className={label}>Headline weight<select className={control} value={d.weight} onChange={e=>change({weight:+e.target.value})}>{[[400,"Regular"],[500,"Medium"],[600,"Semibold"],[700,"Bold"],[800,"Extra bold"],[900,"Black"]].map(([v,k])=><option key={v} value={v}>{k}</option>)}</select></label><label className={label}>Alignment<select className={control} value={d.align} onChange={e=>change({align:e.target.value as Design["align"]})}><option value="left">Left</option><option value="center">Center</option></select></label></div>
+        <div className={panel}><h3 className="font-bold">03 · Typography</h3><label className={label}>Font family<select className={control} value={d.font} onChange={e=>change({font:e.target.value})}><option value="auto">Anek · auto by language</option><option value={TANHA_FAMILY}>Tanha (Baloo Chettan 2)</option>{["Anek Malayalam","Anek Latin","Anek Tamil","Arial","Georgia","Playfair Display"].map(f=><option key={f}>{f}</option>)}{privateFonts.map(f=><option key={f.id} value={PRIVATE_PREFIX+f.id}>{f.name.replace(/\.[^.]+$/,"")}</option>)}</select></label><label className={label}>Save purchased fonts (.TTF, .OTF, .WOFF)<input multiple disabled={savingFonts} type="file" accept=".ttf,.otf,.woff,.woff2" className={control} onChange={e=>{void uploadFonts(Array.from(e.target.files||[]));e.target.value=""}}/></label><p className="text-xs text-slate-500">Saved fonts are private to signed-in admins and available on other devices. Upload only fonts you have permission to use.</p>{d.font.startsWith(PRIVATE_PREFIX)&&<button type="button" className="text-xs font-semibold text-red-700 underline" onClick={()=>void removePrivateFont()}>Remove selected saved font</button>}{fontStatus&&<p role="status" className="text-xs text-[#315d37]">{fontStatus}</p>}
+          <div className="grid grid-cols-2 gap-2"><label className={label}>Headline weight<select className={control} value={d.weight} onChange={e=>change({weight:+e.target.value})}>{[[100,"Thin"],[200,"Extra light"],[300,"Light"],[400,"Regular"],[500,"Medium"],[600,"Semibold"],[700,"Bold"],[800,"Extra bold"],[900,"Black"]].map(([v,k])=><option key={v} value={v}>{k}</option>)}</select></label><label className={label}>Alignment<select className={control} value={d.align} onChange={e=>change({align:e.target.value as Design["align"]})}><option value="left">Left</option><option value="center">Center</option></select></label></div>
           {([["titleSize","Headline size",26,120,1],["bodySize","Summary size",18,70,1],["spacing","Line spacing",1,1.75,.05]] as const).map(([key,caption,min,max,step])=><label className={label} key={key}>{caption} · {d[key]}<input className="w-full" type="range" min={min} max={max} step={step} value={d[key]} onChange={e=>change({[key]:+e.target.value})}/></label>)}
         </div>
         <div className={panel}><h3 className="font-bold">04 · Colour & texture</h3><div className="grid grid-cols-2 gap-2 sm:grid-cols-3">{CARD_THEMES.map(t=><button type="button" key={t.name} onClick={()=>change({palette:{...t}})} className="rounded-lg border border-slate-300 p-2 text-xs font-bold text-left" style={{backgroundColor:t.bg,color:t.text}}><span className="mr-2 inline-block h-3 w-3 rounded-full" style={{background:t.accent}}/>{t.name}</button>)}</div><div className="grid grid-cols-2 gap-2 sm:grid-cols-3">{([["bg","Background"],["bg2","Second colour"],["text","Headline"],["secondary","Summary"],["accent","Accent"]] as const).map(([key,caption])=><label className={label} key={key}>{caption}<input className="h-10 w-full rounded border border-slate-300" type="color" value={d.palette[key]} onChange={e=>change({palette:{...d.palette,[key]:e.target.value}})}/></label>)}</div>

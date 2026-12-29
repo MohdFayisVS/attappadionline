@@ -2,6 +2,7 @@ import { isColumnSection, columnSection } from "../src/utils/columnSection.js";
 import { normalizeTownTnstcClass } from "../src/utils/busService.js";
 import { editorialLanguageGuidance, exactMediaTerm } from "../src/utils/editorialLanguage.js";
 import express from "express";
+import { validateStudioFont, studioFontMetadata, MAX_FONT_COUNT, MAX_FONT_TOTAL_BYTES } from "./cardStudioFonts.js";
 import path from "path";
 import fs from "fs";
 import dotenv from "dotenv";
@@ -350,6 +351,42 @@ app.post("/api/admin/login", (_req, res) => {
 // 1b. Database Diagnostic Endpoint
 app.get("/api/admin/session", (_req, res) => {
   res.set("Cache-Control", "no-store, private").json({ authorized: true });
+});
+
+// Private card fonts are stored only in self-hosted PostgreSQL, not in the public build.
+const privateFontCollection="adminCardFonts";
+app.get("/api/admin/card-fonts", async (_req,res)=>{
+  res.set("Cache-Control","private, no-store");
+  if(!isLocalPostgres())return res.status(503).json({error:"Private font storage requires the self-hosted database"});
+  const items=await readCollection(privateFontCollection);
+  return res.json(items.map((item:any)=>studioFontMetadata(item)));
+});
+app.get("/api/admin/card-fonts/:id", async (req,res)=>{
+  res.set("Cache-Control","private, no-store");
+  if(!isLocalPostgres()||!/^[a-f0-9]{64}$/.test(req.params.id))return res.sendStatus(404);
+  await ensureDbInitialized();
+  const doc=await firestoreDb!.collection(privateFontCollection).doc(req.params.id).get();
+  if(!doc.exists)return res.sendStatus(404);
+  const item=doc.data()!;
+  return res.set("X-Card-Font-Name",item.name).type(item.mime).send(Buffer.from(item.data,"base64"));
+});
+app.post("/api/admin/card-fonts", async (req,res)=>{
+  res.set("Cache-Control","private, no-store");
+  if(!isLocalPostgres())return res.status(503).json({error:"Private font storage requires the self-hosted database"});
+  let font:ReturnType<typeof validateStudioFont>;
+  try {font=validateStudioFont(req.body)}catch(e){return res.status(400).json({error:(e as Error).message})}
+  const items=await readCollection(privateFontCollection);
+  const existing=items.find((item:any)=>item.id===font.id);
+  if(existing)return res.json(studioFontMetadata(existing));
+  if(items.length>=MAX_FONT_COUNT||items.reduce((sum:number,f:any)=>sum+Number(f.bytes||0),0)+font.bytes>MAX_FONT_TOTAL_BYTES)return res.status(409).json({error:"Private font library capacity reached. Remove unused fonts."});
+  await writeItemToFirestore(privateFontCollection,font.id,font);
+  return res.status(201).json(studioFontMetadata(font));
+});
+app.delete("/api/admin/card-fonts/:id",async(req,res)=>{
+  res.set("Cache-Control","private, no-store");
+  if(!isLocalPostgres()||!/^[a-f0-9]{64}$/.test(req.params.id))return res.sendStatus(404);
+  await deleteItemFromFirestore(privateFontCollection,req.params.id);
+  return res.json({success:true});
 });
 
 app.get("/api/admin/db-diagnostic", async (req, res) => {
