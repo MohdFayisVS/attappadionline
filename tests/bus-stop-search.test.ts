@@ -6,7 +6,7 @@ const stops = [
   { id: "AGALI", en: "Agali", ml: "അഗളി", ta: "அகளி" },
   { id: "MUKKALI", en: "Mukkali", ml: "മുക്കാലി", ta: "முக்காலி" },
   { id: "MANNARKKAD", en: "Mannarkkad", ml: "മണ്ണാർക്കാട്", ta: "மண்ணார்க்காடு" },
-  { id: "ANAIKKATTY", en: "Anaikkatty", ml: "ആനക്കട്ടി", ta: "ஆனைக்கட்டி" },
+  { id: "ANAIKKATTY", en: "Anaikkatty", ml: "ആനക്കട്ടി", ta: "ஆனைகட்டி" },
   { id: "ANAIKKATTI_TN", en: "Anaikkatti (TN)", ml: "ആനക്കട്ടി (TN)", ta: "ஆனைக்கட்டி (TN)" },
   { id: "COIMBATORE", en: "Coimbatore", ml: "കോയമ്പത്തൂർ", ta: "கோயம்புத்தூர்" },
 ];
@@ -21,6 +21,8 @@ test("common spellings, punctuation and separate border stops",()=>{
   assert.deepEqual(ids("Anaikkatti TN"),["ANAIKKATTI_TN"]);
   assert.deepEqual(ids("ആനക്കട്ടി"),["ANAIKKATTY","ANAIKKATTI_TN"]);
   assert.deepEqual(ids("ஆனைக்கட்டி"),["ANAIKKATTY","ANAIKKATTI_TN"]);
+  assert.deepEqual(ids("ஆனைகட்டி"),["ANAIKKATTY","ANAIKKATTI_TN"]);
+  assert.deepEqual(ids("Anakatti"),["ANAIKKATTY","ANAIKKATTI_TN"]);
 });
 test("empty and no results",()=>{
   assert.deepEqual(ids("  "),stops.map(s=>s.id));

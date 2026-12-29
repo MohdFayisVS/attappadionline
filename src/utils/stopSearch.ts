@@ -14,8 +14,8 @@ export function normalizeStopSearch(value: string): string {
 }
 
 const aliases: Record<string, string[]> = {
-  ANAIKKATTY: ["Anaikkatti", "Anaikatti", "Anakkatty", "Anakkatti", "Anaikkaty"],
-  ANAIKKATTI_TN: ["Anaikatty TN", "Anaikatti Tamil Nadu", "Anakkatti TN", "Anaikkatty TN", "ആനക്കട്ടി തമിഴ്നാട്", "ஆனைக்கட்டி தமிழ்நாடு"],
+  ANAIKKATTY: ["Anaikkatti", "Anaikatti", "Anakatti", "Anakkatty", "Anakkatti", "Anaikkaty", "ആനക്കട്ടി", "ആനക്കാട്ടി", "ஆனைகட்டி", "ஆனைக்கட்டி"],
+  ANAIKKATTI_TN: ["Anaikatty TN", "Anaikatti Tamil Nadu", "Anakatti TN", "Anakkatti TN", "Anaikkatty TN", "ആനക്കട്ടി തമിഴ്നാട്", "ആനക്കാട്ടി TN", "ஆனைக்கட்டி தமிழ்நாடு", "ஆனைகட்டி TN", "ஆனைகட்டி தமிழ்நாடு"],
   MANNARKKAD: ["Mannarkad", "Mannarghat"],
   COIMBATORE: ["Kovai", "കോവൈ", "கோவை"],
   KOZHIKODE: ["Calicut"],
