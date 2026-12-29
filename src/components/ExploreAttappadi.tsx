@@ -8,6 +8,7 @@ import { wrapCardText } from "../utils/cardText";
 import { adminFetch } from "../services/adminAuth";
 import React, { useState, useEffect, useRef } from "react";
 import BusStopOSMMap from "./BusStopOSMMap";
+import SearchableStopSelect from "./SearchableStopSelect";
 import { motion, AnimatePresence } from "motion/react";
 import { MapPin, Compass, UtensilsCrossed, Hotel, BookOpen, Image as ImageIcon, X, ChevronLeft, ChevronRight, Share2, Volume2, Bus, Clock, Search, Info, Sliders, Plus, Trash, Link, RotateCcw, Copy, Check, Move } from "lucide-react";
 import { DestinationItem, CultureItem, StayItem, TravelogueItem, PhotoItem, BusRouteItem } from "../types";
@@ -2365,10 +2366,7 @@ export default function ExploreAttappadi({ lang, initialTab = "destinations", is
                       {/* A single controlled selector shares the selected station with the map. */}
                       <div className="rounded-xl border border-[#8dc63f] bg-[#f5faed] p-3 sm:p-4">
                         <label htmlFor="bus-selected-station" lang="en" className="block font-anek-english text-xs font-black tracking-wide text-[#303030] uppercase mb-1.5">Selected Station</label>
-                        <select id="bus-selected-station" value={currentMapStopEntity?.id ?? ""} onChange={event => setSelectedMapStop(event.target.value)} className="w-full min-h-12 rounded-lg border border-[#303030]/20 bg-white px-3 py-3 text-[17px] leading-snug font-black text-[#202020] cursor-pointer focus-visible:outline-2 focus-visible:outline-[#8dc63f]">
-                          {!stopChoices.length && <option value="">—</option>}
-                          {stopChoices.map(st => <option key={st.id} value={st.id}>{lang === "ml" ? st.ml : lang === "ta" ? st.ta : st.en}</option>)}
-                        </select>
+                        <SearchableStopSelect id="bus-selected-station" stops={stopChoices} value={currentMapStopEntity?.id ?? ""} onChange={setSelectedMapStop} lang={lang} />
                       </div>
                       {!isAdmin && <div className="flex flex-wrap items-center justify-between gap-2 rounded-lg border border-slate-200 px-3 py-2.5 bg-white">
                         <label htmlFor="bus-upcoming-only" className="flex items-center gap-2 cursor-pointer font-semibold text-sm text-[#303030]">
@@ -2471,37 +2469,17 @@ export default function ExploreAttappadi({ lang, initialTab = "destinations", is
                       {/* Map Router Inputs */}
                       <div className="grid grid-cols-1 sm:grid-cols-2 gap-3.5 pt-2">
                         <div className="space-y-1">
-                          <label className="text-xs font-extrabold text-slate-500 block">
+                          <label htmlFor="bus-nav-source" className="text-xs font-extrabold text-slate-500 block">
                             {lang === "ta" ? "புறப்படும் நிலையம்" : lang === "ml" ? "പുറപ്പെടുന്ന സ്റ്റേഷൻ" : "Starting station"}
                           </label>
-                          <select
-                            value={navSource}
-                            onChange={(e) => setNavSource(e.target.value)}
-                            className="w-full border rounded-lg p-2.5 bg-slate-50 text-xs font-black cursor-pointer"
-                          >
-                            {stopChoices.map(sc => (
-                              <option key={sc.id} value={sc.id}>
-                                {lang === "ta" ? sc.ta : lang === "ml" ? sc.ml : sc.en}
-                              </option>
-                            ))}
-                          </select>
+                          <SearchableStopSelect id="bus-nav-source" stops={stopChoices} value={navSource} onChange={setNavSource} lang={lang} />
                         </div>
 
                         <div className="space-y-1">
-                          <label className="text-xs font-extrabold text-slate-500 block">
+                          <label htmlFor="bus-nav-dest" className="text-xs font-extrabold text-slate-500 block">
                             {lang === "ta" ? "செல்ல வேண்டிய இடம்" : lang === "ml" ? "എത്തിച്ചേരേണ്ട സ്റ്റേഷൻ" : "Destination"}
                           </label>
-                          <select
-                            value={navDest}
-                            onChange={(e) => setNavDest(e.target.value)}
-                            className="w-full border rounded-lg p-2.5 bg-slate-50 text-xs font-black cursor-pointer"
-                          >
-                            {stopChoices.map(sc => (
-                              <option key={sc.id} value={sc.id}>
-                                {lang === "ta" ? sc.ta : lang === "ml" ? sc.ml : sc.en}
-                              </option>
-                            ))}
-                          </select>
+                          <SearchableStopSelect id="bus-nav-dest" stops={stopChoices} value={navDest} onChange={setNavDest} lang={lang} />
                         </div>
                       </div>
 
