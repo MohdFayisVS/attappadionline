@@ -377,7 +377,7 @@ app.post("/api/admin/card-fonts", async (req,res)=>{
   try {font=validateStudioFont(req.body)}catch(e){return res.status(400).json({error:(e as Error).message})}
   const items=await readCollection(privateFontCollection);
   const existing=items.find((item:any)=>item.id===font.id);
-  if(existing)return res.json(studioFontMetadata(existing));
+  if(existing)return res.json(studioFontMetadata(existing as {id:string;name:string;bytes:number;mime:string}));
   if(items.length>=MAX_FONT_COUNT||items.reduce((sum:number,f:any)=>sum+Number(f.bytes||0),0)+font.bytes>MAX_FONT_TOTAL_BYTES)return res.status(409).json({error:"Private font library capacity reached. Remove unused fonts."});
   await writeItemToFirestore(privateFontCollection,font.id,font);
   return res.status(201).json(studioFontMetadata(font));
