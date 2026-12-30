@@ -831,13 +831,12 @@ export default function App() {
               )}
             </div>
 
-            {/* Six primary destinations; less-used features stay in More. */}
+            {/* Five primary destinations; less-used features stay in More. */}
             <nav aria-label="Primary navigation" lang="en" className="ao-primary-nav flex w-full flex-wrap items-center gap-1 text-sm font-bold">
               {[
                 {section:"latest-updates", label:"Home", action:() => openNewsTab("latest",true)},
                 {section:"news", label:"All News", action:() => openNewsTab("all",true)},
                 {section:"events", label:"Events", action:() => {setActiveSection("events");setSearchQuery("");}},
-                {section:"explore", label:"Explore Attappadi", action:openExplore},
                 {section:"column", label:"Column", action:() => {setActiveSection("column");setSearchQuery("");}},
                 {section:"local-services", label:"Local Services", action:() => {setActiveSection("local-services");setLocalServicesTab("lpg");setSearchQuery("");}},
               ].map(item => <button key={item.section} type="button" aria-current={activeSection===item.section?"page":undefined} onClick={() => {item.action();setMoreExpanded(false);setMobileHeaderExpanded(false);}} className={activeSection===item.section?"ao-nav-active":"text-white"}>{item.label}</button>)}
