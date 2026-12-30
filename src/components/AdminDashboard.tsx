@@ -10,7 +10,7 @@ import {
   Lock, KeyRound, Globe, FileText, PlusCircle, Check, Trash2, Pencil, XCircle,
   Sparkles, Languages, Eye, ArrowLeft, ArrowUpRight, Calendar, Phone, BookOpen, AlertCircle, Info,
   Upload, Bus, MapPin, Compass, UtensilsCrossed, Hotel, Image as ImageIcon, Clock, Activity, ListOrdered,
-  Megaphone, Flame, Truck, Menu, Search, LayoutDashboard, ChevronRight, RefreshCw, LogOut, PanelLeftClose, PanelLeftOpen, FolderOpen, ChevronDown
+  Megaphone, Flame, Truck, Menu, Search, LayoutDashboard, ChevronRight, RefreshCw, LogOut, PanelLeftClose, PanelLeftOpen, FolderOpen, ChevronDown, MessageCircle
 } from "lucide-react";
 import { motion, AnimatePresence } from "motion/react";
 import { 
@@ -23,6 +23,7 @@ const AdminCardStudio = React.lazy(()=>import("./AdminCardStudio"));
 import NewsQuickArtMaker from "./NewsQuickArtMaker";
 import AdMaker from "./AdMaker";
 import CitizenReportReview from "./CitizenReportReview";
+import AdminNewsComments from "./AdminNewsComments";
 import ExploreAttappadi, { DEFAULT_MAP_NODES } from "./ExploreAttappadi";
 import ShopManager from "./ShopManager";
 import { adminFetch, subscribeAdmin, signInAdmin, signOutAdmin } from "../services/adminAuth";
@@ -49,8 +50,9 @@ export default function AdminDashboard({ onBack }: { onBack: () => void }) {
   const [username, setUsername] = useState("");
   const [password, setPassword] = useState("");
   const [loginError, setLoginError] = useState("");
-  const [activeTab, setActiveTab] = useState<"news" | "opinions" | "events" | "explore" | "buses" | "directory" | "emergency" | "notices" | "lpg" | "ads" | "card-generator" | "tickers" | "lostfound" | "shops">("news");
+  const [activeTab, setActiveTab] = useState<"news" | "comments" | "opinions" | "events" | "explore" | "buses" | "directory" | "emergency" | "notices" | "lpg" | "ads" | "card-generator" | "tickers" | "lostfound" | "shops">("news");
   const [cardSourceId,setCardSourceId]=useState("");
+  const [commentsRefresh,setCommentsRefresh]=useState(0);
   const [legacyCardStudio,setLegacyCardStudio]=useState(false);
   const [sidebarOpen, setSidebarOpen] = useState(false);
   const [sidebarCollapsed, setSidebarCollapsed] = useState(false);
@@ -578,6 +580,7 @@ export default function AdminDashboard({ onBack }: { onBack: () => void }) {
   const refreshPanel = () => {
     switch (activeTab) {
       case "news": fetchNews(); fetchDbDiagnostic(); break;
+      case "comments": fetchNews(); setCommentsRefresh(v=>v+1); break;
       case "tickers": fetchNews(); fetchNotices(); fetchQuickBreaking(); break;
       case "opinions": fetchOpinions(); break;
       case "events": fetchEvents(); break;
@@ -2353,7 +2356,7 @@ export default function AdminDashboard({ onBack }: { onBack: () => void }) {
         </div>
         <nav aria-label="Admin modules" className="mt-4 flex-1 space-y-5 overflow-y-auto px-3 pb-5">
           {[
-            { group: "Publishing", items: [{id:"news",label:"Newsroom",icon:FileText},{id:"tickers",label:"Breaking & Live Tickers",icon:Activity},{id:"opinions",label:"Opinions & Columns",icon:BookOpen},{id:"notices",label:"Notices & Alerts",icon:Megaphone},{id:"events",label:"Events Calendar",icon:Calendar}] },
+            { group: "Publishing", items: [{id:"news",label:"Newsroom",icon:FileText},{id:"comments",label:"Reader Comments",icon:MessageCircle},{id:"tickers",label:"Breaking & Live Tickers",icon:Activity},{id:"opinions",label:"Opinions & Columns",icon:BookOpen},{id:"notices",label:"Notices & Alerts",icon:Megaphone},{id:"events",label:"Events Calendar",icon:Calendar}] },
             { group: "Community", items: [{id:"explore",label:"Explore Attappadi",icon:Compass},{id:"buses",label:"Bus Timetable",icon:Bus},{id:"directory",label:"Phone Directory",icon:Phone},{id:"emergency",label:"Emergency Numbers",icon:AlertCircle},{id:"lpg",label:"LPG Delivery",icon:Truck},{id:"lostfound",label:"Lost & Found",icon:Search},{id:"shops",label:"Local Shopping",icon:UtensilsCrossed}] },
             { group: "Creative & Revenue", items: [{id:"ads",label:"Advertising",icon:Megaphone},{id:"card-generator",label:"Card Studio",icon:ImageIcon}] }
           ].map(section => {
@@ -2377,7 +2380,7 @@ export default function AdminDashboard({ onBack }: { onBack: () => void }) {
           <div className="flex flex-wrap items-start justify-between gap-4">
             <div className="flex min-w-0 items-start gap-3">
               <button type="button" onClick={() => setSidebarOpen(true)} aria-label="Open navigation" className="rounded-xl border border-slate-200 p-2.5 text-slate-700 lg:hidden"><Menu size={21}/></button>
-              <div><p className="mb-1 text-xs font-bold uppercase tracking-[0.16em] text-[#3a3a3a]">Admin Studio / Workspace</p><h2 className="text-2xl font-extrabold tracking-tight text-[#202020] sm:text-3xl font-anek-english">{({news:"Newsroom",tickers:"Breaking & Live Tickers",opinions:"Opinions & Columns",events:"Events Calendar",explore:"Explore Attappadi",buses:"Bus Timetable",directory:"Phone Directory",emergency:"Emergency Numbers",notices:"Notices & Alerts",lpg:"LPG Delivery",lostfound:"Lost & Found",shops:"Local Shopping",ads:"Advertising", "card-generator":"Card Studio"} as Record<typeof activeTab,string>)[activeTab]}</h2><p className="mt-2 text-sm text-slate-500">Manage and publish content to Attappadi Online.</p></div>
+              <div><p className="mb-1 text-xs font-bold uppercase tracking-[0.16em] text-[#3a3a3a]">Admin Studio / Workspace</p><h2 className="text-2xl font-extrabold tracking-tight text-[#202020] sm:text-3xl font-anek-english">{({news:"Newsroom",comments:"Reader Comments",tickers:"Breaking & Live Tickers",opinions:"Opinions & Columns",events:"Events Calendar",explore:"Explore Attappadi",buses:"Bus Timetable",directory:"Phone Directory",emergency:"Emergency Numbers",notices:"Notices & Alerts",lpg:"LPG Delivery",lostfound:"Lost & Found",shops:"Local Shopping",ads:"Advertising", "card-generator":"Card Studio"} as Record<typeof activeTab,string>)[activeTab]}</h2><p className="mt-2 text-sm text-slate-500">Manage and publish content to Attappadi Online.</p></div>
             </div>
             <div className="flex flex-wrap items-center gap-2">
               <button type="button" onClick={refreshPanel} className="inline-flex items-center gap-2 rounded-xl border border-slate-200 bg-white px-4 py-2.5 text-xs font-bold text-slate-700 hover:bg-slate-50"><RefreshCw size={15}/> Refresh data</button>
@@ -2393,6 +2396,7 @@ export default function AdminDashboard({ onBack }: { onBack: () => void }) {
         </header>
 
         {/* TAB CONTENTS */}
+        {activeTab === "comments" && <AdminNewsComments newsList={newsList} refreshKey={commentsRefresh} />}
         
         {/* ==================== 1a. UNIFIED TICKERS CONTROL DESK ==================== */}
         {activeTab === "tickers" && (

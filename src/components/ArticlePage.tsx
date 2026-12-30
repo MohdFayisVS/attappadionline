@@ -7,6 +7,7 @@ import { articleCaptionParts, articleContent, articleDate, articleLanguages, lan
 import { breakingHeadlineColor } from "../utils/articleTopics";
 import NewsCategoryBadge from "./NewsCategoryBadge";
 import ShareButtons from "./ShareButtons";
+import ArticleComments from "./ArticleComments";
 
 type Props = {
   story: NewsPost | null;
@@ -83,6 +84,7 @@ export default function ArticlePage({ story, lang, origin, loading, failed, rela
               {content.body.split(/\r?\n\s*\r?\n/).map((paragraph, i) => <p key={i} className="whitespace-pre-line">{paragraph}</p>)}
             </div>
           </article>
+          <div key={story.id}><ArticleComments articleId={story.id} lang={lang} /></div>
           {related.length > 0 && <section aria-labelledby="more-stories" className="mt-10 border-t border-slate-200 pt-5">
             <h2 id="more-stories" className="mb-4 text-xl font-extrabold text-[#202020]">{labels.related}</h2>
             <ul className="grid gap-3 sm:grid-cols-2">

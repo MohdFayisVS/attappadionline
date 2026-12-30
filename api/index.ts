@@ -2,6 +2,7 @@ import { isColumnSection, columnSection } from "../src/utils/columnSection.js";
 import { normalizeTownTnstcClass } from "../src/utils/busService.js";
 import { editorialLanguageGuidance, exactMediaTerm } from "../src/utils/editorialLanguage.js";
 import express from "express";
+import { makeNewsCommentStore, registerNewsCommentRoutes } from "./newsComments.js";
 import { validateStudioFont, studioFontMetadata, MAX_FONT_COUNT, MAX_FONT_TOTAL_BYTES } from "./cardStudioFonts.js";
 import path from "path";
 import fs from "fs";
@@ -80,6 +81,11 @@ async function ensureDbInitialized() {
 }
 
 app.post("/api/opinions/submit", express.json({ limit: "36kb" }));
+app.post("/api/news/:id/comments", (req,res,next)=> {
+  res.set("Cache-Control","private, no-store");
+  if(!req.is("application/json"))return res.status(415).json({error:"JSON required"});
+  next();
+}, express.json({ limit: "8kb" }));
 app.post("/api/admin/login", express.json({ limit: "4kb" }));
 app.use(express.json({ limit: "50mb" }));
 app.use(express.urlencoded({ limit: "50mb", extended: true }));
@@ -341,6 +347,12 @@ app.get("/api/admin/backup", adminGuard, async (_req, res) => {
 });
 
 // API ENDPOINTS
+
+registerNewsCommentRoutes(app, async () => {
+  if (!isLocalPostgres()) throw new Error("Comments require the self-hosted database");
+  const {getLocalPostgresPool}=await import("./postgresStore.js");
+  return makeNewsCommentStore(getLocalPostgresPool());
+});
 
 // 1. Admin Authentication Check
 // Legacy password authentication is retired. Clients must use Firebase Auth ID tokens.
