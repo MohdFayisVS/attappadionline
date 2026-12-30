@@ -1,4 +1,5 @@
 import { useState } from "react";
+import OrdDecemberTimetables from "./OrdDecemberTimetables";
 import { adminFetch } from "../services/adminAuth";
 import { busIdentity, busStatusLabel } from "../utils/busService";
 import type { BusRouteItem } from "../types";
@@ -58,7 +59,7 @@ export default function SuppliedBusTimetables({ refresh }: {refresh:()=>void}) {
     }
   };
 
-  return <section className="rounded-xl border border-[#8dc63f] bg-[#f5faed] p-4 text-sm space-y-3">
+  return <div className="space-y-4"><OrdDecemberTimetables refresh={refresh}/><section className="rounded-xl border border-[#8dc63f] bg-[#f5faed] p-4 text-sm space-y-3">
     <h3 className="font-black text-[#202020]">SUPPLIED TIMETABLES · Review & import</h3>
     <p className="text-xs text-slate-600">12 dated community schedules. Existing matching Thamarassery service is extended, not duplicated. Ponkunnam is temporarily stopped. Conflicting or unverified schedules remain searchable but are not treated as upcoming services.</p>
     <button type="button" className="rounded-lg border border-slate-300 bg-white px-3 py-2 text-xs font-bold" onClick={()=>setExpanded(v=>!v)}>{expanded?"Hide timetable review":"Review all 12 schedules"}</button>
@@ -71,5 +72,5 @@ export default function SuppliedBusTimetables({ refresh }: {refresh:()=>void}) {
     </div>}
     {expanded && <button type="button" disabled={busy || done.length===supplied.length} onClick={()=>void publish()} className="rounded-lg bg-[#202020] px-4 py-2 font-bold text-[#ffe500] disabled:opacity-50">{busy?"Importing…":done.length===supplied.length?"Imported":"Publish reviewed timetables"}</button>}
     {message && <p role="status" className="text-xs font-bold text-slate-800">{message}</p>}
-  </section>;
+  </section></div>;
 }
