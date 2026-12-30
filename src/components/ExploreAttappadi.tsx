@@ -14,7 +14,7 @@ import { motion, AnimatePresence } from "motion/react";
 import { MapPin, Compass, UtensilsCrossed, Hotel, BookOpen, X, ChevronLeft, ChevronRight, Share2, Volume2, Bus, Clock, Search, Info, Sliders, Plus, Trash, Link, RotateCcw, Copy, Check, Move } from "lucide-react";
 import { DestinationItem, CultureItem, StayItem, TravelogueItem, PhotoItem, BusRouteItem } from "../types";
 import { withEstimatedBusStops } from "../utils/busEstimates";
-import { currentIndiaTimeWithSeconds, scheduledCountdown, stationDepartureIndex, visibleStationDepartures } from "../utils/busDepartureTime";
+import { currentIndiaTimeWithSeconds, scheduledCountdown, stationDepartureIndex, visibleStationDepartures, visibleDirectionDepartures } from "../utils/busDepartureTime";
 
 interface ExploreAttappadiProps {
   lang: "en" | "ml" | "ta";
@@ -648,7 +648,15 @@ export default function ExploreAttappadi({ lang, initialTab = "destinations", is
   const [navSource, setNavSource] = useState<string>("MANNARKKAD");
   const [navDest, setNavDest] = useState<string>("ANAIKKATTY");
   const [selectedAssistPlace, setSelectedAssistPlace] = useState<string>("silent_valley");
-  const [busTimingMode, setBusTimingMode] = useState<"stop" | "directions" | "assist">("stop");
+  const [busTimingMode, setBusTimingMode] = useState<"stop" | "directions" | "assist">(() => isAdmin ? "stop" : "directions");
+  const [directionUpcomingOnly, setDirectionUpcomingOnly] = useState(true);
+
+  useEffect(() => {
+    if (initialTab === "busTimings" && !isAdmin) {
+      setBusTimingMode("directions");
+      setDirectionUpcomingOnly(true);
+    }
+  }, [initialTab, isAdmin]);
   const [busCard, setBusCard] = useState<BusCardData | null>(null);
 
   useEffect(() => {
@@ -1352,11 +1360,11 @@ export default function ExploreAttappadi({ lang, initialTab = "destinations", is
           };
 
           // 2. Directions Router Search
-          const frequencyDirections = frequencyRoutes.filter(route=>{
+          const allFrequencyDirections = frequencyRoutes.filter(route=>{
             const schedule=townFrequencySchedule(route)!;
             return normalizeStopName(navSource)===normalizeStopName(schedule.from) && normalizeStopName(navDest)===normalizeStopName(schedule.to);
           });
-          const directionsResults = displayBusRoutes.flatMap((route) => {
+          const allDirectionsResults = displayBusRoutes.flatMap((route) => {
             if(townFrequencySchedule(route)) return [];
             const normSrc = normalizeStopName(navSource);
             const normDst = normalizeStopName(navDest);
@@ -1386,6 +1394,10 @@ export default function ExploreAttappadi({ lang, initialTab = "destinations", is
             }
             return [];
           }).sort((a, b) => a.depTime.localeCompare(b.depTime));
+          const directionFilterActive = !isAdmin && directionUpcomingOnly;
+          const directionsResults = visibleDirectionDepartures<typeof allDirectionsResults[number]>(allDirectionsResults, stationClock, directionFilterActive);
+          const frequencyDirections = allFrequencyDirections.filter(route=>townFrequencyVisible(route,stationClock,directionFilterActive));
+          const directionHasTrips = allDirectionsResults.length>0 || allFrequencyDirections.length>0;
 
           // 3. Spotted Place Finder helper
           const activeSpot = assistHotspots.find(ah => ah.id === selectedAssistPlace) || assistHotspots[0];
@@ -2373,6 +2385,14 @@ export default function ExploreAttappadi({ lang, initialTab = "destinations", is
                         </div>
                       </div>
 
+                      {!isAdmin && <div className="flex flex-wrap items-center justify-between gap-2 rounded-lg border border-slate-200 px-3 py-2.5 bg-white">
+                        <label htmlFor="bus-direction-upcoming-only" className="flex items-center gap-2 cursor-pointer font-semibold text-sm text-[#303030]">
+                          <input id="bus-direction-upcoming-only" type="checkbox" checked={directionUpcomingOnly} onChange={event => setDirectionUpcomingOnly(event.target.checked)} className="size-5 shrink-0 accent-[#303030]" />
+                          <span lang="en" className="font-anek-english">Based on current time</span>
+                        </label>
+                        <span className="shrink-0 rounded bg-[#ffe500]/25 px-2 py-1 text-[11px] font-black text-[#303030] tabular-nums" lang="en"><time>{stationClock}</time> IST</span>
+                      </div>}
+                      {directionFilterActive && [...allDirectionsResults,...allFrequencyDirections].some(item=>!isUpcomingService(item.serviceStatus)) && <button type="button" onClick={()=>setDirectionUpcomingOnly(false)} className="w-full rounded-lg border border-amber-300 bg-[#ffe500]/15 px-3 py-2 text-left text-xs font-bold text-[#303030]" lang="en">Show full timetable, including stopped / unconfirmed services</button>}
                       {/* Display Directions results */}
                       <div className="space-y-3 pt-2">
                         <div className="flex items-center justify-between border-b pb-2 border-slate-100">
@@ -2394,10 +2414,10 @@ export default function ExploreAttappadi({ lang, initialTab = "destinations", is
                             <Bus className="w-8 h-8 text-slate-300 mx-auto" />
                             <div className="space-y-1">
                               <p className="text-xs text-slate-700 font-extrabold">
-                                {lang === "ml" ? "നേരിട്ടുള്ള ബസ് സർവീസുകളൊന്നും കണ്ടെത്തിയില്ല" : lang === "ta" ? "நேரடி பேருந்து சேவைகள் எதுவும் கிடைக்கவில்லை" : "No direct bus services found"}
+                                {directionFilterActive && directionHasTrips ? (lang === "ml" ? "ഇന്ന് ഇനി നേരിട്ടുള്ള സർവീസുകളില്ല" : lang === "ta" ? "இன்று இனி நேரடி சேவைகள் இல்லை" : "No more listed trips today") : (lang === "ml" ? "നേരിട്ടുള്ള ബസ് സർവീസുകളൊന്നും കണ്ടെത്തിയില്ല" : lang === "ta" ? "நேரடி பேருந்து சேவைகள் எதுவும் கிடைக்கவில்லை" : "No direct bus services found")}
                               </p>
                               <p className="text-[11px] text-slate-400 font-medium max-w-sm mx-auto">
-                                {lang === "ml" ? "പുറപ്പെടുന്ന സ്റ്റേഷനോ ലക്ഷ്യസ്ഥാനമോ മാറ്റി വീണ്ടും പരിശോധിക്കുക. ഉദാഹരണത്തിന് മണ്ണാർക്കാട് മുതൽ ആനക്കട്ടി വരെ." : lang === "ta" ? "புறப்படும் நிலையம் அல்லது சேருமிடத்தை மாற்றி மீண்டும் முயற்சிக்கவும். உதாரணம்: மன்னார்க்காடு முதல் ஆனைகட்டி வரை." : "Try changing your starting station or destination. For example, Mannarkkad to Anaikatty."}
+                                {directionFilterActive && directionHasTrips ? (lang === "ml" ? "മുഴുവൻ സമയക്രമം കാണാൻ Based on current time ഒഴിവാക്കുക." : lang === "ta" ? "முழு நேர அட்டவணையைப் பார்க்க Based on current time தேர்வை நீக்கவும்." : "Uncheck ‘Based on current time’ to see the full timetable.") : (lang === "ml" ? "പുറപ്പെടുന്ന സ്റ്റേഷനോ ലക്ഷ്യസ്ഥാനമോ മാറ്റി വീണ്ടും പരിശോധിക്കുക. ഉദാഹരണത്തിന് മണ്ണാർക്കാട് മുതൽ ആനക്കട്ടി വരെ." : lang === "ta" ? "புறப்படும் நிலையம் அல்லது சேருமிடத்தை மாற்றி மீண்டும் முயற்சிக்கவும். உதாரணம்: மன்னார்க்காடு முதல் ஆனைகட்டி வரை." : "Try changing your starting station or destination. For example, Mannarkkad to Anaikatty.")}
                               </p>
                             </div>
                           </div>

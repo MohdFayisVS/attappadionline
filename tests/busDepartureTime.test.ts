@@ -1,6 +1,6 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { currentIndiaTime, currentIndiaTimeWithSeconds, scheduledMinute, scheduledCountdown, stationDepartureIndex, visibleStationDepartures } from '../src/utils/busDepartureTime';
+import { currentIndiaTime, currentIndiaTimeWithSeconds, scheduledMinute, scheduledCountdown, stationDepartureIndex, visibleStationDepartures, visibleDirectionDepartures } from '../src/utils/busDepartureTime';
 
 test('the timetable uses Indian local time, including midnight and visitors outside India', () => {
   assert.equal(currentIndiaTime(new Date('2026-12-25T18:29:00Z')), '23:59');
@@ -44,4 +44,18 @@ test('station results exclude incoming terminals but keep separate departures an
   assert.equal(stationDepartureIndex([{typeEn:'Anaikatty'}],'Anaikatty',normalize),-1);
   assert.equal(stationDepartureIndex(onward,'',normalize),-1);
   assert.equal(incoming.length,2);
+});
+
+test('direction filter uses the boarding station time, estimated departures and service status',()=>{
+ const trips=[
+  {depTime:'08:55',arrTime:'10:30'},
+  {depTime:'09:00 ≈',arrTime:'09:45'},
+  {depTime:'09:15',arrTime:'10:05',serviceStatus:'active'},
+  {depTime:'10:00',arrTime:'11:00',serviceStatus:'temporarily-stopped'},
+  {depTime:'10:30',arrTime:'11:30',serviceStatus:'unconfirmed'},
+  {depTime:'unknown',arrTime:'11:30'}
+ ];
+ assert.deepEqual(visibleDirectionDepartures(trips,'09:00',true),trips.slice(1,3));
+ assert.equal(visibleDirectionDepartures(trips,'09:16',true).length,0);
+ assert.equal(visibleDirectionDepartures(trips,'09:00',false),trips);
 });

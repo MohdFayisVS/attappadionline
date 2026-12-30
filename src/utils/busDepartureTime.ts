@@ -22,14 +22,21 @@ export function scheduledMinute(time: string): number | null {
   return match ? Number(match[1]) * 60 + Number(match[2]) : null;
 }
 
-export function visibleStationDepartures<T extends {time: string;serviceStatus?: string}>(trips: T[], currentTime: string, upcomingOnly: boolean): T[] {
+function visibleDepartures<T extends {serviceStatus?: string}>(trips: T[], currentTime: string, upcomingOnly: boolean, departureTime: (trip:T)=>string): T[] {
   if (!upcomingOnly) return trips;
   const current = scheduledMinute(currentTime);
   if (current === null) return trips;
   return trips.filter(trip => {
-    const minute = scheduledMinute(trip.time);
+    const minute = scheduledMinute(departureTime(trip));
     return isUpcomingService(trip.serviceStatus) && minute !== null && minute >= current;
   });
+}
+export function visibleStationDepartures<T extends {time: string;serviceStatus?: string}>(trips: T[], currentTime: string, upcomingOnly: boolean): T[] {
+  return visibleDepartures(trips,currentTime,upcomingOnly,trip=>trip.time);
+}
+// Direction search uses boarding time at the chosen starting station, never destination time.
+export function visibleDirectionDepartures<T extends {depTime: string;serviceStatus?: string}>(trips: T[], currentTime: string, upcomingOnly: boolean): T[] {
+  return visibleDepartures(trips,currentTime,upcomingOnly,trip=>trip.depTime);
 }
 
 
