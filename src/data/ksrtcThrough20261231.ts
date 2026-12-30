@@ -33,6 +33,7 @@ const routes:{key:string;path:Path;times:string[]}[]=[
  {key:'pkd-mtp',path:[['PKD',0],...shift(out,80),...shift(toMtp,220)],times:['09:40']},
  {key:'mtp-pkd',path:[...fromMtp,...shift(back,95),['PKD',310]],times:['12:50']},
  {key:'mtp-mkd',path:[...fromMtp,...shift(back,95)],times:['15:40']},
+ {key:'pud-pkd',path:[['PUD',0],['CHA',10],...shift(back.slice(1),5),['PKD',220]],times:['05:00']},
 ];
 const clock=(min:number)=>`${String(Math.floor(min/60)).padStart(2,'0')}:${String(min%60).padStart(2,'0')}`;
 export const ksrtcThroughRoutes:BusRouteItem[]=routes.flatMap(({key,path,times})=>times.map(departure=>{
