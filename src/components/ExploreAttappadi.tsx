@@ -10,6 +10,7 @@ import { adminFetch } from "../services/adminAuth";
 import React, { useState, useEffect, useRef } from "react";
 import BusStopOSMMap from "./BusStopOSMMap";
 import SearchableStopSelect from "./SearchableStopSelect";
+import { stopLabel } from "../utils/stopSearch";
 import { motion, AnimatePresence } from "motion/react";
 import { MapPin, Compass, UtensilsCrossed, Hotel, BookOpen, X, ChevronLeft, ChevronRight, Share2, Volume2, Bus, Clock, Search, Info, Sliders, Plus, Trash, Link, RotateCcw, Copy, Check, Move } from "lucide-react";
 import { DestinationItem, CultureItem, StayItem, TravelogueItem, PhotoItem, BusRouteItem } from "../types";
@@ -2357,7 +2358,7 @@ export default function ExploreAttappadi({ lang, initialTab = "destinations", is
 
                   {/* Mode 2: TRANSIT ROUTING DIRECTIONS FINDER */}
                   {busTimingMode === "directions" && (
-                    <div className="bg-white rounded-xl border border-slate-200 p-5 space-y-4 shadow-sm animate-fade-in">
+                    <div id="attappadi-direction-search" className="scroll-mt-24 bg-white rounded-xl border border-slate-200 p-5 space-y-4 shadow-sm animate-fade-in">
                       
                       <div className="space-y-1">
                         <span className="text-[10px] bg-[#202020]/5 text-[#202020] font-black px-2 py-0.5 rounded tracking-wide uppercase">
@@ -2430,28 +2431,53 @@ export default function ExploreAttappadi({ lang, initialTab = "destinations", is
 
                   </div>
 
-                  {/* Mode 3: Only administrator-published destinations; no sample hotspots. */}
+                  {/* Mode 3: Choose a starting stop and a published destination; use the single route search. */}
                   {busTimingMode === "assist" && (
                     <div className="bg-white rounded-xl border border-slate-200 p-5 space-y-4 shadow-sm">
                       <h4 lang="en" className="font-anek-english font-black text-[#202020] text-xl">EXPLORE BY BUS</h4>
+                      <div className="rounded-xl border border-[#8dc63f] bg-[#f5faed] p-3 sm:p-4">
+                        <label htmlFor="bus-explore-origin" className="block font-bold text-sm text-[#303030] mb-2">{lang === "ml" ? "പുറപ്പെടുന്ന സ്റ്റേഷൻ" : lang === "ta" ? "புறப்படும் நிலையம்" : "Starting station"}</label>
+                        <SearchableStopSelect id="bus-explore-origin" stops={stopChoices} value={navSource} onChange={setNavSource} lang={lang} />
+                        <p className="mt-2 text-xs text-[#60665d]">{lang === "ml" ? "സ്ഥലം തിരഞ്ഞെടുത്ത് അവിടേക്കുള്ള ബസ് സമയം Find a Bus-ൽ കാണാം." : lang === "ta" ? "இடத்தைத் தேர்ந்தெடுத்து Find a Bus-ல் பேருந்து நேரத்தைக் காணுங்கள்." : "Select a destination below to see available buses in Find a Bus."}</p>
+                      </div>
                       {destinationsList.filter(destination=>Boolean(destination.nearestStop?.trim())).length === 0 ? (
                         <div className="min-h-44 rounded-xl border border-dashed border-slate-200 flex items-center justify-center text-sm text-slate-500 text-center p-5">
                           {lang === "ta" ? "சுற்றுலாத் தலங்கள் இன்னும் சேர்க்கப்படவில்லை." : lang === "ml" ? "വിനോദസഞ്ചാര കേന്ദ്രങ്ങൾ ഇതുവരെ ചേർത്തിട്ടില്ല." : "No tourist destinations have been added yet."}
                         </div>
                       ) : (
                         <div className="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-3 gap-4">
-                          {destinationsList.filter(destination=>Boolean(destination.nearestStop?.trim())).map(destination => { const stop = destination.nearestStop?.trim().toUpperCase(); const direct = stop ? displayBusRoutes.filter(route => isUpcomingService(route.serviceStatus)).flatMap(route => route.list.flatMap((entry,idx) => entry.typeEn?.trim().toUpperCase() === stop ? route.list.slice(0,idx).filter((origin,i)=>i===0 || ["MANNARKKAD","AGALI","ANAIKKATTY","ANAIKKATTI_TN","COIMBATORE","PALAKKAD","MUKKALI"].includes(origin.typeEn?.trim().toUpperCase())).map(origin=>({origin:lang === "ta" ? tamilStopName(origin.typeEn, origin.typeTa) : lang === "ml" ? origin.typeMl : origin.typeEn,departure:origin.time,arrival:entry.time,bus:lang === "ta" ? route.routeTa || route.routeEn : lang === "ml" ? route.routeMl : route.routeEn,id:route.id, originId:origin.typeEn, destinationId:entry.typeEn, service:busIdentity(route.type, route.privateBusName, route.busTypeEn)})) : [])) : []; return (
-                            <article key={destination.id} className="rounded-xl border border-slate-200 overflow-hidden">
-                              {destination.image && <img src={destination.image} alt={destination.nameEn} className="w-full h-40 object-cover" loading="lazy" />}
-                              <div className="p-4 space-y-2">
-                                <h5 className="font-bold text-[#202020]">{lang === "ta" ? destination.nameTa || destination.nameEn : lang === "ml" ? destination.nameMl : destination.nameEn}</h5>
-                                <p className="text-xs text-slate-500">{lang === "ta" ? destination.locationTa || destination.locationEn : lang === "ml" ? destination.locationMl : destination.locationEn}</p>
-                                {destination.nearestStop && <p className="rounded-lg bg-blue-50 p-2 text-xs font-bold text-blue-900">{lang==="ml"?"അടുത്ത ബസ് സ്റ്റോപ്പ്":lang==="ta"?"அருகிலுள்ள பேருந்து நிறுத்தம்":"Nearest bus stop"}: {lang === "ta" ? tamilStopName(destination.nearestStop) : lang === "ml" ? stopChoices.find(st => st.id === normalizeStopName(destination.nearestStop!))?.ml || destination.nearestStop : destination.nearestStop}</p>}
-                                {direct.length===0 && <p className="text-xs text-slate-500">{lang==="ml"?"നേരിട്ടുള്ള ബസ് സർവീസുകൾ നിലവിൽ ലഭ്യമല്ല":lang==="ta"?"தற்போது நேரடி பேருந்து சேவைகள் இல்லை":"No direct buses currently listed for this stop."}</p>}
-                                {direct.length>0 && <div className="rounded-lg border border-blue-100 p-2"><p className="mb-1 text-xs font-black text-blue-900">{lang==="ml"?"നേരിട്ടുള്ള ബസ് സമയങ്ങൾ":lang==="ta"?"நேரடி பேருந்து நேரங்கள்":"Direct bus timings"}</p>{direct.slice(0,8).map((trip,i)=><React.Fragment key={trip.id+i}>{board(trip.id,{from:trip.originId,to:trip.destinationId})}</React.Fragment>)}</div>}
-                              </div>
-                            </article>
-                          ); })}
+                          {destinationsList.filter(destination=>Boolean(destination.nearestStop?.trim())).map(destination => {
+                            const targetStop=stopChoices.find(stop=>normalizeStopName(stop.id)===normalizeStopName(destination.nearestStop!));
+                            const originStop=stopChoices.find(stop=>stop.id===navSource);
+                            const sameStop=Boolean(targetStop && originStop && normalizeStopName(targetStop.id)===normalizeStopName(originStop.id));
+                            const destinationName=lang==="ta"?destination.nameTa||destination.nameEn:lang==="ml"?destination.nameMl||destination.nameEn:destination.nameEn;
+                            const canSearch=Boolean(targetStop && originStop && !sameStop);
+                            return (
+                              <article key={destination.id} className="rounded-xl border border-[#dce4d7] overflow-hidden flex flex-col">
+                                {destination.image && <img src={destination.image} alt={destinationName} className="w-full h-40 object-cover" loading="lazy" />}
+                                <div className="flex-1 flex flex-col p-4 gap-2">
+                                  <h5 className="font-bold text-[#202020]">{destinationName}</h5>
+                                  <p className="text-xs text-slate-500">{lang === "ta" ? destination.locationTa || destination.locationEn : lang === "ml" ? destination.locationMl || destination.locationEn : destination.locationEn}</p>
+                                  <p className="rounded-lg bg-[#eef6df] p-2 text-xs font-bold text-[#303030]">{lang==="ml"?"അടുത്ത ബസ് സ്റ്റോപ്പ്":lang==="ta"?"அருகிலுள்ள பேருந்து நிறுத்தம்":"Nearest bus stop"}: {targetStop ? stopLabel(targetStop,lang) : destination.nearestStop}</p>
+                                  {sameStop ? <p className="text-xs font-medium text-[#60665d]">{lang==="ml"?"തിരഞ്ഞെടുത്ത സ്റ്റേഷൻ തന്നെയാണ് അടുത്ത ബസ് സ്റ്റോപ്പ്.":lang==="ta"?"தேர்ந்தெடுத்த நிலையமே அருகிலுள்ள பேருந்து நிறுத்தம்.":"Your starting station is already the nearest bus stop."}</p> : !targetStop ? <p className="text-xs text-[#60665d]">{lang==="ml"?"ഈ സ്റ്റോപ്പിന്റെ സമയക്രമം ലഭ്യമല്ല.":lang==="ta"?"இந்த நிறுத்தத்தின் நேர அட்டவணை கிடைக்கவில்லை.":"Timetable unavailable for this stop."}</p> : null}
+                                  <button type="button" disabled={!canSearch}
+                                    onClick={()=>{
+                                      if(!targetStop || !originStop || sameStop)return;
+                                      setNavSource(originStop.id);
+                                      setNavDest(targetStop.id);
+                                      setBusNameQuery("");
+                                      setDirectionUpcomingOnly(true);
+                                      setBusTimingMode("directions");
+                                      window.setTimeout(()=>document.getElementById("attappadi-direction-search")?.scrollIntoView({behavior:"smooth",block:"start"}),120);
+                                    }}
+                                    aria-label={"Find buses to "+destinationName}
+                                    className="mt-auto flex min-h-11 items-center justify-center gap-2 rounded-lg bg-[#303030] px-4 py-2.5 text-sm font-black text-[#ffe500] hover:bg-[#414141] disabled:cursor-not-allowed disabled:opacity-50 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#8dc63f]">
+                                    <Bus className="size-4" aria-hidden="true" /><span lang="en" className="font-anek-english">Find buses</span><ChevronRight className="size-4" aria-hidden="true" />
+                                  </button>
+                                </div>
+                              </article>
+                            );
+                          })}
                         </div>
                       )}
                     </div>
