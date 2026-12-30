@@ -764,8 +764,8 @@ app.get("/api/news/breaking", async (req, res) => {
   }
 });
 
-app.get(["/api/news", "/api/news/today", "/api/news/recent", "/api/news/older", "/api/admin/news"], async (req, res) => {
-  const scope = req.path === "/api/news/today" ? "today" : req.path === "/api/news/recent" ? "recent" : req.path === "/api/news/older" ? "older" : null;
+app.get(["/api/news", "/api/news/today", "/api/news/recent", "/api/news/older", "/api/news/featured", "/api/admin/news"], async (req, res) => {
+  const scope = req.path === "/api/news/today" ? "today" : req.path === "/api/news/recent" ? "recent" : req.path === "/api/news/older" ? "older" : req.path === "/api/news/featured" ? "featured" : null;
   try {
     let items: any[];
     const now = new Date();
@@ -773,6 +773,7 @@ app.get(["/api/news", "/api/news/today", "/api/news/recent", "/api/news/older", 
       const local: NewsPost[] = database.news || [];
       items = scope === "today" ? local.filter(item => isNewsOnDay(item.publishedAt, newsDay(now)))
         : scope === "older" ? olderHomepageNews(local, now)
+        : scope === "featured" ? local.filter(story=>story.isSlide===true)
         : scope === "recent" ? [...local].sort((a, b) => b.publishedAt.localeCompare(a.publishedAt)).slice(0, 10) : local;
     } else if (scope) {
       await ensureDbInitialized();
@@ -781,6 +782,7 @@ app.get(["/api/news", "/api/news/today", "/api/news/recent", "/api/news/older", 
       const snapshot = await (scope === "today"
         ? ref.where("publishedAt", ">=", from).where("publishedAt", "<", until)
         : scope === "older" ? ref.where("publishedAt", "<", from).orderBy("publishedAt", "desc").limit(10)
+        : scope === "featured" ? ref.where("isSlide", "==", true)
         : ref.orderBy("publishedAt", "desc").limit(10)).get();
       items = snapshot.docs.map(item => ({ id: item.id, ...item.data() }));
     } else {

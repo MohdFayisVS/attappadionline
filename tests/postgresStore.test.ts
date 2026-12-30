@@ -9,14 +9,15 @@ test('PostgreSQL staging adapter preserves localized content, query semantics an
     await pg.exec(`CREATE SCHEMA migration; CREATE TABLE migration.firestore_documents(path text COLLATE "C" PRIMARY KEY, collection_path text COLLATE "C" NOT NULL, document_id text COLLATE "C" NOT NULL, data jsonb NOT NULL, UNIQUE(collection_path,document_id), CHECK(path=collection_path||'/'||document_id));`);
     const db=makePostgresStore(pg);
     const news=db.collection('news');
-    await news.doc('old').set({titleMl:'അട്ടപ്പാടി',titleTa:'அட்டப்பாடி',titleEn:'Attappadi',publishedAt:'2026-12-22T10:00:00',category:'latest',views:0});
-    await news.doc('new').set({titleMl:'പുതിയ വാർത്ത',publishedAt:'2026-12-23T10:00:00',category:'breaking',image:'data:image/jpeg;base64,AA==',views:10});
-    await news.doc('missing-date').set({titleEn:'Undated'});
+    await news.doc('old').set({titleMl:'അട്ടപ്പാടി',titleTa:'அட்டப்பாடி',titleEn:'Attappadi',publishedAt:'2026-12-22T10:00:00',category:'latest',views:0,isSlide:true});
+    await news.doc('new').set({titleMl:'പുതിയ വാർത്ത',publishedAt:'2026-12-23T10:00:00',category:'breaking',isSlide:false,image:'data:image/jpeg;base64,AA==',views:10});
+    await news.doc('missing-date').set({titleEn:'Undated',isSlide:'true'});
     assert.equal((await news.doc('old').get()).data()?.titleTa,'அட்டப்பாடி');
     assert.deepEqual((await news.orderBy('publishedAt','desc').limit(1).get()).docs.map(x=>x.id),['new']);
     assert.deepEqual((await news.where('publishedAt','>=','2026-12-23T00:00:00').where('publishedAt','<','2026-12-24T00:00:00').get()).docs.map(x=>x.id),['new']);
     assert.deepEqual((await news.where('publishedAt','<','2026-12-23T00:00:00').orderBy('publishedAt','desc').limit(10).get()).docs.map(x=>x.id),['old']);
     assert.equal((await news.where('category','==','breaking').count().get()).data().count,1);
+    assert.deepEqual((await news.where('isSlide','==',true).get()).docs.map(x=>x.id),['old']);
     const opinions=db.collection('opinions');
     await opinions.doc('hidden').set({approved:false,content:'private draft'});
     await opinions.doc('approved').set({approved:true});

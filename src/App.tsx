@@ -146,7 +146,7 @@ export default function App() {
   const [newsFailed, setNewsFailed] = useState(false);
   const todayNewsDay = newsDay(currentTime);
   const [breakingPosts, setBreakingPosts] = useState<Array<Pick<NewsPost, "id" | "titleEn" | "titleMl" | "titleTa">>>([]);
-  const sliderPosts = news.filter(post => post.isSlide);
+  const [featuredPosts, setFeaturedPosts] = useState<NewsPost[]>([]);
   const [announcements, setAnnouncements] = useState<NoticeItem[]>([]);
   const [noticesStatus, setNoticesStatus] = useState<"loading" | "ready" | "error">("loading");
   const [noticesRefresh, setNoticesRefresh] = useState(0);
@@ -259,7 +259,7 @@ export default function App() {
   const viewedStory = useRef<string | null>(null);
 
   const selectedArticle = linkedArticleId
-    ? findLinkedArticle(news, linkedArticleId, recentPosts) ?? (storySeed?.id === linkedArticleId ? storySeed : null)
+    ? findLinkedArticle(news, linkedArticleId, [...recentPosts, ...featuredPosts]) ?? (storySeed?.id === linkedArticleId ? storySeed : null)
     : null;
 
   useEffect(() => {
@@ -356,8 +356,22 @@ export default function App() {
     return () => controller.abort();
   }, [showHomepageReports, todayNewsDay]);
 
+  // Featured reports may be older than today's or the ten-item homepage feed.
+  // The homepage fetches only editor-selected slides, never the full archive.
+  useEffect(() => {
+    if (!showHomepageReports) return;
+    const controller = new AbortController();
+    fetch("/api/news/featured", { signal: controller.signal }).then(async response => {
+      if (!response.ok) throw new Error("Featured reports unavailable");
+      const posts = await response.json();
+      if (Array.isArray(posts) && !controller.signal.aborted) setFeaturedPosts(posts);
+    }).catch(error => { if (!controller.signal.aborted) console.error("Featured reports unavailable", error); });
+    return () => controller.abort();
+  }, [showHomepageReports]);
   const homepageOlder = olderHomepageNews<NewsPost>(recentPosts, currentTime);
   const currentNews = loadedFeedKey === feedKey ? news : [];
+  const sliderPosts = archiveNews((isHomepage ? featuredPosts : currentNews).filter(post => post.isSlide === true), "all");
+  const sliderIndex = currSliderIdx % Math.max(1,sliderPosts.length);
   const loadingNewsList = !newsFailed && (loading || loadedFeedKey !== feedKey);
   const homepageToday = isHomepage ? archiveNews(currentNews.filter(post => isNewsOnDay(post.publishedAt, todayNewsDay)), "all") : [];
   useEffect(() => {
@@ -454,7 +468,7 @@ export default function App() {
       setCurrSliderIdx(prev => (prev + 1) % sliderPosts.length);
     }, 7500);
     return () => clearInterval(interval);
-  }, [sliderPosts]);
+  }, [sliderPosts.length]);
 
   const handleArticleClick = (article: NewsPost) => {
     if (article.id === linkedArticleId) return;
@@ -928,15 +942,15 @@ export default function App() {
       )}
 
       {/* 3. HERO SLIDES SHOWCASE */}
-      {sliderPosts.length > 0 && searchQuery.trim().length === 0 && activeSection === "news" && (
+      {sliderPosts.length > 0 && !isSearching && (activeSection === "news" || isHomepage) && (
         <section id="slider-hero" className="min-w-0 lg:col-span-12">
           <div lang={lang} className="ao-featured-hero relative bg-slate-900 rounded-2xl overflow-hidden min-h-[380px] sm:min-h-[420px] md:min-h-[460px] shadow-lg border border-slate-200/20 flex flex-col justify-end">
             
             {/* Slide Image */}
             <div className="absolute inset-0">
               <img 
-                src={sliderPosts[currSliderIdx].image} 
-                alt={tamilMode ? (sliderPosts[currSliderIdx].titleTa || sliderPosts[currSliderIdx].titleEn) : lang === "en" ? sliderPosts[currSliderIdx].titleEn : sliderPosts[currSliderIdx].titleMl} 
+                src={sliderPosts[sliderIndex].image}
+                alt={tamilMode ? (sliderPosts[sliderIndex].titleTa || sliderPosts[sliderIndex].titleEn) : lang === "en" ? sliderPosts[sliderIndex].titleEn : sliderPosts[sliderIndex].titleMl}
                 className="w-full h-full object-cover opacity-75 transition-transform duration-700"
                 referrerPolicy="no-referrer"
               />
@@ -968,7 +982,7 @@ export default function App() {
                   {true ? "FEATURED REPORT" : "പ്രത്യേക റിപ്പോർട്ട്"}
                 </span>
                 
-                {(sliderPosts[currSliderIdx].regions || []).map(r => (
+                {(sliderPosts[sliderIndex].regions || []).map(r => (
                   <span key={r} className="text-[10px] uppercase font-bold text-sky-200 bg-sky-950/80 border border-sky-800 px-2 py-0.5 rounded inline-flex items-center gap-1">
                     <MapPin className="w-3 h-3 text-yellow-300" />
                     {r}
@@ -976,16 +990,16 @@ export default function App() {
                 ))}
               </div>
 
-              <h2 className="text-2xl sm:text-3xl md:text-4xl lg:text-5xl font-serif-guardian font-extrabold text-white leading-tight tracking-tight" style={breakingHeadlineColor(sliderPosts[currSliderIdx]) ? { backgroundColor: breakingHeadlineColor(sliderPosts[currSliderIdx]), padding: "0.4em", borderRadius: "0.25em" } : undefined}>
-                {true ? sliderPosts[currSliderIdx].titleEn : sliderPosts[currSliderIdx].titleMl}
+              <h2 className="text-2xl sm:text-3xl md:text-4xl lg:text-5xl font-serif-guardian font-extrabold text-white leading-tight tracking-tight" style={breakingHeadlineColor(sliderPosts[sliderIndex]) ? { backgroundColor: breakingHeadlineColor(sliderPosts[sliderIndex]), padding: "0.4em", borderRadius: "0.25em" } : undefined}>
+                {true ? sliderPosts[sliderIndex].titleEn : sliderPosts[sliderIndex].titleMl}
               </h2>
 
               <p className="text-sm md:text-base text-slate-100 line-clamp-2 leading-relaxed max-w-2xl font-medium">
-                {tamilMode ? (sliderPosts[currSliderIdx].contentTa || sliderPosts[currSliderIdx].contentEn) : lang === "en" ? sliderPosts[currSliderIdx].contentEn : sliderPosts[currSliderIdx].contentMl}
+                {tamilMode ? (sliderPosts[sliderIndex].contentTa || sliderPosts[sliderIndex].contentEn) : lang === "en" ? sliderPosts[sliderIndex].contentEn : sliderPosts[sliderIndex].contentMl}
               </p>
 
               <button
-                onClick={() => handleArticleClick(sliderPosts[currSliderIdx])}
+                onClick={() => handleArticleClick(sliderPosts[sliderIndex])}
                 className="mt-2 inline-flex min-h-11 items-center gap-2 rounded-lg bg-[#ffe500] px-5 py-2 text-sm font-extrabold text-[#202020] hover:bg-white focus-visible:outline-offset-4 transition"
               >
                 {true ? "Read full article" : "വാർത്ത പൂർണ്ണമായി വായിക്കാം"} ➜
@@ -999,8 +1013,8 @@ export default function App() {
                   key={i}
                   onClick={() => setCurrSliderIdx(i)}
                   aria-label={`${true ? "Show featured story" : "വാർത്ത കാണിക്കുക"} ${i + 1}`}
-                  aria-current={i === currSliderIdx ? "true" : undefined}
-                  className={`w-8 h-8 flex items-center justify-center rounded-full cursor-pointer transition ${i === currSliderIdx ? "bg-[#ffe500] text-[#202020]" : "bg-white/20 text-white hover:bg-white/40"}`}
+                  aria-current={i === sliderIndex ? "true" : undefined}
+                  className={`w-8 h-8 flex items-center justify-center rounded-full cursor-pointer transition ${i === sliderIndex ? "bg-[#ffe500] text-[#202020]" : "bg-white/20 text-white hover:bg-white/40"}`}
                 ><span className="text-xs font-bold">{i + 1}</span></button>
               ))}
             </div>

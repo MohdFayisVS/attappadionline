@@ -58,12 +58,12 @@ export function makePostgresStore(q: Queryable) {
     }
     async listCollections() { return collections(this.path); }
   }
-  type Filter = { field: 'category'|'approved'|'publishedAt'; op: '=='|'>='|'<'; value: unknown };
+  type Filter = { field: 'category'|'approved'|'isSlide'|'publishedAt'; op: '=='|'>='|'<'; value: unknown };
   class Collection {
     constructor(readonly path: string, readonly filters: Filter[] = [], readonly ordering?: 'asc'|'desc', readonly max?: number) { checkPath(path,false); }
     doc(id: string) { return new Doc(this.path,id); }
     where(field: string,op: string,value: unknown): Collection {
-      if (field === 'category' && op === '==' && typeof value === 'string' || field === 'approved' && op === '==' && typeof value === 'boolean' || field === 'publishedAt' && ['>=','<','=='].includes(op) && typeof value === 'string') {
+      if (field === 'category' && op === '==' && typeof value === 'string' || (field === 'approved' || field === 'isSlide') && op === '==' && typeof value === 'boolean' || field === 'publishedAt' && ['>=','<','=='].includes(op) && typeof value === 'string') {
         return new Collection(this.path,[...this.filters,{field,op,value} as Filter],this.ordering,this.max);
       }
       throw new Error('Unsupported query');
@@ -79,8 +79,9 @@ export function makePostgresStore(q: Queryable) {
     private queryParts() {
       const params: any[]=[this.path], conditions=['collection_path=$1'];
       for(const {field,op,value} of this.filters) {
-        params.push(field === 'approved' ? JSON.stringify(value) : value);
-        conditions.push(field === 'approved' ? `data->'approved'=$${params.length}::jsonb` : `data->>'${field}' ${op === '==' ? '=' : op} $${params.length}::text`);
+        const booleanField=field === 'approved' || field === 'isSlide';
+        params.push(booleanField ? JSON.stringify(value) : value);
+        conditions.push(booleanField ? `data->'${field}'=$${params.length}::jsonb` : `data->>'${field}' ${op === '==' ? '=' : op} $${params.length}::text`);
       }
       if(this.ordering) conditions.push("jsonb_typeof(data->'publishedAt')='string'");
       let suffix = `WHERE ${conditions.join(' AND ')} ORDER BY ${this.ordering ? `(data->>'publishedAt') ${this.ordering}, ` : ''}document_id ASC`;
