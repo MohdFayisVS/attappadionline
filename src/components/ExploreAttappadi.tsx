@@ -1360,6 +1360,38 @@ export default function ExploreAttappadi({ lang, initialTab = "destinations", is
             );
           };
 
+          // Compact public station rows; the full trip and export actions remain expandable.
+          const stationBoard = (routeId:string) => {
+            const route=displayBusRoutes.find(entry=>entry.id===routeId);
+            if(!route)return null;
+            if(isAdmin)return board(routeId,{from:selectedMapStop,allowEdit:true});
+            const frequency=townFrequencySchedule(route);
+            const origin=route.list.find(stop=>normalizeStopName(stop.typeEn)===normalizeStopName(selectedMapStop));
+            const destination=frequency ? stationName(frequency.to) : route.list.at(-1) ? stopName(route.list.at(-1)!) : routePresentation(route).endpointTitle;
+            const {identity,service,serviceLine}=describeBus(route);
+            const countdown=!frequency && isUpcomingService(route.serviceStatus) && origin?.time ? scheduledCountdown(origin.time,stationClockSeconds) : "";
+            return <details className="group min-w-0 rounded-xl border border-[#303030]/15 bg-white shadow-sm open:border-[#8dc63f]">
+              <summary className="grid min-w-0 cursor-pointer list-none grid-cols-[auto_minmax(0,1fr)_auto] items-center gap-x-3 px-3 py-2.5 hover:bg-[#f7faf3] focus-visible:outline-2 focus-visible:outline-[#8dc63f] [&::-webkit-details-marker]:hidden sm:gap-x-5 sm:px-4">
+                <div className="shrink-0 text-left" lang="en">
+                  <div className="font-anek-english text-xl font-black leading-none tabular-nums text-[#303030] sm:text-2xl">{frequency ? `~${frequency.minutes} min` : origin?.time || "—"}</div>
+                  {countdown && <div className="mt-1 whitespace-nowrap rounded bg-[#e4efce] px-1.5 py-0.5 text-center font-anek-english text-[11px] font-bold tabular-nums leading-tight text-[#303030]" title="Time until scheduled departure, not live GPS">{countdown}</div>}
+                  {frequency && <div className="mt-1 text-[10px] font-semibold tabular-nums text-[#60665d]">{frequency.range}</div>}
+                </div>
+                <div className="min-w-0">
+                  <div className="break-words text-[clamp(0.95rem,3.8vw,1.15rem)] font-black leading-snug text-[#303030]">{destination}</div>
+                  <div className="mt-0.5 flex flex-wrap items-baseline gap-x-1.5 gap-y-0.5 font-anek-english text-xs font-semibold leading-tight text-[#60665d]" lang="en">
+                    <span className="break-words font-bold text-[#303030]">{identity}</span>
+                    {service && <span className="rounded bg-[#ffe500]/55 px-1.5 py-0.5 font-black text-[#303030]">{service}</span>}
+                    {!service && serviceLine && <span>{serviceLine}</span>}
+                    {serviceStatusBadge(route.serviceStatus)}
+                  </div>
+                </div>
+                <ChevronRight className="size-4 shrink-0 text-[#60665d] transition-transform group-open:rotate-90" aria-hidden="true" />
+              </summary>
+              <div className="border-t border-[#303030]/10 bg-[#f7f8f4] p-2">{board(routeId,{from:selectedMapStop})}</div>
+            </details>;
+          };
+
           // 2. Directions Router Search
           const allFrequencyDirections = frequencyRoutes.filter(route=>{
             const schedule=townFrequencySchedule(route)!;
@@ -2303,9 +2335,9 @@ export default function ExploreAttappadi({ lang, initialTab = "destinations", is
                         </div>
 
                         {stopDepartures.length > 0 || frequencyStationRoutes.length>0 ? (
-                          <div className="space-y-3 max-h-[700px] overflow-y-auto pr-1">
-                            {frequencyStationRoutes.map(route=><React.Fragment key={route.id}>{board(route.id,{from:selectedMapStop,allowEdit:true})}</React.Fragment>)}
-                            {stopDepartures.map((item, idx) => <React.Fragment key={`${item.routeId}-${idx}`}>{board(item.routeId, {from:selectedMapStop, allowEdit:true})}</React.Fragment>)}
+                          <div className="space-y-2 max-h-[700px] overflow-y-auto pr-1">
+                            {frequencyStationRoutes.map(route=><React.Fragment key={route.id}>{stationBoard(route.id)}</React.Fragment>)}
+                            {stopDepartures.map((item, idx) => <React.Fragment key={`${item.routeId}-${idx}`}>{stationBoard(item.routeId)}</React.Fragment>)}
                           </div>
                         ) : (
                           <div className="py-12 text-center space-y-2 border border-dashed border-slate-200 rounded-lg">
