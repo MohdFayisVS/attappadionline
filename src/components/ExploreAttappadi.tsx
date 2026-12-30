@@ -1378,11 +1378,16 @@ export default function ExploreAttappadi({ lang, initialTab = "destinations", is
             const {identity,service,serviceLine}=describeBus(route);
             const countdown=!frequency && isUpcomingService(route.serviceStatus) && origin?.time ? scheduledCountdown(origin.time,stationClockSeconds) : "";
             return <details className="group min-w-0 rounded-xl border border-[#303030]/15 bg-white shadow-sm open:border-[#8dc63f]">
-              <summary className="grid min-w-0 cursor-pointer list-none grid-cols-[auto_minmax(0,1fr)_auto] items-center gap-x-3 px-3 py-2.5 hover:bg-[#f7faf3] focus-visible:outline-2 focus-visible:outline-[#8dc63f] [&::-webkit-details-marker]:hidden sm:gap-x-5 sm:px-4">
-                <div className="shrink-0 text-left" lang="en">
-                  <div className="font-anek-english text-xl font-black leading-none tabular-nums text-[#303030] sm:text-2xl">{frequency ? `~${frequency.minutes} min` : origin?.time || "—"}</div>
-                  {countdown && <div className="mt-1 whitespace-nowrap rounded bg-[#e4efce] px-1.5 py-0.5 text-center font-anek-english text-[11px] font-bold tabular-nums leading-tight text-[#303030]" title="Time until scheduled departure, not live GPS">{countdown}</div>}
-                  {frequency && <div className="mt-1 text-[10px] font-semibold tabular-nums text-[#60665d]">{frequency.range}</div>}
+              <summary className="grid min-w-0 cursor-pointer list-none grid-cols-[6.25rem_minmax(0,1fr)_1rem] items-start gap-x-3 px-3 py-2.5 hover:bg-[#f7faf3] focus-visible:outline-2 focus-visible:outline-[#8dc63f] [&::-webkit-details-marker]:hidden sm:grid-cols-[7.25rem_minmax(0,1fr)_1rem] sm:gap-x-4 sm:px-4">
+                <div className="min-w-0 text-left" lang="en">
+                  <div className="flex h-6 items-baseline gap-1 whitespace-nowrap font-anek-english text-xl font-black leading-tight tabular-nums text-[#303030] sm:h-7 sm:text-2xl">
+                    <span>{frequency ? `~${frequency.minutes} min` : origin?.time?.replace(/\s*≈\s*$/,"") || "—"}</span>
+                    {!frequency && origin?.time?.includes("≈") && <span className="text-xs text-[#60665d]" title="Estimated time">≈</span>}
+                  </div>
+                  <div className="mt-0.5 min-h-[18px]">
+                    {countdown && <span className="inline-block min-w-[72px] whitespace-nowrap rounded bg-[#e4efce] px-1.5 py-0.5 text-center font-anek-english text-[11px] font-bold tabular-nums leading-tight text-[#303030]" title="Time until scheduled departure, not live GPS">{countdown}</span>}
+                    {frequency && <span className="text-[10px] font-semibold leading-tight tabular-nums text-[#60665d]">{frequency.range}</span>}
+                  </div>
                 </div>
                 <div className="min-w-0">
                   <div className="break-words text-[clamp(0.95rem,3.8vw,1.15rem)] font-black leading-snug text-[#303030]">{destination}</div>
@@ -1393,7 +1398,7 @@ export default function ExploreAttappadi({ lang, initialTab = "destinations", is
                     {serviceStatusBadge(route.serviceStatus)}
                   </div>
                 </div>
-                <ChevronRight className="size-4 shrink-0 text-[#60665d] transition-transform group-open:rotate-90" aria-hidden="true" />
+                <ChevronRight className="size-4 self-center shrink-0 text-[#60665d] transition-transform group-open:rotate-90" aria-hidden="true" />
               </summary>
               <div className="border-t border-[#303030]/10 bg-[#f7f8f4] p-2">{board(routeId,{from:selectedMapStop})}</div>
             </details>;
