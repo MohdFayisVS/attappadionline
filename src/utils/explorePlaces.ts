@@ -109,8 +109,43 @@ export function placePoint(item:ExplorePlace):[number,number]|null {
  if(!item.locationVerified || item.latitude==null || item.longitude==null || String(item.latitude).trim()==="" || String(item.longitude).trim()==="" || item.accessStatus==="restricted" || item.accessStatus==="view-only" || item.accessStatus==="check")return null;
  const a=Number(item.latitude),b=Number(item.longitude);return Number.isFinite(a)&&Number.isFinite(b)&&Math.abs(a)<=90&&Math.abs(b)<=180?[a,b]:null;
 }
+// Area filters use a nearby main settlement, not the detailed card location.
+export const exploreAreas = {
+ agali:["Agali","അഗളി","அகளி"],
+ anaikkatti:["Anaikkatti","ആനക്കട്ടി","ஆனைகட்டி"],
+ chittur:["Chittur","ചിറ്റൂർ","சித்தூர்"],
+ goolikkadavu:["Goolikkadavu","ഗൂളിക്കടവ്","கூலிக்கடவு"],
+ jellippara:["Jellippara","ജെല്ലിപ്പാറ","ஜெல்லிப்பாறை"],
+ kottathara:["Kottathara","കോട്ടത്തറ","கோட்டத்தறை"],
+ mukkali:["Mukkali","മുക്കാലി","முக்காலி"],
+ pudur:["Pudur","പുതൂർ","புதூர்"],
+ sholayur:["Sholayur","ഷോളയൂർ","சோலையூர்"],
+ thavalam:["Thavalam","താവളം","தாவளம்"],
+ other:["Other","മറ്റുള്ളവ","மற்றவை"]
+} as const;
+export type ExploreArea = keyof typeof exploreAreas;
+const guideAreas:Record<string,ExploreArea>={
+ "silent-valley":"mukkali", "sairandhri":"mukkali", "ghat-road":"mukkali", "attappadi-viewpoint":"mukkali",
+ "bhavani-bridge":"mukkali", "malleswaran":"thavalam", "parappanthara":"thavalam", "kottathara-bridge":"kottathara",
+ "siruvani":"sholayur", "kallippara":"sholayur", "ommala":"jellippara", "agali-forest":"agali"
+};
+const legacyAreas:Record<string,ExploreArea>={
+ "dest_1796909388758":"jellippara", "dest_1796909402214":"sholayur",
+ "dest_1796909404816":"agali", "dest_1796909410910":"sholayur"
+};
+export function areaFor(item:ExplorePlace):ExploreArea {
+ const authored=Object.prototype.hasOwnProperty.call(guideAreas,item.guideKey||"") ? guideAreas[item.guideKey!] : Object.prototype.hasOwnProperty.call(legacyAreas,item.id) ? legacyAreas[item.id] : undefined;
+ if(authored) return authored;
+ // New records can use an existing main settlement or nearest bus stop.
+ const parts=[item.nearestStop||"",item.locationEn,item.locationMl,item.locationTa].filter(Boolean).flatMap(v=>v.split(/[,;\/–—]/)).map(v=>normalizedPlace(v.replace(/^near\s+/i,"").replace(/\s+area$/i,"")));
+ for(const part of parts){
+  const match=(Object.keys(exploreAreas) as ExploreArea[]).find(k=>k!=="other"&&exploreAreas[k].some(label=>normalizedPlace(label)===part));
+  if(match) return match;
+ }
+ return "other";
+}
 export function matchesPlace(item:ExplorePlace,q:string) {
- const n=normalizedPlace(q);return !n || normalizedPlace([item.nameEn,item.nameMl,item.nameTa,item.locationEn,item.locationMl,item.locationTa,item.aliases,categoryFor(item)].filter(Boolean).join(" ")).includes(n);
+ const n=normalizedPlace(q);return !n || normalizedPlace([item.nameEn,item.nameMl,item.nameTa,item.locationEn,item.locationMl,item.locationTa,item.aliases,categoryFor(item),...exploreAreas[areaFor(item)]].filter(Boolean).join(" ")).includes(n);
 }
 export function kmBetween(a:[number,number],b:[number,number]) {
  const r=Math.PI/180,dlat=(b[0]-a[0])*r,dlon=(b[1]-a[1])*r;

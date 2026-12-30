@@ -1,6 +1,6 @@
 import test from "node:test";
 import assert from "node:assert/strict";
-import {guidePlaces,mergeExplorePlaces,placePoint,matchesPlace,kmBetween} from "../src/utils/explorePlaces";
+import {guidePlaces,mergeExplorePlaces,placePoint,matchesPlace,kmBetween,areaFor,exploreAreas} from "../src/utils/explorePlaces";
 test("trilingual directory and meaningful access constraints",()=>{
  assert.equal(guidePlaces.length,12);
  for(const p of guidePlaces) { assert.ok(p.nameMl&&p.nameTa&&p.descriptionMl&&p.descriptionTa&&p.instructionsEn); if(p.image) assert.ok(p.photoCredit&&p.photoSource&&p.photoLicense); }
@@ -34,4 +34,14 @@ test("destination labels use specific multilingual place names",()=>{
  assert.equal(refined.descriptionEn,"Narasimukku looks out over the hills.");
  const edited={...old,locationEn:"Editor verified place",locationMl:"Edited",locationTa:"Edited"};
  assert.equal(mergeExplorePlaces([edited]).find(p=>p.id===old.id)?.locationEn,edited.locationEn);
+});
+
+test("main-place filter groups destinations independently from card locality",()=>{
+ const mukkali=["silent-valley","ghat-road","sairandhri","attappadi-viewpoint"];
+ for(const key of mukkali){const place=guidePlaces.find(p=>p.guideKey===key)!;assert.equal(areaFor(place),"mukkali");assert.ok(matchesPlace(place,"മുക്കാലി"));assert.ok(matchesPlace(place,"முக்காலி"));}
+ assert.equal(areaFor(guidePlaces.find(p=>p.guideKey==="sairandhri")!),"mukkali");
+ assert.equal(guidePlaces.find(p=>p.guideKey==="sairandhri")?.locationEn,"Sairandhri, Silent Valley");
+ assert.deepEqual(exploreAreas.mukkali,["Mukkali","മുക്കാലി","முக்காலி"]);
+ assert.equal(areaFor({...guidePlaces[0],guideKey:undefined,id:"new",nearestStop:"",locationEn:"Vellakulam, Sholayur",locationMl:"",locationTa:""}),"sholayur");
+ assert.equal(areaFor({...guidePlaces[0],guideKey:undefined,id:"dest_1796909388758"}),"jellippara");
 });
