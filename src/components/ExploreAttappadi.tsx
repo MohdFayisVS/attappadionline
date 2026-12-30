@@ -11,7 +11,7 @@ import React, { useState, useEffect, useRef } from "react";
 import BusStopOSMMap from "./BusStopOSMMap";
 import SearchableStopSelect from "./SearchableStopSelect";
 import { motion, AnimatePresence } from "motion/react";
-import { MapPin, Compass, UtensilsCrossed, Hotel, BookOpen, Image as ImageIcon, X, ChevronLeft, ChevronRight, Share2, Volume2, Bus, Clock, Search, Info, Sliders, Plus, Trash, Link, RotateCcw, Copy, Check, Move } from "lucide-react";
+import { MapPin, Compass, UtensilsCrossed, Hotel, BookOpen, X, ChevronLeft, ChevronRight, Share2, Volume2, Bus, Clock, Search, Info, Sliders, Plus, Trash, Link, RotateCcw, Copy, Check, Move } from "lucide-react";
 import { DestinationItem, CultureItem, StayItem, TravelogueItem, PhotoItem, BusRouteItem } from "../types";
 import { withEstimatedBusStops } from "../utils/busEstimates";
 import { currentIndiaTimeWithSeconds, scheduledCountdown, stationDepartureIndex, visibleStationDepartures } from "../utils/busDepartureTime";
@@ -697,8 +697,7 @@ export default function ExploreAttappadi({ lang, initialTab = "destinations", is
             {key:"destinations",label:"Discover",icon:Compass},
             {key:"culture",label:"Food & Culture",icon:UtensilsCrossed},
             {key:"stays",label:"Stays",icon:Hotel},
-            {key:"travelogues",label:"Travelogues",icon:BookOpen},
-            {key:"photos",label:"Photo Hub",icon:ImageIcon}
+            {key:"travelogues",label:"Travelogues",icon:BookOpen}
           ].map(({key,label,icon:Icon})=><button key={key} aria-pressed={activeTab===key || (key==="culture"&&activeTab==="food")} onClick={()=>setActiveTab(key as typeof activeTab)} className={"px-3 py-2.5 rounded-lg text-sm font-bold flex items-center gap-1.5 focus-visible:outline-2 "+((activeTab===key || (key==="culture"&&activeTab==="food")) ? "bg-[#202020] text-[#ffe500]":"bg-[#edf3e9] text-[#202020]")}><Icon className="w-4 h-4"/>{label}</button>)}
         </nav>
       )}
@@ -854,9 +853,10 @@ export default function ExploreAttappadi({ lang, initialTab = "destinations", is
           </div>
         )}
 
-        {/* 5. PHOTO HUB GALLERY TAB */}
+        {/* 5. STANDALONE PHOTOS GALLERY */}
         {activeTab === "photos" && (
           <div className="space-y-4">
+            <h2 className="ao-home-section-heading">{lang === "ml" ? "ചിത്രങ്ങൾ" : lang === "ta" ? "புகைப்படங்கள்" : "Photos"}</h2>
             <div className="grid grid-cols-2 sm:grid-cols-3 gap-3">
               {photosList.map((ph, idx) => (
                 <div

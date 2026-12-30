@@ -8,7 +8,7 @@ import React, { useState, useEffect, useRef, useLayoutEffect } from "react";
 import { 
   Globe, Languages, Eye, Calendar as CalendarIcon, MapPin, Menu, 
   Settings, ChevronLeft, ChevronRight, X, CloudSun, Phone, Clock, Search, Share2,
-  Bookmark, Sun, Moon, Newspaper, Bus, Car, ShoppingBag, Utensils
+  Bookmark, Sun, Moon, Newspaper, Bus, Car, ShoppingBag, Compass
 } from "lucide-react";
 import { motion, AnimatePresence } from "motion/react";
 import { NewsPost, EventItem, DirectoryItem, EmergencyContact, NoticeItem } from "./types";
@@ -59,7 +59,7 @@ export default function App() {
   
   // Section Navigation: Supporting all main header sections including bookmarks
   const [activeSection, setActiveSection] = useState<
-    "news" | "latest-updates" | "events" | "photos" | "videos" | "explore" | "column" | "readers-column" | "local-services" | "bookmarks" | "busTimings" | "autorikshaw" | "shopping" | "travelFood"
+    "news" | "latest-updates" | "events" | "photos" | "videos" | "explore" | "column" | "readers-column" | "local-services" | "bookmarks" | "busTimings" | "autorikshaw" | "shopping"
   >(()=>new URLSearchParams(window.location.search).has("explorePlace") ? "explore":"latest-updates");
   const isNewsSection = activeSection === "news" || activeSection === "latest-updates";
 
@@ -125,7 +125,19 @@ export default function App() {
   }, [lang]);
   
   // Quick Access Deep Link States
-  const [exploreTab, setExploreTab] = useState<"destinations" | "food" | "stays" | "travelogues" | "photos" | "culture" | "busTimings">("destinations");
+  const [exploreNavigationRevision, setExploreNavigationRevision] = useState(0);
+  const openExplore = () => {
+    const url = new URL(window.location.href);
+    if (url.searchParams.has("explorePlace")) {
+      url.searchParams.delete("explorePlace");
+      window.history.replaceState(window.history.state, "", url.href);
+    }
+    setActiveSection("explore");
+    setExploreNavigationRevision(v => v + 1);
+    setSearchQuery("");
+    setMoreExpanded(false);
+    setMobileHeaderExpanded(false);
+  };
   const [localServicesTab, setLocalServicesTab] = useState<"emergency" | "lpg" | "commercial" | "autorikshaw" | "shopping">("lpg");
   
   // Storage & API states
@@ -757,14 +769,14 @@ export default function App() {
                 <span>{true ? "Auto Taxi" : "ഓട്ടോ ടാക്സി"}</span>
               </button>
 
-              {/* TRAVEL & FOOD SHORTCUT */}
+              {/* EXPLORE ATTAPPADI SHORTCUT */}
               <button
-                onClick={() => { setActiveSection("travelFood"); setSearchQuery(""); setMobileHeaderExpanded(false); }}
-                className="group flex items-center justify-center gap-1.5 px-3 py-2 rounded-lg bg-white/5 hover:bg-cyan-500 hover:text-white text-slate-100 transition duration-150 text-xs font-bold font-sans border border-white/5 active:scale-95 cursor-pointer"
-                title={true ? "Explore Spot & Local Food" : "വിനോദസഞ്ചാര കേന്ദ്രങ്ങളും ഭക്ഷണശാലകളും"}
+                onClick={openExplore}
+                className="group flex items-center justify-center gap-1.5 px-3 py-2 rounded-lg bg-white/5 hover:bg-[#c5e99c] hover:text-[#202020] text-slate-100 transition duration-150 text-xs font-bold font-sans border border-white/5 active:scale-95 cursor-pointer"
+                title="Explore places, food, culture and stays"
               >
-                <Utensils className="w-3.5 h-3.5 text-cyan-400 group-hover:text-white transition duration-150" />
-                <span>{true ? "Travel & Food" : "യാത്ര & ഭക്ഷണം"}</span>
+                <Compass className="w-3.5 h-3.5 text-[#c5e99c] group-hover:text-[#202020] transition duration-150" />
+                <span>Explore Attappadi</span>
               </button>
 
               {/* LOCAL SHOPPING SHORTCUT */}
@@ -825,7 +837,7 @@ export default function App() {
                 {section:"latest-updates", label:"Home", action:() => openNewsTab("latest",true)},
                 {section:"news", label:"All News", action:() => openNewsTab("all",true)},
                 {section:"events", label:"Events", action:() => {setActiveSection("events");setSearchQuery("");}},
-                {section:"explore", label:"Explore Attappadi", action:() => {setActiveSection("explore");setExploreTab("destinations");setSearchQuery("");}},
+                {section:"explore", label:"Explore Attappadi", action:openExplore},
                 {section:"column", label:"Column", action:() => {setActiveSection("column");setSearchQuery("");}},
                 {section:"local-services", label:"Local Services", action:() => {setActiveSection("local-services");setLocalServicesTab("lpg");setSearchQuery("");}},
               ].map(item => <button key={item.section} type="button" aria-current={activeSection===item.section?"page":undefined} onClick={() => {item.action();setMoreExpanded(false);setMobileHeaderExpanded(false);}} className={activeSection===item.section?"ao-nav-active":"text-white"}>{item.label}</button>)}
@@ -1199,16 +1211,14 @@ export default function App() {
             </div>
           ) : activeSection === "busTimings" ? (
             <ExploreAttappadi lang={lang} initialTab="busTimings" hideTabsSelection={true} />
-          ) : activeSection === "travelFood" ? (
-            <ExploreAttappadi lang={lang} initialTab="culture" hideTabsSelection={true} />
           ) : activeSection === "autorikshaw" ? (
             <DirectoryWidget lang={lang} onDownloadCard={setShareCardTarget} initialTab="autorikshaw" hideHeaderTabs={true} />
           ) : activeSection === "shopping" ? (
             <DirectoryWidget lang={lang} onDownloadCard={setShareCardTarget} initialTab="shopping" hideHeaderTabs={true} />
           ) : activeSection === "explore" ? (
-            <ExploreAttappadi lang={lang} initialTab={exploreTab} onOpenTransport={section=>{setActiveSection(section);setSearchQuery("");}} />
+            <div key={exploreNavigationRevision}><ExploreAttappadi lang={lang} initialTab="destinations" onOpenTransport={section=>{setActiveSection(section);setSearchQuery("");}} /></div>
           ) : activeSection === "photos" ? (
-            <ExploreAttappadi lang={lang} initialTab="photos" />
+            <ExploreAttappadi lang={lang} initialTab="photos" hideTabsSelection={true} />
           ) : isHomepage ? (
             <div id="latest-news-section" className="space-y-6">
               {homepageToday.length > 0 && (

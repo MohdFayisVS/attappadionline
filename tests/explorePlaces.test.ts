@@ -17,3 +17,21 @@ test("legacy rows retain IDs without a duplicate and explicit reviewed edits win
 test("no unverified or restricted map pins, and distance is non-negative",()=>{
  const p=guidePlaces[0];assert.ok(placePoint(p));assert.equal(placePoint({...p,latitude:""}),null);assert.equal(placePoint({...p,locationVerified:false}),null);assert.equal(placePoint({...p,accessStatus:"restricted"}),null);assert.ok(kmBetween([11,76],[11.1,76.1])>0);
 });
+test("destination labels use specific multilingual place names",()=>{
+ for(const place of guidePlaces) {
+  for(const label of [place.locationEn,place.locationMl,place.locationTa]) {
+   assert.ok(label);
+   assert.doesNotMatch(label,/\bnear\b|\barea\b|സമീപം|മേഖല|அருகில்|பகுதி/i);
+  }
+ }
+ assert.equal(guidePlaces.find(p=>p.guideKey==="sairandhri")?.locationEn,"Sairandhri, Silent Valley");
+ assert.equal(guidePlaces.find(p=>p.guideKey==="sairandhri")?.nearestStop,"Mukkali");
+ const old={...guidePlaces[0],guideKey:undefined,id:"dest_1796909404816",nameEn:"Narasimukku Viewpoint",locationEn:"Near Agali, Attappadi",locationMl:"അഗളിക്ക് സമീപം, അട്ടപ്പാടി",locationTa:"அகளி அருகில், அட்டப்பாடி",descriptionEn:"Near Agali, Narasimukku looks out over the hills."};
+ const refined=mergeExplorePlaces([old]).find(p=>p.id===old.id)!;
+ assert.equal(refined.locationEn,"Narasimukku, Agali");
+ assert.equal(refined.locationMl,"നരസിമുക്ക്, അഗളി");
+ assert.equal(refined.locationTa,"நரசிமுக்கு, அகளி");
+ assert.equal(refined.descriptionEn,"Narasimukku looks out over the hills.");
+ const edited={...old,locationEn:"Editor verified place",locationMl:"Edited",locationTa:"Edited"};
+ assert.equal(mergeExplorePlaces([edited]).find(p=>p.id===old.id)?.locationEn,edited.locationEn);
+});
