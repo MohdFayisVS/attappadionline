@@ -2324,38 +2324,6 @@ export default function ExploreAttappadi({ lang, initialTab = "destinations", is
 
                   {/* Both bus search methods share the available width on desktop. */}
                   <div className={busTimingMode === "directions" ? "grid grid-cols-1 xl:grid-cols-2 gap-5 items-start" : "hidden"}>
-                  {/* Mode 2: Search existing admin-managed buses and trips by name, route or number. */}
-                  {busTimingMode === "directions" && (
-                    <div className="bg-white rounded-xl border border-slate-200 p-5 space-y-4 shadow-sm">
-                      <h4 lang="en" className="font-anek-english font-black text-[#202020] text-xl">FIND A BUS</h4>
-                      <label className="block text-xs font-bold text-slate-600">
-                        {lang === "ta" ? "பஸ் பெயர், நம்பர் அல்லது ரூட்டை தேடுங்கள்" : lang === "ml" ? "ബസിന്റെ പേര്, നമ്പർ അല്ലെങ്കിൽ റൂട്ട് തിരയുക" : "Search by bus name, number or route"}
-                      </label>
-                      <input type="search" value={busNameQuery} onChange={e => setBusNameQuery(e.target.value)}
-                        placeholder={lang === "ta" ? "பஸ் பெயர் / நம்பர் / ரூட்" : lang === "ml" ? "ബസ് പേര് / നമ്പർ / റൂട്ട്" : "Bus name / number / route"}
-                        className="w-full rounded-lg border border-slate-300 p-3 text-sm focus:outline-none focus:ring-2 focus:ring-[#202020]" />
-                      {(() => {
-                        const q = busNameQuery.trim().toLocaleLowerCase();
-                        const matches = q ? displayBusRoutes.filter(route => [
-                          route.id, route.routeEn, route.routeMl, route.routeTa, route.privateBusName, route.frequencyEn, route.timingsEn,
-                          route.busTypeEn, route.busTypeMl, route.busTypeTa, route.type, busServiceCode(route.busTypeEn), busIdentity(route.type, route.privateBusName, route.busTypeEn), busStatusLabel(route.serviceStatus),
-                          ...(route.list || []).flatMap(stop => [stop.typeEn, stop.typeMl, stop.typeTa])
-                        ].some(value => String(value || "").toLocaleLowerCase().includes(q))) : [];
-                        return !q ? (
-                          <p className="text-sm text-slate-500">{lang === "ta" ? "பஸ் அல்லது ரூட்டை தேட மேலே உள்ள Search box-ஐ பயன்படுத்துங்கள்." : lang === "ml" ? "ബസോ റൂട്ടോ കണ്ടെത്താൻ മുകളിൽ തിരയുക." : "Enter a bus name, number or route to find schedules."}</p>
-                        ) : matches.length === 0 ? (
-                          <p className="text-sm text-slate-500">{lang === "ta" ? "பொருத்தமான பேருந்து சேவைகள் இல்லை." : lang === "ml" ? "പൊരുത്തപ്പെടുന്ന ബസ് സർവീസുകളില്ല." : "No matching bus services found."}</p>
-                        ) : (
-                          <div className="space-y-3 max-h-[700px] overflow-y-auto pr-1">
-                            <p className="text-xs text-slate-500">{matches.length} {lang === "ta" ? "சேவைகள்" : lang === "ml" ? "സർവീസുകൾ" : "services found"}</p>
-                            {matches.map(route => <React.Fragment key={route.id}>{board(route.id)}</React.Fragment>)}
-                          </div>
-                        );
-                      })()}
-                    </div>
-                  )}
-
-
                   {/* Mode 2: TRANSIT ROUTING DIRECTIONS FINDER */}
                   {busTimingMode === "directions" && (
                     <div id="attappadi-direction-search" className="scroll-mt-24 bg-white rounded-xl border border-slate-200 p-5 space-y-4 shadow-sm animate-fade-in">
@@ -2425,6 +2393,38 @@ export default function ExploreAttappadi({ lang, initialTab = "destinations", is
                         )}
                       </div>
 
+                    </div>
+                  )}
+
+
+                  {/* Mode 2: Search existing admin-managed buses and trips by name, route or number. */}
+                  {busTimingMode === "directions" && (
+                    <div className="bg-white rounded-xl border border-slate-200 p-5 space-y-4 shadow-sm">
+                      <h4 lang="en" className="font-anek-english font-black text-[#202020] text-xl">FIND A BUS</h4>
+                      <label className="block text-xs font-bold text-slate-600">
+                        {lang === "ta" ? "பஸ் பெயர், நம்பர் அல்லது ரூட்டை தேடுங்கள்" : lang === "ml" ? "ബസിന്റെ പേര്, നമ്പർ അല്ലെങ്കിൽ റൂട്ട് തിരയുക" : "Search by bus name, number or route"}
+                      </label>
+                      <input type="search" value={busNameQuery} onChange={e => setBusNameQuery(e.target.value)}
+                        placeholder={lang === "ta" ? "பஸ் பெயர் / நம்பர் / ரூட்" : lang === "ml" ? "ബസ് പേര് / നമ്പർ / റൂട്ട്" : "Bus name / number / route"}
+                        className="w-full rounded-lg border border-slate-300 p-3 text-sm focus:outline-none focus:ring-2 focus:ring-[#202020]" />
+                      {(() => {
+                        const q = busNameQuery.trim().toLocaleLowerCase();
+                        const matches = q ? displayBusRoutes.filter(route => [
+                          route.id, route.routeEn, route.routeMl, route.routeTa, route.privateBusName, route.frequencyEn, route.timingsEn,
+                          route.busTypeEn, route.busTypeMl, route.busTypeTa, route.type, busServiceCode(route.busTypeEn), busIdentity(route.type, route.privateBusName, route.busTypeEn), busStatusLabel(route.serviceStatus),
+                          ...(route.list || []).flatMap(stop => [stop.typeEn, stop.typeMl, stop.typeTa])
+                        ].some(value => String(value || "").toLocaleLowerCase().includes(q))) : [];
+                        return !q ? (
+                          <p className="text-sm text-slate-500">{lang === "ta" ? "பஸ் அல்லது ரூட்டை தேட மேலே உள்ள Search box-ஐ பயன்படுத்துங்கள்." : lang === "ml" ? "ബസോ റൂട്ടോ കണ്ടെത്താൻ മുകളിൽ തിരയുക." : "Enter a bus name, number or route to find schedules."}</p>
+                        ) : matches.length === 0 ? (
+                          <p className="text-sm text-slate-500">{lang === "ta" ? "பொருத்தமான பேருந்து சேவைகள் இல்லை." : lang === "ml" ? "പൊരുത്തപ്പെടുന്ന ബസ് സർവീസുകളില്ല." : "No matching bus services found."}</p>
+                        ) : (
+                          <div className="space-y-3 max-h-[700px] overflow-y-auto pr-1">
+                            <p className="text-xs text-slate-500">{matches.length} {lang === "ta" ? "சேவைகள்" : lang === "ml" ? "സർവീസുകൾ" : "services found"}</p>
+                            {matches.map(route => <React.Fragment key={route.id}>{board(route.id)}</React.Fragment>)}
+                          </div>
+                        );
+                      })()}
                     </div>
                   )}
 
