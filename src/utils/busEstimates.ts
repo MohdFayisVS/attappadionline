@@ -14,6 +14,13 @@ import type { BusRouteItem, BusStopTransit } from '../types';
 const corridor = [
   { km: 0, typeEn: 'Mannarkkad', typeMl: 'മണ്ണാർക്കാട്', typeTa: 'மன்னார்க்காடு' },
   { km: 20, typeEn: 'Mukkali', typeMl: 'മുക്കാലി', typeTa: 'முக்காலி' },
+  // Minor stops remain anchors only if their original timings are supplied.
+  // Chemmanur's two platforms and stop order are listed at:
+  // https://buspe.app/in/kerala-ksrtc/stops/chemanur-27467
+  // https://buspe.app/in/kerala-ksrtc/stops/chemanur-2934
+  { km: 21.6, typeEn: 'Kakkappadi', typeMl: 'കക്കുപ്പടി', typeTa: 'கக்குப்படி', anchorOnly: true },
+  { km: 22.7, typeEn: 'Kalkkandi', typeMl: 'കൽക്കണ്ടി', typeTa: 'கல்கண்டி', anchorOnly: true },
+  { km: 24.5, typeEn: 'Chemmanur', typeMl: 'ചെമ്മണ്ണൂർ', typeTa: 'செம்மண்ணூர்' },
   { km: 31, typeEn: 'Thavalam', typeMl: 'താവളം', typeTa: 'தவளம்' },
   { km: 36.5, typeEn: 'Goolikkadavu', typeMl: 'ഗൂളിക്കടവ്', typeTa: 'கூளிக்கடவு' },
   { km: 38, typeEn: 'Agali', typeMl: 'അഗളി', typeTa: 'அகளி' },
@@ -25,6 +32,9 @@ function stationKey(name: string): string {
   const key = name.toUpperCase().replace(/[^A-Z]/g, '');
   if (key === 'MANNARKAD') return 'MANNARKKAD';
   if (['ANAKKATTY', 'ANAIKKATTY', 'ANAIKKATTI', 'ANAIKATTI', 'AANAIKKATTY', 'AANAIKKATTI'].includes(key)) return 'ANAIKATTY';
+  if (['CHEMANUR','CHEMMANNUR','CHEMMANNOOR','CHEMANOOR','CHEMMANOOR'].includes(key)) return 'CHEMMANUR';
+  if (['KALKANDI','KALKANDY','KALKKANDY','KALKANDIYUR'].includes(key)) return 'KALKKANDI';
+  if (['KAKKUPPADI','KAKKUPADI','KAKUPADI','KAKKAPADI','KAKUPPADI'].includes(key)) return 'KAKKAPPADI';
   if (key === 'AGALY') return 'AGALI';
   if (key === 'GOOLIKADAVU' || key === 'GULIKADAVU') return 'GOOLIKKADAVU';
   return key;
@@ -64,6 +74,7 @@ export function withEstimatedBusStops(route: BusRouteItem): BusRouteItem {
     for (let j = a + step; j !== b; j += step) {
       const stop = corridor[j];
       const key = stationKey(stop.typeEn);
+      if ("anchorOnly" in stop && stop.anchorOnly) continue;
       if (supplied.has(key) || added.has(key)) continue;
       const fraction = (stop.km - corridor[a].km) / (corridor[b].km - corridor[a].km);
       const raw = start + (end - start) * fraction;

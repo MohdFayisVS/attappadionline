@@ -973,6 +973,9 @@ export default function ExploreAttappadi({ lang, initialTab = "destinations", is
             if (n.includes("PUDUR")) return "PUDUR";
             if (n.includes("AGALI")) return "AGALI";
             if (n.includes("MUKKALI")) return "MUKKALI";
+            if (["CHEMMANUR","CHEMANUR","CHEMMANNUR","CHEMMANNOOR","CHEMANOOR","CHEMMANOOR"].includes(n)) return "CHEMMANUR";
+            if (["KALKANDI","KALKKANDI","KALKANDY","KALKKANDY","KALKANDIYUR"].includes(n)) return "KALKANDI";
+            if (["KAKKAPPADI","KAKKUPPADI","KAKKUPADI","KAKUPADI","KAKKAPADI","KAKUPPADI"].includes(n)) return "KAKKAPPADI";
             if (n.includes("MANNARKKAD") || n.includes("MANNARKAD")) return "MANNARKKAD";
             if (n.includes("PALAKKAD") || n.includes("PALAKAD")) return "PALAKKAD";
             if (n.includes("COIMBATORE") || n.includes("KOVAI")) return "COIMBATORE";
@@ -1001,7 +1004,7 @@ export default function ExploreAttappadi({ lang, initialTab = "destinations", is
             SHORNUR: "ஷோரனூர்", CHERPULASSERY: "செர்ப்புளச்சேரி",
             PERINTHALMANNA: "பெரிந்தல்மண்ணா", PALAKKAD: "பாலக்காடு",
             MANNARKKAD: "மண்ணார்க்காடு", MUKKALI: "முக்காலி",
-            THAVALAM: "தாவளம்", GOOLIKKADAVU: "கூலிக்கடவு",
+            CHEMMANUR: "செம்மண்ணூர்", THAVALAM: "தாவளம்", GOOLIKKADAVU: "கூலிக்கடவு",
             AGALI: "அகளி", JELLIPPARA: "ஜெல்லிப்பாறை", PALOOR: "பாலூர்",
             PUDUR: "புதூர்", CHITTUR: "சித்தூர்", MULLI: "முள்ளி",
             SHOLAYUR: "சோலையூர்", ANAIKKATTY: "ஆனைக்கட்டி", ANAIKKATTI_TN: "ஆனைக்கட்டி (TN)",
@@ -1023,14 +1026,16 @@ export default function ExploreAttappadi({ lang, initialTab = "destinations", is
           const isKattappanaKsrtc = (route: BusRouteItem) =>
             route.type?.toUpperCase() === "KSRTC" && (/kattappana/i.test(route.routeEn || "") || route.list.some(stop => normalizeStopName(stop.typeEn) === "KATTAPPANA"));
           const otherRouteStops = new Set(displayBusRoutes.filter(route => !isKattappanaKsrtc(route)).flatMap(route => route.list.map(stop => normalizeStopName(stop.typeEn))));
+          const hiddenPublicStops=new Set(["KALKANDI","KAKKAPPADI"]);
           const showStationChoice = (id: string) =>
-            isAdmin || !kattappanaMinorStops.has(normalizeStopName(id)) || otherRouteStops.has(normalizeStopName(id));
+            isAdmin || (!hiddenPublicStops.has(normalizeStopName(id)) && (!kattappanaMinorStops.has(normalizeStopName(id)) || otherRouteStops.has(normalizeStopName(id))));
 
           // Define all unique stops for dropdown choices mapped dynamically from state
           const stopChoices = [
-            ...mapNodes.map(node => ({ id: node.id, en: node.nameEn, ml: node.nameMl, ta: tamilStopName(node.id, node.nameTa) })),
+            {id:"CHEMMANUR",en:"Chemmanur",ml:"ചെമ്മണ്ണൂർ",ta:"செம்மண்ணூர்"},
+            ...mapNodes.filter(node=>normalizeStopName(node.id)!=="CHEMMANUR").map(node => ({ id: node.id, en: node.nameEn, ml: node.nameMl, ta: tamilStopName(node.id, node.nameTa) })),
             ...displayBusRoutes.flatMap(route => route.list).filter(stop =>
-              !mapNodes.some(node => normalizeStopName(node.id) === normalizeStopName(stop.typeEn))
+              normalizeStopName(stop.typeEn)!=="CHEMMANUR" && !mapNodes.some(node => normalizeStopName(node.id) === normalizeStopName(stop.typeEn))
             ).filter((stop, index, all) =>
               all.findIndex(item => normalizeStopName(item.typeEn) === normalizeStopName(stop.typeEn)) === index
             ).map(stop => ({

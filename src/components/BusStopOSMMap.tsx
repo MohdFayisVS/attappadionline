@@ -30,6 +30,8 @@ const KNOWN_PLACES: Record<string, Position> = {
   PALAKKAD: { lat: 10.76781, lon: 76.64918, kind: "stop", name: "Palakkad KSRTC stand stop", source: "https://mapcarta.com/N1989446767" },
   MANNARKKAD: { lat: 10.99203, lon: 76.45505, kind: "station", name: "Mannarkkad Bus Stand", source: "https://mapcarta.com/N10181834107" },
   MUKKALI: { lat: 11.061363, lon: 76.539391, kind: "stop", name: "Mukkali Bus Stop (3G6Q+GQR)", source: "https://www.google.com/maps/search/?api=1&query=Mukkali+Bus+Stop&query_place_id=ChIJ-X0gHx2BqDsR0nqnQwtbGCs" },
+  // Midpoint of the two opposite-direction platforms listed at Chemanur.
+  CHEMMANUR: { lat: 11.0749215, lon: 76.5621555, kind: "stop", name: "Chemmanur bus stop (both directions)", source: "https://buspe.app/in/kerala-ksrtc/stops/chemanur-27467" },
   THAVALAM: { lat: 11.094538, lon: 76.595922, kind: "place", name: "Thavalam main junction (3HVW+R97)", source: "https://www.google.com/maps/search/?api=1&query=Thavalam+Junction&query_place_id=ChIJ564_GJmHqDsRrgxdLDecxD4" },
   GOOLIKKADAVU: { lat: 11.095613, lon: 76.641734, kind: "stop", name: "Goolikkadavu Bus Stop (3JWR+6MX)", source: "https://www.google.com/maps/search/?api=1&query=Goolikkadavu+Bus+Stop&query_place_id=ChIJfcLZQL-JqDsRRFSKI5ZQTT4" },
   AGALI: { lat: 11.10571, lon: 76.65476, kind: "place", name: "Agali locality, Attappadi", source: "https://mapcarta.com/35267178" },
