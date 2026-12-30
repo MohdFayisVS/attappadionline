@@ -188,7 +188,7 @@ export default function BusStopOSMMap({ stops, selectedStop, onSelectStop, lang,
         color: selected ? "#202020" : mapped?.kind === "place" ? "#b77910" : "#527b23",
         fillColor: selected ? "#ffe500" : mapped?.kind === "place" ? "#fff7cd" : "#cce7a1", fillOpacity: 1
       });
-      marker.addTo(layer).bindTooltip(escapeTooltip(title + (override ? " (local preview)" : mapped?.kind === "place" ? " — " + label(lang, "approx. area", "ഏകദേശ സ്ഥലം", "தோராயமான இடம்") : " — " + label(lang, "mapped bus stop/stand", "മാപ്പിലെ ബസ് സ്റ്റോപ്പ് / സ്റ്റാൻഡ്", "வரைபடத்தில் உள்ள பஸ் நிறுத்தம்"))), { direction: "top" })
+      marker.addTo(layer).bindTooltip(escapeTooltip(title), { direction: "top" })
         .on("click", () => { if (draggable) setEditStop(stop.id); else onSelectRef.current(stop.id); });
       if (draggable) marker.on("dragend", () => {
         const location = marker.getLatLng?.(); if (!location) return;
