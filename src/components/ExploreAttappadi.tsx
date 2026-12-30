@@ -651,10 +651,12 @@ export default function ExploreAttappadi({ lang, initialTab = "destinations", is
   const [selectedAssistPlace, setSelectedAssistPlace] = useState<string>("silent_valley");
   const [busTimingMode, setBusTimingMode] = useState<"stop" | "directions" | "assist">(() => isAdmin ? "stop" : "directions");
   const [directionUpcomingOnly, setDirectionUpcomingOnly] = useState(true);
+  const [busSearchMode, setBusSearchMode] = useState<"direction" | "identity">("direction");
 
   useEffect(() => {
     if (initialTab === "busTimings" && !isAdmin) {
       setBusTimingMode("directions");
+      setBusSearchMode("direction");
       setDirectionUpcomingOnly(true);
     }
   }, [initialTab, isAdmin]);
@@ -1509,7 +1511,7 @@ export default function ExploreAttappadi({ lang, initialTab = "destinations", is
                 ] as const).map((m) => {
                   const selected = busTimingMode === m.key;
                   return (
-                    <button key={m.key} type="button" onClick={() => setBusTimingMode(m.key)}
+                    <button key={m.key} type="button" onClick={() => { if(m.key==="directions" && busTimingMode!=="directions")setBusSearchMode("direction"); setBusTimingMode(m.key); }}
                       aria-pressed={selected}
                       className={`group relative flex min-h-[76px] min-w-0 items-center gap-3 overflow-hidden rounded-xl border px-3.5 py-3 text-left font-anek-english shadow-sm transition-colors duration-200 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#8dc63f] ${selected ? "border-[#303030] bg-[#303030] text-white" : "border-[#303030]/15 bg-white text-[#303030] hover:border-[#8dc63f] hover:bg-[#f5faed]"}`}>
                       <span className={`absolute inset-y-0 left-0 w-1 ${selected ? "bg-[#ffe500]" : "bg-[#8dc63f]"}`} aria-hidden="true" />
@@ -2354,10 +2356,21 @@ export default function ExploreAttappadi({ lang, initialTab = "destinations", is
                     </div>
                   )}
 
-                  {/* Both bus search methods share the available width on desktop. */}
-                  <div className={busTimingMode === "directions" ? "grid grid-cols-1 xl:grid-cols-2 gap-5 items-start" : "hidden"}>
+                  {/* Find a Bus: one search mode at a time, direction by default. */}
+                  <div className={busTimingMode === "directions" ? "space-y-3 min-w-0" : "hidden"}>
+                  {busTimingMode === "directions" && <div role="tablist" aria-label="Bus search type" lang="en" className="grid grid-cols-2 gap-1 rounded-xl border border-[#303030]/15 bg-[#edf0e9] p-1 font-anek-english">
+                    {([{id:"direction",label:"Search by direction",icon:Compass},{id:"identity",label:"Search by bus name / no.",icon:Bus}] as const).map(({id,label,icon:Icon})=><button key={id} type="button" role="tab" id={`bus-search-tab-${id}`} aria-selected={busSearchMode===id} aria-controls={`bus-search-panel-${id}`} tabIndex={busSearchMode===id?0:-1}
+                      onClick={()=>setBusSearchMode(id)} onKeyDown={event=>{
+                        if(!["ArrowLeft","ArrowRight","Home","End"].includes(event.key))return;
+                        event.preventDefault();
+                        const next=event.key==="Home"?"direction":event.key==="End"?"identity":id==="direction"?"identity":"direction";
+                        setBusSearchMode(next);
+                        document.getElementById(`bus-search-tab-${next}`)?.focus();
+                      }} className={`flex min-h-12 min-w-0 items-center justify-center gap-2 rounded-lg px-2 py-2 text-center text-xs font-black uppercase leading-tight transition sm:px-4 sm:text-sm ${busSearchMode===id?"bg-[#303030] text-[#ffe500] shadow-sm":"text-[#303030] hover:bg-white"} focus-visible:outline-2 focus-visible:outline-[#8dc63f]`}><Icon className="size-4 shrink-0" aria-hidden="true"/><span>{label}</span></button>)}
+                  </div>}
                   {/* Mode 2: TRANSIT ROUTING DIRECTIONS FINDER */}
-                  {busTimingMode === "directions" && (
+                  {busTimingMode === "directions" && busSearchMode === "direction" && (
+                    <div id="bus-search-panel-direction" role="tabpanel" aria-labelledby="bus-search-tab-direction">
                     <div id="attappadi-direction-search" className="scroll-mt-24 bg-white rounded-xl border border-slate-200 p-5 space-y-4 shadow-sm animate-fade-in">
                       
                       <div className="space-y-1">
@@ -2426,13 +2439,14 @@ export default function ExploreAttappadi({ lang, initialTab = "destinations", is
                       </div>
 
                     </div>
+                    </div>
                   )}
 
 
                   {/* Mode 2: Search existing admin-managed buses and trips by name, route or number. */}
-                  {busTimingMode === "directions" && (
-                    <div className="bg-white rounded-xl border border-slate-200 p-5 space-y-4 shadow-sm">
-                      <h4 lang="en" className="font-anek-english font-black text-[#202020] text-xl">FIND A BUS</h4>
+                  {busTimingMode === "directions" && busSearchMode === "identity" && (
+                    <div id="bus-search-panel-identity" role="tabpanel" aria-labelledby="bus-search-tab-identity" className="bg-white rounded-xl border border-slate-200 p-5 space-y-4 shadow-sm">
+                      <h4 lang="en" className="font-anek-english font-black text-[#202020] text-xl">FIND A BUS BY NAME / NUMBER</h4>
                       <label className="block text-xs font-bold text-slate-600">
                         {lang === "ta" ? "பஸ் பெயர், நம்பர் அல்லது ரூட்டை தேடுங்கள்" : lang === "ml" ? "ബസിന്റെ പേര്, നമ്പർ അല്ലെങ്കിൽ റൂട്ട് തിരയുക" : "Search by bus name, number or route"}
                       </label>
@@ -2499,6 +2513,7 @@ export default function ExploreAttappadi({ lang, initialTab = "destinations", is
                                       setNavDest(targetStop.id);
                                       setBusNameQuery("");
                                       setDirectionUpcomingOnly(true);
+                                      setBusSearchMode("direction");
                                       setBusTimingMode("directions");
                                       window.setTimeout(()=>document.getElementById("attappadi-direction-search")?.scrollIntoView({behavior:"smooth",block:"start"}),120);
                                     }}
