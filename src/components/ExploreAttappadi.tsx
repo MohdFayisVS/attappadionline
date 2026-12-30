@@ -1,4 +1,5 @@
 import ExplorePlaces from "./ExplorePlaces";
+import { exploreBusPlaces, exploreBusStopCandidates } from "../utils/explorePlaces";
 import { busIdentity, busServiceCode, busStatusLabel, isUpcomingService, describeBus, specificBusKey, normalizeTownTnstcClass, townFrequencySchedule, townFrequencyVisible, isTamilNaduAnaikkatti } from "../utils/busService";
 import { CARD_BRAND, loadCardMark, paintCardBrand } from "../utils/portraitCardBrand";
 import { fitNewsShareHeadline, NEWS_SHARE_WIDTH, NEWS_SHARE_HEIGHT } from "../utils/newsShareLayout";
@@ -1444,6 +1445,9 @@ export default function ExploreAttappadi({ lang, initialTab = "destinations", is
           const frequencyDirections = allFrequencyDirections.filter(route=>townFrequencyVisible(route,stationClock,directionFilterActive));
           const directionHasTrips = allDirectionsResults.length>0 || allFrequencyDirections.length>0;
 
+          // Shared with the public Explore Attappadi destination directory.
+          const busExploreDestinations=busTimingMode==="assist"?exploreBusPlaces(destinationsList):[];
+
           // 3. Spotted Place Finder helper
           const activeSpot = assistHotspots.find(ah => ah.id === selectedAssistPlace) || assistHotspots[0];
           const spotDepartures = displayBusRoutes.flatMap((route) => {
@@ -2496,25 +2500,25 @@ export default function ExploreAttappadi({ lang, initialTab = "destinations", is
                         <SearchableStopSelect id="bus-explore-origin" stops={stopChoices} value={navSource} onChange={setNavSource} lang={lang} />
                         <p className="mt-2 text-xs text-[#60665d]">{lang === "ml" ? "സ്ഥലം തിരഞ്ഞെടുത്ത് അവിടേക്കുള്ള ബസ് സമയം Find a Bus-ൽ കാണാം." : lang === "ta" ? "இடத்தைத் தேர்ந்தெடுத்து Find a Bus-ல் பேருந்து நேரத்தைக் காணுங்கள்." : "Select a destination below to see available buses in Find a Bus."}</p>
                       </div>
-                      {destinationsList.filter(destination=>Boolean(destination.nearestStop?.trim())).length === 0 ? (
+                      {busExploreDestinations.length === 0 ? (
                         <div className="min-h-44 rounded-xl border border-dashed border-slate-200 flex items-center justify-center text-sm text-slate-500 text-center p-5">
                           {lang === "ta" ? "சுற்றுலாத் தலங்கள் இன்னும் சேர்க்கப்படவில்லை." : lang === "ml" ? "വിനോദസഞ്ചാര കേന്ദ്രങ്ങൾ ഇതുവരെ ചേർത്തിട്ടില്ല." : "No tourist destinations have been added yet."}
                         </div>
                       ) : (
                         <div className="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-3 gap-4">
-                          {destinationsList.filter(destination=>Boolean(destination.nearestStop?.trim())).map(destination => {
-                            const targetStop=stopChoices.find(stop=>normalizeStopName(stop.id)===normalizeStopName(destination.nearestStop!));
+                          {busExploreDestinations.map(destination => {
+                            const targetStop=exploreBusStopCandidates(destination).map(candidate=>stopChoices.find(stop=>normalizeStopName(stop.id)===normalizeStopName(candidate))).find(Boolean);
                             const originStop=stopChoices.find(stop=>stop.id===navSource);
                             const sameStop=Boolean(targetStop && originStop && normalizeStopName(targetStop.id)===normalizeStopName(originStop.id));
                             const destinationName=lang==="ta"?destination.nameTa||destination.nameEn:lang==="ml"?destination.nameMl||destination.nameEn:destination.nameEn;
                             const canSearch=Boolean(targetStop && originStop && !sameStop);
                             return (
                               <article key={destination.id} className="rounded-xl border border-[#dce4d7] overflow-hidden flex flex-col">
-                                {destination.image && <img src={destination.image} alt={destinationName} className="w-full h-40 object-cover" loading="lazy" />}
-                                <div className="flex-1 flex flex-col p-4 gap-2">
-                                  <h5 className="font-bold text-[#202020]">{destinationName}</h5>
+                                <div className="flex-1 flex flex-col p-3 sm:p-4 gap-2">
+                                  <div className="flex items-start gap-2"><span className="grid size-8 shrink-0 place-items-center rounded-lg bg-[#e4efce] text-[#405040]"><MapPin className="size-4" aria-hidden="true"/></span><h5 className="pt-1 font-bold text-[#202020] leading-snug">{destinationName}</h5></div>
                                   <p className="text-xs text-slate-500">{lang === "ta" ? destination.locationTa || destination.locationEn : lang === "ml" ? destination.locationMl || destination.locationEn : destination.locationEn}</p>
-                                  <p className="rounded-lg bg-[#eef6df] p-2 text-xs font-bold text-[#303030]">{lang==="ml"?"അടുത്ത ബസ് സ്റ്റോപ്പ്":lang==="ta"?"அருகிலுள்ள பேருந்து நிறுத்தம்":"Nearest bus stop"}: {targetStop ? stopLabel(targetStop,lang) : destination.nearestStop}</p>
+                                  <p className="rounded-lg bg-[#eef6df] p-2 text-xs font-bold text-[#303030]">{lang==="ml"?"ബസ് ഇറങ്ങേണ്ട സ്റ്റോപ്പ്":lang==="ta"?"பேருந்து இறங்கும் நிறுத்தம்":"Bus access stop"}: {targetStop ? stopLabel(targetStop,lang) : destination.nearestStop || "—"}</p>
+                                  {destination.accessStatus==="restricted" || destination.accessStatus==="view-only" || destination.accessStatus==="permit" ? <p className="text-[11px] font-semibold text-[#866122]">{lang==="ml"?"ബസ് യാത്ര സമീപ സ്റ്റോപ്പ് വരെ മാത്രം. പ്രവേശന നിയന്ത്രണങ്ങൾ പാലിക്കുക.":lang==="ta"?"பேருந்து அருகிலுள்ள நிறுத்தம் வரை மட்டுமே. அணுகல் விதிகளைப் பின்பற்றுங்கள்.":"Bus to the nearby stop only. Follow access restrictions."}</p>:null}
                                   {sameStop ? <p className="text-xs font-medium text-[#60665d]">{lang==="ml"?"തിരഞ്ഞെടുത്ത സ്റ്റേഷൻ തന്നെയാണ് അടുത്ത ബസ് സ്റ്റോപ്പ്.":lang==="ta"?"தேர்ந்தெடுத்த நிலையமே அருகிலுள்ள பேருந்து நிறுத்தம்.":"Your starting station is already the nearest bus stop."}</p> : !targetStop ? <p className="text-xs text-[#60665d]">{lang==="ml"?"ഈ സ്റ്റോപ്പിന്റെ സമയക്രമം ലഭ്യമല്ല.":lang==="ta"?"இந்த நிறுத்தத்தின் நேர அட்டவணை கிடைக்கவில்லை.":"Timetable unavailable for this stop."}</p> : null}
                                   <button type="button" disabled={!canSearch}
                                     onClick={()=>{

@@ -1,6 +1,6 @@
 import test from "node:test";
 import assert from "node:assert/strict";
-import {guidePlaces,mergeExplorePlaces,placePoint,matchesPlace,kmBetween,areaFor,exploreAreas} from "../src/utils/explorePlaces";
+import {guidePlaces,mergeExplorePlaces,placePoint,matchesPlace,kmBetween,areaFor,exploreAreas,exploreBusPlaces,exploreBusStopCandidates} from "../src/utils/explorePlaces";
 test("trilingual directory and meaningful access constraints",()=>{
  assert.equal(guidePlaces.length,12);
  for(const p of guidePlaces) { assert.ok(p.nameMl&&p.nameTa&&p.descriptionMl&&p.descriptionTa&&p.instructionsEn); if(p.image) assert.ok(p.photoCredit&&p.photoSource&&p.photoLicense); }
@@ -44,4 +44,16 @@ test("main-place filter groups destinations independently from card locality",()
  assert.deepEqual(exploreAreas.mukkali,["Mukkali","മുക്കാലി","முக்காலி"]);
  assert.equal(areaFor({...guidePlaces[0],guideKey:undefined,id:"new",nearestStop:"",locationEn:"Vellakulam, Sholayur",locationMl:"",locationTa:""}),"sholayur");
  assert.equal(areaFor({...guidePlaces[0],guideKey:undefined,id:"dest_1796909388758"}),"jellippara");
+});
+
+test("bus places reuse merged directory, preserve recorded stops and include Sehion once",()=>{
+ const all=exploreBusPlaces([]);
+ assert.equal(all.length,guidePlaces.length+1);
+ assert.deepEqual(exploreBusStopCandidates(all.find(p=>p.id==="bus-sehion-retreat")!).slice(0,1),["Thavalam"]);
+ assert.equal(exploreBusStopCandidates(all.find(p=>p.guideKey==="silent-valley")!)[0],"Mukkali");
+ assert.equal(exploreBusStopCandidates(all.find(p=>p.guideKey==="ghat-road")!)[0],"Mukkali");
+ assert.deepEqual(exploreBusStopCandidates(all.find(p=>p.guideKey==="bhavani-bridge")!).slice(0,2),["Seenkara","Chemmanur"]);
+ assert.ok(all.every(p=>exploreBusStopCandidates(p).length>0));
+ const custom={...all[0],id:"new",guideKey:undefined,nameEn:"A new place",locationEn:"Sholayur",nearestStop:"Pudur"};
+ assert.equal(exploreBusStopCandidates(exploreBusPlaces([custom]).find(p=>p.id==="new")!)[0],"Pudur");
 });

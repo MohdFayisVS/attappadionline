@@ -152,3 +152,31 @@ export function kmBetween(a:[number,number],b:[number,number]) {
  const h=Math.sin(dlat/2)**2+Math.cos(a[0]*r)*Math.cos(b[0]*r)*Math.sin(dlon/2)**2;
  return 6371*2*Math.asin(Math.min(1,Math.sqrt(h)));
 }
+
+// The operator's own visitor directions specify Thavalam, directly outside
+// the retreat centre: https://sehion.org/contact/
+const sehionBusPlace:ExplorePlace={
+ id:"bus-sehion-retreat",category:"Heritage",accessStatus:"check",
+ nameEn:"Sehion Retreat Centre",nameMl:"സെഹിയോൻ ധ്യാനകേന്ദ്രം",nameTa:"செஹியோன் தியான மையம்",
+ locationEn:"Thavalam",locationMl:"താവളം",locationTa:"தாவளம்",
+ nearestStop:"Thavalam",image:"",
+ descriptionEn:"Retreat centre at Thavalam on the Mannarkkad–Anaikkatti road.",
+ descriptionMl:"മണ്ണാർക്കാട്–ആനക്കട്ടി റോഡിൽ താവളത്തെ ധ്യാനകേന്ദ്രം.",
+ descriptionTa:"மன்னார்க்காடு–ஆனைகட்டி சாலையில் தாவளத்தில் உள்ள தியான மையம்.",
+ highlightsEn:[],highlightsMl:[],highlightsTa:[],
+ guideSource:"https://sehion.org/contact/"
+};
+export function exploreBusPlaces(items:ExplorePlace[]):ExplorePlace[] {
+ const places=mergeExplorePlaces(items);
+ return places.some(p=>/sehionretreatcent(?:re|er)/.test(normalizedPlace(p.nameEn)))?places:[...places,sehionBusPlace];
+}
+// A recorded nearest stop wins. Otherwise use the actual locality when
+// it has a selectable stop, or a known main transit gateway; no claim
+// is made that an approximate gateway is the exact attraction entrance.
+export function exploreBusStopCandidates(place:ExplorePlace):string[] {
+ const area=areaFor(place);
+ const specific=place.guideKey==="bhavani-bridge"?["Seenkara","Chemmanur"]:place.guideKey==="parappanthara"?["Parappanthara"]:[];
+ const locality=place.locationEn.split(/[,;\/–—]/).map(x=>x.trim()).filter(Boolean);
+ const gateway=area!=="other"?exploreAreas[area][0]:"";
+ return [...new Set([place.nearestStop||"",...specific,...(place.guideKey?[gateway,...locality]:[...locality,gateway])].filter(Boolean))];
+}
