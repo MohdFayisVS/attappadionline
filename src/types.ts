@@ -11,6 +11,7 @@ export interface NewsPost {
   regions: string[];
   image: string;
   publishedAt: string;
+  modifiedAt?: string;
   views: number;
   isSlide?: boolean;
   isCard?: boolean;

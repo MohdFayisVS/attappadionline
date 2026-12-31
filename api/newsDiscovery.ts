@@ -4,7 +4,7 @@ import { archiveCopy, homeDescription, homeTitle, newsArchivePath, newsLanguages
 import { newsDay, isNewsOnDay } from "../src/utils/newsDay.js";
 import { escapeHtml as e, safeJson, origin, stripDefaultSeo } from "./articleHtml.js";
 
-export const seoNewsFields = ["titleEn","titleMl","titleTa","contentEn","contentMl","contentTa","publishedAt","category"] as const;
+export const seoNewsFields = ["titleEn","titleMl","titleTa","contentEn","contentMl","contentTa","publishedAt","modifiedAt","category"] as const;
 export type DiscoveryNews = Pick<NewsPost, "id" | typeof seoNewsFields[number]>;
 export function validDiscoveryLanguage(story: DiscoveryNews, lang: ArticleLanguage) {
   const suffix = {ml:"Ml",ta:"Ta",en:"En"}[lang] as "Ml"|"Ta"|"En";

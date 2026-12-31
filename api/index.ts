@@ -13,6 +13,7 @@ import { requiresAdmin } from "./middleware/routePolicy.js";
 import { articleHtml, articleImageBytes, missingArticleHtml, publicNewsFeedItem } from "./articleHtml.js";
 import { isArticleLanguage, validStoryId } from "../src/utils/articleLinks.js";
 import { isNewsOnDay, newsDay, newsDayBounds, olderHomepageNews } from "../src/utils/newsDay.js";
+import { markSignificantArticleEdit } from "../src/utils/articleFreshness.js";
 import { isArticleTopic } from "../src/utils/articleTopics.js";
 import type { NewsPost, NoticeItem } from "../src/types.js";
 import { infoPageIsValid, publicInfoHtml, noticePageHtml, sitemapXml } from "./sitePages.js";
@@ -907,7 +908,7 @@ app.post("/api/admin/news/backfill-tamil", async (req, res) => {
     const contentTa = item.contentTa || await translateEditorialToTamil(item.contentEn || item.contentMl);
     if (!titleTa || !contentTa) { errors.push(item.id); continue; }
     try {
-      await writeItemToFirestore("news", item.id, { ...item, titleTa, contentTa });
+      await writeItemToFirestore("news", item.id, markSignificantArticleEdit(item,{ ...item, titleTa, contentTa }));
       updated++;
     } catch { errors.push(item.id); }
   }
@@ -939,7 +940,10 @@ app.post("/api/admin/content/backfill-tamil", async (req, res) => {
       }
     }
     if (!Object.keys(patch).length) { failures.push(item.id); continue; }
-    try { await writeItemToFirestore(collectionName, item.id, { ...item, ...patch }); updated++; }
+    try {
+      const next={...item,...patch};
+      await writeItemToFirestore(collectionName,item.id,collectionName==="news"?markSignificantArticleEdit(item,next):next); updated++;
+    }
     catch { failures.push(item.id); }
   }
   res.json({ collection: collectionName, scanned: pending.length, updated, failedIds: failures, remainingEstimate: Math.max(0, entries.filter((item: any) => Object.keys(item).some(k => k.endsWith("En") && item[k] && !item[k.slice(0, -2) + "Ta"])).length - updated) });
@@ -993,7 +997,7 @@ app.put("/api/news/:id", async (req, res) => {
 
   const existing = await getPublicStory(id);
   if (existing) {
-    const updatedPost = {
+    const updatedPost = markSignificantArticleEdit(existing, {
       ...existing,
       titleEn: titleEn !== undefined ? titleEn : existing.titleEn,
       titleMl: titleMl !== undefined ? titleMl : existing.titleMl,
@@ -1007,13 +1011,14 @@ app.put("/api/news/:id", async (req, res) => {
       image: image !== undefined ? image : existing.image,
       isSlide: isSlide !== undefined ? !!isSlide : existing.isSlide,
       isCard: isCard !== undefined ? !!isCard : existing.isCard
-    };
+    });
 
     try {
       const { id: _id, views: _views, ...fields } = updatedPost;
       await firestoreDb!.collection("news").doc(id).update(
         Object.fromEntries(Object.entries(fields).filter(([, value]) => value !== undefined))
       );
+      invalidateDiscovery();
     } catch {
       return res.status(503).json({ error: "Unable to persist news update" });
     }

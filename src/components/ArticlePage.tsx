@@ -7,6 +7,7 @@ import { articleCaptionParts, articleContent, articleDate, articleLanguages, lan
 import { breakingHeadlineColor } from "../utils/articleTopics";
 import NewsCategoryBadge from "./NewsCategoryBadge";
 import ShareButtons from "./ShareButtons";
+import { articleDateModified } from "../utils/articleFreshness";
 import ArticleComments from "./ArticleComments";
 import NewYearGreeting from "./NewYearGreeting";
 
@@ -37,6 +38,7 @@ export default function ArticlePage({ showNewYearGreeting = false, story, lang, 
   const font = lang === "ml" ? "font-anek-malayalam" : lang === "ta" ? "font-anek-tamil" : "font-anek-english";
   const link = (id: string, language = lang) => articleShareUrl(origin, id, language);
   const content = story ? articleContent(story, lang) : null;
+  const modified = story ? articleDateModified(story) : undefined;
   return (
     <div className={`min-h-screen bg-[#fcfcfb] text-slate-900 ${font}`} lang={lang}>
       <header className="border-b-4 border-[#94d900] bg-[#202020] text-white">
@@ -66,6 +68,7 @@ export default function ArticlePage({ showNewYearGreeting = false, story, lang, 
             <div className="mt-3 flex flex-wrap items-center gap-x-3 gap-y-1 text-sm text-slate-600">
               <a lang="en" href={`/about/${lang}`} className="font-semibold hover:underline">Attappadi Online</a>
               <time dateTime={story.publishedAt}>{articleDate(story.publishedAt, lang)}</time>
+              {modified && <span><span lang="en">Updated:</span> <time dateTime={modified}>{articleDate(modified,lang)}</time></span>}
               <span className="inline-flex items-center gap-1.5"><Eye className="size-4" aria-hidden="true" />{(story.views ?? 0).toLocaleString("en-IN")} {familiarMediaTerms.views[lang]}</span>
             </div>
             {story.image && <figure className="mt-5">

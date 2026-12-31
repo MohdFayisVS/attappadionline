@@ -2,6 +2,7 @@ import type { NewsPost } from "../src/types.js";
 import { articleShareUrl, type ArticleLanguage } from "../src/utils/articleLinks.js";
 import { articleCaptionParts, articleContent, articleDate, articleLanguages, languageLabel, storyLabels } from "../src/utils/articleContent.js";
 
+import { articleDateModified } from "../src/utils/articleFreshness.js";
 import { articleCategoryBadge, articleTopic, breakingHeadlineColor } from "../src/utils/articleTopics.js";
 
 export const origin = "https://www.attappadionline.in";
@@ -53,6 +54,8 @@ export function publicNewsFeedItem<T extends NewsPost>(story: T): T {
 export function articleHtml(template: string, story: NewsPost, lang: ArticleLanguage) {
   const content = articleContent(story, lang);
   const { title } = content;
+  const modified = articleDateModified(story);
+  const updatedLabel={ml:"Updated",en:"Updated",ta:"Updated"}[lang];
   const badge = articleCategoryBadge(story, true);
   const uri = articleShareUrl(origin, story.id, lang);
   const image = articleImageUrl(story);
@@ -74,12 +77,13 @@ export function articleHtml(template: string, story: NewsPost, lang: ArticleLang
     `<meta property="og:title" content="${e(title)}">`,
     `<meta property="og:description" content="${e(desc)}">`,
     `<meta property="article:published_time" content="${e(story.publishedAt)}">`,
+    ...(modified?[`<meta property="article:modified_time" content="${e(modified)}">`]:[]),
     `<meta name="twitter:card" content="${"summary_large_image"}">`,
     `<meta property="og:image" content="${e(imageAbsolute || origin + "/social-preview.jpg")}">`,
     `<meta property="og:image:alt" content="${e(image ? title : "Attappadi Online")}">`,
     `<script type="application/ld+json">${safeJson({
       "@context": "https://schema.org", "@type": "NewsArticle", mainEntityOfPage: uri, headline: title,
-      description: desc, datePublished: story.publishedAt, inLanguage: lang,
+      description: desc, datePublished: story.publishedAt, ...(modified?{dateModified:modified}:{}), inLanguage: lang,
       author: { "@type": "Organization", name: "Attappadi Online", url: origin + "/about/en" },
       publisher: { "@type": "Organization", name: "Attappadi Online", url: origin, logo: { "@type": "ImageObject", url: origin + "/attappadi-mark.svg" } },
       ...(image ? { image: [imageAbsolute] } : {}),
@@ -99,7 +103,7 @@ export function articleHtml(template: string, story: NewsPost, lang: ArticleLang
       <article>
         ${badge ? `<div class="mb-2"><span lang="en" data-category="${badge.key}" class="ao-category-badge ao-fixed-ui" style="color:${badge.style.color};background-color:${badge.style.backgroundColor};border-color:${badge.style.borderColor}">${e(badge.label)}</span></div>` : ""}
         <h1 class="break-words text-3xl font-extrabold leading-tight text-[#202020] sm:text-5xl"${breakingHeadlineColor(story) ? ` style="color:${breakingHeadlineColor(story)}"` : ""}>${e(title)}</h1>
-        <p class="mt-3 text-sm text-slate-600">Attappadi Online · <time datetime="${e(story.publishedAt)}">${e(articleDate(story.publishedAt, lang))}</time></p>
+        <p class="mt-3 text-sm text-slate-600">Attappadi Online · <time datetime="${e(story.publishedAt)}">${e(articleDate(story.publishedAt, lang))}</time>${modified?` · <span lang="en">${updatedLabel}</span> <time datetime="${e(modified)}">${e(articleDate(modified,lang))}</time>`:""}</p>
         ${image ? `<figure class="my-5"><img class="block h-auto w-full rounded-lg" src="${e(image)}" alt="${e(title)}" width="1000" height="562" fetchpriority="high" referrerpolicy="no-referrer">${caption ? `<figcaption class="mt-2 break-words text-xs leading-relaxed text-slate-600">${caption}</figcaption>` : ""}</figure>` : ""}
         <div class="mt-5 max-w-[68ch] space-y-4 break-words text-[1.1rem] leading-[1.8] sm:text-xl">
           ${body.split(/\r?\n\s*\r?\n/).map(part => `<p class="whitespace-pre-line">${e(part)}</p>`).join("")}
@@ -114,6 +118,7 @@ export function articleHtml(template: string, story: NewsPost, lang: ArticleLang
     contentEn: story.contentEn, contentMl: story.contentMl, contentTa: story.contentTa,
     category: story.category, regions: story.regions, image, publishedAt: story.publishedAt,
     views: story.views,
+    ...(modified?{modifiedAt:modified}:{}),
     ...(topic || story.topic === "" ? { topic } : {}),
   };
   return stripDefaultSeo(template).replace('<html lang="en">', `<html lang="${lang}">`)

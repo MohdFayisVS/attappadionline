@@ -78,7 +78,7 @@ export function makePostgresStore(q: Queryable) {
     }
     select(...fields: string[]): Collection {
       // Only simple, explicitly approved public news metadata fields.
-      const supported = new Set(["titleEn","titleMl","titleTa","contentEn","contentMl","contentTa","publishedAt","category"]);
+      const supported = new Set(["titleEn","titleMl","titleTa","contentEn","contentMl","contentTa","publishedAt","modifiedAt","category"]);
       if (this.path !== "news" || !fields.length || fields.some(field => !supported.has(field))) throw new Error("Unsupported projection");
       return new Collection(this.path,this.filters,this.ordering,this.max,[...new Set(fields)]);
     }

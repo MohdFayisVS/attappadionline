@@ -2,6 +2,7 @@ import { escapeHtml as e, origin, safeJson, stripDefaultSeo } from "./articleHtm
 import { articleShareUrl, isArticleLanguage, validStoryId, type ArticleLanguage } from "../src/utils/articleLinks.js";
 import type { NewsPost, NoticeItem } from "../src/types.js";
 import { noticePath } from "../src/utils/noticeLinks.js";
+import { articleLastmod } from "../src/utils/articleFreshness.js";
 import { newsArchivePath } from "../src/utils/discoverySeo.js";
 
 const languages = ["ml","en","ta"] as const;
@@ -79,13 +80,13 @@ export function noticePageHtml(template:string,notice:NoticeItem|null,lang:Artic
  const content=notice?textFor(notice,lang,"content"):"";
  return shell(template,lang,title,content||title,noticePath(id,lang),pageTitle(title,"")+ (content?`<p class="whitespace-pre-line break-words text-lg leading-relaxed">${e(content)}</p>`:"")+ `<a class="mt-5 block underline" href="/notices/${lang}">Notices &amp; Alerts</a>`,l=>noticePath(id,l),false,!notice);
 }
-export function sitemapXml(news:Pick<NewsPost,"id"|"titleMl"|"titleEn"|"titleTa"|"contentMl"|"contentEn"|"contentTa"|"publishedAt">[], notices:NoticeItem[] = []){
+export function sitemapXml(news:Pick<NewsPost,"id"|"titleMl"|"titleEn"|"titleTa"|"contentMl"|"contentEn"|"contentTa"|"publishedAt"|"modifiedAt">[], notices:NoticeItem[] = []){
  const urls=new Map<string,string>(); urls.set(origin+"/","");
  for(const page of informationPages) for(const lang of languages) urls.set(origin+infoPath(page,lang),"");
  for(const lang of languages) urls.set(origin+newsArchivePath(lang),"");
  for(const item of news) {
   if(!validStoryId(item.id))continue;
-  const date=typeof item.publishedAt==="string"&&Number.isFinite(Date.parse(item.publishedAt))?new Date(item.publishedAt).toISOString():"";
+  const date=articleLastmod(item);
   for(const lang of languages) if(lang==="ml"?item.titleMl&&item.contentMl:lang==="ta"?item.titleTa&&item.contentTa:item.titleEn&&item.contentEn) urls.set(articleShareUrl(origin,item.id,lang),date);
  }
  for(const item of notices) if(item.active!==false&&validStoryId(item.id)) for(const lang of languages) urls.set(origin+noticePath(item.id,lang),"");
