@@ -4,6 +4,8 @@ import { isNewsOnDay, newsDay, NEWS_TIME_ZONE, olderHomepageNews } from "./utils
 import { archiveNews } from "./utils/newsArchive";
 import { breakingHeadlineColor } from "./utils/articleTopics";
 import NewsCategoryBadge from "./components/NewsCategoryBadge";
+import NewYearGreeting from "./components/NewYearGreeting";
+import { isNewYearGreetingActive } from "./utils/newYearGreeting";
 import React, { useState, useEffect, useRef, useLayoutEffect } from "react";
 import { 
   Globe, Languages, Eye, Calendar as CalendarIcon, MapPin, Menu, 
@@ -703,7 +705,7 @@ export default function App() {
   return (
     <>
     {linkedArticleId && <ArticlePage
-      story={selectedArticle} lang={lang} origin={window.location.origin} related={relatedArticles}
+      showNewYearGreeting={isNewYearGreetingActive(currentTime)} story={selectedArticle} lang={lang} origin={window.location.origin} related={relatedArticles}
       loading={loading} failed={newsFailed} bookmarked={bookmarks.includes(linkedArticleId)}
       onBack={backToNews} onLanguage={selectLanguage} onRead={handleArticleClick}
       onBookmark={() => toggleBookmark(linkedArticleId)} onCard={() => setShareCardTarget(selectedArticle)}
@@ -758,6 +760,8 @@ export default function App() {
             </div>
           </div>
         </div>
+
+        {isNewYearGreetingActive(currentTime) && <NewYearGreeting />}
 
         <div lang="en" className="ao-header-core max-w-7xl mx-auto px-4 sm:px-6">
             {/* Inline Compact App Launcher Strip */}

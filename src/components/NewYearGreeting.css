@@ -1,0 +1,77 @@
+.ao-new-year {
+  position: relative;
+  isolation: isolate;
+  overflow: hidden;
+  display: grid;
+  place-items: center;
+  min-height: 58px;
+  padding: 8px 12px;
+  background: radial-gradient(ellipse at center, #364720 0%, #252923 46%, #202020 78%);
+  border-block: 1px solid #a6d93b66;
+  color: #fff;
+  text-align: center;
+  font-family: 'Anek Latin', Arial, sans-serif;
+}
+.ao-ny-copy {
+  position: relative;
+  display: flex;
+  align-items: baseline;
+  justify-content: center;
+  gap: .7rem;
+  font-weight: 750;
+  line-height: 1.05;
+  white-space: nowrap;
+  text-shadow: 0 2px 10px #202020;
+}
+.ao-ny-greeting {
+  font-size: clamp(17px, 4.6vw, 27px);
+  letter-spacing: .035em;
+}
+.ao-ny-year {
+  color: #ffe500;
+  font-size: clamp(29px, 7vw, 42px);
+  font-variant-numeric: tabular-nums;
+  letter-spacing: -.04em;
+  font-weight: 850;
+}
+.ao-ny-fireworks {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  z-index: -1;
+}
+.ao-ny-firework {
+  position: absolute;
+  top: 50%;
+  width: clamp(65px, 14vw, 116px);
+  height: auto;
+  transform: translate(-50%, -50%);
+  overflow: visible;
+}
+.ao-ny-left { left: max(7%, calc(50% - 330px)); }
+.ao-ny-right { left: min(93%, calc(50% + 330px)); }
+.ao-ny-left-small { left: max(2%, calc(50% - 430px)); top: 19%; width: 52px; }
+.ao-ny-right-small { left: min(98%, calc(50% + 430px)); top: 81%; width: 52px; }
+.ao-ny-burst {
+  transform-box: view-box;
+  transform-origin: 50% 50%;
+  opacity: .65;
+  animation: ao-ny-bloom 3.6s cubic-bezier(.16,.7,.35,1) both;
+}
+.ao-ny-right .ao-ny-burst { animation-delay: .35s; }
+.ao-ny-left-small .ao-ny-burst { animation-delay: .75s; }
+.ao-ny-right-small .ao-ny-burst { animation-delay: 1.05s; }
+@keyframes ao-ny-bloom {
+  0%, 12% { opacity: 0; transform: scale(.05); }
+  40% { opacity: .95; transform: scale(1.16); }
+  75% { opacity: .40; transform: scale(1.27); }
+  100% { opacity: .65; transform: scale(1); }
+}
+@media (max-width: 400px) {
+  .ao-ny-copy { gap: .45rem; }
+  .ao-ny-fireworks { opacity: .75; }
+  .ao-ny-left-small, .ao-ny-right-small { display: none; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .ao-ny-burst { animation: none !important; }
+}

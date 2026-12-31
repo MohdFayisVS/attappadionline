@@ -8,8 +8,10 @@ import { breakingHeadlineColor } from "../utils/articleTopics";
 import NewsCategoryBadge from "./NewsCategoryBadge";
 import ShareButtons from "./ShareButtons";
 import ArticleComments from "./ArticleComments";
+import NewYearGreeting from "./NewYearGreeting";
 
 type Props = {
+  showNewYearGreeting?: boolean;
   story: NewsPost | null;
   lang: ArticleLanguage;
   origin: string;
@@ -30,7 +32,7 @@ export function followArticleLink(event: MouseEvent<HTMLAnchorElement>, action: 
   action();
 }
 
-export default function ArticlePage({ story, lang, origin, loading, failed, related, bookmarked, onBack, onLanguage, onRead, onBookmark, onCard }: Props) {
+export default function ArticlePage({ showNewYearGreeting = false, story, lang, origin, loading, failed, related, bookmarked, onBack, onLanguage, onRead, onBookmark, onCard }: Props) {
   const labels = storyLabels[lang];
   const font = lang === "ml" ? "font-anek-malayalam" : lang === "ta" ? "font-anek-tamil" : "font-anek-english";
   const link = (id: string, language = lang) => articleShareUrl(origin, id, language);
@@ -52,6 +54,7 @@ export default function ArticlePage({ story, lang, origin, loading, failed, rela
             </a>)}
           </nav>}
         </div>
+        {showNewYearGreeting && <NewYearGreeting />}
       </header>
 
       <main className="mx-auto w-full max-w-[52rem] px-4 pb-12 pt-5 sm:px-8 sm:pt-8">
