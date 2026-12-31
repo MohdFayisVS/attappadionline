@@ -28,6 +28,7 @@ import ShareCardModal from "./components/ShareCardModal";
 import ArticlePage, { followArticleLink } from "./components/ArticlePage";
 import { articleContent } from "./utils/articleContent";
 import { syncClientSeo } from "./utils/clientSeo";
+import { newsArchiveLanguage, newsArchivePath } from "./utils/discoverySeo";
 
 function initialStory(): NewsPost | null {
   try {
@@ -62,7 +63,7 @@ export default function App() {
   // Section Navigation: Supporting all main header sections including bookmarks
   const [activeSection, setActiveSection] = useState<
     "news" | "latest-updates" | "events" | "photos" | "videos" | "explore" | "column" | "readers-column" | "local-services" | "bookmarks" | "busTimings" | "autorikshaw" | "shopping"
-  >(()=>new URLSearchParams(window.location.search).has("explorePlace") ? "explore":"latest-updates");
+  >(()=>new URLSearchParams(window.location.search).has("explorePlace") ? "explore":newsArchiveLanguage(window.location.pathname)?"news":"latest-updates");
   const isNewsSection = activeSection === "news" || activeSection === "latest-updates";
 
   // Bookmarking storage state
@@ -101,7 +102,7 @@ export default function App() {
 
   // Language control
   const [lang, setLang] = useState<ArticleLanguage>(() => {
-    const sharedLanguage = typeof window !== "undefined" ? articleLocation(window.location)?.language : null;
+    const sharedLanguage = typeof window !== "undefined" ? articleLocation(window.location)?.language || newsArchiveLanguage(window.location.pathname) : null;
     if (sharedLanguage) return sharedLanguage;
     try {
       const saved = localStorage.getItem("attappadi_language");
@@ -119,6 +120,8 @@ export default function App() {
     const linkedStory = articleLocation(window.location);
     if (linkedStory) {
       window.history.replaceState(window.history.state, "", articleShareUrl(window.location.origin, linkedStory.id, next));
+    } else if (newsArchiveLanguage(window.location.pathname)) {
+      window.history.replaceState(window.history.state, "", newsArchivePath(next));
     }
   };
   useEffect(() => {
@@ -273,7 +276,11 @@ export default function App() {
       setLinkedArticleId(linkedStory?.id ?? null);
       setViewMode(hash === "#admin-portal-attappadi" ? "admin" : "news");
       if (linkedStory?.language) setLang(linkedStory.language);
-      if (!linkedStory) setHomeMounted(true);
+      if (!linkedStory) {
+        const archiveLang = newsArchiveLanguage(window.location.pathname);
+        if (archiveLang) { setActiveSection("news"); setLang(archiveLang); }
+        setHomeMounted(true);
+      }
     };
     syncLocation();
     window.addEventListener("hashchange", syncLocation);
@@ -297,11 +304,22 @@ export default function App() {
   }, [linkedArticleId]);
 
   useEffect(() => {
-    if (viewMode !== "admin" && (!linkedArticleId || selectedArticle)) syncClientSeo(selectedArticle, lang);
+    if (viewMode !== "admin" && !linkedArticleId) {
+      const url = new URL(window.location.href);
+      const archiveLang = newsArchiveLanguage(url.pathname);
+      if (activeSection === "news" && (url.pathname === "/" || archiveLang)) {
+        url.pathname = newsArchivePath(lang);
+        if (url.href !== window.location.href) window.history.replaceState(window.history.state, "", url.href);
+      } else if (archiveLang) {
+        url.pathname = "/";
+        window.history.replaceState(window.history.state, "", url.href);
+      }
+    }
+    if (viewMode !== "admin" && (!linkedArticleId || selectedArticle)) syncClientSeo(selectedArticle, lang, !linkedArticleId && activeSection === "news");
     if (selectedArticle && !window.location.pathname.startsWith("/news/")) {
       window.history.replaceState(window.history.state, "", articleShareUrl(window.location.origin, selectedArticle.id, lang));
     }
-  }, [selectedArticle, lang, linkedArticleId, viewMode]);
+  }, [selectedArticle, lang, linkedArticleId, viewMode, activeSection]);
 
   useEffect(() => {
     if (!selectedArticle) {
@@ -857,7 +875,14 @@ export default function App() {
                 {section:"events", label:"Events", action:() => {setActiveSection("events");setSearchQuery("");}},
                 {section:"column", label:"Column", action:() => {setActiveSection("column");setSearchQuery("");}},
                 {section:"local-services", label:"Local Services", action:() => {setActiveSection("local-services");setLocalServicesTab("lpg");setSearchQuery("");}},
-              ].map(item => <button key={item.section} type="button" aria-current={activeSection===item.section?"page":undefined} onClick={() => {item.action();setMoreExpanded(false);setMobileHeaderExpanded(false);}} className={activeSection===item.section?"ao-nav-active":"text-white"}>{item.label}</button>)}
+              ].map(item => {
+                const run = () => {item.action();setMoreExpanded(false);setMobileHeaderExpanded(false);};
+                const className = activeSection===item.section?"ao-nav-active":"text-white";
+                const current = activeSection===item.section?"page":undefined;
+                const href = item.section === "latest-updates" ? "/" : item.section === "news" ? newsArchivePath(lang) : null;
+                return href ? <a key={item.section} href={href} aria-current={current} className={className} onClick={event=>followArticleLink(event,run)}>{item.label}</a>
+                  : <button key={item.section} type="button" aria-current={current} onClick={run} className={className}>{item.label}</button>;
+              })}
               <button type="button" aria-expanded={moreExpanded} aria-controls="ao-more-navigation" onClick={() => setMoreExpanded(v=>!v)} className={["photos","videos","readers-column","bookmarks"].includes(activeSection)?"ao-nav-active":"text-white"}>More <span aria-hidden="true">{moreExpanded?"▴":"▾"}</span></button>
             </nav>
             {moreExpanded && <nav aria-label="More sections" id="ao-more-navigation" lang="en" className="ao-more-navigation">
@@ -1254,9 +1279,9 @@ export default function App() {
                     {{ en: "News", ml: "വാർത്തകൾ", ta: "செய்திகள்" }[lang]}
                   </h2>
                   <nav aria-label="More news" className="ao-home-news-nav">
-                    <button type="button" lang={lang} onClick={() => openNewsTab("all", true)}>
+                    <a href={newsArchivePath(lang)} lang={lang} onClick={event => followArticleLink(event, () => openNewsTab("all", true))}>
                       {{ en: "All News", ml: "എല്ലാ വാർത്തകളും", ta: "அனைத்துச் செய்திகளும்" }[lang]}
-                    </button>
+                    </a>
                   </nav>
                 </div>
                 {(newsFailed || recentStatus === "error") && <p role="status" className="rounded-lg border border-[#dce7d8] bg-white p-3 text-sm">

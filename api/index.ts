@@ -16,6 +16,7 @@ import { isNewsOnDay, newsDay, newsDayBounds, olderHomepageNews } from "../src/u
 import { isArticleTopic } from "../src/utils/articleTopics.js";
 import type { NewsPost, NoticeItem } from "../src/types.js";
 import { infoPageIsValid, publicInfoHtml, noticePageHtml, sitemapXml } from "./sitePages.js";
+import { discoveryHtml, newsSitemapXml, seoNewsFields, type DiscoveryNews } from "./newsDiscovery.js";
 const __dirname = process.cwd();
 
 // Firebase is imported dynamically inside database operations to optimize serverless cold starts
@@ -272,6 +273,7 @@ async function writeItemToFirestore(colName: string, id: string, item: any): Pro
     delete cleanItem.id;
     const writePromise = setDoc(doc(firestoreDb, colName, id), cleanItem);
     await writePromise;
+    if (colName === "news" || colName === "notices") invalidateDiscovery();
     console.log(`[Firestore Direct Write] Saved [${colName}] / [${id}]`);
   } catch (err) {
     console.error(`❌ Firestore direct write failed for [${colName}] / [${id}]:`, err);
@@ -287,6 +289,7 @@ async function deleteItemFromFirestore(colName: string, id: string): Promise<voi
   try {
     const deletePromise = deleteDoc(doc(firestoreDb, colName, id));
     await deletePromise;
+    if (colName === "news" || colName === "notices") invalidateDiscovery();
     console.log(`[Firestore Direct Delete] Deleted [${colName}] / [${id}]`);
   } catch (err) {
     console.error(`❌ Firestore direct delete failed for [${colName}] / [${id}]:`, err);
@@ -724,19 +727,91 @@ app.get("/notices/:lang(ml|en|ta)/:id",async(req,res)=>{
     return res.status(503).set("Cache-Control","private, no-store").type("html").send(missingArticleHtml(template,lang,true));
   }
 });
+// One small, coalesced public metadata snapshot serves the fallback HTML and both
+// sitemaps. Never fetch or retain embedded photo bytes for search discovery.
+let discoveryCache: {news:DiscoveryNews[]; expires:number} | null = null;
+let discoveryPending: Promise<DiscoveryNews[]> | null = null;
+let discoveryVersion = 0;
 let sitemapCache: {xml:string; expires:number} | null = null;
 let sitemapPending: Promise<string> | null = null;
+function invalidateDiscovery() {
+  discoveryVersion++; discoveryCache=null; discoveryPending=null; sitemapCache=null; sitemapPending=null;
+}
+async function getDiscoveryNews(): Promise<DiscoveryNews[]> {
+  if (localFallback()) return (database.news||[]).map((story: NewsPost) => {
+    const picked = {id:story.id} as DiscoveryNews;
+    for (const key of seoNewsFields) (picked as any)[key] = story[key];
+    return picked;
+  });
+  if (discoveryCache && discoveryCache.expires>Date.now()) return discoveryCache.news;
+  if (discoveryPending) return discoveryPending;
+  const version=discoveryVersion;
+  const pending=(async()=>{
+    await ensureDbInitialized();
+    const snapshot=await firestoreDb!.collection("news").select(...seoNewsFields).get();
+    const news=snapshot.docs.map(d=>({...d.data(),id:d.id}) as DiscoveryNews);
+    if(version===discoveryVersion) discoveryCache={news,expires:Date.now()+60_000};
+    return news;
+  })();
+  discoveryPending=pending;
+  try { return await pending; }
+  finally { if(discoveryPending===pending) discoveryPending=null; }
+}
+
+app.get("/",async(req,res)=>{
+  const template=await publicPageTemplate(req.path);
+  try {
+    const news=await getDiscoveryNews();
+    publicCache(req,res,30);
+    return res.type("html").send(discoveryHtml(template,news,"ml",false));
+  } catch {
+    // Keep the client app usable if the metadata snapshot fails, but never claim
+    // an empty fallback is a successfully rendered news page.
+    return res.status(503).set("Cache-Control","private, no-store").type("html").send(template);
+  }
+});
+app.get("/news",(req,res)=>res.redirect(302,"/news/ml"));
+app.get("/news/:lang(ml|en|ta)",async(req,res)=>{
+  const lang=req.params.lang;
+  if(!isArticleLanguage(lang)) return res.status(404).end();
+  const template=await publicPageTemplate(req.path);
+  try {
+    const news=await getDiscoveryNews();
+    publicCache(req,res,30);
+    return res.type("html").send(discoveryHtml(template,news,lang,true));
+  } catch {
+    return res.status(503).set("Cache-Control","private, no-store").type("html").send(template);
+  }
+});
+app.get("/news-sitemap.xml",async(req,res)=>{
+  try {
+    const xml=newsSitemapXml(await getDiscoveryNews());
+    publicCache(req,res,30);
+    return res.type("application/xml").send(xml);
+  }catch{
+    return res.status(503).set("Cache-Control","private, no-store").send("News sitemap temporarily unavailable");
+  }
+});
 app.get("/sitemap.xml",async(req,res)=>{
   try{
     if(!sitemapCache||sitemapCache.expires<Date.now()){
-      sitemapPending??=(async()=>{
-        const [news,notices]=await Promise.all([localFallback()?Promise.resolve(database.news||[]):readCollection("news"),publicNotices()]);
-        const xml=sitemapXml(news,notices);sitemapCache={xml,expires:Date.now()+300_000};return xml;
-      })().finally(()=>{sitemapPending=null;});
-      await sitemapPending;
+      if (!sitemapPending) {
+        const version=discoveryVersion;
+        const pending=(async()=>{
+          const [news,notices]=await Promise.all([getDiscoveryNews(),publicNotices()]);
+          const xml=sitemapXml(news,notices);
+          if(version===discoveryVersion) sitemapCache={xml,expires:Date.now()+300_000};
+          return xml;
+        })();
+        sitemapPending=pending;
+        void pending.finally(()=>{if(sitemapPending===pending)sitemapPending=null;}).catch(()=>{});
+      }
+      const xml=await sitemapPending;
+      publicCache(req,res,300);
+      return res.type("application/xml").send(xml);
     }
     publicCache(req,res,300);
-    return res.type("application/xml").send(sitemapCache!.xml);
+    return res.type("application/xml").send(sitemapCache.xml);
   }catch{
     return res.status(503).set("Cache-Control","private, no-store").send("Sitemap temporarily unavailable");
   }

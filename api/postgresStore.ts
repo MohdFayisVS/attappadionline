@@ -60,21 +60,27 @@ export function makePostgresStore(q: Queryable) {
   }
   type Filter = { field: 'category'|'approved'|'isSlide'|'publishedAt'; op: '=='|'>='|'<'; value: unknown };
   class Collection {
-    constructor(readonly path: string, readonly filters: Filter[] = [], readonly ordering?: 'asc'|'desc', readonly max?: number) { checkPath(path,false); }
+    constructor(readonly path: string, readonly filters: Filter[] = [], readonly ordering?: 'asc'|'desc', readonly max?: number, readonly fields?: readonly string[]) { checkPath(path,false); }
     doc(id: string) { return new Doc(this.path,id); }
     where(field: string,op: string,value: unknown): Collection {
       if (field === 'category' && op === '==' && typeof value === 'string' || (field === 'approved' || field === 'isSlide') && op === '==' && typeof value === 'boolean' || field === 'publishedAt' && ['>=','<','=='].includes(op) && typeof value === 'string') {
-        return new Collection(this.path,[...this.filters,{field,op,value} as Filter],this.ordering,this.max);
+        return new Collection(this.path,[...this.filters,{field,op,value} as Filter],this.ordering,this.max,this.fields);
       }
       throw new Error('Unsupported query');
     }
     orderBy(field: string,direction: string = 'asc'): Collection {
       if(field !== 'publishedAt' || !['asc','desc'].includes(direction)) throw new Error('Unsupported ordering');
-      return new Collection(this.path,this.filters,direction as 'asc'|'desc',this.max);
+      return new Collection(this.path,this.filters,direction as 'asc'|'desc',this.max,this.fields);
     }
     limit(n: number): Collection {
       if (!Number.isSafeInteger(n) || n < 0) throw new Error('Invalid limit');
-      return new Collection(this.path,this.filters,this.ordering,n);
+      return new Collection(this.path,this.filters,this.ordering,n,this.fields);
+    }
+    select(...fields: string[]): Collection {
+      // Only simple, explicitly approved public news metadata fields.
+      const supported = new Set(["titleEn","titleMl","titleTa","contentEn","contentMl","contentTa","publishedAt","category"]);
+      if (this.path !== "news" || !fields.length || fields.some(field => !supported.has(field))) throw new Error("Unsupported projection");
+      return new Collection(this.path,this.filters,this.ordering,this.max,[...new Set(fields)]);
     }
     private queryParts() {
       const params: any[]=[this.path], conditions=['collection_path=$1'];
@@ -90,7 +96,8 @@ export function makePostgresStore(q: Queryable) {
     }
     async get() {
       const {suffix,params}=this.queryParts();
-      const {rows}=await q.query(`SELECT document_id,data FROM ${TABLE} ${suffix}`,params);
+      const projection = this.fields ? `jsonb_build_object(${this.fields.map(f=>`'${f}',data->'${f}'`).join(",")}) AS data` : "data";
+      const {rows}=await q.query(`SELECT document_id,${projection} FROM ${TABLE} ${suffix}`,params);
       return {size:rows.length,docs:rows.map(row=>({id:row.document_id,exists:true,data:()=>row.data,ref:this.doc(row.document_id)}))};
     }
     count() { return { get: async () => {

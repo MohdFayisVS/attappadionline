@@ -2,14 +2,14 @@ import type { NewsPost } from "../types";
 import { articleContent } from "./articleContent";
 import { articleShareUrl, type ArticleLanguage } from "./articleLinks";
 const origin = "https://www.attappadionline.in";
-const homeDesc = "Attappadi Online: local news, breaking updates, community notices, bus timings and events from the Attappadi hills in Malayalam, English and Tamil.";
+import { archiveCopy, homeDescription, homeTitle, newsArchivePath, newsLanguages } from "./discoverySeo";
 const preview = origin + "/social-preview.jpg";
 const publisher = {"@type":"Organization","@id":origin+"/#organization",name:"Attappadi Online",url:origin+"/",logo:{"@type":"ImageObject",url:origin+"/attappadi-mark.svg"}};
-export function syncClientSeo(story: NewsPost|null,lang:ArticleLanguage){
+export function syncClientSeo(story: NewsPost|null,lang:ArticleLanguage,archive=false){
  const content=story?articleContent(story,lang):null;
- const url=story?articleShareUrl(origin,story.id,lang):origin+"/";
- const title=content?.title||"Attappadi Online | All Around the Attappadi Hills";
- const description=content?Array.from(content.body.replace(/\s+/g," ").trim()).slice(0,180).join(""):homeDesc;
+ const url=story?articleShareUrl(origin,story.id,lang):origin+(archive?newsArchivePath(lang):"/");
+ const title=content?.title||(archive?archiveCopy[lang].title:homeTitle);
+ const description=content?Array.from(content.body.replace(/\s+/g," ").trim()).slice(0,180).join(""):archive?archiveCopy[lang].description:homeDescription;
  let image=preview;
  try {if(story?.image){const u=new URL(story.image,origin); if(u.protocol==="https:"&&!u.username&&!u.password)image=u.href;}} catch {}
  const set=(attr:"name"|"property",key:string,value:string)=>{
@@ -17,7 +17,7 @@ export function syncClientSeo(story: NewsPost|null,lang:ArticleLanguage){
    if(!meta){meta=document.createElement("meta");meta.setAttribute(attr,key);document.head.append(meta);}
    meta.content=value;
  };
- document.title=content?`${title} | Attappadi Online`:"Attappadi Online";
+ document.title=content||archive?`${title} | Attappadi Online`:homeTitle;
  let canonical=document.head.querySelector<HTMLLinkElement>('link[rel="canonical"]');
  if(!canonical){canonical=document.createElement("link");canonical.rel="canonical";document.head.append(canonical);}
  canonical.href=url;
@@ -32,9 +32,14 @@ export function syncClientSeo(story: NewsPost|null,lang:ArticleLanguage){
     const link=document.createElement("link");link.rel="alternate";link.hreflang=l;link.href=articleShareUrl(origin,story.id,l);document.head.append(link);
    }
   }
+ } else if(archive) {
+  for (const l of newsLanguages) {
+   const link=document.createElement("link");link.rel="alternate";link.hreflang=l;link.href=origin+newsArchivePath(l);document.head.append(link);
+  }
+  set("property","og:locale",({ml:"ml_IN",en:"en_IN",ta:"ta_IN"})[lang]);
  }
  document.head.querySelectorAll('script[type="application/ld+json"]').forEach(n=>n.remove());
  const json=document.createElement("script");json.type="application/ld+json";
- json.textContent=JSON.stringify(story?{"@context":"https://schema.org","@type":"NewsArticle",headline:title,description,mainEntityOfPage:url,datePublished:story.publishedAt,inLanguage:lang,author:publisher,publisher,image:[image]}:{"@context":"https://schema.org","@graph":[publisher,{"@type":"WebSite",name:"Attappadi Online",url,inLanguage:["ml","en","ta"],publisher:{"@id":publisher["@id"]}}]});
+ json.textContent=JSON.stringify(story?{"@context":"https://schema.org","@type":"NewsArticle",headline:title,description,mainEntityOfPage:url,datePublished:story.publishedAt,inLanguage:lang,author:publisher,publisher,image:[image]}:{"@context":"https://schema.org","@graph":[publisher,{"@type":"WebSite",name:"Attappadi Online",alternateName:"Attappadi News",url:origin+"/",inLanguage:["ml","en","ta"],publisher:{"@id":publisher["@id"]}},...(archive?[{"@type":"CollectionPage",name:archiveCopy[lang].title,url,inLanguage:lang,description}]:[])]});
  document.head.append(json);
 }

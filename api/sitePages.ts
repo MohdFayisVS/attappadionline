@@ -2,6 +2,7 @@ import { escapeHtml as e, origin, safeJson, stripDefaultSeo } from "./articleHtm
 import { articleShareUrl, isArticleLanguage, validStoryId, type ArticleLanguage } from "../src/utils/articleLinks.js";
 import type { NewsPost, NoticeItem } from "../src/types.js";
 import { noticePath } from "../src/utils/noticeLinks.js";
+import { newsArchivePath } from "../src/utils/discoverySeo.js";
 
 const languages = ["ml","en","ta"] as const;
 const langNames = {ml:"മലയാളം",en:"English",ta:"தமிழ்"};
@@ -81,6 +82,7 @@ export function noticePageHtml(template:string,notice:NoticeItem|null,lang:Artic
 export function sitemapXml(news:Pick<NewsPost,"id"|"titleMl"|"titleEn"|"titleTa"|"contentMl"|"contentEn"|"contentTa"|"publishedAt">[], notices:NoticeItem[] = []){
  const urls=new Map<string,string>(); urls.set(origin+"/","");
  for(const page of informationPages) for(const lang of languages) urls.set(origin+infoPath(page,lang),"");
+ for(const lang of languages) urls.set(origin+newsArchivePath(lang),"");
  for(const item of news) {
   if(!validStoryId(item.id))continue;
   const date=typeof item.publishedAt==="string"&&Number.isFinite(Date.parse(item.publishedAt))?new Date(item.publishedAt).toISOString():"";
