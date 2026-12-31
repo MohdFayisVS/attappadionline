@@ -1,5 +1,4 @@
 import React, { memo } from "react";
-import "./NewYearGreeting.css";
 
 const rays = Array.from({ length: 12 }, (_, i) => {
   const angle = i * Math.PI / 6;
