@@ -883,6 +883,7 @@ export default function App() {
                 return href ? <a key={item.section} href={href} aria-current={current} className={className} onClick={event=>followArticleLink(event,run)}>{item.label}</a>
                   : <button key={item.section} type="button" aria-current={current} onClick={run} className={className}>{item.label}</button>;
               })}
+              <a href="/virtual-attappadi/" className="text-white" aria-label="Virtual Attappadi">VIRTUAL ATTAPPADI</a>
               <button type="button" aria-expanded={moreExpanded} aria-controls="ao-more-navigation" onClick={() => setMoreExpanded(v=>!v)} className={["photos","videos","readers-column","bookmarks"].includes(activeSection)?"ao-nav-active":"text-white"}>More <span aria-hidden="true">{moreExpanded?"▴":"▾"}</span></button>
             </nav>
             {moreExpanded && <nav aria-label="More sections" id="ao-more-navigation" lang="en" className="ao-more-navigation">
