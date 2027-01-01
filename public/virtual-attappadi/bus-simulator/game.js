@@ -1,5 +1,6 @@
 import * as THREE from './assets/three.module.min.js';
 import {makeRealWorld} from './real-world.js';
+import {wheelGesture,wheelInput,wheelAngle,ease,chooseQuality} from './steering-input.js';
 let realWorld,realData,landCover; const lineCache=new WeakMap();const clouds=new Image(),groundDetail=new Image();clouds.src='./assets/clouds.webp';groundDetail.src='./assets/terrain-detail.jpg';
 const $=id=>document.getElementById(id), clamp=(v,a,b)=>Math.min(b,Math.max(a,v)), lerp=(a,b,t)=>a+(b-a)*t, fmt=v=>String(Math.round(v)).padStart(2,'0');
 const V=THREE.Vector3, M=THREE.Matrix4; const PI=Math.PI;
@@ -8,7 +9,8 @@ const state={mode:'loading',scenario:null,d:0,v:0,lat:1.75,steer:0,latV:0,gear:1
 let meta,route,terrain,renderer,scene,camera,clock,bus,busShadow,sky,worldLight,sun,roadChunks=new Map(),landChunks=new Map(),traffic=[],stopMeshes=[],lastEnv=0,lastHUD=0,selected='photo',eventTimer=0,lastFrame=0,ctx;
 const controls={accel:false,brake:false,left:false,right:false};
 const keyMap={w:'accel',arrowup:'accel',s:'brake',arrowdown:'brake',a:'left',arrowleft:'left',d:'right',arrowright:'right'};
-let pointerMap=new Map();
+let pointerMap=new Map(),wheelPointer=null,wheelPos=null,wheelRaw=0,wheelTarget=0,lastWheelReading=null;
+let renderScale=1,qualityMode='auto',avgFrame=1/60,lastQualityCheck=0,simAccumulator=0,frameSamples=0,renderedFrame=0;
 const routeColor='#b9ea60', seedRand=(seed)=>()=>{seed=(1664525*seed+1013904223)>>>0;return seed/4294967296;};
 function notify(msg,seconds=2.5){$('notification').textContent=msg;$('notification').classList.add('show');eventTimer=seconds}
 function show(id,on=true){$(id).classList.toggle('hidden',!on)}
@@ -21,9 +23,10 @@ function sample(d){
   return linear+clamp(cubic-linear,axis===1?-.18:-.55,axis===1?.18:.55)
  }
  let x=smoothCoord(0),y=smoothCoord(1),z=smoothCoord(2);
- let ta=Math.max(0,j-2)*4,tb=Math.min(meta.routeCount-1,j+3)*4;
- let tx=route[tb]-route[ta],tz=route[tb+2]-route[ta+2],norm=Math.hypot(tx,tz)||1;tx/=norm;tz/=norm;
- const slope=(route[tb+1]-route[ta+1])/norm;
+ let ta=Math.max(0,j-2)*4,tb=Math.min(meta.routeCount-1,j+2)*4,tc=Math.max(0,j-1)*4,td=Math.min(meta.routeCount-1,j+3)*4;
+ let ax=route[tb]-route[ta],az=route[tb+2]-route[ta+2],bx=route[td]-route[tc],bz=route[td+2]-route[tc+2],an=Math.hypot(ax,az)||1,bn=Math.hypot(bx,bz)||1;
+ let tx=lerp(ax/an,bx/bn,q),tz=lerp(az/an,bz/bn,q),norm=Math.hypot(tx,tz)||1;tx/=norm;tz/=norm;
+ const slope=lerp((route[tb+1]-route[ta+1])/an,(route[td+1]-route[tc+1])/bn,q);
  return {x,y,z,tx,tz,nx:tz,nz:-tx,yaw:Math.atan2(tx,tz),slope};
 }
 function curvature(d){
@@ -127,12 +130,13 @@ function landTile(ix,iz,lod){
 function refreshLand(q,force=false){
  if(fallback)return;
  const tile=meta.spacing*32,ix=Math.floor((q.x-meta.x0)/tile),iz=Math.floor((q.z-meta.z0)/tile),maxX=Math.floor((meta.nx-2)/32),maxZ=Math.floor((meta.nz-2)/32);
- const wanted=new Set(),radius=3;
+ const wanted=new Set(),radius=3,missing=[],wantedByTile=new Map();
  for(let z=Math.max(0,iz-radius);z<=Math.min(maxZ,iz+radius);z++)for(let x=Math.max(0,ix-radius);x<=Math.min(maxX,ix+radius);x++){
-  let lod=Math.max(Math.abs(x-ix),Math.abs(z-iz))>1?1:0,key=x+','+z+','+lod;wanted.add(key);
-  if(!landChunks.has(key)){let m=landTile(x,z,lod);scene.add(m);landChunks.set(key,m)}
+  let lod=Math.max(Math.abs(x-ix),Math.abs(z-iz))>1?1:0,key=x+','+z+','+lod;wanted.add(key);wantedByTile.set(x+','+z,key);
+  if(!landChunks.has(key))missing.push({x,z,lod,key,dist:Math.hypot(x-ix,z-iz)})
  }
- for(const [key,m] of landChunks)if(!wanted.has(key)){scene.remove(m);m.geometry.dispose();landChunks.delete(key)}
+ missing.sort((a,b)=>a.dist-b.dist);for(const t of (force?missing:missing.slice(0,2))){let mesh=landTile(t.x,t.z,t.lod);scene.add(mesh);landChunks.set(t.key,mesh)}
+ for(const [key,m] of landChunks)if(!wanted.has(key)){let replacement=wantedByTile.get(key.split(',').slice(0,2).join(','));if(replacement&&!landChunks.has(replacement))continue;scene.remove(m);m.geometry.dispose();landChunks.delete(key)}
 }
 function ribbon(ds,offsets,colors,heights=null){
  const pos=[],cols=[],uv=[],ix=[],c=new THREE.Color(),N=offsets.length;
@@ -204,12 +208,13 @@ function buildRoadChunk(idx){
  const g=new THREE.Group();realWorld.renderChunk(idx,g,mats);g.add(roadStrip(ds));g.add(markings(ds));scene.add(g);return g
 }
 function removeGroup(g){scene.remove(g);g.traverse(o=>{if(o.geometry)o.geometry.dispose()})}
-function refreshRoad(d){
+function refreshRoad(d,force=false){
  if(fallback)return;
- const idx=Math.floor(d/360),wanted=new Set();
+ const idx=Math.floor(d/360),wanted=new Set(),missing=[];
  for(let i=Math.max(0,idx-8);i<=Math.min(Math.floor(meta.distance/360),idx+10);i++){
-  if(i*360>=meta.distance)continue;wanted.add(i);if(!roadChunks.has(i))roadChunks.set(i,buildRoadChunk(i));
+  if(i*360>=meta.distance)continue;wanted.add(i);if(!roadChunks.has(i))missing.push(i);
  }
+ missing.sort((a,b)=>Math.abs(a-idx)-Math.abs(b-idx));for(const i of (force?missing:missing.slice(0,2)))roadChunks.set(i,buildRoadChunk(i));
  for(const [i,g] of roadChunks)if(!wanted.has(i)){removeGroup(g);roadChunks.delete(i)}
 }
 function makeShelter(stop,index){
@@ -298,13 +303,15 @@ function physics(dt){
  if((!throttle||braking)&&prev*state.v<0)state.v=0;
  if(gear>0&&state.v<-.3)state.v=-.3;if(gear<0&&state.v>.3)state.v=.3;
  if(Math.abs(state.v)<.055&&!throttle)state.v=0;if(gear===1&&!throttle&&Math.abs(prev)<.02)state.v=0;
- let input=(controls.left?1:0)-(controls.right?1:0);state.steer=lerp(state.steer,input,Math.min(1,dt*6));
+ let digital=(controls.left?1:0)-(controls.right?1:0);
+ let input=wheelPointer!==null?wheelTarget:digital;
+ state.steer=ease(state.steer,input,dt,wheelPointer!==null?15:7.5);
  let k=curvature(state.d);
  // Assisted or manual lateral lane dynamics, based on curve and speed; steering remains under player control.
- const targetSteer=state.steer*Math.abs(state.v)*.19;
+ const targetSteer=state.steer*Math.abs(state.v)*.22*(state.gear===-1?-1:1);
  let curveDrift=clamp(k*state.v*state.v*.032,-1.5,1.5);
- const center=state.assist&&!input?(1.75-state.lat)*.92:0;
- state.latV=lerp(state.latV,targetSteer - curveDrift*(state.assist?.38:1)+center,Math.min(1,dt*3.8));
+ const laneCenter=Math.min(1.75,realWorld.halfWidth(state.d)*.5);const center=state.assist&&Math.abs(input)<.018?(laneCenter-state.lat)*.70:0;
+ state.latV=ease(state.latV,targetSteer - curveDrift*(state.assist?.38:1)+center,dt,4.8);
  if(Math.abs(state.v)>.3)state.lat+=state.latV*dt;
  // soft guardrail / shoulder contact, no teleporting across the route
  if(Math.abs(state.lat)>realWorld.halfWidth(state.d)-.35){state.v*=Math.pow(.82,dt*6);if(state.collision<=0&&Math.abs(state.v)>2){state.condition=Math.max(10,state.condition-4);state.score=Math.max(0,state.score-8);state.collision=1.6;notify('Road edge · slow and steer back')}}
@@ -335,6 +342,7 @@ function routeCanvas(canvas,full=false){
   const text=full?s.name:s.name;const tw=c.measureText(text).width;const x=clamp(pt[0]+7,3,w-tw-3),y=clamp(pt[1]+(j%2===0?-11:11),8,h-8);c.lineWidth=3;c.strokeStyle='#112e25';c.strokeText(text,x,y);c.fillStyle='#e8efde';c.fillText(text,x,y)}
  if(!full){const q=m(sample(clamp(state.d,start,end)));c.beginPath();c.arc(q[0],q[1],6,0,PI*2);c.fillStyle='#fff';c.fill();c.beginPath();c.arc(q[0],q[1],3.5,0,PI*2);c.fillStyle='#6da748';c.fill()}
 }
+let lastMapTime=-1;
 function updateHUD(){
  const kmh=Math.abs(state.v)*3.6,limit=roadLimit(state.d),q=sample(state.d);
  $('speed').textContent=Math.round(kmh);$('limit').textContent=limit;
@@ -350,7 +358,7 @@ function updateHUD(){
  if(state.boarding>0){show('stopPrompt',true);$('boardTimer').textContent='Boarding… '+Math.ceil(state.boarding)+'s'}
  else if(boardable()){show('stopPrompt',true);$('boardName').textContent=s.name;$('boardTimer').textContent='Press E or tap to board';$('board').disabled=false}
  else show('stopPrompt',false);
- routeCanvas($('minimap'));
+ if(state.elapsed-lastMapTime>.45||state.elapsed<.02){routeCanvas($('minimap'));lastMapTime=state.elapsed}
 }
 let audioCtx,eng1,eng2,engineGain,engineLP,noiseNode,noiseGain;
 async function audioInit(){
@@ -375,15 +383,15 @@ function saveBest(){
 function startScenario(){
  state.scenario=meta.scenarios.find(s=>s.id===selected)||meta.scenarios[0];
  Object.assign(state,{d:state.scenario.start,v:0,lat:1.75,latV:0,steer:0,gear:1,elapsed:0,score:0,condition:100,pax:6,served:0,missed:0,next:0,boarding:0,collision:0,overspeed:0,camera:1,cruise:false,assist:$('assist').value==='on',mode:'play'});
- state.stops=meta.stops.filter(s=>s.d>state.scenario.start+60&&s.d<=state.scenario.end+30);
+ simAccumulator=0;lastMapTime=-1;avgFrame=1/60;frameSamples=0;state.stops=meta.stops.filter(s=>s.d>state.scenario.start+60&&s.d<=state.scenario.end+30);
  state.stops.sort((a,b)=>a.d-b.d);if(!state.stops.length||Math.abs(state.stops.at(-1).d-state.scenario.end)>60)state.stops.push({name:state.scenario.id==='photo'?'Churam forest bend':'Destination',ml:state.scenario.id==='photo'?'ചുരം':'അവസാന സ്റ്റോപ്പ്',d:state.scenario.end});
  setWeather($('weather').value);$('scenarioName').textContent=state.scenario.name.toUpperCase();$('scenarioRoute').textContent=state.scenario.route;clearControls();
- const q=sample(state.d);refreshLand(q,true);refreshRoad(state.d);setBusPose(q,true);resetTraffic();updateTraffic(0);updateHUD();
+ const q=sample(state.d);refreshLand(q,true);refreshRoad(state.d,true);setBusPose(q,true);resetTraffic();updateTraffic(0);updateHUD();
  show('menu',false);show('paused',false);show('finished',false);show('hud',true);$('cruise').textContent='CRUISE OFF';$('cruise').classList.remove('active');$('board').disabled=false;notify('Journey started · keep left',2.7);audioInit().catch(()=>{});
 }
-function setPause(){if(state.mode==='play'){state.mode='paused';clearControls();const p=sample(state.d),lat=11.08-p.z/111195,lon=76.60+p.x/(111195*Math.cos(11.08*Math.PI/180)),heading=(Math.atan2(p.tx,-p.tz)*180/Math.PI+360)%360;$('streetLink').href='https://www.google.com/maps/@?api=1&map_action=pano&viewpoint='+lat.toFixed(6)+','+lon.toFixed(6)+'&heading='+Math.round(heading);$('pauseLocation').textContent=realWorld.descriptor(state.d);show('paused',true)}else if(state.mode==='paused'){state.mode='play';show('paused',false)}}
+function setPause(){if(state.mode==='play'){state.mode='paused';simAccumulator=0;clearControls();const p=sample(state.d),lat=11.08-p.z/111195,lon=76.60+p.x/(111195*Math.cos(11.08*Math.PI/180)),heading=(Math.atan2(p.tx,-p.tz)*180/Math.PI+360)%360;$('streetLink').href='https://www.google.com/maps/@?api=1&map_action=pano&viewpoint='+lat.toFixed(6)+','+lon.toFixed(6)+'&heading='+Math.round(heading);$('pauseLocation').textContent=realWorld.descriptor(state.d);show('paused',true)}else if(state.mode==='paused'){state.mode='play';simAccumulator=0;show('paused',false)}}
 function changeCamera(){state.camera=(state.camera+1)%3;setBusPose(sample(state.d),true);notify(['Chase camera','Driver view','Scenic camera'][state.camera],1.3)}
-function recover(){if(state.mode!=='play')return;state.lat=1.75;state.v=0;state.latV=0;state.steer=0;state.cruise=false;state.condition=Math.max(10,state.condition-1);state.score=Math.max(0,state.score-15);setBusPose(sample(state.d),true);notify('Bus recovered · −15 score',2)}
+function recover(){if(state.mode!=='play')return;state.lat=1.75;state.v=0;state.latV=0;state.steer=0;state.cruise=false;clearControls();$('cruise').textContent='CRUISE OFF';$('cruise').classList.remove('active');state.condition=Math.max(10,state.condition-1);state.score=Math.max(0,state.score-15);setBusPose(sample(state.d),true);notify('Bus recovered · −15 score',2)}
 function cycleGear(){if(state.mode!=='play'||Math.abs(state.v)>1.2){notify('Stop before changing gear',1.3);return}state.gear=state.gear===1?0:state.gear===0?-1:1;state.cruise=false;playBeep(250)}
 function finish(){
  if(state.mode!=='play')return;state.mode='finished';state.v=0;clearControls();state.score+=Math.round(state.condition*2);const best=saveBest();
@@ -392,11 +400,22 @@ function finish(){
  $('resultStats').innerHTML=res.map(([key,value])=>'<div class="result"><span>'+key+'</span><b>'+value+'</b></div>').join('');show('finished',true);show('stopPrompt',false);playBeep(520,.3)
 }
 function menu(){
- state.mode='menu';clearControls();show('hud',false);show('paused',false);show('finished',false);show('menu',true);state.v=0;state.camera=0;
- const s=meta.scenarios.find(s=>s.id===selected);state.scenario=s;state.d=s.start+100;state.lat=1.75;refreshRoad(state.d);refreshLand(sample(state.d));setBusPose(sample(state.d),true);resetTraffic();routeCanvas($('overview'),true)
+ simAccumulator=0;state.mode='menu';state.steer=0;clearControls();show('hud',false);show('paused',false);show('finished',false);show('menu',true);state.v=0;state.camera=0;
+ const s=meta.scenarios.find(s=>s.id===selected);state.scenario=s;state.d=s.start+(s.id==='photo'?16:100);state.lat=1.75;refreshRoad(state.d,true);refreshLand(sample(state.d),true);setBusPose(sample(state.d),true);resetTraffic();routeCanvas($('overview'),true)
 }
-function clearControls(){for(let k in controls)controls[k]=false;pointerMap.clear();document.querySelectorAll('.drive.active').forEach(b=>b.classList.remove('active'))}
+function releaseWheel(){const wheel=$('steeringWheel'),id=wheelPointer;wheelPointer=null;wheelPos=null;wheelRaw=0;wheelTarget=0;wheel.classList.remove('grabbed');if(id!==null&&wheel.hasPointerCapture(id))wheel.releasePointerCapture(id)}
+function clearControls(){for(let k in controls)controls[k]=false;pointerMap.clear();releaseWheel();document.querySelectorAll('.drive.active').forEach(b=>b.classList.remove('active'))}
+function drawWheel(){let angle=wheelAngle(state.steer);$('wheelRotor').style.transform='rotate('+angle.toFixed(2)+'deg)';let value=Math.abs(state.steer)<.025?0:Math.round(-state.steer*100),label=value===0?'CENTER':value<0?'LEFT '+Math.abs(value)+'%':'RIGHT '+value+'%';if(label!==lastWheelReading){lastWheelReading=label;$('wheelReading').textContent=label;$('steeringWheel').setAttribute('aria-valuenow',String(value));$('steeringWheel').setAttribute('aria-valuetext',label)}}
+function bindWheel(){
+ const el=$('steeringWheel');
+ function point(e){const b=el.getBoundingClientRect();return{x:e.clientX-b.left-b.width*.5,y:e.clientY-b.top-b.height*.5,w:b.width}}
+ el.addEventListener('pointerdown',e=>{if(state.mode!=='play'||wheelPointer!==null||e.button>0)return;e.preventDefault();wheelPointer=e.pointerId;wheelPos=point(e);wheelRaw=-state.steer*Math.PI*.78;wheelTarget=wheelInput(wheelRaw);el.setPointerCapture(e.pointerId);el.classList.add('grabbed')});
+ el.addEventListener('pointermove',e=>{if(wheelPointer!==e.pointerId||!wheelPos)return;const p=point(e);wheelRaw=wheelGesture(wheelPos,p,p.w,wheelRaw);wheelTarget=wheelInput(wheelRaw);wheelPos=p;e.preventDefault()});
+ for(let event of ['pointerup','pointercancel','lostpointercapture'])el.addEventListener(event,e=>{if(e.pointerId===wheelPointer)releaseWheel()});
+ el.addEventListener('keydown',e=>{if(e.key==='Home'){e.preventDefault();releaseWheel();controls.left=controls.right=false;state.steer=0}})
+}
 function bind(){
+ bindWheel();$('quality').addEventListener('change',()=>{qualityMode=$('quality').value;renderScale=chooseQuality(1,avgFrame,qualityMode);resize()});
  $('routeOptions').innerHTML=meta.scenarios.map((s,i)=>`<button class="route-card" data-route="${s.id}" role="radio" aria-checked="${s.id===selected}"><span class="route-icon">${['◭','▰','◎','▣','◉'][i]}</span><b>${s.name}</b><small>${s.route}</small><span class="route-length">${((s.end-s.start)/1000).toFixed(1)} km · ${s.ml}</span></button>`).join('');
  for(let b of document.querySelectorAll('.route-card'))b.addEventListener('click',()=>{selected=b.dataset.route;for(let v of document.querySelectorAll('.route-card'))v.setAttribute('aria-checked',v===b);menu()});
  $('start').addEventListener('click',startScenario);$('resume').onclick=setPause;$('pause').onclick=setPause;$('restart').onclick=startScenario;$('backMenu').onclick=menu;$('again').onclick=startScenario;$('otherRoute').onclick=menu;
@@ -418,14 +437,25 @@ function bind(){
  document.addEventListener('visibilitychange',()=>{if(document.hidden&&state.mode==='play')setPause()});
  window.addEventListener('resize',resize);
 }
-function resize(){const w=canvas.clientWidth||innerWidth,h=canvas.clientHeight||innerHeight;if(fallback){canvas.width=Math.round(w*Math.min(devicePixelRatio,1.6));canvas.height=Math.round(h*Math.min(devicePixelRatio,1.6));return}renderer.setSize(w,h,false);renderer.setPixelRatio(Math.min(devicePixelRatio,innerWidth<750?1.35:1.55));camera.aspect=w/h;camera.fov=w<h?67:61;camera.updateProjectionMatrix()}
+function resize(){const w=canvas.clientWidth||innerWidth,h=canvas.clientHeight||innerHeight;if(fallback){const p=Math.min(devicePixelRatio,1.0)*renderScale;canvas.width=Math.max(320,Math.round(w*p));canvas.height=Math.max(240,Math.round(h*p));return}renderer.setPixelRatio(Math.min(devicePixelRatio,innerWidth<750?1.20:1.45)*renderScale);renderer.setSize(w,h,false);camera.aspect=w/h;camera.fov=w<h?67:61;camera.updateProjectionMatrix()}
 function loop(now){
- requestAnimationFrame(loop);const dt=clamp((now-lastFrame)/1000||.016,0,.055);lastFrame=now;frameDelta=dt;
+ requestAnimationFrame(loop);const elapsed=lastFrame?clamp((now-lastFrame)/1000,0,.18):1/60;lastFrame=now;frameDelta=elapsed;
  if(state.mode==='loading'||state.mode==='error')return;
- if(eventTimer>0){eventTimer-=dt;if(eventTimer<=0)$('notification').classList.remove('show')}
- if(state.mode==='play'){physics(dt);updateTraffic(dt);const q=sample(state.d);setBusPose(q);if(now-lastEnv>750){refreshLand(q);refreshRoad(state.d);lastEnv=now}rainUpdate();if(now-lastHUD>100){updateHUD();lastHUD=now}}
- else if(state.mode==='menu'){const q=sample(state.d);setBusPose(q);updateTraffic(dt*.5)}
- soundUpdate();if(fallback)drawFallback();else renderer.render(scene,camera)
+ // A fixed simulation timestep prevents speed/steering from depending on refresh rate.
+ // Bound catch-up after tab inactivity; visibilitychange pauses the game outright.
+ if(state.mode==='play'){
+  avgFrame=ease(avgFrame,elapsed,Math.min(elapsed,.1),3);frameSamples++;
+  if(qualityMode==='auto'&&now-lastQualityCheck>2100&&frameSamples>35){let next=chooseQuality(renderScale,avgFrame,'auto',fallback?.56:.64);if(Math.abs(next-renderScale)>.035){renderScale=next;resize()}lastQualityCheck=now;frameSamples=0}
+  simAccumulator=Math.min(.18,simAccumulator+elapsed);const step=1/60;let n=0;
+  while(simAccumulator>=step&&n<11){physics(step);updateTraffic(step);simAccumulator-=step;n++}
+  const q=sample(state.d);setBusPose(q);
+  if(now-lastEnv>550){refreshLand(q);refreshRoad(state.d);lastEnv=now}rainUpdate();
+  drawWheel();if(now-lastHUD>145){updateHUD();lastHUD=now}
+ }else if(state.mode==='menu'){const q=sample(state.d);setBusPose(q);updateTraffic(elapsed*.5)}
+ if(eventTimer>0){eventTimer-=elapsed;if(eventTimer<=0)$('notification').classList.remove('show')}
+ soundUpdate();
+ if(state.mode==='paused'||state.mode==='finished')return;
+ if(state.mode==='menu'&&now-renderedFrame<50)return;renderedFrame=now;if(fallback)drawFallback();else renderer.render(scene,camera)
 }
 // Canvas compatibility renderer. It uses the same real route samples, elevation, vehicles and driving state.
 function drawFallback(){
@@ -458,13 +488,13 @@ function drawFallback(){
   c.lineTo(W,H);c.closePath();c.fillStyle=(night?['#1e3932','#233f3b','#284747','#344f55','#405d66']:rain?['#42604d','#58745f','#6c8476','#8b9e92','#a2b2a8']:['#4c6944','#627d59','#758b6c','#91a399','#b1bdb0'])[layer];c.fill();if(groundDetail.complete&&groundDetail.naturalWidth){c.save();c.clip();c.globalCompositeOperation='multiply';const local=realWorld.isGhat(state.d)&&realWorld.surfaceImages.foliage.complete&&realWorld.surfaceImages.foliage.naturalWidth,pat=c.createPattern(local?realWorld.surfaceImages.foliage:groundDetail,'repeat');if(local)pat.setTransform(new DOMMatrix().scale(.16+layer*.045));c.globalAlpha=local?.42-layer*.064:(4-layer)*.045+.08;c.fillStyle=pat;c.fillRect(0,0,W,H);c.restore()}
  }
  // Shaded terrain mesh sampled from real relief, shaded by the mapped land-cover class.
- for(let dist=1400;dist>=145;dist*=.66){
-  let back=dist*1.38,rows=[dist,back],step=W/25;
+ for(let dist=1400;dist>=145;dist*=renderScale<.72?.59:.68){
+  let back=dist*1.38,rows=[dist,back],step=W/(renderScale<.72?16:23);
   for(let px=-step;px<W+step;px+=step){
    let ps=[];for(let i of [0,1])for(let j of [0,1]){let dd=rows[i],sx=px+j*step,off=(W/2-sx)/focal*dd;let x=cx+tx*dd+nx*off,z=cz+tz*dd+nz*off,ht=heightAt(x,z);ps.push({x:sx,y:clamp(horizon+(cy-ht)*focal/dd,0,H),wx:x,wz:z,ht})}
    let cc=realWorld.landHex(ps[0].wx,ps[0].wz),shade=(ps[0].ht-ps[3].ht)*.0028;
    let fog=clamp(dist/2600,0,.6),color=new THREE.Color(cc);color.multiplyScalar(clamp(.98+shade,.73,1.21));color.lerp(new THREE.Color(night?'#344958':rain?'#a2aaa1':'#9aafa1'),fog+(night?.26:rain?.12:0));if(night)color.multiplyScalar(.52);
-   const poly=[ps[0],ps[1],ps[3],ps[2]];pathPoly(poly,'#'+color.getHexString());if(realWorld.isGhat(state.d)&&!night&&realWorld.coverAt(ps[0].wx,ps[0].wz)===10&&forestPattern){c.save();const t=forestPattern;t.setTransform(new DOMMatrix().scale(clamp(80/dist,.20,.56)));c.globalAlpha=.35;c.globalCompositeOperation='multiply';pathPoly(poly,t);c.restore()}
+   const poly=[ps[0],ps[1],ps[3],ps[2]];pathPoly(poly,'#'+color.getHexString());if(realWorld.isGhat(state.d)&&!night&&realWorld.coverAt(ps[0].wx,ps[0].wz)===10&&forestPattern&&renderScale>.74){c.save();const t=forestPattern;t.setTransform(new DOMMatrix().scale(clamp(80/dist,.20,.56)));c.globalAlpha=.35;c.globalCompositeOperation='multiply';pathPoly(poly,t);c.restore()}
   }
  }
  // Project nearest-to-farthest actual route samples in world coordinates.
@@ -509,10 +539,10 @@ function drawFallback(){
  }
  // Ground-classified tropical vegetation and actual building footprints.
  const sprites=[];
- const roadOccluders=segments.filter(s=>s.depth<350).map(s=>{const w=realWorld.halfWidth(s.d);return {depth:s.depth,p:[point(s.a,-w,'road'),point(s.a,w,'road'),point(s.b,w,'road'),point(s.b,-w,'road')]}}).filter(s=>s.p.every(Boolean));
+ const roadOccluders=segments.filter(s=>s.depth<(renderScale<.72?190:320)).map(s=>{const w=realWorld.halfWidth(s.d);return {depth:s.depth,p:[point(s.a,-w,'road'),point(s.a,w,'road'),point(s.b,w,'road'),point(s.b,-w,'road')]}}).filter(s=>s.p.every(Boolean));
  function roadCovers(p){for(let s of roadOccluders){if(s.depth>p.depth-5)continue;let inside=false;for(let i=0,j=s.p.length-1;i<s.p.length;j=i++){let a=s.p[i],b=s.p[j];if((a.y>p.y)!=(b.y>p.y)&&p.x<(b.x-a.x)*(p.y-a.y)/(b.y-a.y)+a.x)inside=!inside}if(inside)return true}return false}
  let start=Math.max(0,Math.floor((state.d-24)/9)*9),end=Math.min(meta.distance,state.d+620);
- for(let t of realWorld.trees(state.d,730)){let o=pr(t.x,t.y,t.z);if(o&&o.depth>3&&o.depth<780&&Math.abs(o.x-W*.5)<W*1.3&&!roadCovers(o))sprites.push({type:'tree',p:o,h:t.h,kind:t.kind,scale:t.scale})}
+ for(let t of realWorld.trees(state.d,renderScale<.72?520:730)){let o=pr(t.x,t.y,t.z);if(o&&o.depth>3&&o.depth<780&&Math.abs(o.x-W*.5)<W*1.3&&!roadCovers(o))sprites.push({type:'tree',p:o,h:t.h,kind:t.kind,scale:t.scale})}
  for(let d=start;d<end;d+=9){let p=sample(d),w=realWorld.halfWidth(d);for(let side of [-1,1]){
   if(realWorld.isGhat(d)&&Math.abs(d-state.d)<150){const rnd=seedRand(Math.floor(d)*39+side+154),off=side*(w+1.7+rnd()*1.2),x=p.x+p.nx*off,z=p.z+p.nz*off,j=pr(x,p.y-.15,z);
    if(j&&j.depth>3&&!roadCovers(j)){sprites.push({type:'bush',p:j,seed:Math.floor(d)+side,h:.65+rnd()*.95})}
@@ -581,8 +611,8 @@ function drawFallback(){
   c.fillStyle='#fff1cf';c.textAlign='center';c.font='bold '+Math.max(10,bw*.10)+'px Arial';c.fillText('ATTAPPADI',px,py-bh*.34);
   c.fillStyle='#263329';c.font='bold '+Math.max(6,bw*.045)+'px Arial';c.fillText('KL 50 · BUS 01',px,py-bh*.095);
  }}
- else{const g=c.createLinearGradient(0,H*.82,0,H);g.addColorStop(0,'#2e3d38');g.addColorStop(1,'#101c18');c.fillStyle=g;c.beginPath();c.moveTo(0,H*.92);c.lineTo(W*.16,H*.80);c.lineTo(W*.84,H*.80);c.lineTo(W,H*.92);c.lineTo(W,H);c.lineTo(0,H);c.fill();ellipse(W*.28,H*.93,W*.13,H*.12,'#15201e');ellipse(W*.28,H*.93,W*.10,H*.09,'#344740')}
- if(rain){c.strokeStyle='#e3effe55';c.lineWidth=1.5;for(let i=0;i<110;i++){let x=(Math.random()*W),y=(Math.random()*H*.96);c.beginPath();c.moveTo(x,y);c.lineTo(x+5,y+20+Math.random()*15);c.stroke()}}
+ else{const g=c.createLinearGradient(0,H*.82,0,H);g.addColorStop(0,'#2e3d38');g.addColorStop(1,'#101c18');c.fillStyle=g;c.beginPath();c.moveTo(0,H*.92);c.lineTo(W*.16,H*.80);c.lineTo(W*.84,H*.80);c.lineTo(W,H*.92);c.lineTo(W,H);c.lineTo(0,H);c.fill();}
+ if(rain){c.strokeStyle='#e3effe55';c.lineWidth=1.5;for(let i=0;i<(renderScale<.72?55:90);i++){let x=(Math.random()*W),y=(Math.random()*H*.96);c.beginPath();c.moveTo(x,y);c.lineTo(x+5,y+20+Math.random()*15);c.stroke()}}
  if(night){let light=c.createRadialGradient(W*.5,H*.69,0,W*.5,H*.69,H*.46);light.addColorStop(0,'#fff8bf15');light.addColorStop(1,'#00000075');c.fillStyle=light;c.fillRect(0,0,W,H)}
 }
 
@@ -613,8 +643,8 @@ async function init(){
    busShadow=new THREE.Mesh(new THREE.PlaneGeometry(3.1,11.4),mats.shadow);busShadow.rotation.x=-PI/2;scene.add(busShadow);
    meta.stops.forEach((s,i)=>{stopMeshes.push(makeShelter(s,i))});
    makeRain();
-  }else{document.querySelector('.version').textContent='COMPATIBLE · V3';document.querySelector('.game-credit').textContent='Compatible · Open geographic data · Photo-informed reconstruction';}
-  makeTraffic();setWeather('day');resize();bind();menu();show('load',false);requestAnimationFrame(loop);
+  }else{document.querySelector('.version').textContent='COMPATIBLE · V4';document.querySelector('.game-credit').textContent='Compatible · Open geographic data · Photo-informed reconstruction';}
+  makeTraffic();setWeather('day');renderScale=fallback?.78:1;resize();bind();menu();show('load',false);requestAnimationFrame(loop);
   window.addEventListener('webglcontextlost',e=>{e.preventDefault();state.mode='error';show('error',true);$('errorText').textContent='The 3D graphics context was lost. Reload to continue.'})
  }catch(e){console.error(e);state.mode='error';show('load',false);show('error',true);$('errorText').textContent='This browser needs WebGL and access to the game assets. '+e.message}
 }
