@@ -1,4 +1,5 @@
-export function makeRealWorld({THREE,meta,cover,real,sample,heightAt,curvature,seedRand,instanced}){
+import {makeFacadeIndex,facadeFor,facadeQuad,atlasUV} from './photo-landmarks.js?v=5';
+export function makeRealWorld({THREE,meta,cover,real,sample,heightAt,curvature,seedRand,instanced,photos=[]}){
  const clamp=(x,a,b)=>Math.max(a,Math.min(x,b)),mix=(a,b,t)=>a+(b-a)*t;
  // Local appearance is based on dated, geolocated, independently licensed photographs.
  // Only the two photographed places are treated as photo-confirmed; other appearances are interpolated.
@@ -7,6 +8,7 @@ export function makeRealWorld({THREE,meta,cover,real,sample,heightAt,curvature,s
  function isGhat(d){return d>=meta.scenarios[0].start-150&&d<=meta.scenarios[0].end}
  function marksAt(d){return !photoZone(d)?.unmarked}
  const CHUNK=360,colors={10:'#4b6239',20:'#7c824c',30:'#829253',40:'#8b985a',50:'#a59c82',60:'#9b8065',80:'#466e77',90:'#5f7b57'};
+ const photoIndex=makeFacadeIndex(photos);const facadeImage=new Image();facadeImage.src='./assets/mapillary-facades.webp';
  const treesCache=new Map(),buckets=new Map(),buildingCells=new Map(),nearCache=new Map();
  for(const key of ['buildings','roads','waters','poi'])for(const x of real[key]){const i=Math.floor(x[0]/CHUNK);let b=buckets.get(i);if(!b){b={buildings:[],roads:[],waters:[],poi:[]};buckets.set(i,b)}b[key].push(x)}
  for(const b of real.buildings){
@@ -57,7 +59,7 @@ export function makeRealWorld({THREE,meta,cover,real,sample,heightAt,curvature,s
  function surfaceY(d,x,z,water=false){const near=nearestRoad(d,x,z);let y=heightAt(x,z);if(near.distance<12&&!water)y=mix(sample(near.d).y,y,clamp((near.distance-3)/8,0,1));if(water&&near.distance<9)y=Math.min(y,sample(near.d).y-2.0);return y+.065}
  const loader=new THREE.TextureLoader(),treeImages=[0,1,2].map(i=>{let img=new Image();img.src='./assets/tree-'+i+'.webp';return img});
  const photoTrees=[0,1].map(i=>{let img=new Image();img.src='./assets/ghat-tree-'+i+'.webp';return img});
- let treeMats=[],photoTreeMats=[],terrainTexture,roadTexture,ghatRoadTexture,rockTexture,foliageTexture,rockMat,foliageMat,structureMat,waterMat,minorRoadMat,shrubMat;
+ let treeMats=[],photoTreeMats=[],terrainTexture,roadTexture,ghatRoadTexture,rockTexture,foliageTexture,rockMat,foliageMat,structureMat,waterMat,minorRoadMat,shrubMat,facadeMat;
  const surfaceImages={asphalt:new Image(),rock:new Image(),foliage:new Image()};
  surfaceImages.asphalt.src='./assets/ghat-asphalt.webp';surfaceImages.rock.src='./assets/ghat-rock.webp';surfaceImages.foliage.src='./assets/ghat-foliage.webp';
  function texture(path,repeat){let tx=loader.load(path);tx.colorSpace=THREE.SRGBColorSpace;tx.wrapS=tx.wrapT=THREE.RepeatWrapping;tx.anisotropy=4;if(repeat)tx.repeat.set(1,1);return tx}
@@ -72,13 +74,15 @@ export function makeRealWorld({THREE,meta,cover,real,sample,heightAt,curvature,s
   structureMat=new THREE.MeshStandardMaterial({vertexColors:true,side:THREE.DoubleSide,roughness:.88});
   waterMat=new THREE.MeshStandardMaterial({color:'#567c80',roughness:.42,metalness:.08,side:THREE.DoubleSide});
   minorRoadMat=new THREE.MeshStandardMaterial({vertexColors:true,side:THREE.DoubleSide,roughness:.92,map:roadTexture});
+  const facadeTexture=loader.load('./assets/mapillary-facades.webp');facadeTexture.colorSpace=THREE.SRGBColorSpace;facadeTexture.anisotropy=4;
+  facadeMat=new THREE.MeshStandardMaterial({map:facadeTexture,side:THREE.DoubleSide,roughness:.94,polygonOffset:true,polygonOffsetFactor:-1,polygonOffsetUnits:-1});
  }
  function materials(){initMats();return {terrainTexture,roadTexture,ghatRoadTexture}}
  function builder(vertical=false){let p=[],c=[],u=[],color=new THREE.Color();return {tri(a,b,d,col){color.set(col);for(let q of [a,b,d]){p.push(...q);c.push(color.r,color.g,color.b);u.push(vertical?(q[0]+q[2])*.16:q[0]*.25,vertical?q[1]*.24:q[2]*.25)}},quad(a,b,d,e,col){this.tri(a,b,d,col);this.tri(a,d,e,col)},make(mat){if(!p.length)return null;let g=new THREE.BufferGeometry();g.setAttribute('position',new THREE.Float32BufferAttribute(p,3));g.setAttribute('color',new THREE.Float32BufferAttribute(c,3));g.setAttribute('uv',new THREE.Float32BufferAttribute(u,2));g.computeVertexNormals();return new THREE.Mesh(g,mat)}}}
  function buildGeometry(items){
-  let b=builder();const wall=['#c3bba5','#ddd3b8','#cbbdac','#b9c5b4','#d4c9b7','#c9b3a6','#c1b1a8'],roof=['#934d39','#a45b43','#776a56','#8a8171','#a8a599','#805241'];
+  let b=builder(),faces=[],uvs=[];const wall=['#c3bba5','#ddd3b8','#cbbdac','#b9c5b4','#d4c9b7','#c9b3a6','#c1b1a8'],roof=['#934d39','#a45b43','#776a56','#8a8171','#a8a599','#805241'];
   for(let f of items){
-   let [d,x,z,w,l,yaw,h,typ,src,ring]=f;let rnd=seedRand(Math.abs(Math.round(x*37+z*83))+31),bottom=heightAt(x,z),top=bottom+h;
+   let [d,x,z,w,l,yaw,h,typ,src,ring]=f;const photo=facadeFor(photoIndex,f);if(photo)h=photo.h;let rnd=seedRand(Math.abs(Math.round(x*37+z*83))+31),bottom=heightAt(x,z),top=bottom+h;
    if(!ring||ring.length<3)continue;
    let p=ring.map(pt=>[pt[0],pt[1]]);let tri=THREE.ShapeUtils.triangulateShape(p.map(pt=>new THREE.Vector2(pt[0],pt[1])),[]);
    let wc=wall[Math.floor(rnd()*wall.length)],rc=roof[Math.floor(rnd()*roof.length)];
@@ -87,20 +91,21 @@ export function makeRealWorld({THREE,meta,cover,real,sample,heightAt,curvature,s
     let len=Math.hypot(v[0]-a[0],v[1]-a[1]);b.quad([a[0],ay,a[1]],[v[0],vy,v[1]],[v[0],top,v[1]],[a[0],top,a[1]],wc);
     // Painted lower plinth and windows on longer facade edges. Heights/styles are approximations.
     const normalX=(v[1]-a[1])/(len||1)*.032,normalZ=-(v[0]-a[0])/(len||1)*.032;
-    if(len>3.2){let n=clamp(Math.floor(len/2.6),1,8);let rows=clamp(Math.floor(h/3.3),1,6);for(let f=0;f<rows;f++)for(let j=0;j<n;j++){
+    if(len>3.2&&!(photo&&photo.edge===i)){let n=clamp(Math.floor(len/2.6),1,8);let rows=clamp(Math.floor(h/3.3),1,6);for(let f=0;f<rows;f++)for(let j=0;j<n;j++){
      let t=(j+.5)/n,half=Math.min(.16,.65/len),a0=t-half,a1=t+half,xx0=mix(a[0],v[0],a0)+normalX,zz0=mix(a[1],v[1],a0)+normalZ,xx1=mix(a[0],v[0],a1)+normalX,zz1=mix(a[1],v[1],a1)+normalZ,yy=bottom+1.05+f*2.9;
      if(yy+.90>top-.08)continue;b.quad([xx0,yy,zz0],[xx1,yy,zz1],[xx1,yy+.96,zz1],[xx0,yy+.96,zz0],'#314945')
     }}
    }
    // Mapped footprints, with a softly pitched roof only where the simplified footprint is small.
-   const pitched=!typ&&p.length<=8&&w<13&&l<20&&rnd()>.35;
+   if(photo){const v=facadeQuad(f,photo,heightAt);if(v){const [u0,v0,u1,v1]=atlasUV(photo.tile),tex=[[u0,v0],[u1,v0],[u1,v1],[u0,v1]];for(const n of [0,1,2,0,2,3]){faces.push(...v[n]);uvs.push(...tex[n])}}}
+   const pitched=!photo&&!typ&&p.length<=8&&w<13&&l<20&&rnd()>.35;
    if(pitched){
     let sx=Math.sin(yaw),sz=Math.cos(yaw),nx=sz,nz=-sx;
     let ridge0=[x-sx*l*.50,top+1.25,z-sz*l*.50],ridge1=[x+sx*l*.50,top+1.25,z+sz*l*.50];
     let L0=[ridge0[0]-nx*w*.53,top,ridge0[2]-nz*w*.53],L1=[ridge1[0]-nx*w*.53,top,ridge1[2]-nz*w*.53],R0=[ridge0[0]+nx*w*.53,top,ridge0[2]+nz*w*.53],R1=[ridge1[0]+nx*w*.53,top,ridge1[2]+nz*w*.53];
     b.quad(L0,L1,ridge1,ridge0,rc);b.quad(ridge0,ridge1,R1,R0,rc);b.tri(L0,R0,ridge0,wc);b.tri(L1,R1,ridge1,wc);
    }else for(let t of tri)b.tri([p[t[0]][0],top+.12,p[t[0]][1]],[p[t[1]][0],top+.12,p[t[1]][1]],[p[t[2]][0],top+.12,p[t[2]][1]],rc);
-  }return b.make(structureMat)
+  }const group=new THREE.Group(),walls=b.make(structureMat);if(walls)group.add(walls);if(faces.length){const geo=new THREE.BufferGeometry();geo.setAttribute('position',new THREE.Float32BufferAttribute(faces,3));geo.setAttribute('uv',new THREE.Float32BufferAttribute(uvs,2));geo.computeVertexNormals();group.add(new THREE.Mesh(geo,facadeMat))}return group;
  }
  function lineWidth(type,water){return water?(type===1?5.0:type===2?1.7:1.2):(type===1?2.7:type===2?1.2:1.7)}
  function lineMesh(items,water=false){
@@ -166,7 +171,7 @@ export function makeRealWorld({THREE,meta,cover,real,sample,heightAt,curvature,s
   add(instanced(new THREE.CylinderGeometry(.78,1.2,1,6),mats.trunk,trunks));
   add(instanced(new THREE.IcosahedronGeometry(1,1),shrubMat,shrubs));
  }
- function descriptor(d){const zone=photoZone(d);if(zone)return zone.name;let p=real.poi.filter(x=>Math.abs(x[0]-d)<135&&(x[4]!=='place_of_worship')).sort((a,b)=>Math.abs(a[0]-d)-Math.abs(b[0]-d))[0];
+ function descriptor(d){const zone=photoZone(d);if(zone)return zone.name;const landmark=photos.find(p=>Math.abs(p.d-d)<42);if(landmark)return landmark.name;let p=real.poi.filter(x=>Math.abs(x[0]-d)<135&&(x[4]!=='place_of_worship')).sort((a,b)=>Math.abs(a[0]-d)-Math.abs(b[0]-d))[0];
   let s=meta.stops.reduce((a,b)=>Math.abs(b.d-d)<Math.abs(a.d-d)?b:a);
   if(s&&Math.abs(s.d-d)<360)return s.name;
   if(p)return p[3];
@@ -175,5 +180,5 @@ export function makeRealWorld({THREE,meta,cover,real,sample,heightAt,curvature,s
   if(d<meta.stops[3].d)return 'Mukkali · Agali road';
   return 'Agali · Anaikkatti road';
  }
- return {coverAt,landHex,landColor,isBridge,isGhat,photoZone,marksAt,halfWidth,edge,trees,treeImages,photoTrees,surfaceImages,near,materials,renderChunk,descriptor,surfaceY,lineWidth};
+ return {facadeFor:f=>facadeFor(photoIndex,f),facadeImage,coverAt,landHex,landColor,isBridge,isGhat,photoZone,marksAt,halfWidth,edge,trees,treeImages,photoTrees,surfaceImages,near,materials,renderChunk,descriptor,surfaceY,lineWidth};
 }

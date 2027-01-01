@@ -1,12 +1,13 @@
 import * as THREE from './assets/three.module.min.js';
-import {makeRealWorld} from './real-world.js';
+import {makeRealWorld} from './real-world.js?v=5';
+import {facadeQuad,drawFacade} from './photo-landmarks.js?v=5';
 import {wheelGesture,wheelInput,wheelAngle,ease,chooseQuality} from './steering-input.js';
 let realWorld,realData,landCover; const lineCache=new WeakMap();const clouds=new Image(),groundDetail=new Image();clouds.src='./assets/clouds.webp';groundDetail.src='./assets/terrain-detail.jpg';
 const $=id=>document.getElementById(id), clamp=(v,a,b)=>Math.min(b,Math.max(a,v)), lerp=(a,b,t)=>a+(b-a)*t, fmt=v=>String(Math.round(v)).padStart(2,'0');
 const V=THREE.Vector3, M=THREE.Matrix4; const PI=Math.PI;
 let canvas=$('view'),fallback=false,canvasCtx=null;
 const state={mode:'loading',scenario:null,d:0,v:0,lat:1.75,steer:0,latV:0,gear:1,elapsed:0,condition:100,score:0,pax:6,served:0,missed:0,next:0,boarding:0,collision:0,camera:0,weather:'day',assist:true,cruise:false,sound:true,stops:[],overspeed:0};
-let meta,route,terrain,renderer,scene,camera,clock,bus,busShadow,sky,worldLight,sun,roadChunks=new Map(),landChunks=new Map(),traffic=[],stopMeshes=[],lastEnv=0,lastHUD=0,selected='photo',eventTimer=0,lastFrame=0,ctx;
+let meta,route,terrain,renderer,scene,camera,clock,bus,busShadow,sky,worldLight,sun,roadChunks=new Map(),landChunks=new Map(),traffic=[],stopMeshes=[],lastEnv=0,lastHUD=0,selected='town',eventTimer=0,lastFrame=0,ctx;
 const controls={accel:false,brake:false,left:false,right:false};
 const keyMap={w:'accel',arrowup:'accel',s:'brake',arrowdown:'brake',a:'left',arrowleft:'left',d:'right',arrowright:'right'};
 let pointerMap=new Map(),wheelPointer=null,wheelPos=null,wheelRaw=0,wheelTarget=0,lastWheelReading=null;
@@ -401,7 +402,7 @@ function finish(){
 }
 function menu(){
  simAccumulator=0;state.mode='menu';state.steer=0;clearControls();show('hud',false);show('paused',false);show('finished',false);show('menu',true);state.v=0;state.camera=0;
- const s=meta.scenarios.find(s=>s.id===selected);state.scenario=s;state.d=s.start+(s.id==='photo'?16:100);state.lat=1.75;refreshRoad(state.d,true);refreshLand(sample(state.d),true);setBusPose(sample(state.d),true);resetTraffic();routeCanvas($('overview'),true)
+ const s=meta.scenarios.find(s=>s.id===selected);state.scenario=s;state.d=s.start+(['photo','town','anamooly'].includes(s.id)?16:100);state.lat=1.75;refreshRoad(state.d,true);refreshLand(sample(state.d),true);setBusPose(sample(state.d),true);resetTraffic();routeCanvas($('overview'),true)
 }
 function releaseWheel(){const wheel=$('steeringWheel'),id=wheelPointer;wheelPointer=null;wheelPos=null;wheelRaw=0;wheelTarget=0;wheel.classList.remove('grabbed');if(id!==null&&wheel.hasPointerCapture(id))wheel.releasePointerCapture(id)}
 function clearControls(){for(let k in controls)controls[k]=false;pointerMap.clear();releaseWheel();document.querySelectorAll('.drive.active').forEach(b=>b.classList.remove('active'))}
@@ -416,7 +417,7 @@ function bindWheel(){
 }
 function bind(){
  bindWheel();$('quality').addEventListener('change',()=>{qualityMode=$('quality').value;renderScale=chooseQuality(1,avgFrame,qualityMode);resize()});
- $('routeOptions').innerHTML=meta.scenarios.map((s,i)=>`<button class="route-card" data-route="${s.id}" role="radio" aria-checked="${s.id===selected}"><span class="route-icon">${['◭','▰','◎','▣','◉'][i]}</span><b>${s.name}</b><small>${s.route}</small><span class="route-length">${((s.end-s.start)/1000).toFixed(1)} km · ${s.ml}</span></button>`).join('');
+ $('routeOptions').innerHTML=[...meta.scenarios.filter(s=>s.id==='town'||s.id==='anamooly'),...meta.scenarios.filter(s=>s.id!=='town'&&s.id!=='anamooly')].map((s,i)=>`<button class="route-card" data-route="${s.id}" role="radio" aria-checked="${s.id===selected}"><span class="route-icon">${({town:'▤',anamooly:'▤',ghat:'◭',valley:'▰',border:'◎',full:'▣',photo:'◉'})[s.id]||'▣'}</span><b>${s.name}</b><small>${s.route}</small><span class="route-length">${((s.end-s.start)/1000).toFixed(1)} km · ${s.ml}</span></button>`).join('');
  for(let b of document.querySelectorAll('.route-card'))b.addEventListener('click',()=>{selected=b.dataset.route;for(let v of document.querySelectorAll('.route-card'))v.setAttribute('aria-checked',v===b);menu()});
  $('start').addEventListener('click',startScenario);$('resume').onclick=setPause;$('pause').onclick=setPause;$('restart').onclick=startScenario;$('backMenu').onclick=menu;$('again').onclick=startScenario;$('otherRoute').onclick=menu;
  $('camera').onclick=changeCamera;$('horn').onclick=horn;$('reset').onclick=recover;$('board').onclick=startBoard;$('gear').onclick=cycleGear;$('reload').onclick=()=>location.reload();
@@ -578,12 +579,13 @@ function drawFallback(){
   else if(o.type==='rail'){let h=clamp(k*.85,1,H*.16),a=o.p,b=o.other;if(b){c.strokeStyle=o.bridge?'#c6c6bd':'#a9aca0';c.lineWidth=clamp(Math.min(a.k,b.k)*.17,1,12);c.beginPath();c.moveTo(a.x,a.y-h*.86);c.lineTo(b.x,b.y-b.k*.72);c.stroke()}rr(p.x-h*.09,p.y-h,h*.18,h,1,night?'#8b8c7a':'#b9b8a4')
   }else if(o.type==='cliff'){pathPoly(o.vertices,o.ghat?'#acb2a0':o.shade?'#796b56':'#88765c');if(o.ghat)texturePoly(o.vertices,o.shade?'rock':'foliage',clamp(k*.065,.09,.65),Math.floor(p.depth*2)%512,night?.64:.82);}
   else if(o.type==='mappedBuilding'){
-   let f=o.f,ring=f[9],height=f[6],yy=heightAt(f[1],f[2]),roof=ring.map(q=>pr(q[0],yy+height,q[1])),base=ring.map(q=>pr(q[0],heightAt(q[0],q[1])-.2,q[1]));let faces=[];
+   let f=o.f,ring=f[9],photo=realWorld.facadeFor(f),height=photo?.h||f[6],yy=heightAt(f[1],f[2]),roof=ring.map(q=>pr(q[0],yy+height,q[1])),base=ring.map(q=>pr(q[0],heightAt(q[0],q[1])-.2,q[1]));let faces=[];
    if(roof.every(q=>q)&&base.every(q=>q)){for(let j=0;j<ring.length;j++){let n=(j+1)%ring.length;faces.push({j,n,d:(base[j].depth+base[n].depth)/2})}faces.sort((a,b)=>b.d-a.d);
     let variant=Math.round(Math.abs(f[1]+f[2]))%4;
     for(let {j,n} of faces){let col=(night?['#747c73','#818275','#777e6b','#878773']:['#c8bea7','#d5ccb3','#bfc7b4','#cdb6a8'])[(variant+j%2)%4];pathPoly([base[j],base[n],roof[n],roof[j]],col);
+     if(photo&&photo.edge===j){const mx=(ring[j][0]+ring[n][0])/2,mz=(ring[j][1]+ring[n][1])/2;if((cx-mx)*(mx-f[1])+(cz-mz)*(mz-f[2])>0){let quad=facadeQuad(f,photo,heightAt);if(quad)drawFacade(c,realWorld.facadeImage,photo.tile,quad.map(v=>pr(v[0],v[1],v[2])),night?.60:rain?.86:1)}}
      let a=base[j],b=base[n],r=roof[j],t=roof[n];let width=Math.hypot(a.x-b.x,a.y-b.y),nwin=Math.min(6,Math.max(1,Math.floor(width/18)));
-     if(width>12&&Math.abs(r.y-a.y)>12)for(let v=0;v<nwin;v++){let u=(v+.5)/nwin,w=Math.min(.11,.32/nwin),x1=lerp(a.x,b.x,u-w),x2=lerp(a.x,b.x,u+w),y1=lerp(a.y,b.y,u-w),y2=lerp(a.y,b.y,u+w),r1=lerp(r.y,t.y,u-w),r2=lerp(r.y,t.y,u+w);pathPoly([{x:x1,y:lerp(y1,r1,.36)},{x:x2,y:lerp(y2,r2,.36)},{x:x2,y:lerp(y2,r2,.69)},{x:x1,y:lerp(y1,r1,.69)}],'#394c48')}
+     if(!(photo&&photo.edge===j)&&width>12&&Math.abs(r.y-a.y)>12)for(let v=0;v<nwin;v++){let u=(v+.5)/nwin,w=Math.min(.11,.32/nwin),x1=lerp(a.x,b.x,u-w),x2=lerp(a.x,b.x,u+w),y1=lerp(a.y,b.y,u-w),y2=lerp(a.y,b.y,u+w),r1=lerp(r.y,t.y,u-w),r2=lerp(r.y,t.y,u+w);pathPoly([{x:x1,y:lerp(y1,r1,.36)},{x:x2,y:lerp(y2,r2,.36)},{x:x2,y:lerp(y2,r2,.69)},{x:x1,y:lerp(y1,r1,.69)}],'#394c48')}
     }
     pathPoly(roof,['#955c48','#865e4a','#95877a','#a8a69a'][variant]);
    }
@@ -629,11 +631,11 @@ function restoreTerrain(buf,meta){
 }
 async function init(){
  try{
-  const [g,r,t,c,b]=await Promise.all([fetch('./assets/geo.json'),fetch('./assets/route.f32'),loadPacked(['terrain-part-0.bin','terrain-part-1.bin','terrain-part-2.bin','terrain-part-3.bin']),loadPacked(['cover.u8.gz']),loadPacked(['scene-part-0.bin','scene-part-1.bin','scene-part-2.bin'])]);
+  const [g,r,t,c,b,p]=await Promise.all([fetch('./assets/geo.json?v=5'),fetch('./assets/route.f32'),loadPacked(['terrain-part-0.bin','terrain-part-1.bin','terrain-part-2.bin','terrain-part-3.bin']),loadPacked(['cover.u8.gz']),loadPacked(['scene-part-0.bin','scene-part-1.bin','scene-part-2.bin']),fetch('./assets/mapillary-facades.json').then(r=>r.ok?r.json():[]).catch(()=>[])]);
   if(!g.ok||!r.ok)throw new Error('Map files could not load.');
   meta=await g.json();route=new Float32Array(await r.arrayBuffer());terrain=restoreTerrain(t,meta);landCover=new Uint8Array(c);realData=JSON.parse(new TextDecoder().decode(b));
   if(route.length!==meta.routeCount*4||terrain.length!==meta.nx*meta.nz||landCover.length!==terrain.length)throw new Error('Map data is incomplete.');
-  realWorld=makeRealWorld({THREE,meta,cover:landCover,real:realData,sample,heightAt,curvature,seedRand,instanced});$('loadText').textContent='Preparing the mapped landmarks and scenery…';
+  realWorld=makeRealWorld({THREE,meta,cover:landCover,real:realData,sample,heightAt,curvature,seedRand,instanced,photos:p});$('loadText').textContent='Preparing the mapped landmarks and scenery…';
   try{renderer=new THREE.WebGLRenderer({canvas,antialias:innerWidth>700,powerPreference:'high-performance'});}catch(e){console.info('WebGL unavailable: enabling Canvas graphics mode');fallback=true;let replacement=document.createElement('canvas');replacement.id='view';replacement.setAttribute('aria-label','Driving environment, compatible graphics mode');canvas.replaceWith(replacement);canvas=replacement;canvasCtx=canvas.getContext('2d');if(!canvasCtx)throw new Error('Canvas graphics are unavailable.');}
   if(!fallback){
    renderer.outputColorSpace=THREE.SRGBColorSpace;renderer.toneMapping=THREE.ACESFilmicToneMapping;renderer.toneMappingExposure=1.05;renderer.setClearColor('#9fc7d5');
@@ -643,7 +645,7 @@ async function init(){
    busShadow=new THREE.Mesh(new THREE.PlaneGeometry(3.1,11.4),mats.shadow);busShadow.rotation.x=-PI/2;scene.add(busShadow);
    meta.stops.forEach((s,i)=>{stopMeshes.push(makeShelter(s,i))});
    makeRain();
-  }else{document.querySelector('.version').textContent='COMPATIBLE · V4';document.querySelector('.game-credit').textContent='Compatible · Open geographic data · Photo-informed reconstruction';}
+  }else{document.querySelector('.version').textContent='COMPATIBLE · V5';document.querySelector('.game-credit').textContent='Compatible · Open geographic data · Mapillary / photo-informed reconstruction';}
   makeTraffic();setWeather('day');renderScale=fallback?.78:1;resize();bind();menu();show('load',false);requestAnimationFrame(loop);
   window.addEventListener('webglcontextlost',e=>{e.preventDefault();state.mode='error';show('error',true);$('errorText').textContent='The 3D graphics context was lost. Reload to continue.'})
  }catch(e){console.error(e);state.mode='error';show('load',false);show('error',true);$('errorText').textContent='This browser needs WebGL and access to the game assets. '+e.message}
