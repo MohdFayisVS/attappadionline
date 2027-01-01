@@ -269,7 +269,13 @@ function setBusPose(q,instant=false){
  let desired,target;
  if(state.camera===1){desired=pos.clone().addScaledVector(front,4.95).add(new V(0,2.64,0));target=desired.clone().addScaledVector(front,110).add(new V(0,q.slope*20,0));bus.visible=false;show('cockpit',true)}
  else if(state.camera===2){desired=pos.clone().addScaledVector(front,-24).addScaledVector(side,-14).add(new V(0,26,0));target=pos.clone().addScaledVector(front,20).add(new V(0,2,0));bus.visible=true;show('cockpit',false)}
- else{desired=pos.clone().addScaledVector(front,-15).addScaledVector(side,-1.2).add(new V(0,6.8,0));target=pos.clone().addScaledVector(front,22).add(new V(0,2.2,0));bus.visible=true;show('cockpit',false)}
+ else{
+  // Portrait screens need extra room behind the bus: keep the rear wheels and roof in frame.
+  const portrait=(canvas.clientWidth||innerWidth)<(canvas.clientHeight||innerHeight);
+  const back=portrait?22:19,up=portrait?9:7.9,look=portrait?5:8;
+  desired=pos.clone().addScaledVector(front,-back).addScaledVector(side,portrait?-.6:-1.2).add(new V(0,up,0));
+  target=pos.clone().addScaledVector(front,look).add(new V(0,1.4,0));bus.visible=true;show('cockpit',false)
+ }
  if(instant||!camPosition.length()){camPosition.copy(desired);camTarget.copy(target)}
  else{camPosition.lerp(desired,1-Math.exp(-frameDelta*9));camTarget.lerp(target,1-Math.exp(-frameDelta*8))}
  camera.position.copy(camPosition);camera.lookAt(camTarget);
@@ -383,15 +389,16 @@ function saveBest(){
 }
 function startScenario(){
  state.scenario=meta.scenarios.find(s=>s.id===selected)||meta.scenarios[0];
- Object.assign(state,{d:state.scenario.start,v:0,lat:1.75,latV:0,steer:0,gear:1,elapsed:0,score:0,condition:100,pax:6,served:0,missed:0,next:0,boarding:0,collision:0,overspeed:0,camera:1,cruise:false,assist:$('assist').value==='on',mode:'play'});
+ Object.assign(state,{d:state.scenario.start,v:0,lat:1.75,latV:0,steer:0,gear:1,elapsed:0,score:0,condition:100,pax:6,served:0,missed:0,next:0,boarding:0,collision:0,overspeed:0,camera:0,cruise:false,assist:$('assist').value==='on',mode:'play'});
  simAccumulator=0;lastMapTime=-1;avgFrame=1/60;frameSamples=0;state.stops=meta.stops.filter(s=>s.d>state.scenario.start+60&&s.d<=state.scenario.end+30);
  state.stops.sort((a,b)=>a.d-b.d);if(!state.stops.length||Math.abs(state.stops.at(-1).d-state.scenario.end)>60)state.stops.push({name:state.scenario.id==='photo'?'Churam forest bend':'Destination',ml:state.scenario.id==='photo'?'ചുരം':'അവസാന സ്റ്റോപ്പ്',d:state.scenario.end});
  setWeather($('weather').value);$('scenarioName').textContent=state.scenario.name.toUpperCase();$('scenarioRoute').textContent=state.scenario.route;clearControls();
  const q=sample(state.d);refreshLand(q,true);refreshRoad(state.d,true);setBusPose(q,true);resetTraffic();updateTraffic(0);updateHUD();
- show('menu',false);show('paused',false);show('finished',false);show('hud',true);$('cruise').textContent='CRUISE OFF';$('cruise').classList.remove('active');$('board').disabled=false;notify('Journey started · keep left',2.7);audioInit().catch(()=>{});
+ show('menu',false);show('paused',false);show('finished',false);show('hud',true);updateCameraLabel();$('cruise').textContent='CRUISE OFF';$('cruise').classList.remove('active');$('board').disabled=false;notify('Journey started · keep left',2.7);audioInit().catch(()=>{});
 }
 function setPause(){if(state.mode==='play'){state.mode='paused';simAccumulator=0;clearControls();const p=sample(state.d),lat=11.08-p.z/111195,lon=76.60+p.x/(111195*Math.cos(11.08*Math.PI/180)),heading=(Math.atan2(p.tx,-p.tz)*180/Math.PI+360)%360;$('streetLink').href='https://www.google.com/maps/@?api=1&map_action=pano&viewpoint='+lat.toFixed(6)+','+lon.toFixed(6)+'&heading='+Math.round(heading);$('pauseLocation').textContent=realWorld.descriptor(state.d);show('paused',true)}else if(state.mode==='paused'){state.mode='play';simAccumulator=0;show('paused',false)}}
-function changeCamera(){state.camera=(state.camera+1)%3;setBusPose(sample(state.d),true);notify(['Chase camera','Driver view','Scenic camera'][state.camera],1.3)}
+function changeCamera(){state.camera=(state.camera+1)%3;setBusPose(sample(state.d),true);updateCameraLabel();notify(['Chase camera','Driver view','Scenic camera'][state.camera],1.3)}
+function updateCameraLabel(){const name=['Chase camera','Driver view','Scenic camera'][state.camera];$('camera').setAttribute('aria-label','Change camera · '+name);$('camera').title='Change camera · '+name}
 function recover(){if(state.mode!=='play')return;state.lat=1.75;state.v=0;state.latV=0;state.steer=0;state.cruise=false;clearControls();$('cruise').textContent='CRUISE OFF';$('cruise').classList.remove('active');state.condition=Math.max(10,state.condition-1);state.score=Math.max(0,state.score-15);setBusPose(sample(state.d),true);notify('Bus recovered · −15 score',2)}
 function cycleGear(){if(state.mode!=='play'||Math.abs(state.v)>1.2){notify('Stop before changing gear',1.3);return}state.gear=state.gear===1?0:state.gear===0?-1:1;state.cruise=false;playBeep(250)}
 function finish(){
@@ -463,8 +470,8 @@ function drawFallback(){
  const c=canvasCtx,W=canvas.width,H=canvas.height;
  if(!state.scenario||!W||!H)return;
  const w=state.weather,night=w==='night',rain=w==='rain';
- const driver=state.camera===1,scenic=state.camera===2,q=sample(state.d),cx=q.x+q.nx*state.lat-q.tx*(driver?-.5:scenic?22:13),cz=q.z+q.nz*state.lat-q.tz*(driver?-.5:scenic?22:13);
- const cy=q.y+(driver?2.5:scenic?21:6.0);
+ const driver=state.camera===1,scenic=state.camera===2,portrait=W<H,q=sample(state.d),back=driver?-.5:scenic?22:portrait?22:19,cx=q.x+q.nx*state.lat-q.tx*back,cz=q.z+q.nz*state.lat-q.tz*back;
+ const cy=q.y+(driver?2.5:scenic?21:portrait?9:7.9);
  const focal=Math.min(W*.94,H*.93)*(scenic?.92:1),horizon=H*(driver?.39:scenic?.34:.41);
  const camYaw=q.yaw+clamp(state.latV*.016,-.06,.06),tx=Math.sin(camYaw),tz=Math.cos(camYaw),nx=tz,nz=-tx;
  function pr(x,y,z){
@@ -499,7 +506,7 @@ function drawFallback(){
   }
  }
  // Project nearest-to-farthest actual route samples in world coordinates.
- let drawStart=Math.max(0,state.d-(driver?0:scenic?18:10)),drawEnd=Math.min(meta.distance,state.d+850);
+ let drawStart=Math.max(0,state.d-(driver?6:back+26)),drawEnd=Math.min(meta.distance,state.d+850);
  let samples=[];for(let d=drawStart;d<drawEnd;){samples.push(d);let delta=d-state.d;d+=delta<70?4:delta<180?8:delta<400?14:23}samples.push(drawEnd);
  function point(p,off,mode){const x=p.x+p.nx*off,z=p.z+p.nz*off;let y=mode==='road'?p.y:mode==='edge'?p.y-.18:heightAt(x,z);
   // the corridor blends into the open terrain and is not a navigation reference.
@@ -598,7 +605,8 @@ function drawFallback(){
  function hhSafe(v){return Math.max(1,v)}
  // Detailed rear bus sprite in chase/scenic views; draw at world-projected position.
  if(!driver){const center=pr(q.x+q.nx*state.lat,q.y,q.z+q.nz*state.lat);if(center){
-  const bw=clamp(center.k*2.65,W*.10,W*.26),bh=bw*1.25,px=center.x,py=clamp(center.y,H*.42,H*.78);
+  const maxWidth=Math.min(W*(portrait?.26:.23),H*.29),minWidth=Math.min(maxWidth,W*(portrait?.20:.10));
+  const bw=clamp(center.k*3.05,minWidth,maxWidth),bh=bw*1.25,px=center.x,py=clamp(center.y,portrait?H*.58:H*.43,portrait?H*.69:H*.76);
   ellipse(px,py+bh*.04,bw*.68,bh*.12,'#11201990');
   // slight perspective body side, bus roof, rear windows and original red/cream livery
   pathPoly([{x:px-bw*.50,y:py-bh*.86},{x:px+bw*.50,y:py-bh*.86},{x:px+bw*.58,y:py-bh*.99},{x:px-bw*.37,y:py-bh*.99}],'#e6ddc2');
@@ -645,7 +653,7 @@ async function init(){
    busShadow=new THREE.Mesh(new THREE.PlaneGeometry(3.1,11.4),mats.shadow);busShadow.rotation.x=-PI/2;scene.add(busShadow);
    meta.stops.forEach((s,i)=>{stopMeshes.push(makeShelter(s,i))});
    makeRain();
-  }else{document.querySelector('.version').textContent='COMPATIBLE · V5';document.querySelector('.game-credit').textContent='Compatible · Open geographic data · Mapillary / photo-informed reconstruction';}
+  }else{document.querySelector('.version').textContent='COMPATIBLE · V6';document.querySelector('.game-credit').textContent='Compatible · Open geographic data · Mapillary / photo-informed reconstruction';}
   makeTraffic();setWeather('day');renderScale=fallback?.78:1;resize();bind();menu();show('load',false);requestAnimationFrame(loop);
   window.addEventListener('webglcontextlost',e=>{e.preventDefault();state.mode='error';show('error',true);$('errorText').textContent='The 3D graphics context was lost. Reload to continue.'})
  }catch(e){console.error(e);state.mode='error';show('load',false);show('error',true);$('errorText').textContent='This browser needs WebGL and access to the game assets. '+e.message}

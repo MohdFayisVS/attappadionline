@@ -32,3 +32,69 @@
 @media(max-height:560px) and (orientation:landscape){
  .steering-wheel{width:clamp(82px,24vh,116px);height:clamp(82px,24vh,116px)}.wheel-caption{font-size:8px;padding:1px 5px}
 }
+
+/* V6: instruments above the scenery, with a clear central driving view. */
+.dashboard{position:absolute;top:calc(12px + env(safe-area-inset-top));left:50%;transform:translateX(-50%);bottom:auto;z-index:7;display:flex;align-items:center;gap:10px;width:350px;min-width:0;max-width:calc(100% - 16px);padding:4px 10px;border-radius:13px;pointer-events:auto}
+.dashboard .instrument{flex:0 0 auto;gap:7px}
+.dashboard .speed-wrap{width:94px;height:64px}
+.dashboard .speed-ring{width:90px;height:64px}
+.dashboard .speed-value{top:17px;left:0;right:4px}
+.dashboard .speed-value b{font-size:31px}
+.dashboard .speed-value span{font-size:10px}
+.dashboard .limit{width:23px;height:23px;font-size:11px;right:0;bottom:5px;border-width:2px}
+.dashboard .gear{gap:1px}
+.dashboard .gear button{width:35px;height:32px;font-size:23px}
+.dashboard .gear>span{font-size:8px}
+.dashboard .dashboard-stats{flex:1;min-width:0;border-top:0;border-left:1px solid var(--line);padding:3px 0 3px 9px;gap:5px}
+.dashboard .dashboard-stats span{font-size:8px}
+.dashboard .dashboard-stats b{font-size:15px}
+.drive-ui{display:flex;justify-content:space-between;align-items:flex-end}
+.hud-title{min-width:0;max-width:calc(50% - 188px)}
+.hud-title>div{min-width:0}
+.hud-title strong,.hud-title small{display:block;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.hud-actions{flex-shrink:0}
+@media(max-width:1000px) and (min-width:721px) and (min-height:561px){
+ .dashboard{top:calc(74px + env(safe-area-inset-top));width:300px}
+ .hud-title{max-width:55%}
+ .dashboard .dashboard-stats{gap:4px}
+}
+@media(max-width:720px) and (orientation:portrait){
+ .hud-title{max-width:calc(100% - 117px)}
+ .dashboard{top:calc(94px + env(safe-area-inset-top));width:calc(100% - 16px);max-width:430px;gap:6px;padding:3px 7px;border-radius:10px}
+ .dashboard .instrument{gap:5px}
+ .dashboard .speed-wrap{width:86px;height:58px}
+ .dashboard .speed-ring{width:82px;height:58px}
+ .dashboard .speed-value{top:15px}
+ .dashboard .speed-value b{font-size:29px}
+ .dashboard .gear button{width:36px;height:31px}
+ .dashboard .dashboard-stats{padding-left:6px;gap:3px}
+ .dashboard .dashboard-stats span{font-size:8px;letter-spacing:0}
+ .dashboard .dashboard-stats b{font-size:14px}
+ .mission,.map-card{top:calc(164px + env(safe-area-inset-top))}
+ .mission{max-width:170px;min-width:100px}
+ .map-card{width:100px}
+ .drive-ui{display:flex;gap:0;bottom:calc(23px + env(safe-area-inset-bottom))}
+ .left-controls,.right-controls{min-width:0}
+ #notification{top:calc(282px + env(safe-area-inset-top));font-size:12px;max-width:92%;padding:6px 10px}
+ .stop-prompt{bottom:32%}
+ .game-credit{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+}
+@media(max-width:360px) and (orientation:portrait){
+ .dashboard .speed-wrap{width:76px}.dashboard .speed-ring{width:74px}
+ .dashboard .speed-value b{font-size:28px}.dashboard .gear button{width:31px}
+ .dashboard .dashboard-stats{padding-left:5px;gap:2px}
+ .dashboard .dashboard-stats span{font-size:7px}
+}
+@media(max-height:560px) and (orientation:landscape){
+ .dashboard{top:calc(6px + env(safe-area-inset-top));width:292px;padding:2px 7px;gap:6px}
+ .dashboard .speed-wrap{width:76px;height:53px}
+ .dashboard .speed-ring{width:74px;height:53px}
+ .dashboard .speed-value{top:14px}.dashboard .speed-value b{font-size:25px}
+ .dashboard .limit{width:20px;height:20px;font-size:10px;bottom:4px}
+ .dashboard .gear button{width:30px;height:27px;font-size:20px}
+ .dashboard .dashboard-stats{padding-left:5px;gap:4px}
+ .dashboard .dashboard-stats b{font-size:13px}
+ .hud-title{max-width:calc(50% - 154px)}
+ .drive-ui{bottom:calc(16px + env(safe-area-inset-bottom))}
+ #notification{top:calc(68px + env(safe-area-inset-top));font-size:12px;padding:6px 9px}
+}
