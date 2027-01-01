@@ -437,7 +437,7 @@ function bind(){
  document.addEventListener('visibilitychange',()=>{if(document.hidden&&state.mode==='play')setPause()});
  window.addEventListener('resize',resize);
 }
-function resize(){const w=canvas.clientWidth||innerWidth,h=canvas.clientHeight||innerHeight;if(fallback){const p=Math.min(devicePixelRatio,1.0)*renderScale;canvas.width=Math.max(320,Math.round(w*p));canvas.height=Math.max(240,Math.round(h*p));return}renderer.setPixelRatio(Math.min(devicePixelRatio,innerWidth<750?1.20:1.45)*renderScale);renderer.setSize(w,h,false);camera.aspect=w/h;camera.fov=w<h?67:61;camera.updateProjectionMatrix()}
+function resize(){const w=canvas.clientWidth||innerWidth,h=canvas.clientHeight||innerHeight;if(fallback){const p=Math.min(devicePixelRatio,1.0)*renderScale;canvas.width=Math.max(2,Math.round(w*p));canvas.height=Math.max(2,Math.round(h*p));return}renderer.setPixelRatio(Math.min(devicePixelRatio,innerWidth<750?1.20:1.45)*renderScale);renderer.setSize(w,h,false);camera.aspect=w/h;camera.fov=w<h?67:61;camera.updateProjectionMatrix()}
 function loop(now){
  requestAnimationFrame(loop);const elapsed=lastFrame?clamp((now-lastFrame)/1000,0,.18):1/60;lastFrame=now;frameDelta=elapsed;
  if(state.mode==='loading'||state.mode==='error')return;
