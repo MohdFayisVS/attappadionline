@@ -23,12 +23,10 @@
     const route = routes[selected];
     const points = reversed ? [...route.points].reverse() : route.points;
     const title = [reversed ? route.end : route.start, reversed ? route.start : route.end].join(' to ');
-    const query = new URLSearchParams({
-      route:points.flatMap(p=>locations[p]).join(','),
-      title:'Attappadi Virtual Drive · '+title,
-      map2d:'1', refresh:'1000', streetzoom:'0'
-    });
-    return 'https://www.mapchannels.com/routemaps3/map.htm?'+query.toString();
+    // MapChannels v3 expects literal comma-separated coordinates and percent-encoded title text.
+    // URLSearchParams escapes commas and emits plus signs, which its legacy parser does not read.
+    return 'https://www.mapchannels.com/routemaps3/map.htm?route='+points.flatMap(p=>locations[p]).join(',')+
+      '&title='+encodeURIComponent('Attappadi Virtual Drive - '+title)+'&map2d=1&refresh=1000&streetzoom=0';
   }
   function stopViewer() {
     if(loaded) $('street-frame').removeAttribute('src');
