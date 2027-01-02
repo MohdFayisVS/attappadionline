@@ -1,7 +1,8 @@
 import * as THREE from './assets/three.module.min.js';
 import {makeRealWorld} from './real-world.js?v=9';
 import {facadeQuad,drawFacade} from './photo-landmarks.js?v=5';
-import {t as tr,setLanguage,restoreLanguage,getLanguage,captureStatic,applyStatic} from './game-i18n.js?v=9';
+import {t as tr,setLanguage,restoreLanguage,getLanguage,captureStatic,applyStatic} from './game-i18n.js?v=10'
+import {CORRIDOR_STOPS,compileTimetable,departuresAt,positionsAt,minutesIST,clockIST,resolveStop} from './timetable-drive.js?v=10';
 import {nextGear,driveForce,gameFare,targetSeconds,jerkComfort,formatClock,roughPatches} from './driving-mechanics.js?v=8';
 import {WEATHER,VEHICLES,defectsIn,hitDefect} from './drive-enhancements.js?v=7';
 import {wheelGesture,wheelInput,wheelAngle,ease,chooseQuality} from './steering-input.js';
@@ -76,7 +77,7 @@ function batchStaticModel(g){
  for(let [material,out] of buckets){let geo=new THREE.BufferGeometry();geo.setAttribute('position',new THREE.Float32BufferAttribute(out.pos,3));geo.setAttribute('normal',new THREE.Float32BufferAttribute(out.norm,3));geo.setAttribute('uv',new THREE.Float32BufferAttribute(out.uv,2));geo.computeBoundingBox();geo.computeBoundingSphere();g.add(new THREE.Mesh(geo,material))}
  return g;
 }
-function makeBus(){
+function makeBus(service=null){
  const g=new THREE.Group();
  // Indian ordinary bus proportions: tall body, high side windows, two axles, red/cream public-bus-inspired livery.
  box(2.55,.68,10.5,mats.dark,g,0,.62,0);
@@ -93,9 +94,9 @@ function makeBus(){
  box(1.44,.30,.06,mats.dark,g,0,1.07,5.31);
  for(let k=0;k<7;k++)box(.085,.25,.06,mats.metal,g,-.60+k*.20,1.07,5.35);
  [-.89,.89].forEach(x=>{box(.42,.27,.10,mats.light,g,x,1.39,5.27);box(.23,.37,.09,mats.tail,g,x,.98,-5.28)});
- const signMat=new THREE.MeshBasicMaterial({map:textureText('ATTAPPADI')});box(2.15,.27,.075,signMat,g,0,3.02,5.27);
- const rearMat=new THREE.MeshBasicMaterial({map:textureText('KSRTC-STYLE')});box(1.78,.24,.055,rearMat,g,0,3.01,-5.27);
- const plate=new THREE.MeshBasicMaterial({map:textureText('KL 50 · BUS 01','', '#dfa844','#18271a')});box(.86,.20,.05,plate,g,0,.81,-5.36);
+ const signMat=new THREE.MeshBasicMaterial({map:textureText(service?.operator||'ATTAPPADI')});box(2.15,.27,.075,signMat,g,0,3.02,5.27);
+ const rearMat=new THREE.MeshBasicMaterial({map:textureText(service?.operator||'KSRTC-STYLE')});box(1.78,.24,.055,rearMat,g,0,3.01,-5.27);
+ const plate=new THREE.MeshBasicMaterial({map:textureText(service?'SCHEDULED':'KL 50 · BUS 01','', '#dfa844','#18271a')});box(.86,.20,.05,plate,g,0,.81,-5.36);
  for(let side of [-1,1]){
   let x=side*1.28;
   for(let n=0;n<6;n++){let z=-4.20+n*1.55;box(.035,.77,1.27,mats.glass,g,x,2.51,z);box(.055,.075,1.34,mats.metal,g,x,2.11,z)}
@@ -383,6 +384,63 @@ function updateTraffic(dt){
  }
 }
 function laneCenterAt(d){return realWorld.halfWidth(d)*.5;}
+let timetableDb=null,timetableUpdated=0,timetableError=false,timetableReturn='menu',scheduledPositions=[],scheduledMeshes=new Map(),operatorModels=new Map(),lastScheduleSample=0,lastScheduleUI=0;
+const msName=(en,ml)=>getLanguage()==='ml'?(ml||tr(en)):en;
+const scheduleText=(en,ml)=>getLanguage()==='ml'?ml:en;
+async function fetchTimetable(){
+ try{let r=await fetch('/api/busroutes',{cache:'no-store',signal:AbortSignal.timeout(10000)});if(!r.ok)throw Error('schedule');let records=await r.json();if(!Array.isArray(records))throw Error('schedule');
+  timetableDb=compileTimetable(records);timetableUpdated=Date.now();timetableError=false;updateScheduleStatus();if(!$('timetable').classList.contains('hidden'))renderTimetable();
+ }catch(e){timetableError=true;updateScheduleStatus();if(!$('timetable').classList.contains('hidden'))renderTimetable()}
+}
+function updateScheduleStatus(){const el=$('scheduleStatus');if(!el)return;
+ el.textContent=timetableDb?scheduleText(timetableDb.mappedTrips+' corridor services · '+(timetableError?'last saved feed':'live timetable'),timetableDb.mappedTrips+' സർവീസുകൾ · '+(timetableError?'അവസാനം ലഭിച്ച ടൈംടേബിൾ':'ലൈവ് ടൈംടേബിൾ')):timetableError?scheduleText('Timetable unavailable','ടൈംടേബിൾ ലഭ്യമല്ല'):scheduleText('Connecting to Bus Timings…','ബസ് ടൈമിംഗ്‌സ് ലോഡ് ചെയ്യുന്നു…');
+}
+function stationLabel(s){return getLanguage()==='ml'?s.ml:s.name}
+function openTimetable(station){
+ timetableReturn=state.mode;if(state.mode==='play'){state.mode='paused';clearControls();simAccumulator=0}
+ const select=$('stationSelect'),prior=station||select.value||CORRIDOR_STOPS[0].id;
+ select.replaceChildren(...CORRIDOR_STOPS.map(s=>{let o=document.createElement('option');o.value=s.id;o.textContent=stationLabel(s);return o}));select.value=CORRIDOR_STOPS.some(s=>s.id===prior)?prior:CORRIDOR_STOPS[0].id;
+ $('scheduleHeading').textContent=scheduleText('Bus Timings','ബസ് ടൈമിംഗ്‌സ്');$('stationLabel').textContent=scheduleText('Select station','സ്റ്റേഷൻ തിരഞ്ഞെടുക്കുക');$('closeTimetable').textContent=scheduleText('Close','അടയ്ക്കുക');
+ $('scheduleNote').textContent=scheduleText('Published schedule · ≈ estimated time · bus positions are simulated, not GPS.','പ്രസിദ്ധീകരിച്ച ടൈംടേബിൾ · ≈ ഏകദേശ സമയം · ബസിന്റെ സ്ഥാനം സിമുലേഷൻ ആണ്, GPS അല്ല.');
+ show('timetable',true);renderTimetable();
+}
+function closeTimetable(){show('timetable',false);if(timetableReturn==='play'){state.mode='play';simAccumulator=0}else if(timetableReturn==='menu')state.mode='menu'}
+function renderTimetable(){
+ $('scheduleClock').textContent=clockIST()+' IST'+(timetableError?' · '+scheduleText('last available','അവസാനം ലഭിച്ചത്'):'');
+ const rows=$('timetableRows');rows.replaceChildren();
+ if(!timetableDb){rows.textContent=timetableError?scheduleText('Timetable feed is not available right now.','ടൈംടേബിൾ ഇപ്പോൾ ലഭ്യമല്ല.'):scheduleText('Loading station departures…','സർവീസ് സമയം ലോഡ് ചെയ്യുന്നു…');return}
+ const data=departuresAt(timetableDb,$('stationSelect').value,minutesIST(),12);
+ if(!data.length){rows.textContent=scheduleText('No listed departures','ലിസ്റ്റ് ചെയ്ത സർവീസുകൾ ഇല്ല');return}
+ for(let bus of data){
+  const row=document.createElement('div');row.className='timetable-row';let time=document.createElement('time');time.textContent=bus.time;let until=document.createElement('small');until.textContent=bus.wait<60?Math.ceil(bus.wait)+' '+scheduleText('min','മിനിറ്റ്'):Math.floor(bus.wait/60)+'h '+Math.floor(bus.wait%60)+'m';time.append(until);
+  let desc=document.createElement('div'),b=document.createElement('b');b.textContent=bus.name+' · '+msName(bus.type,bus.typeMl);let dest=document.createElement('span');dest.textContent=msName(bus.dest,bus.destMl);desc.append(b,dest);
+  let flag=document.createElement('em');flag.textContent=bus.status==='active'?scheduleText('Listed','ലിസ്റ്റഡ്'):scheduleText('Confirm','സ്ഥിരീകരിക്കുക');row.append(time,desc,flag);rows.append(row)
+ }
+}
+function scheduleModel(operator){
+ if(operatorModels.has(operator))return operatorModels.get(operator);
+ const g=batchStaticModel(makeBus({operator})),colors=operator==='TNSTC'?['#286c45','#dedfbb']:operator==='PRIVATE'?['#266477','#e2dcc8']:['#a72e24','#eae0bf'];
+ const a=mats.paint.clone(),b=mats.cream.clone();a.color.set(colors[0]);b.color.set(colors[1]);
+ g.traverse(x=>{if(x.material===mats.paint)x.material=a;if(x.material===mats.cream)x.material=b});
+ operatorModels.set(operator,g);return g;
+}
+function scheduleLabel(bus){return cleanScheduleLabel(bus.name+' · '+bus.type)}
+function cleanScheduleLabel(x){return String(x).slice(0,54)}
+function updateScheduled(now){
+ if(!timetableDb||state.mode!=='play')return;
+ // Use actual IST with sub-minute interpolation, and render only nearby mapped services.
+ scheduledPositions=positionsAt(timetableDb,minutesIST()).sort((a,b)=>Math.abs(a.d-state.d)-Math.abs(b.d-state.d));
+ let near=scheduledPositions.filter(x=>Math.abs(x.d-state.d)<800).slice(0,8);
+ if(now-lastScheduleUI>1500){$('scheduledNearby').textContent=scheduleText(near.length+' nearby scheduled buses',near.length+' ഷെഡ്യൂൾ ബസുകൾ സമീപം');lastScheduleUI=now}
+ if(fallback)return;
+ let wanted=new Set();for(let s of near){
+  wanted.add(s.id);let o=scheduledMeshes.get(s.id);
+  if(!o){let mesh=scheduleModel(s.operator).clone(),tex=textureText(scheduleLabel(s),'', '#1d362a','#fff4cf'),label=new THREE.Sprite(new THREE.SpriteMaterial({map:tex,depthWrite:false}));label.position.set(0,5,0);label.scale.set(5.3,1.3,1);mesh.add(label);scene.add(mesh);o={mesh,label,tex};scheduledMeshes.set(s.id,o)}
+  let p=sample(s.d),lane=s.direction*laneCenterAt(s.d);o.mesh.position.set(p.x+p.nx*lane,p.y+.1,p.z+p.nz*lane);o.mesh.rotation.set(-Math.atan(p.slope)*.6,p.yaw+(s.direction<0?PI:0),0);
+ }
+ for(let [id,o] of scheduledMeshes)if(!wanted.has(id)){scene.remove(o.mesh);o.label.material.dispose();o.tex.dispose();scheduledMeshes.delete(id)}
+}
+function clearScheduled(){for(let o of scheduledMeshes.values()){scene.remove(o.mesh);o.label.material.dispose();o.tex.dispose()}scheduledMeshes.clear();scheduledPositions=[]}
 function roadLimit(d){const k=Math.max(Math.abs(curvature(d)),Math.abs(curvature(d+22)));return k>.025?20:k>.014?30:k>.006?40:55;}
 let camPosition=new V(),camTarget=new V(),frameDelta=1/60,fallbackYaw=null;
 function setBusPose(q,instant=false){
@@ -517,7 +575,7 @@ function saveBest(){
  try{const records=JSON.parse(localStorage.getItem('attappadi.bus.records.v1')||'{}'),s=state.scenario.id;
  const prev=records[s]||0;records[s]=Math.max(prev,Math.floor(state.score));localStorage.setItem('attappadi.bus.records.v1',JSON.stringify(records));return records[s]}catch{return Math.floor(state.score)}
 }
-function startScenario(){
+function startScenario(){clearScheduled();
  state.scenario=meta.scenarios.find(s=>s.id===selected)||meta.scenarios[0];state.vehicle=$('vehicle').value;state.manual=$('transmission').value==='manual';
  Object.assign(state,{d:state.scenario.start,v:0,lat:laneCenterAt(state.scenario.start),latV:0,steer:0,gear:state.manual?0:1,stage:0,fare:0,comfort:100,bumps:0,elapsed:0,score:0,condition:100,pax:VEHICLES[state.vehicle].startPassengers,bump:0,lastDefect:null,served:0,missed:0,next:0,boarding:0,collision:0,overspeed:0,camera:0,cruise:false,assist:$('assist').value==='on',mode:'play'});
  simAccumulator=0;lastMapTime=-1;avgFrame=1/60;frameSamples=0;state.stops=meta.stops.filter(s=>s.d>state.scenario.start+60&&s.d<=state.scenario.end+30);
@@ -546,7 +604,7 @@ function finish(){
  $('resultStats').innerHTML=res.map(([key,value])=>'<div class="result"><span>'+tr(key)+'</span><b>'+value+'</b></div>').join('');show('finished',true);show('stopPrompt',false);playBeep(520,.3)
 }
 function menu(){
- simAccumulator=0;state.mode='menu';state.steer=0;clearControls();show('hud',false);show('paused',false);show('finished',false);show('menu',true);state.v=0;state.camera=0;
+ clearScheduled();simAccumulator=0;state.mode='menu';state.steer=0;clearControls();show('hud',false);show('paused',false);show('finished',false);show('menu',true);state.v=0;state.camera=0;
  const s=meta.scenarios.find(s=>s.id===selected);state.scenario=s;state.d=s.start+(['photo','town','anamooly'].includes(s.id)?16:100);state.lat=laneCenterAt(state.d);if(elephant)elephant.visible=false;wildlife.done=true;refreshRoad(state.d,true);refreshLand(sample(state.d),true);setBusPose(sample(state.d),true);resetTraffic();routeCanvas($('overview'),true)
 }
 function releaseWheel(){const wheel=$('steeringWheel'),id=wheelPointer;wheelPointer=null;wheelPos=null;wheelRaw=0;wheelTarget=0;wheel.classList.remove('grabbed');if(id!==null&&wheel.hasPointerCapture(id))wheel.releasePointerCapture(id)}
@@ -566,7 +624,8 @@ function buildRouteOptions(){
 }
 function bind(){bindWheel();document.body.dataset.layout=$('controlLayout').value;$('controlLayout').addEventListener('change',()=>document.body.dataset.layout=$('controlLayout').value);$('quality').addEventListener('change',()=>{qualityMode=$('quality').value;renderScale=chooseQuality(1,avgFrame,qualityMode);resize()});
 
- $('language').value=getLanguage();$('language').addEventListener('change',()=>{setLanguage($('language').value);applyStatic();buildRouteOptions();lastWheelReading=null;routeCanvas($('overview'),true);});buildRouteOptions();
+ $('language').value=getLanguage();$('language').addEventListener('change',()=>{setLanguage($('language').value);applyStatic();buildRouteOptions();updateScheduleStatus();lastWheelReading=null;routeCanvas($('overview'),true);});buildRouteOptions();
+ $('menuTimetable').onclick=()=>openTimetable();$('stopTimetable').onclick=()=>openTimetable(state.stops[state.next]?.id||resolveStop(state.stops[state.next]?.name)?.id);$('stationSelect').onchange=renderTimetable;$('closeTimetable').onclick=closeTimetable;
  $('start').addEventListener('click',startScenario);$('resume').onclick=setPause;$('pause').onclick=setPause;$('restart').onclick=startScenario;$('backMenu').onclick=menu;$('again').onclick=startScenario;$('otherRoute').onclick=menu;
  $('camera').onclick=changeCamera;$('horn').onclick=horn;$('reset').onclick=recover;$('board').onclick=startBoard;$('gear').onclick=cycleGear;$('gearUp').onclick=()=>shiftGear(1);$('gearDown').onclick=()=>shiftGear(-1);$('reload').onclick=()=>location.reload();
  $('weather').addEventListener('change',()=>setWeather($('weather').value));$('vehicle').addEventListener('change',()=>{state.vehicle=$('vehicle').value;if(!fallback)setBusPose(sample(state.d),true)});
@@ -578,7 +637,7 @@ function bind(){bindWheel();document.body.dataset.layout=$('controlLayout').valu
   b.addEventListener('pointerup',off);b.addEventListener('pointercancel',off);b.addEventListener('lostpointercapture',off)
  });
  window.addEventListener('keydown',e=>{const k=e.key.toLowerCase();if(keyMap[k]&&state.mode==='play'){e.preventDefault();controls[keyMap[k]]=true;document.querySelector('[data-control="'+keyMap[k]+'"]')?.classList.add('active');return}
-  if(e.repeat)return;if(k==='escape'){e.preventDefault();setPause()}if(state.mode!=='play')return;
+  if(e.repeat)return;if(k==='escape'){e.preventDefault();if(!$('timetable').classList.contains('hidden')){closeTimetable();return}setPause()}if(state.mode!=='play')return;
   if(k==='e')startBoard();if(k==='c')changeCamera();if(k==='h')horn();if(k==='r')recover();if(k==='g')cycleGear();if(k==='q')shiftGear(1);if(k==='z')shiftGear(-1);
  });
  window.addEventListener('keyup',e=>{const k=keyMap[e.key.toLowerCase()];if(k){controls[k]=false;document.querySelector('[data-control="'+k+'"]')?.classList.remove('active')}});
@@ -599,8 +658,9 @@ function loop(now){
   while(simAccumulator>=step&&n<11){physics(step);updateTraffic(step);wildlifeUpdate(step);simAccumulator-=step;n++}
   const q=sample(state.d+state.v*simAccumulator);setBusPose(q);
   if(now-lastEnv>380){refreshLand(q);refreshRoad(state.d);lastEnv=now}rainUpdate();
-  drawWheel();if(now-lastHUD>145){updateHUD();lastHUD=now}
+  updateScheduled(now);drawWheel();if(now-lastHUD>145){updateHUD();lastHUD=now}
  }else if(state.mode==='menu'){const q=sample(state.d);setBusPose(q);updateTraffic(elapsed*.5)}
+ if(now-lastScheduleSample>1000&&!$('timetable').classList.contains('hidden')){renderTimetable();lastScheduleSample=now}
  if(eventTimer>0){eventTimer-=elapsed;if(eventTimer<=0)$('notification').classList.remove('show')}
  soundUpdate();
  if(state.mode==='paused'||state.mode==='finished')return;
@@ -730,6 +790,7 @@ function drawFallback(){
  }
  for(let f of realWorld.near('poi',state.d,300)){if(Math.abs(f[0]-state.d)>330||['town','village','hamlet','bus_stop'].includes(f[4]))continue;let p=pr(f[1],heightAt(f[1],f[2])+4.8,f[2]);if(p&&p.depth>15&&p.depth<220&&p.x>W*.13&&p.x<W*.87)sprites.push({type:'poi',p,name:f[3]})}
  if(wildlife.started&&!wildlife.done&&wildlife.at!==null){let q=sample(wildlife.at),p=pr(q.x+q.nx*wildlife.lat,q.y,q.z+q.nz*wildlife.lat);if(p&&p.depth>2)sprites.push({type:'elephant',p})}
+ for(let s of scheduledPositions){if(Math.abs(s.d-state.d)>800)continue;let q=sample(s.d),p=pr(q.x+q.nx*s.direction*laneCenterAt(s.d),q.y,q.z+q.nz*s.direction*laneCenterAt(s.d));if(p&&p.depth>4)sprites.push({type:'scheduledBus',p,bus:s})}
  traffic.forEach((t,i)=>{if(Math.abs(t.d-state.d)>500)return;let q=sample(t.d),p=pr(q.x+q.nx*t.lane,q.y,q.z+q.nz*t.lane);if(p&&p.depth>2)sprites.push({type:'traffic',p,index:i,front:t.direction===-1})});
  sprites.sort((a,b)=>b.p.depth-a.p.depth);
  function rr(x,y,w,h,r,col){if(w<=0||h<=0)return;c.beginPath();c.roundRect(x,y,w,h,Math.max(0,Math.min(r,w/2,h/2)));c.fillStyle=col;c.fill()}
@@ -759,7 +820,9 @@ function drawFallback(){
   else if(o.type==='poi'){let font=clamp(k*.75,10,14);c.font='600 '+font+'px Arial';c.textAlign='center';let name=o.name.length>34?o.name.slice(0,32)+'…':o.name,ww=Math.min(W*.30,c.measureText(name).width+16);rr(p.x-ww*.5,p.y-font*1.3,ww,font*1.75,4,'#1b332be6');c.fillStyle='#e8f2cd';c.fillText(name,p.x,p.y,ww-9);}
   else if(o.type==='stop'){let ww=clamp(k*3.6,2,W*.35),h=k*2.8;rr(p.x-ww*.5,p.y-h,ww,hhSafe(h*.1),ww*.03,'#90523c');rr(p.x-ww*.44,p.y-h*.9,ww*.05,h*.90,0,'#9cabb0');rr(p.x+ww*.39,p.y-h*.9,ww*.05,h*.90,0,'#9cabb0');rr(p.x-ww*.49,p.y-h*1.20,ww,h*.20,ww*.04,'#173d2b');if(ww>34){c.fillStyle='#fff6d7';c.font='bold '+Math.max(9,ww*.105)+'px Anek';c.textAlign='center';c.fillText(getLanguage()==='ml'?o.name:o.name.toUpperCase(),p.x,p.y-h*1.06,ww*.92)}}
   else if(o.type==='house'){let ww=clamp(k*7,3,W*.7),h=k*3.3;rr(p.x-ww/2,p.y-h,ww,h,0,['#d3c6a0','#c8c8ad','#d6d2bd','#adbda6'][o.variant%4]);pathPoly([{x:p.x-ww*.6,y:p.y-h},{x:p.x,y:p.y-h*1.6},{x:p.x+ww*.6,y:p.y-h}],'#8f5c45');rr(p.x-ww*.32,p.y-h*.73,ww*.19,h*.3,1,'#416055');rr(p.x+ww*.13,p.y-h*.73,ww*.19,h*.3,1,'#416055');rr(p.x-ww*.08,p.y-h*.66,ww*.16,h*.66,1,'#4b5346')}
-  else if(o.type==='elephant'){
+  else if(o.type==='scheduledBus'){const v=o.bus,bw=k*2.55,bh=k*3.5;if(bw<2)continue;let x=p.x,y=p.y,col=v.operator==='TNSTC'?'#438450':v.operator==='PRIVATE'?'#397c8a':'#b74032';ellipse(x,y,bw*.59,bh*.10,'#16231d70');rr(x-bw*.5,y-bh,bw,bh,bw*.05,col);rr(x-bw*.46,y-bh*.95,bw*.92,bh*.48,bw*.045,'#e5dfbe');rr(x-bw*.40,y-bh*.88,bw*.80,bh*.32,2,'#244754');rr(x-bw*.46,y-bh*.28,bw*.92,bh*.08,0,'#c7d18f');for(let s of [-1,1]){rr(x+s*bw*.36-bw*.08,y-bh*.16,bw*.16,bh*.11,1,v.direction<0?'#fff1b8':'#e65744');rr(x+s*bw*.36-bw*.10,y-bh*.04,bw*.20,bh*.12,1,'#202721')}
+    if(bw>19){const label=scheduleLabel(v);c.font='bold '+Math.min(13,Math.max(9,bw*.12))+'px Anek';const tw=Math.min(W*.65,c.measureText(label).width+10);rr(x-tw*.5,y-bh-17,tw,15,4,'#173d2bd9');c.fillStyle='#f8efd4';c.textAlign='center';c.fillText(label,x,y-bh-5,tw-6)}
+  }else if(o.type==='elephant'){
    let h=3.0*k,w=4.8*k;ellipse(p.x,p.y,w*.48,h*.08,'#17201d55');
    ellipse(p.x-w*.12,p.y-h*.60,w*.34,h*.39,'#72776c');
    for(let i of [-1,1]){rr(p.x-w*.24+i*w*.08,p.y-h*.42,w*.075,h*.44,3,'#5a6259');rr(p.x+w*.13+i*w*.068,p.y-h*.40,w*.075,h*.42,3,'#646c62')}
@@ -827,7 +890,7 @@ function restoreTerrain(buf,meta){
 async function init(){
  captureStatic();restoreLanguage();applyStatic();
  try{
-  const [g,r,t,c,b,p]=await Promise.all([fetch('./assets/geo.json?v=5'),fetch('./assets/route.f32'),loadPacked(['terrain-part-0.bin','terrain-part-1.bin','terrain-part-2.bin','terrain-part-3.bin']),loadPacked(['cover.u8.gz']),loadPacked(['scene-part-0.bin','scene-part-1.bin','scene-part-2.bin']),fetch('./assets/mapillary-facades.json').then(r=>r.ok?r.json():[]).catch(()=>[])]);
+  const [g,r,t,c,b,p]=await Promise.all([fetch('./assets/geo.json?v=10'),fetch('./assets/route.f32'),loadPacked(['terrain-part-0.bin','terrain-part-1.bin','terrain-part-2.bin','terrain-part-3.bin']),loadPacked(['cover.u8.gz']),loadPacked(['scene-part-0.bin','scene-part-1.bin','scene-part-2.bin']),fetch('./assets/mapillary-facades.json').then(r=>r.ok?r.json():[]).catch(()=>[])]);
   if(!g.ok||!r.ok)throw new Error('Map files could not load.');
   meta=await g.json();route=new Float32Array(await r.arrayBuffer());terrain=restoreTerrain(t,meta);landCover=new Uint8Array(c);realData=JSON.parse(new TextDecoder().decode(b));
   if(route.length!==meta.routeCount*4||terrain.length!==meta.nx*meta.nz||landCover.length!==terrain.length)throw new Error('Map data is incomplete.');
@@ -842,8 +905,8 @@ async function init(){
    busShadow=new THREE.Mesh(new THREE.PlaneGeometry(3.1,11.4),mats.shadow);busShadow.rotation.x=-PI/2;scene.add(busShadow);
    meta.stops.forEach((s,i)=>{stopMeshes.push(makeShelter(s,i))});
    makeRain();elephant=batchStaticModel(makeElephant());scene.add(elephant);
-  }else{document.querySelector('.version').textContent='COMPATIBLE · V9';document.querySelector('.game-credit').classList.add('compatible');}
-  makeTraffic();setWeather('day');renderScale=fallback?.78:1;resize();bind();menu();show('load',false);requestAnimationFrame(loop);
+  }else{document.querySelector('.version').textContent='COMPATIBLE · V10';document.querySelector('.game-credit').classList.add('compatible');}
+  makeTraffic();setWeather('day');renderScale=fallback?.78:1;resize();bind();menu();show('load',false);requestAnimationFrame(loop);fetchTimetable();setInterval(fetchTimetable,120000);
   window.addEventListener('webglcontextlost',e=>{e.preventDefault();state.mode='error';show('error',true);$('errorText').textContent=tr('The 3D graphics context was lost. Reload to continue.')})
  }catch(e){console.error(e);state.mode='error';show('load',false);show('error',true);$('errorText').textContent='This browser needs WebGL and access to the game assets. '+e.message}
 }

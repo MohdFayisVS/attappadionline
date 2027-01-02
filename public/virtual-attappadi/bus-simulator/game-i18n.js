@@ -1,5 +1,6 @@
 let lang='en';
 const ML={
+ 'Bus Timings · IST':'ബസ് ടൈമിംഗ്‌സ് · IST','Bus Timings':'ബസ് ടൈമിംഗ്‌സ്','Connecting to Bus Timings…':'ബസ് ടൈമിംഗ്‌സ് ലോഡ് ചെയ്യുന്നു…','Select station':'സ്റ്റേഷൻ തിരഞ്ഞെടുക്കുക','Close':'അടയ്ക്കുക','Station timetable':'സ്റ്റേഷൻ ടൈംടേബിൾ','Chemmanur':'ചെമ്മണ്ണൂർ','Goolikkadavu':'ഗൂളിക്കടവ്',
  'BUS SIMULATOR':'ബസ് സിമുലേറ്റർ','REAL ROAD · PHOTO-INFORMED SCENERY':'യഥാർത്ഥ റൂട്ട് · ഫോട്ടോകളെ അടിസ്ഥാനമാക്കിയ ദൃശ്യങ്ങൾ',
  'Drive the':'അട്ടപ്പാടിയിലൂടെ','Attappadi hills.':'ഒരു യാത്ര.','Mapped corridor':'റൂട്ട്','Mapped buildings':'കെട്ടിടങ്ങൾ','Real terrain':'യഥാർത്ഥ ഭൂപ്രകൃതി',
  'SELECT YOUR ROUTE':'റൂട്ട് തിരഞ്ഞെടുക്കുക','Choose a chapter':'യാത്ര തിരഞ്ഞെടുക്കാം','Route':'റൂട്ട്','Language':'ഭാഷ','Vehicle':'വാഹനം','Bus':'ബസ്','Auto rickshaw':'ഓട്ടോറിക്ഷ','Weather':'കാലാവസ്ഥ','☀ Daylight':'☀ പകൽ','Sunrise':'സൂര്യോദയം','Morning mist':'പ്രഭാതമഞ്ഞ്','☂ Rain':'☂ മഴ','☾ Night':'☾ രാത്രി','Handling':'ഡ്രൈവിംഗ് മോഡ്','Assisted':'അസിസ്റ്റഡ്','Manual':'മാനുവൽ','Transmission':'ഗിയർ മോഡ്','Automatic':'ഓട്ടോമാറ്റിക്','Manual · clutch':'മാനുവൽ · ക്ലച്ച്','Steering position':'സ്റ്റിയറിംഗ് സ്ഥാനം','Right wheel':'വലതുവശം','Left wheel':'ഇടതുവശം','Graphics':'ഗ്രാഫിക്സ്','Auto · smooth':'ഓട്ടോ · സ്മൂത്ത്','Performance':'പെർഫോമൻസ്','High detail':'ഹൈ ഗ്രാഫിക്സ്',
