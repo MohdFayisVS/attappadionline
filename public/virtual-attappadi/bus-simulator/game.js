@@ -2,12 +2,13 @@ import * as THREE from './assets/three.module.min.js';
 import {makeRealWorld} from './real-world.js?v=12';
 import {groundTexture,detailedFacade,roofFinish,cachedRoadside,drawRoadsideSprite,nativeMaterials,canvasGrade} from './graphics-polish.js?v=12';
 import {facadeQuad,drawFacade} from './photo-landmarks.js?v=5';
-import {t as tr,setLanguage,restoreLanguage,getLanguage,captureStatic,applyStatic} from './game-i18n.js?v=15'
+import {t as tr,setLanguage,restoreLanguage,getLanguage,captureStatic,applyStatic} from './game-i18n.js?v=16'
 import {CORRIDOR_STOPS,compileTimetable,departuresAt,positionsAt,minutesIST,clockIST,resolveStop} from './timetable-drive.js?v=15';
 import {stationBoard,resetStationBoards} from './world-stops.js?v=15';
 import {makePTZ} from './camera-ptz.js?v=12';
 import {bindWalkingJoystick} from './walking-joystick.js?v=15';
 import {makeWalker,drawWalker} from './walker-avatar.js?v=15';
+import {VehicleSounds} from './vehicle-sounds.js?v=16';
 import {makePlaces,category,nearby,label as placeLabel,distanceLabel,placeDistance,drawExploreMap} from './explore-world.js?v=13';
 import {readMode,customRoute} from './world-mode.js?v=13';
 import {createPassengerController,nextJourneys} from './public-transit.js?v=15';
@@ -597,17 +598,17 @@ function updatePassenger(force=false,allowAuto=true){
  $('transitNext').textContent=n?n.name+' · '+(n.type||'')+' · '+(p.journey?tWorld('ETA ','എത്തുന്ന സമയം '):'')+fmt(Math.floor(tm%1440/60))+':'+fmt(tm%60)+' IST'+(!p.journey?' · '+transitCountdown(p.secondsToDeparture):''):'';
  let alert='',level='';if(p.phase==='boarding'){alert=tWorld('YOUR BUS IS HERE','നിങ്ങളുടെ ബസ് എത്തി')+' · '+(p.boardingJourney?.name||'');level='board'}else if(p.phase==='approaching'){alert=tWorld('BUS APPROACHING','ബസ് എത്തുന്നു')+' · '+transitCountdown(p.approach?.seconds);level='near'}else if(p.missed&&p.phase==='waiting'){alert=tWorld('Previous bus departed. Waiting for the next service.','കഴിഞ്ഞ ബസ് പുറപ്പെട്ടു. അടുത്ത ബസിനായി കാത്തിരിക്കൂ.');level='missed'}else if(p.passingBus&&['walking','waiting'].includes(p.phase)){alert=tWorld('Another bus nearby (not ready for your selected trip): ','സമീപത്ത് മറ്റൊരു ബസ്: ')+p.passingBus.name;level='passing'}
  $('transitAlert').textContent=alert;$('transitAlert').dataset.level=level;show('transitAlert',!!alert);
- show('transitBoard',p.phase==='boarding');show('transitAlight',p.phase==='arrived');show('autoBoardRow',['walking','waiting','approaching','boarding'].includes(p.phase));
+ show('transitBoard',p.phase==='boarding');show('transitAlight',p.phase==='arrived');show('transitBell',p.phase==='riding');show('bellStatus',p.phase==='riding'&&bellRequested);show('autoBoardRow',['walking','waiting','approaching','boarding'].includes(p.phase));
  $('transitHUD').classList.toggle('boarding-ready',p.phase==='boarding');$('transitBoard').textContent=tWorld('BOARD BUS NOW','ഇപ്പോൾ ബസിൽ കയറൂ');
  $('transitCancel').textContent=p.phase==='completed'?tWorld('Change trip','യാത്ര മാറ്റുക'):tWorld('Leave trip','യാത്ര ഒഴിവാക്കുക');
 }
 function enterPassengerRide(){
  const p=passengerController.board();if(p.phase!=='riding')return false;
- state.passengerRiding=true;walkAngle=p.pose?.direction<0?PI:0;ptz?.reset();clearControls();updatePassenger(true,false);walkPose(sample(state.d),true);notify(tWorld('Boarded · enjoy the journey','ബസിൽ കയറി · യാത്ര ആസ്വദിക്കൂ'),2);return true;
+ resetBell();state.passengerRiding=true;audioInit().catch(()=>{});walkAngle=p.pose?.direction<0?PI:0;ptz?.reset();clearControls();updatePassenger(true,false);walkPose(sample(state.d),true);notify(tWorld('Boarded · enjoy the journey','ബസിൽ കയറി · യാത്ര ആസ്വദിക്കൂ'),2);return true;
 }
 function boardPassenger(){updatePassenger(true,false);enterPassengerRide()}
 function alightPassenger(){const p=passengerController.alight();if(p.phase!=='completed')return;state.passengerRiding=false;passengerService=null;state.lat=realWorld.halfWidth(state.d)+1.3;walkAngle=0;ptz?.reset();updatePassenger(true);walkPose(sample(state.d),true)}
-function resetPassenger(){lastTransitEvent='';passengerController.reset();passengerState=null;passengerService=null;state.passenger=false;state.passengerRiding=false;document.body.classList.remove('transit-active','transit-riding');show('transitHUD',false)}
+function resetPassenger(){resetBell();lastTransitEvent='';passengerController.reset();passengerState=null;passengerService=null;state.passenger=false;state.passengerRiding=false;document.body.classList.remove('transit-active','transit-riding');show('transitHUD',false)}
 function openTimetable(station){
  timetableReturn=state.mode;if(state.mode==='play'){state.mode='paused';clearControls();simAccumulator=0}
  const select=$('stationSelect'),prior=station||select.value||CORRIDOR_STOPS[0].id;
@@ -774,22 +775,25 @@ function updateHUD(){
  else show('stopPrompt',false);
  if(state.elapsed-lastMapTime>.45||state.elapsed<.02){routeCanvas($('minimap'));lastMapTime=state.elapsed}
 }
-let audioCtx,eng1,eng2,engineGain,engineLP,noiseNode,noiseGain;
-async function audioInit(){
- if(audioCtx){await audioCtx.resume();return}
- const AudioContext=window.AudioContext||window.webkitAudioContext;if(!AudioContext)return;
- audioCtx=new AudioContext();await audioCtx.resume();
- engineGain=audioCtx.createGain();engineGain.gain.value=0;
- engineLP=audioCtx.createBiquadFilter();engineLP.type='lowpass';engineLP.frequency.value=145;engineLP.connect(engineGain);engineGain.connect(audioCtx.destination);
- eng1=audioCtx.createOscillator();eng1.type='triangle';eng1.frequency.value=46;eng1.connect(engineLP);eng1.start();
- eng2=audioCtx.createOscillator();eng2.type='sine';eng2.frequency.value=72;eng2.connect(engineLP);eng2.start();
- let b=audioCtx.createBuffer(1,audioCtx.sampleRate*2,audioCtx.sampleRate),a=b.getChannelData(0);for(let i=0;i<a.length;i++)a[i]=(Math.random()*2-1)*.22;noiseNode=audioCtx.createBufferSource();noiseNode.buffer=b;noiseNode.loop=true;noiseGain=audioCtx.createGain();noiseGain.gain.value=0;noiseNode.connect(noiseGain);noiseGain.connect(audioCtx.destination);noiseNode.start()
+let effects=new VehicleSounds(),bellRequested=false;
+try{state.sound=localStorage.getItem('attappadi.game.sfx')!=='off'}catch{}
+effects.mute(!state.sound);
+function audioInit(){return effects.unlock()}
+function soundUpdate(){
+ const riding=state.passengerRiding,pose=passengerState?.pose,j=passengerState?.journey;
+ const seg=j?.segs?.find(s=>state.d>=Math.min(s.d0,s.d1)&&state.d<=Math.max(s.d0,s.d1));
+ const passengerSpeed=riding&&!pose?.stopped&&seg?Math.abs(seg.d1-seg.d0)/Math.max(1,(seg.m1-seg.m0)*60):0;
+ const moving=riding?passengerSpeed:Math.abs(state.v),gear=state.manual?state.stage:state.gear===0?0:Math.max(1,Math.floor(moving*3.6/12)+1);
+ effects.update({active:state.mode==='play'&&(!state.walking||riding),vehicle:riding?'bus':state.vehicle,speed:moving,throttle:riding?(pose?.stopped?0:.26):controls.accel||state.cruise?1:0,gear,manual:state.manual&&!riding,riding,weather:state.weather});
 }
-function soundUpdate(){if(!audioCtx)return;const on=state.sound&&state.mode==='play'&&!state.walking,time=audioCtx.currentTime,spd=Math.abs(state.v);engineGain.gain.setTargetAtTime(on?.055+.04*(controls.accel||state.cruise):0,time,.13);eng1.frequency.setTargetAtTime(37+spd*4+(controls.accel?17:0),time,.07);eng2.frequency.setTargetAtTime(70+spd*6,time,.07);engineLP.frequency.setTargetAtTime(115+spd*11,time,.14);noiseGain.gain.setTargetAtTime(on?(spd/23)*.03+(state.weather==='rain'?.025:0):0,time,.16)}
-function playBeep(freq=340,d=.13){
- if(!state.sound||!audioCtx)return;let osc=audioCtx.createOscillator(),gain=audioCtx.createGain(),t=audioCtx.currentTime;osc.frequency.value=freq;osc.type='sine';gain.gain.setValueAtTime(.07,t);gain.gain.exponentialRampToValueAtTime(.001,t+d);osc.connect(gain).connect(audioCtx.destination);osc.start(t);osc.stop(t+d+.02)
+function playBeep(freq=340,d=.13){effects.tone(freq,d)}
+function horn(){if(state.mode!=='play'||state.walking)return;effects.horn(state.vehicle).catch(()=>{});const b=$('horn');b.classList.add('horn-playing');setTimeout(()=>b.classList.remove('horn-playing'),350)}
+function passengerBell(){
+ if(state.mode!=='play'||!state.passengerRiding||passengerState?.phase!=='riding')return;
+ bellRequested=true;effects.bell().catch(()=>{});$('transitBell').classList.add('bell-rung');$('bellLabel').textContent=tr('RING AGAIN');$('bellStatus').textContent=tr('Bell rung · destination stop requested');show('bellStatus',true);
+ notify('Bell rung · destination stop requested',2.5);
 }
-function horn(){audioInit().catch(()=>{});if(!state.sound||!audioCtx)return;for(let freq of [180,230]){let o=audioCtx.createOscillator(),g=audioCtx.createGain(),t=audioCtx.currentTime;o.type='triangle';o.frequency.value=freq;g.gain.setValueAtTime(.05,t);g.gain.setTargetAtTime(.001,t+.22,.025);o.connect(g).connect(audioCtx.destination);o.start(t);o.stop(t+.4)}}
+function resetBell(){bellRequested=false;$('transitBell').classList.remove('bell-rung');$('bellLabel').textContent=tr('RING BELL');show('transitBell',false);show('bellStatus',false)}
 function saveBest(){
  try{const records=JSON.parse(localStorage.getItem('attappadi.bus.records.v1')||'{}'),s=state.scenario.id;
  const prev=records[s]||0;records[s]=Math.max(prev,Math.floor(state.score));localStorage.setItem('attappadi.bus.records.v1',JSON.stringify(records));return records[s]}catch{return Math.floor(state.score)}
@@ -806,7 +810,7 @@ function startScenario(){clearScheduled();ptz?.reset();ptz?.clear();
  $('reset').setAttribute('aria-label',tr('Recover '+state.vehicle));const q=playerSample(state.d);refreshLand(q,true);refreshRoad(state.d,true);setBusPose(q,true);resetTraffic();wildlifeReset();updateTraffic(0);updateHUD();
  show('menu',false);show('paused',false);show('finished',false);show('hud',true);updateCameraLabel();$('cruise').textContent=tr('CRUISE OFF');$('cruise').classList.remove('active');$('board').disabled=false;notify(state.manual?'Hold clutch · select 1st gear':'Journey started · keep left',2.7);audioInit().catch(()=>{});
 }
-function setPause(){if(state.mode==='play'){$('resume').textContent=state.walking?tr('Resume exploring')+' ▶':tr('Resume driving')+' ▶';state.mode='paused';simAccumulator=0;clearControls();const p=sample(state.d),lat=11.08-p.z/111195,lon=76.60+p.x/(111195*Math.cos(11.08*Math.PI/180)),heading=(Math.atan2(p.tx,-p.tz)*180/Math.PI+360)%360;$('streetLink').href='https://www.google.com/maps/@?api=1&map_action=pano&viewpoint='+lat.toFixed(6)+','+lon.toFixed(6)+'&heading='+Math.round(heading);$('pauseLocation').textContent=tr(realWorld.descriptor(state.d));show('paused',true)}else if(state.mode==='paused'){state.mode='play';simAccumulator=0;show('paused',false)}}
+function setPause(){if(state.mode==='play'){$('resume').textContent=state.walking?tr('Resume exploring')+' ▶':tr('Resume driving')+' ▶';state.mode='paused';simAccumulator=0;clearControls();const p=sample(state.d),lat=11.08-p.z/111195,lon=76.60+p.x/(111195*Math.cos(11.08*Math.PI/180)),heading=(Math.atan2(p.tx,-p.tz)*180/Math.PI+360)%360;$('streetLink').href='https://www.google.com/maps/@?api=1&map_action=pano&viewpoint='+lat.toFixed(6)+','+lon.toFixed(6)+'&heading='+Math.round(heading);$('pauseLocation').textContent=tr(realWorld.descriptor(state.d));show('paused',true)}else if(state.mode==='paused'){state.mode='play';simAccumulator=0;audioInit().catch(()=>{});show('paused',false)}}
 const cameraNames=['Chase camera','Driver view','Scenic camera','Overhead camera'];
 function changeCamera(){if(state.walking)return;ptz?.reset();state.camera=(state.camera+1)%cameraNames.length;setBusPose(playerSample(state.d),true);updateCameraLabel();notify(cameraNames[state.camera],1.3)}
 function updateCameraLabel(){const name=cameraNames[state.camera];$('camera').setAttribute('aria-label',tr('Change camera · '+name));$('camera').title=tr('Change camera · '+name)}
@@ -853,7 +857,7 @@ function bind(){bindWheel();document.body.dataset.layout=$('controlLayout').valu
  document.querySelectorAll('[data-action]').forEach(b=>b.onclick=()=>setMode(selection.mode,b.dataset.action));
  $('walkStation').onchange=renderNearbyMenu;$('customFrom').onchange=$('customTo').onchange=refreshCustom;
  $('transitFrom').onchange=$('transitTo').onchange=renderTransitPreview;
- $('transitStart').onclick=startPassenger;$('transitBoard').onclick=boardPassenger;$('autoBoardGame').onchange=()=>{$('autoBoardMenu').checked=$('autoBoardGame').checked;if(state.passenger)updatePassenger(true)};$('transitAlight').onclick=alightPassenger;$('transitCancel').onclick=menu;
+ $('transitStart').onclick=startPassenger;$('transitBoard').onclick=boardPassenger;$('autoBoardGame').onchange=()=>{$('autoBoardMenu').checked=$('autoBoardGame').checked;if(state.passenger)updatePassenger(true)};$('transitAlight').onclick=alightPassenger;$('transitBell').onclick=passengerBell;$('transitCancel').onclick=menu;
  $('menuMapOpen').onclick=()=>openExploreMap(true);$('gameMapOpen').onclick=()=>openExploreMap(false);$('hudInfoOpen').onclick=openHudInfo;$('hudInfoClose').onclick=closeHudInfo;$('hudInfoMap').onclick=()=>{closeHudInfo();openExploreMap(false)};
  const fullscreen=$('fullscreenToggle'),fullscreenSupported=typeof document.documentElement.requestFullscreen==='function';show('fullscreenToggle',fullscreenSupported);
  fullscreen.onclick=async()=>{try{if(document.fullscreenElement)await document.exitFullscreen();else await document.documentElement.requestFullscreen()}catch{notify(tWorld('Fullscreen is unavailable in this browser.','ഈ ബ്രൗസറിൽ ഫുൾസ്ക്രീൻ ലഭ്യമല്ല.'),2)}};
@@ -867,14 +871,15 @@ function bind(){bindWheel();document.body.dataset.layout=$('controlLayout').valu
  $('start').addEventListener('click',startScenario);$('resume').onclick=setPause;$('pause').onclick=setPause;$('restart').onclick=startScenario;$('backMenu').onclick=menu;$('again').onclick=startScenario;$('otherRoute').onclick=menu;
  $('camera').onclick=changeCamera;$('horn').onclick=horn;$('reset').onclick=recover;$('board').onclick=startBoard;$('gear').onclick=cycleGear;$('gearUp').onclick=()=>shiftGear(1);$('gearDown').onclick=()=>shiftGear(-1);$('reload').onclick=()=>location.reload();
  $('weather').addEventListener('change',()=>setWeather($('weather').value));$('vehicle').addEventListener('change',()=>{state.vehicle=$('vehicle').value;if(!fallback)setBusPose(playerSample(state.d),true)});
- $('sound').onclick=()=>{state.sound=!state.sound;$('sound').classList.toggle('active',state.sound);notify(state.sound?'Sound on':'Sound muted',1.3);if(state.sound)audioInit().catch(()=>{})};$('sound').classList.add('active');
+ function updateSoundButton(){$('sound').classList.toggle('active',state.sound);$('sound').setAttribute('aria-pressed',String(state.sound));$('sound').title=tr(state.sound?'Sound on':'Sound muted')}
+ $('sound').onclick=()=>{state.sound=!state.sound;effects.mute(!state.sound);try{localStorage.setItem('attappadi.game.sfx',state.sound?'on':'off')}catch{}updateSoundButton();notify(state.sound?'Sound on':'Sound muted',1.3);if(state.sound)audioInit().catch(()=>{})};updateSoundButton();
  $('cruise').onclick=()=>{state.cruise=!state.cruise;$('cruise').textContent=tr('CRUISE '+(state.cruise?'ON':'OFF'));$('cruise').classList.toggle('active',state.cruise);notify(state.cruise?'Cruise assist on · steer and brake':'Cruise assist off',1.3)};
  document.querySelectorAll('[data-control]').forEach(b=>{
   const k=b.dataset.control;function off(e){if(pointerMap.get(e.pointerId)===k){pointerMap.delete(e.pointerId);controls[k]=[...pointerMap.values()].includes(k);if(!controls[k])b.classList.remove('active')}}
   b.addEventListener('pointerdown',e=>{if(state.mode!=='play')return;e.preventDefault();b.setPointerCapture(e.pointerId);pointerMap.set(e.pointerId,k);controls[k]=true;b.classList.add('active');audioInit().catch(()=>{})});
   b.addEventListener('pointerup',off);b.addEventListener('pointercancel',off);b.addEventListener('lostpointercapture',off)
  });
- window.addEventListener('keydown',e=>{const k=e.key.toLowerCase();if(state.passengerRiding&&k!=='escape')return;if(state.walking&&state.mode==='play'&&(k==='q'||k==='z')){e.preventDefault();controls[k==='q'?'strafeLeft':'strafeRight']=true;return}if(keyMap[k]&&state.mode==='play'){e.preventDefault();controls[keyMap[k]]=true;document.querySelector('[data-control="'+keyMap[k]+'"]')?.classList.add('active');return}
+ window.addEventListener('keydown',e=>{const k=e.key.toLowerCase();if(state.passengerRiding&&k!=='escape'){if(!e.repeat&&k==='b'&&state.mode==='play'){e.preventDefault();passengerBell()}return;}if(state.walking&&state.mode==='play'&&(k==='q'||k==='z')){e.preventDefault();controls[k==='q'?'strafeLeft':'strafeRight']=true;return}if(keyMap[k]&&state.mode==='play'){e.preventDefault();controls[keyMap[k]]=true;document.querySelector('[data-control="'+keyMap[k]+'"]')?.classList.add('active');return}
   if(e.repeat)return;if(k==='escape'){e.preventDefault();if(!$('hudInfo').classList.contains('hidden')){closeHudInfo();return}if(!$('exploreMap').classList.contains('hidden')){closeExploreMap();return}if(!$('worldSocial').classList.contains('hidden')){$('closeWorldSocial').click();return}if(!$('timetable').classList.contains('hidden')){closeTimetable();return}setPause()}if(state.mode!=='play')return;
   if(k==='f'){if(!state.passenger&&!state.walkOnly){state.walking?stopWalk():startWalk()}return}if(state.walking)return;if(k==='e')startBoard();if(k==='c')changeCamera();if(k==='h')horn();if(k==='r')recover();if(k==='g')cycleGear();if(k==='q')shiftGear(1);if(k==='z')shiftGear(-1);
  });

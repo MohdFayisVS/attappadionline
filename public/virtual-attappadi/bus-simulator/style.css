@@ -435,3 +435,14 @@ body[data-vehicle="car"] .dashboard-stats,body[data-vehicle="truck"] .dashboard-
 .walk-view-toggle svg{width:32px;height:32px;stroke:currentColor;fill:none;stroke-width:2.5}.walk-view-toggle svg circle{fill:currentColor;stroke:none}.walk-view-toggle span{font-size:9px;font-weight:800;white-space:nowrap}.walk-view-toggle.first-person{color:#e9d680;background:#3e4826}
 @media(max-width:720px) and (orientation:portrait){.walking-joystick{width:clamp(96px,30vw,128px);height:clamp(96px,30vw,128px)}.walk-view-toggle{width:57px;height:60px}.walk-view-toggle svg{width:28px;height:28px}.walk-view-toggle span{font-size:8px}}
 @media(max-height:560px) and (orientation:landscape){.walking-joystick{width:clamp(61px,29dvh,104px);height:clamp(61px,29dvh,104px)}.joystick-caption{display:none}.joy-mark{font-size:8px}.walk-view-toggle{width:45px;height:47px;padding:4px}.walk-view-toggle svg{width:23px;height:23px}.walk-view-toggle span{font-size:7px}}
+
+/* V16: immediately recognisable sound controls on touch and desktop */
+#horn{display:flex;align-items:center;justify-content:center;gap:5px}
+#horn svg,#transitBell svg{width:17px;height:17px;flex:none;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
+#horn.horn-playing{background:#f5d46b!important;color:#18382b!important;box-shadow:0 0 12px #f5d46b66}
+#sound:not(.active){opacity:.65}
+#sound:not(.active) svg{stroke:#ffbd9b}
+#transitBell:not(.hidden){display:flex;align-items:center;justify-content:center;gap:8px;min-height:42px;background:#f2d16a;color:#153723;font-weight:800}
+#transitBell.bell-rung{background:#bddf7b}
+#bellStatus{color:#d9edab;font-size:11px}
+@media(max-height:450px) and (orientation:landscape){#hud #transitBell{min-height:29px!important;padding:4px!important}#transitBell svg,#horn svg{width:13px;height:13px}#hud #bellStatus{font-size:9px}}
