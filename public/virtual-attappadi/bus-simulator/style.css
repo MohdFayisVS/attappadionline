@@ -223,3 +223,186 @@ body.non-challenge #stopTarget,body.non-challenge #missionHint{display:none}
 @media(max-width:720px){.menu-panel .intro{margin-top:12px}.menu-panel .intro h1{margin:7px 0}.menu-panel .intro .stats{display:none}.menu-panel .brand b{font-size:19px}.menu-panel .brand small{font-size:8px}.menu-panel .brand .version{max-width:76px}.map-selected{display:grid;grid-template-columns:1fr auto}.world-chooser{padding:8px}.mode-actions{margin-top:7px}}
 .passenger-window{display:none;position:absolute;inset:0;z-index:1;pointer-events:none;border:solid #26352c;border-width:0 9px 0;box-shadow:inset 0 22px 40px #122b2270}.passenger-window-rail{position:absolute;left:0;right:0;height:12px;top:12%;border-top:5px solid #263e35a0;border-bottom:4px solid #536d5b77}.passenger-window-sill{position:absolute;left:0;right:0;bottom:0;height:15%;background:linear-gradient(180deg,#afc2aa85 0%,#526758ee 9%,#314c3e 18%,#172e24 80%);border-top:3px solid #dee8cc70;clip-path:polygon(0 20%,100% 20%,100% 100%,0 100%)}body.transit-riding .passenger-window{display:block}
 @media(max-width:720px){.passenger-window{border-width:0 5px}.passenger-window-sill{height:12%}.passenger-window-rail{top:14%}}
+/* V14: compact mobile HUD, including ultra-short browser landscape viewports. */
+.quick-tools{display:contents}
+#hud .hud-title .compact-journey,#hudInfoOpen{display:none}
+.hud-info-card{width:min(94vw,440px);max-height:calc(100dvh - 16px);overflow:auto;text-align:left;padding:14px 16px}
+.hud-info-card h2{font-size:20px;margin:0}
+#hudInfoRoute{font-size:14px;color:#d9ebca;margin:10px 0}
+.hud-info-rows{display:grid;gap:4px;margin-bottom:8px}
+.hud-info-rows>div{display:flex;justify-content:space-between;gap:10px;align-items:center;font-size:12px;background:#1a3c2f;border-radius:7px;padding:6px 9px}
+.hud-info-rows b{color:#e2efce;text-align:right}
+body[data-vehicle="car"] .dashboard-stats>div:first-child,body[data-vehicle="truck"] .dashboard-stats>div:first-child{display:none}
+body[data-vehicle="car"] .trip-metrics>div:first-child,body[data-vehicle="truck"] .trip-metrics>div:first-child{display:none}
+body[data-vehicle="car"] .dashboard-stats,body[data-vehicle="truck"] .dashboard-stats{grid-template-columns:repeat(2,1fr)}
+@media (max-width:720px) and (orientation:portrait), (max-height:560px) and (orientation:landscape){
+ #hud .hud-title .compact-journey{display:block;font-size:9px;line-height:1.15;color:#dcebbd;white-space:nowrap;letter-spacing:0;margin-top:2px}
+ body.walking #compactJourney{display:none!important}
+ #hud .quick-tools{display:flex;position:absolute;z-index:9;flex-wrap:nowrap;justify-content:flex-end;align-items:flex-start;gap:4px;pointer-events:none}
+ #hud .quick-tools .ptz-dock,#hud .quick-tools .world-tools{position:relative;top:auto!important;right:auto!important;left:auto!important;bottom:auto!important;display:flex;gap:4px;pointer-events:auto}
+ #hud .quick-tools .world-tools{flex-direction:row}
+ #hud .quick-tools button{min-height:30px;min-width:32px;width:auto;max-width:none;font-size:11px;line-height:1.05;padding:4px 6px;border-radius:7px;display:flex;align-items:center;justify-content:center;gap:3px;white-space:nowrap;box-shadow:0 2px 7px #0005}
+ #hud .quick-tools button span{font-size:9px;letter-spacing:0}
+ #hud .quick-tools .ptz-toggle svg{width:15px;height:15px}
+ #hud .quick-tools .ptz-panel{position:absolute;top:35px!important;right:0!important;bottom:auto!important;left:auto!important;width:148px;z-index:12}
+ #hud .quick-tools .ptz-pad button,#hud .quick-tools .ptz-zoom button{height:29px;min-height:29px;font-size:16px}
+ #hud .quick-tools #hudInfoOpen{display:flex}
+ #hud .trip-metrics,#hud .mission #stopTimetable,#hud .mission .location-name{display:none!important}
+ #hud .game-credit{white-space:nowrap;overflow:hidden;text-overflow:ellipsis;font-size:8px;max-height:13px;line-height:12px}
+ /* Small, legible numeric displays in the position where the user's eyes already travel. */
+ #hud .dashboard .dashboard-stats span,html[lang="ml"] #hud .dashboard .dashboard-stats span{font-size:8px!important;letter-spacing:0}
+ #hud .dashboard .dashboard-stats b{font-size:12px;line-height:1.1}
+ #hud .hud-title strong,#hud .hud-title small{letter-spacing:0}
+}
+@media (max-width:720px) and (orientation:portrait){
+ #hud .hud-top{top:calc(6px + env(safe-area-inset-top));left:7px;right:7px;gap:4px}
+ #hud .hud-title{max-width:calc(100% - 157px);min-height:38px;padding:4px 6px 4px 4px;gap:5px;border-radius:9px}
+ #hud .hud-title img{width:23px;height:23px;flex:0 0 auto}
+ #hud .hud-title strong,html[lang="ml"] #hud .hud-title strong{font-size:12px!important}
+ #hud .hud-title small{font-size:9px!important;line-height:1.1;max-width:37vw}
+ #hud .hud-actions button{width:32px;height:35px;font-size:7px;padding:3px;border-radius:8px}
+ #hud .hud-actions .walk-toggle{min-width:42px;max-width:67px;font-size:9px;line-height:1.06}
+ body.walking #hud .hud-actions .walk-toggle{min-width:79px;max-width:108px}
+ #hud .hud-actions svg{width:16px;height:16px}
+ #hud .trip{display:none!important}
+ #hud .dashboard{top:calc(55px + env(safe-area-inset-top));left:7px;right:7px;transform:none;width:auto;max-width:none;min-width:0;padding:3px 7px;gap:7px;min-height:47px;border-radius:10px}
+ #hud .dashboard .instrument{gap:4px}
+ #hud .dashboard .speed-wrap{width:71px;height:43px}
+ #hud .dashboard .speed-ring{width:69px;height:43px}
+ #hud .dashboard .speed-value{top:9px;right:5px}
+ #hud .dashboard .speed-value b{font-size:24px}
+ #hud .dashboard .speed-value span{font-size:8px}
+ #hud .dashboard .limit{width:18px;height:18px;font-size:8px;bottom:2px;right:0}
+ #hud .dashboard .gear{gap:0}
+ #hud .dashboard .gear button{width:29px;height:25px;font-size:19px}
+ #hud .dashboard .gear>span{font-size:7px}
+ #hud .dashboard .dashboard-stats{padding:2px 0 2px 5px;gap:4px}
+ #hud .mission{top:calc(109px + env(safe-area-inset-top));left:7px;min-width:0;width:fit-content;max-width:56vw;padding:6px 9px;border-radius:9px}
+ #hud .mission>span{font-size:9px;letter-spacing:0}
+ #hud .mission strong,html[lang="ml"] #hud .mission strong{font-size:15px!important;line-height:1.1;white-space:normal;max-width:50vw}
+ #hud .mission #nextDistance{font-size:11px;display:block}
+ #hud .mission #missionHint{display:none}
+ #hud .mission .stop-target{font-size:9px;margin-top:3px}
+ #hud .mission .scheduled-nearby{font-size:9px;line-height:1.15;padding:2px 0 0;color:#dceebd}
+ #hud .map-card{top:calc(109px + env(safe-area-inset-top));right:7px;width:83px;padding:3px;border-radius:8px}
+ #hud .map-card>div{padding:1px;font-size:8px}
+ #hud .quick-tools{top:calc(202px + env(safe-area-inset-top));right:7px}
+ #hud .quick-tools button{min-width:32px;padding:4px 6px}
+ #hud .quick-tools .world-tools button span{display:none}
+ #hud .quick-tools #gameTimingsOpen span{display:inline;font-size:8px}
+ #hud .quick-tools #hudInfoOpen span{display:none}
+ #hud .quick-tools .ptz-panel{right:auto!important;left:0!important}
+ body.walking #hud .walk-info{top:calc(55px + env(safe-area-inset-top));padding:5px 9px}
+ body.walking #hud .quick-tools{top:calc(106px + env(safe-area-inset-top))}
+ #hud .drive-ui{left:7px;right:7px;bottom:calc(17px + env(safe-area-inset-bottom));gap:5px}
+ #hud .steering-wheel{width:clamp(94px,29vw,128px);height:clamp(94px,29vw,128px)}
+ #hud .pedals .drive{width:clamp(43px,12vw,53px);height:clamp(62px,17vw,77px)}
+ #hud .mini button{min-height:30px;padding:5px 8px;font-size:10px}
+ #hud .wheel-caption{font-size:8px;padding:2px 4px}
+ #hud #notification{top:calc(231px + env(safe-area-inset-top));padding:5px 9px;font-size:10px}
+ #hud .stop-prompt{bottom:28%;padding:9px 12px}
+}
+@media(max-width:360px) and (orientation:portrait){
+ #hud .dashboard .dashboard-stats{gap:2px}
+ #hud .hud-title{max-width:calc(100% - 150px)}
+ #hud .hud-title img{width:19px;height:19px}
+ #hud .hud-actions button{width:30px;height:33px}
+ #hud .hud-actions .walk-toggle{min-width:39px}
+ #hud .quick-tools{top:calc(202px + env(safe-area-inset-top))}
+ #hud .quick-tools .ptz-panel{top:35px!important;bottom:auto!important}
+ #hud .mission{max-width:55vw}
+}
+/* Landscape must work even when Chrome's address and navigation bars leave only ~200px. */
+@media(max-height:560px) and (orientation:landscape){
+ #hud .hud-top{top:calc(4px + env(safe-area-inset-top));left:7px;right:7px;gap:4px}
+ #hud .hud-title{max-width:28%;min-height:35px;padding:4px 7px 4px 5px;border-radius:8px;gap:5px}
+ #hud .hud-title img{width:23px;height:23px;flex-shrink:0}
+ #hud .hud-title strong,html[lang="ml"] #hud .hud-title strong{font-size:11px!important}
+ #hud .hud-title small{font-size:9px!important;max-width:24vw;line-height:1.1}
+ #hud .hud-actions{gap:4px}
+ #hud .hud-actions button{width:31px;height:31px;font-size:7px;border-radius:7px;padding:3px}
+ #hud .hud-actions .walk-toggle{min-width:43px;max-width:76px;font-size:8px}
+ body.walking #hud .hud-actions .walk-toggle{min-width:75px;max-width:105px}
+ #hud .hud-actions svg{width:14px;height:14px}
+ #hud .trip,#hud .mission,#hud .map-card{display:none!important}
+ #hud .dashboard{top:calc(4px + env(safe-area-inset-top));left:50%;right:auto;transform:translateX(-50%);width:auto;max-width:200px;min-width:0;padding:1px 6px;border-radius:8px;gap:6px}
+ #hud .dashboard .instrument{gap:5px}
+ #hud .dashboard .speed-wrap{width:63px;height:37px}
+ #hud .dashboard .speed-ring{width:61px;height:37px}
+ #hud .dashboard .speed-value{top:7px;right:4px}
+ #hud .dashboard .speed-value b{font-size:20px}
+ #hud .dashboard .speed-value span{font-size:7px}
+ #hud .dashboard .limit{width:17px;height:17px;font-size:8px;bottom:2px}
+ #hud .dashboard .gear{gap:0}
+ #hud .dashboard .gear button{width:27px;height:22px;font-size:17px}
+ #hud .dashboard .gear>span{font-size:7px}
+ #hud .dashboard .dashboard-stats{display:none}
+ #hud .quick-tools{top:calc(41px + env(safe-area-inset-top));right:7px;gap:3px}
+ #hud .quick-tools button{min-height:27px;min-width:29px;font-size:10px;padding:3px 5px}
+ #hud .quick-tools button span{font-size:8px}
+ #hud .quick-tools .world-tools{gap:3px}
+ #hud .quick-tools .ptz-panel{top:30px!important;left:auto!important;right:0!important;width:137px;padding:5px;gap:2px}
+ #hud .quick-tools .ptz-pad button,#hud .quick-tools .ptz-zoom button{height:24px;min-height:24px;font-size:13px;padding:2px}
+ #hud .quick-tools .ptz-panel small{display:none}
+ #hud .drive-ui{left:7px;right:7px;bottom:calc(12px + env(safe-area-inset-bottom));gap:8px;align-items:flex-end}
+ #hud .left-controls,#hud .right-controls{min-width:0;min-height:0;max-height:calc(100dvh - 62px)}
+ #hud .wheel-shell{gap:1px}
+ #hud .steering-wheel{width:clamp(61px,31dvh,105px);height:clamp(61px,31dvh,105px)}
+ #hud .wheel-caption{display:none}
+ #hud .pedals{gap:4px}
+ #hud .pedals .drive{width:clamp(42px,12dvh,57px);height:clamp(47px,29dvh,72px);border-radius:10px}
+ #hud .pedals .drive strong{font-size:24px;margin-bottom:2px}
+ #hud .pedals .drive span,html[lang="ml"] #hud .pedals .drive span{font-size:9px!important;white-space:nowrap}
+ #hud .mini{margin-top:3px;gap:4px}
+ #hud .mini button{font-size:9px;min-height:24px;padding:3px 6px;border-radius:6px}
+ #hud .manual-shifter{margin-top:3px;padding:2px;gap:4px;border-radius:6px}
+ #hud .manual-shifter button{height:23px;min-width:33px;font-size:18px}
+ #hud .manual-shifter b{font-size:15px}
+ #hud .stop-prompt{bottom:calc(16px + env(safe-area-inset-bottom));min-width:160px;max-width:34vw;border-radius:8px;padding:6px 9px}
+ #hud .stop-prompt span{font-size:8px}#hud .stop-prompt strong{font-size:15px;margin:1px}#hud .stop-prompt button{padding:5px;font-size:10px}#hud .stop-prompt #boardTimer{font-size:9px}
+ #hud #notification{top:calc(44px + env(safe-area-inset-top));font-size:10px;padding:4px 9px}
+ #hud .game-credit{font-size:7px;bottom:1px;line-height:9px;max-height:10px}
+ body.walking #hud .walk-info{top:calc(44px + env(safe-area-inset-top));left:7px;max-width:28vw;right:auto;padding:4px 6px}
+ body.walking #hud .walk-info strong{font-size:12px}body.walking #hud .walk-info span,body.walking #hud .walk-info small{font-size:9px}
+ body.walking #hud .quick-tools{top:calc(41px + env(safe-area-inset-top))}
+ #hud .walk-controls{bottom:calc(14px + env(safe-area-inset-bottom));left:7px;right:7px}
+ #hud .walk-controls .walk-cluster{grid-template-columns:repeat(2,36px);gap:3px}
+ #hud .walk-controls .walk-cluster.move{grid-template-columns:42px}
+ #hud .walk-controls .walk-key{height:34px;font-size:17px}
+ #hud .walk-controls>small{display:none}
+ #hud .transit-hud{max-width:38vw;bottom:calc(14px + env(safe-area-inset-bottom));padding:5px 8px;gap:2px}
+ #hud .transit-hud strong{font-size:13px}#hud .transit-hud span,#hud .transit-hud small{font-size:9px}
+ #hud .transit-hud .primary,#hud .transit-hud .secondary{min-height:23px;font-size:10px;padding:3px}
+ body.transit-riding #hud .transit-hud{bottom:calc(14px + env(safe-area-inset-bottom))}
+}
+@media(max-height:260px) and (orientation:landscape){
+ #hud .hud-title{max-width:30%}
+ #hud .dashboard{top:calc(3px + env(safe-area-inset-top))}
+ #hud .quick-tools{top:calc(38px + env(safe-area-inset-top))}
+ #hud .quick-tools .world-tools button span{display:none}
+ #hud .quick-tools #gameTimingsOpen span{display:inline;font-size:8px}
+ #hud .quick-tools .ptz-panel{top:28px!important}
+ #hud .drive-ui{bottom:calc(10px + env(safe-area-inset-bottom))}
+ #hud .steering-wheel{width:clamp(58px,30dvh,80px);height:clamp(58px,30dvh,80px)}
+ #hud .pedals .drive{height:clamp(43px,27dvh,57px)}
+ #hud .mini button{min-height:22px}
+ #hud .manual-shifter button{height:20px}
+ #hud .hud-title .compact-journey{font-size:8px}
+ #hud .stop-prompt{max-width:32vw;min-width:0}
+}
+/* Keep every dialog scrollable when browser chrome consumes most landscape height. */
+.dialog-card{max-height:calc(100dvh - 16px);overflow:auto;overscroll-behavior:contain}
+#fullscreenToggle{font-size:17px!important;line-height:1}
+@media(max-height:560px) and (orientation:landscape){
+ .dialog{padding:6px;align-items:center;justify-content:center}
+ .dialog-card{max-height:calc(100dvh - 12px);padding:10px 14px}
+ #paused .dialog-card,#finished .dialog-card{max-width:430px;width:min(94vw,430px)}
+ #paused .eyebrow,#finished .eyebrow{font-size:9px}
+ #paused h2,#finished h2{font-size:19px;margin:2px 0 4px}
+ #paused p,#finished p{font-size:11px;margin:4px 0}
+ #paused button,#finished button{min-height:27px;font-size:11px;padding:5px 10px;margin:3px 0}
+ #paused .real-street-link{font-size:10px;padding:4px}
+ .hud-info-rows{grid-template-columns:repeat(2,minmax(0,1fr))}
+ .hud-info-rows>div{font-size:10px;padding:4px 7px}
+ #hudInfo .primary{min-height:27px;font-size:11px;padding:5px;margin:3px 0}
+}
