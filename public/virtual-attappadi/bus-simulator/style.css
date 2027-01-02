@@ -406,3 +406,32 @@ body[data-vehicle="car"] .dashboard-stats,body[data-vehicle="truck"] .dashboard-
  .hud-info-rows>div{font-size:10px;padding:4px 7px}
  #hudInfo .primary{min-height:27px;font-size:11px;padding:5px;margin:3px 0}
 }
+.auto-board-option{display:flex!important;gap:7px;align-items:center;justify-content:flex-start;font-size:12px!important;color:#d9e8ce;line-height:1.2;cursor:pointer}
+.auto-board-option input{width:17px;height:17px;min-width:17px;margin:0;accent-color:#b9ea60}
+.transit-hud .auto-board-option{justify-content:center;font-size:11px!important;margin:1px 0}
+.transit-alert{padding:6px 8px;background:#294e39;border:1px solid #91b97a99;border-radius:8px;color:#e5f6c9;font-size:12px;font-weight:800;line-height:1.15}
+.transit-alert[data-level="near"]{background:#4d4725;border-color:#f0cf58;color:#fff3b2}
+.transit-alert[data-level="board"]{background:#b9ea60;color:#15321e;border:2px solid #e4ff95;font-weight:900}
+.transit-alert[data-level="passing"],.transit-alert[data-level="missed"]{font-size:10px;background:#294238;color:#d7e2c8}
+.transit-hud.boarding-ready{border:2px solid #b9ea60;box-shadow:0 0 0 3px #b9ea6044,0 10px 24px #0008}
+#transitBoard{min-height:46px!important;font-size:15px!important;font-weight:900;text-align:center!important;background:#b9ea60!important;color:#10291b!important;border:2px solid #e2ff96;margin:5px 0!important}
+@media (max-height:560px) and (orientation:landscape){
+ #hud .transit-hud{max-width:38vw;padding:4px 7px;gap:2px}
+ #hud .transit-hud .transit-alert{font-size:10px;padding:3px 5px}
+ #hud .transit-hud .auto-board-option{font-size:9px!important}
+ #hud .transit-hud .auto-board-option input{width:13px;height:13px;min-width:13px}
+ #hud #transitBoard{min-height:28px!important;font-size:11px!important;margin:2px 0!important;padding:3px}
+}
+/* Analog pedestrian controls. The camera remains independently touch-drag controlled. */
+#hud .walk-controls{align-items:flex-end;justify-content:space-between}
+.walking-joystick-wrap{display:flex;flex-direction:column;align-items:center;gap:3px;pointer-events:auto;touch-action:none;user-select:none}
+.walking-joystick{position:relative;width:clamp(104px,26vw,146px);height:clamp(104px,26vw,146px);background:#112f26b8;border:2px solid #b7d3ad9c;border-radius:50%;box-shadow:0 6px 20px #071d0eb0;touch-action:none;user-select:none}
+.joystick-guide{position:absolute;inset:13%;border:1px solid #91b98f66;border-radius:50%;background:#0b211b66;pointer-events:none}
+.walking-knob{position:absolute;left:50%;top:50%;width:43%;height:43%;border-radius:50%;background:radial-gradient(circle at 35% 30%,#719e63,#27503d 70%);border:2px solid #d9e9b8;box-shadow:0 4px 12px #0008;transform:translate(-50%,-50%);pointer-events:none}
+.walking-joystick.active .walking-knob{background:radial-gradient(circle at 35% 30%,#d6f18c,#6eac4a 70%)}
+.joy-mark{position:absolute;color:#e6f2d0;font-size:11px;line-height:1;text-shadow:0 1px 2px #102e24;pointer-events:none}.joy-up{left:50%;top:5%;transform:translateX(-50%)}.joy-down{left:50%;bottom:5%;transform:translateX(-50%)}.joy-left{top:50%;left:5%;transform:translateY(-50%)}.joy-right{top:50%;right:5%;transform:translateY(-50%)}
+.joystick-caption{font-size:10px;font-weight:800;background:#0d2a21aa;color:#e1f2d8;border-radius:5px;padding:2px 7px;letter-spacing:.06em}
+.walk-view-toggle{display:grid;place-items:center;gap:1px;background:#173b2de8;border:1px solid #adc89999;border-radius:12px;padding:7px;width:67px;height:69px;color:#dff1d5;pointer-events:auto;align-self:flex-end}
+.walk-view-toggle svg{width:32px;height:32px;stroke:currentColor;fill:none;stroke-width:2.5}.walk-view-toggle svg circle{fill:currentColor;stroke:none}.walk-view-toggle span{font-size:9px;font-weight:800;white-space:nowrap}.walk-view-toggle.first-person{color:#e9d680;background:#3e4826}
+@media(max-width:720px) and (orientation:portrait){.walking-joystick{width:clamp(96px,30vw,128px);height:clamp(96px,30vw,128px)}.walk-view-toggle{width:57px;height:60px}.walk-view-toggle svg{width:28px;height:28px}.walk-view-toggle span{font-size:8px}}
+@media(max-height:560px) and (orientation:landscape){.walking-joystick{width:clamp(61px,29dvh,104px);height:clamp(61px,29dvh,104px)}.joystick-caption{display:none}.joy-mark{font-size:8px}.walk-view-toggle{width:45px;height:47px;padding:4px}.walk-view-toggle svg{width:23px;height:23px}.walk-view-toggle span{font-size:7px}}

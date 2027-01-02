@@ -56,8 +56,8 @@ export function positionsAt(database,now){
  let result=[];for(const trip of database?.trips||[]){
   for(let offset of [0,1440,-1440]){
    let time=now+offset,seg=trip.segs.find(s=>time>=s.m0&&time<s.m1);
-   if(!seg){const first=trip.segs.find(s=>time>=s.m0-.33&&time<s.m0);if(first){result.push({...trip,d:first.d0,direction:Math.sign(first.d1-first.d0),from:first.from,to:first.to,stopped:true,pull:1,atStop:first.from});break}continue}
-   const travel=seg.m1-seg.m0,dwell=Math.min(.33,travel*.2),start=Math.min(.23,travel*.12);
+   if(!seg){const first=trip.segs.find(s=>time>=s.m0-.75&&time<s.m0);if(first){result.push({...trip,d:first.d0,direction:Math.sign(first.d1-first.d0),from:first.from,to:first.to,stopped:true,pull:1,atStop:first.from});break}continue}
+   const travel=seg.m1-seg.m0,dwell=Math.min(.75,travel*.33),start=Math.min(.30,travel*.15);
    let f=Math.min(1,Math.max(0,(time-seg.m0)/(travel-dwell)));
    // Ease within the short station approach/departure windows without changing the listed times.
    const edge=Math.min(.16,start/(travel-dwell)),tail=Math.min(.16,dwell/(travel-dwell));

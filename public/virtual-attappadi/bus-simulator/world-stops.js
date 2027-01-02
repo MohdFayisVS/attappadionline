@@ -1,5 +1,5 @@
 // Shared in-world sign artwork. Canvas fallback and WebGL render the same board.
-import {departuresAt,minutesIST,clockIST} from './timetable-drive.js?v=11';
+import {departuresAt,minutesIST,clockIST} from './timetable-drive.js?v=15';
 const boards=new Map();
 const fit=(c,text,x,y,max,size,weight=600)=>{c.font=weight+' '+size+'px Anek, Arial, sans-serif';c.fillText(String(text),x,y,max)};
 export function stationBoard(stop,db,lang,stale,epoch=Date.now()){

@@ -2,13 +2,15 @@ import * as THREE from './assets/three.module.min.js';
 import {makeRealWorld} from './real-world.js?v=12';
 import {groundTexture,detailedFacade,roofFinish,cachedRoadside,drawRoadsideSprite,nativeMaterials,canvasGrade} from './graphics-polish.js?v=12';
 import {facadeQuad,drawFacade} from './photo-landmarks.js?v=5';
-import {t as tr,setLanguage,restoreLanguage,getLanguage,captureStatic,applyStatic} from './game-i18n.js?v=14'
-import {CORRIDOR_STOPS,compileTimetable,departuresAt,positionsAt,minutesIST,clockIST,resolveStop} from './timetable-drive.js?v=11';
-import {stationBoard,resetStationBoards} from './world-stops.js?v=11';
+import {t as tr,setLanguage,restoreLanguage,getLanguage,captureStatic,applyStatic} from './game-i18n.js?v=15'
+import {CORRIDOR_STOPS,compileTimetable,departuresAt,positionsAt,minutesIST,clockIST,resolveStop} from './timetable-drive.js?v=15';
+import {stationBoard,resetStationBoards} from './world-stops.js?v=15';
 import {makePTZ} from './camera-ptz.js?v=12';
+import {bindWalkingJoystick} from './walking-joystick.js?v=15';
+import {makeWalker,drawWalker} from './walker-avatar.js?v=15';
 import {makePlaces,category,nearby,label as placeLabel,distanceLabel,placeDistance,drawExploreMap} from './explore-world.js?v=13';
 import {readMode,customRoute} from './world-mode.js?v=13';
-import {createPassengerController,nextJourneys} from './public-transit.js?v=13';
+import {createPassengerController,nextJourneys} from './public-transit.js?v=15';
 import {installGamePresence} from './game-presence.js?v=13';
 import {gearLimits,nextGear,driveForce,gameFare,targetSeconds,jerkComfort,formatClock,roughPatches} from './driving-mechanics.js?v=13';
 import {WEATHER,VEHICLES,defectsIn,hitDefect} from './drive-enhancements.js?v=13';
@@ -19,8 +21,8 @@ const $=id=>document.getElementById(id), clamp=(v,a,b)=>Math.min(b,Math.max(a,v)
 const V=THREE.Vector3, M=THREE.Matrix4; const PI=Math.PI;
 let canvas=$('view'),fallback=false,canvasCtx=null;
 const state={mode:'loading',dir:1,challenge:true,free:false,passenger:false,passengerRiding:false,scenario:null,d:0,v:0,lat:1.75,steer:0,latV:0,gear:1,manual:false,stage:0,fare:0,comfort:100,bumps:0,elapsed:0,condition:100,score:0,pax:6,served:0,missed:0,next:0,boarding:0,collision:0,camera:0,weather:'day',vehicle:'bus',bump:0,lastDefect:null,assist:true,cruise:false,sound:true,stops:[],overspeed:0};
-let parked=null,walkAngle=0,ptz=null,lastWorldBoard=0;
-let sharedDrive=null,socialReturn='menu',hudInfoReturn='menu',selection=readMode(),customScenario=null,allPlaces=[],mapFull=false,mapZoomed=false,mapReturn='menu',mapSelected=null,walkWaypoint=null,passengerController=createPassengerController(),passengerState=null,passengerService=null,lastPassengerUI=0;const worldSigns=[];
+let walker=null,parked=null,walkAngle=0,walkFacing=0,walkSpeed=0,walkPhase=0,walkJoystick=null,walkThird=true,ptz=null,lastWorldBoard=0;
+let sharedDrive=null,socialReturn='menu',hudInfoReturn='menu',selection=readMode(),customScenario=null,allPlaces=[],mapFull=false,mapZoomed=false,mapReturn='menu',mapSelected=null,walkWaypoint=null,passengerController=createPassengerController({radiusM:40}),passengerState=null,passengerService=null,lastPassengerUI=0,lastTransitEvent='';const worldSigns=[];
 let meta,route,terrain,renderer,scene,camera,clock,bus,busShadow,sky,worldLight,sun,roadChunks=new Map(),landChunks=new Map(),traffic=[],stopMeshes=[],lastEnv=0,lastHUD=0,selected='ghat',eventTimer=0,lastFrame=0,ctx;
 const controls={clutch:false,accel:false,brake:false,left:false,right:false,strafeLeft:false,strafeRight:false};
 const keyMap={shift:'clutch',w:'accel',arrowup:'accel',s:'brake',arrowdown:'brake',a:'left',arrowleft:'left',d:'right',arrowright:'right'};
@@ -441,7 +443,10 @@ function orbitCamera(desired,target,center,pan){
 function walkPose(q,instant=false){
  if(fallback){if(instant)fallbackYaw=q.yaw+walkAngle;show('cockpit',false);return}
  const p=parked||{d:state.d,lat:0,dir:1},qb=playerSample(p.d,p.dir||1),bp=new V(qb.x+qb.nx*p.lat,qb.y+.11,qb.z+qb.nz*p.lat);bus.visible=!state.passenger&&!state.walkOnly;busShadow.visible=!state.passenger&&!state.walkOnly;bus.position.copy(bp);bus.rotation.set(-Math.atan(qb.slope)*.6,qb.yaw,0);busShadow.position.set(bp.x,qb.y+.145,bp.z);busShadow.rotation.y=qb.yaw;busShadow.scale.set(VEHICLES[state.vehicle].width/2.6,VEHICLES[state.vehicle].length/10.5,1);
- const angle=q.yaw+walkAngle,desired=new V(q.x+q.nx*state.lat,walkGround(q,state.lat)+(state.passengerRiding?2.65:1.73),q.z+q.nz*state.lat),target=desired.clone().add(new V(Math.sin(angle)*28,-.6,Math.cos(angle)*28));tiltTarget(desired,target,ptzValues().tilt);
+ const angle=q.yaw+walkAngle,third=walkThird&&!state.passengerRiding,foot=new V(q.x+q.nx*state.lat,walkGround(q,state.lat),q.z+q.nz*state.lat),dir=new V(Math.sin(angle),0,Math.cos(angle));
+ if(walker){walker.group.visible=third;if(third){walker.group.position.copy(foot);walker.group.position.y+=walker.update(walkPhase,walkSpeed,frameDelta);const yaw=q.yaw+walkFacing;walker.group.rotation.y+=Math.atan2(Math.sin(yaw-walker.group.rotation.y),Math.cos(yaw-walker.group.rotation.y))*(1-Math.exp(-frameDelta*14))}}
+ let desired=third?foot.clone().addScaledVector(dir,-5.2).add(new V(0,2.85,0)):foot.clone().add(new V(0,state.passengerRiding?2.65:1.73,0));
+ let target=third?foot.clone().addScaledVector(dir,6).add(new V(0,1.25,0)):desired.clone().addScaledVector(dir,28).add(new V(0,-.6,0));tiltTarget(desired,target,ptzValues().tilt);
  if(instant){camPosition.copy(desired);camTarget.copy(target)}else{camPosition.lerp(desired,1-Math.exp(-frameDelta*12));camTarget.lerp(target,1-Math.exp(-frameDelta*12))}
  camera.position.copy(camPosition);camera.lookAt(camTarget);applyZoom();sky.position.copy(camera.position);sun.position.set(q.x-100,q.y+140,q.z-60);sun.target.position.set(q.x,q.y,q.z);show('cockpit',false)
 }
@@ -456,9 +461,9 @@ function startWalk(st=null){
  state.v=state.latV=state.steer=0;state.cruise=false;clearControls();
  if(st){state.d=clamp(st.d-10,0,meta.distance);state.lat=laneCenterAt(state.d);state.next=Math.max(0,state.stops.findIndex(x=>x.d>=st.d));}
  parked={d:state.d,lat:state.lat,camera:state.camera,dir:state.dir||1};
- ptz?.reset();ptz?.clear();state.dir=1;state.walking=true;state.lat=st?6.1:realWorld.halfWidth(state.d)+1.2;walkAngle=0;state.camera=0;
+ ptz?.reset();ptz?.clear();state.dir=1;state.walking=true;walkThird=true;walkFacing=0;walkSpeed=0;walkPhase=0;walkJoystick?.reset();state.lat=st?6.1:realWorld.halfWidth(state.d)+1.2;walkAngle=0;state.camera=0;
  if(st){state.d=clamp(st.d-.5,0,meta.distance);walkAngle=.12}
- setWalkUI(true);if(fallback&&qualityMode!=='performance'){renderScale=Math.max(.86,renderScale);resize()}show('stopPrompt',false);refreshRoad(state.d,true);refreshLand(sample(state.d),true);walkPose(sample(state.d),true);updateWalkHUD();eventTimer=0;$('notification').classList.remove('show');
+ $('walkViewToggle').classList.remove('first-person');$('walkViewToggle').setAttribute('aria-label',tWorld('Switch to first-person view','ഫസ്റ്റ് പേഴ്സൺ കാഴ്ച'));setWalkUI(true);if(fallback&&qualityMode!=='performance'){renderScale=Math.max(.86,renderScale);resize()}show('stopPrompt',false);refreshRoad(state.d,true);refreshLand(sample(state.d),true);walkPose(sample(state.d),true);updateWalkHUD();eventTimer=0;$('notification').classList.remove('show');
 }
 function stopWalk(){
  if(!state.walking||!parked||state.passenger)return;clearControls();Object.assign(state,{d:parked.d,lat:parked.lat,camera:parked.camera,dir:parked.dir||1,v:0,latV:0,steer:0,walking:false});parked=null;ptz?.reset();ptz?.clear();setWalkUI(false);refreshRoad(state.d,true);refreshLand(sample(state.d),true);setBusPose(playerSample(state.d),true);updateHUD();notify(tr('Back in vehicle'),1.6);
@@ -467,8 +472,11 @@ function startStationWalk(override=null){
  const st=override?.d!==undefined?override:CORRIDOR_STOPS.find(x=>x.id===$('walkStation').value)||CORRIDOR_STOPS[0];selected='full';startScenario();startWalk(st);if(selection.mode==='walk'){state.walkOnly=true;document.body.classList.add('pure-walk');}
 }
 function walkStep(dt){
- if(state.passengerRiding)return;const turn=(controls.left?1:0)-(controls.right?1:0);walkAngle+=turn*dt*1.55;
- const move=(controls.accel?1:0)-(controls.brake?1:0),strafe=(controls.strafeLeft?1:0)-(controls.strafeRight?1:0),speed=2.35/Math.max(1,Math.hypot(move,strafe));
+ if(state.passengerRiding){walkSpeed=0;return}
+ const turn=(controls.left?1:0)-(controls.right?1:0);walkAngle+=turn*dt*1.55;
+ let move=(controls.accel?1:0)-(controls.brake?1:0)+(walkJoystick?.value.forward||0),strafe=(controls.strafeLeft?1:0)-(controls.strafeRight?1:0)+(walkJoystick?.value.strafe||0);
+ const mag=Math.hypot(move,strafe),speed=2.35/Math.max(1,mag);
+ if(mag>.04){walkFacing=walkAngle+Math.atan2(strafe,move);walkSpeed=Math.min(1,mag);walkPhase+=dt*(5+walkSpeed*5)}else walkSpeed=0;
  state.d=clamp(state.d+(Math.cos(walkAngle)*move-Math.sin(walkAngle)*strafe)*dt*speed,0,meta.distance);
  state.lat=clamp(state.lat+(Math.sin(walkAngle)*move+Math.cos(walkAngle)*strafe)*dt*speed,-realWorld.halfWidth(state.d)-6,realWorld.halfWidth(state.d)+6);
 }
@@ -558,29 +566,48 @@ function startPassenger(){
  const from=stopById($('transitFrom').value),to=stopById($('transitTo').value);if(!from||!to||!nextJourneys(timetableDb,from.id,to.id,minutesIST()).length)return;
  selected='full';startScenario();startWalk(from);state.passenger=true;$('scenarioName').textContent=tWorld('PUBLIC TRANSPORT','പൊതുഗതാഗതം');$('scenarioRoute').textContent=stationLabel(from)+' → '+stationLabel(to);state.challenge=false;state.passengerRiding=false;document.body.classList.add('transit-active');document.body.classList.remove('transit-riding');show('transitHUD',true);
  // Start just off the boarding marker, so approaching the physical stop is meaningful.
- state.d=clamp(from.d-28,0,meta.distance);state.lat=realWorld.halfWidth(state.d)+1.3;walkAngle=0;parked={d:state.d,lat:state.lat,dir:1};
+ state.d=clamp(from.d-42,0,meta.distance);state.lat=realWorld.halfWidth(state.d)+1.3;walkAngle=0;parked={d:state.d,lat:state.lat,dir:1};
  refreshRoad(state.d,true);refreshLand(sample(state.d),true);walkPose(sample(state.d),true);
- passengerState=passengerController.choose(timetableDb,from.id,to.id);updatePassenger(true);
+ $('autoBoardGame').checked=$('autoBoardMenu').checked;lastTransitEvent='';passengerState=passengerController.choose(timetableDb,from.id,to.id);updatePassenger(true);
 }
-function transitMessage(phase){return ({walking:tWorld('Walk to the bus stop','ബസ് സ്റ്റോപ്പിലേക്ക് നടക്കുക'),waiting:tWorld('Waiting for scheduled bus','ബസ് കാത്തിരിക്കുന്നു'),boarding:tWorld('Bus is at the stop · board now','ബസ് എത്തി · ഇപ്പോൾ കയറാം'),riding:tWorld('Travelling on the scheduled bus','ബസിൽ യാത്ര ചെയ്യുന്നു'),arrived:tWorld('Destination reached · alight here','ലക്ഷ്യത്തിലെത്തി · ഇറങ്ങാം'),completed:tWorld('You have alighted. Explore on foot.','ബസിൽ നിന്ന് ഇറങ്ങി. നടന്നുകാണാം.'),unavailable:tWorld('Service is unavailable','സർവീസ് ലഭ്യമല്ല')})[phase]||''}
-function updatePassenger(force=false){
+function transitMessage(phase){return ({walking:tWorld('Walk to the bus stop','ബസ് സ്റ്റോപ്പിലേക്ക് നടക്കുക'),waiting:tWorld('Waiting at the boarding area','ബസ് സ്റ്റോപ്പിൽ കാത്തിരിക്കുന്നു'),approaching:tWorld('Your bus is approaching','നിങ്ങളുടെ ബസ് എത്തുന്നു'),boarding:tWorld('Bus is at the stop · board now','ബസ് എത്തി · ഇപ്പോൾ കയറാം'),riding:tWorld('Travelling on the scheduled bus','ബസിൽ യാത്ര ചെയ്യുന്നു'),arrived:tWorld('Destination reached · alight here','ലക്ഷ്യത്തിലെത്തി · ഇറങ്ങാം'),completed:tWorld('You have alighted. Explore on foot.','ബസിൽ നിന്ന് ഇറങ്ങി. നടന്നുകാണാം.'),unavailable:tWorld('Service is unavailable','സർവീസ് ലഭ്യമല്ല')})[phase]||''}
+function transitCountdown(seconds){
+ seconds=Math.max(0,Math.ceil(seconds||0));const mins=Math.floor(seconds/60),ss=seconds%60;
+ return seconds<120?mins+':'+String(ss).padStart(2,'0')+' '+tWorld('left','ബാക്കി'):Math.ceil(seconds/60)+' '+tWorld('min','മിനിറ്റ്');
+}
+function updatePassenger(force=false,allowAuto=true){
  if(!state.passenger)return;
- const current=passengerController.getState(),origin=stopById(current.from),dest=stopById(current.to);
+ const current=passengerController.getState(),origin=stopById(current.from),dest=stopById(current.to),nowIST=minutesIST();
  const pos={d:state.d,stationDistanceM:origin?Math.hypot(state.d-origin.d,state.lat-6.1):Infinity};
- const positions=positionsAt(timetableDb,minutesIST());
- passengerState=passengerController.update({db:timetableDb,now:minutesIST(),position:pos,positions});
+ const positions=positionsAt(timetableDb,nowIST);
+ passengerState=passengerController.update({db:timetableDb,now:nowIST,position:pos,positions});
  const p=passengerState,changed=current.phase!==p.phase;state.passengerRiding=['riding','arrived'].includes(p.phase);document.body.classList.toggle('transit-riding',state.passengerRiding);
  if(state.passengerRiding&&p.pose){state.d=p.pose.d;state.dir=1;state.lat=p.pose.direction*lerp(laneCenterAt(state.d),realWorld.halfWidth(state.d)-.8,p.pose.pull||0);state.v=0;passengerService=p.journey?.id||null}
- if(!force&&!changed&&performance.now()-lastPassengerUI<300)return;lastPassengerUI=performance.now();$('transitPhase').textContent=transitMessage(p.phase);
+ const j=p.boardingJourney||p.approach?.journey||p.next;
+ if((p.phase==='boarding'||p.phase==='approaching')&&j){
+   const event=p.phase+':'+j.id+':'+j.departure;
+   if(lastTransitEvent!==event){lastTransitEvent=event;notify((p.phase==='boarding'?tWorld('BUS ARRIVED · BOARD NOW','ബസ് എത്തി · ഇപ്പോൾ കയറാം'):tWorld('Your bus is approaching','നിങ്ങളുടെ ബസ് എത്തുന്നു'))+' · '+j.name,4);playBeep(p.phase==='boarding'?510:390,.18)}
+ }else if(changed&&p.phase==='arrived'){notify(tWorld('Destination reached · Alight','ലക്ഷ്യത്തിലെത്തി · ഇറങ്ങാം'),4);playBeep(510,.15)}
+ if(allowAuto&&p.phase==='boarding'&&$('autoBoardGame').checked&&state.mode==='play'){enterPassengerRide();return}
+ if(!force&&!changed&&performance.now()-lastPassengerUI<250)return;
+ lastPassengerUI=performance.now();$('transitPhase').textContent=transitMessage(p.phase);
  $('transitRoute').textContent=(origin?stationLabel(origin):'')+' → '+(dest?stationLabel(dest):'');
- $('transitMessage').textContent=p.phase==='walking'&&origin?distanceLabel(origin.d-state.d)+' '+tWorld('to stop','സ്റ്റോപ്പിലേക്ക്'):p.phase==='riding'&&dest?distanceLabel(dest.d-state.d)+' '+tWorld('to destination','ലക്ഷ്യത്തിലേക്ക്'):'';
- let n=p.journey||p.next,tm=p.journey?n?.arrival:n?.departure;$('transitNext').textContent=n?n.name+' · '+(p.journey?tWorld('ETA ','എത്തുന്ന സമയം '):'')+fmt(Math.floor(tm%1440/60))+':'+fmt(tm%60)+' IST'+(!p.journey&&p.next?' · '+Math.ceil(n.wait)+' '+tWorld('min','മിനിറ്റ്'):''):'';
- show('transitBoard',p.phase==='boarding');show('transitAlight',p.phase==='arrived');
+ $('transitMessage').textContent=p.phase==='walking'&&origin?tWorld('Move closer to the stop · ','സ്റ്റോപ്പിലേക്ക് കുറച്ചുകൂടി നടക്കുക · ')+distanceLabel(Math.max(0,pos.stationDistanceM-p.zoneRadius)):p.phase==='riding'&&dest?distanceLabel(dest.d-state.d)+' '+tWorld('to destination','ലക്ഷ്യത്തിലേക്ക്'):p.phase==='waiting'?tWorld('You are inside the boarding area.','നിങ്ങൾ ബസ് കയറാനുള്ള സ്ഥലത്താണ്.'):p.phase==='approaching'?tWorld('Stay near the stop for boarding.','സ്റ്റോപ്പിന് സമീപം കാത്തിരിക്കൂ.'):p.phase==='boarding'?tWorld('Tap BOARD BUS before departure.','പുറപ്പെടുന്നതിന് മുമ്പ് ബസിൽ കയറൂ.'): '';
+ let n=p.journey||p.boardingJourney||p.next,tm=p.journey?n?.arrival:n?.departure;
+ $('transitNext').textContent=n?n.name+' · '+(n.type||'')+' · '+(p.journey?tWorld('ETA ','എത്തുന്ന സമയം '):'')+fmt(Math.floor(tm%1440/60))+':'+fmt(tm%60)+' IST'+(!p.journey?' · '+transitCountdown(p.secondsToDeparture):''):'';
+ let alert='',level='';if(p.phase==='boarding'){alert=tWorld('YOUR BUS IS HERE','നിങ്ങളുടെ ബസ് എത്തി')+' · '+(p.boardingJourney?.name||'');level='board'}else if(p.phase==='approaching'){alert=tWorld('BUS APPROACHING','ബസ് എത്തുന്നു')+' · '+transitCountdown(p.approach?.seconds);level='near'}else if(p.missed&&p.phase==='waiting'){alert=tWorld('Previous bus departed. Waiting for the next service.','കഴിഞ്ഞ ബസ് പുറപ്പെട്ടു. അടുത്ത ബസിനായി കാത്തിരിക്കൂ.');level='missed'}else if(p.passingBus&&['walking','waiting'].includes(p.phase)){alert=tWorld('Another bus nearby (not ready for your selected trip): ','സമീപത്ത് മറ്റൊരു ബസ്: ')+p.passingBus.name;level='passing'}
+ $('transitAlert').textContent=alert;$('transitAlert').dataset.level=level;show('transitAlert',!!alert);
+ show('transitBoard',p.phase==='boarding');show('transitAlight',p.phase==='arrived');show('autoBoardRow',['walking','waiting','approaching','boarding'].includes(p.phase));
+ $('transitHUD').classList.toggle('boarding-ready',p.phase==='boarding');$('transitBoard').textContent=tWorld('BOARD BUS NOW','ഇപ്പോൾ ബസിൽ കയറൂ');
  $('transitCancel').textContent=p.phase==='completed'?tWorld('Change trip','യാത്ര മാറ്റുക'):tWorld('Leave trip','യാത്ര ഒഴിവാക്കുക');
 }
-function boardPassenger(){updatePassenger(true);const p=passengerController.board();if(p.phase!=='riding')return;state.passengerRiding=true;walkAngle=p.pose?.direction<0?PI:0;ptz?.reset();clearControls();updatePassenger(true);walkPose(sample(state.d),true)}
+function enterPassengerRide(){
+ const p=passengerController.board();if(p.phase!=='riding')return false;
+ state.passengerRiding=true;walkAngle=p.pose?.direction<0?PI:0;ptz?.reset();clearControls();updatePassenger(true,false);walkPose(sample(state.d),true);notify(tWorld('Boarded · enjoy the journey','ബസിൽ കയറി · യാത്ര ആസ്വദിക്കൂ'),2);return true;
+}
+function boardPassenger(){updatePassenger(true,false);enterPassengerRide()}
 function alightPassenger(){const p=passengerController.alight();if(p.phase!=='completed')return;state.passengerRiding=false;passengerService=null;state.lat=realWorld.halfWidth(state.d)+1.3;walkAngle=0;ptz?.reset();updatePassenger(true);walkPose(sample(state.d),true)}
-function resetPassenger(){passengerController.reset();passengerState=null;passengerService=null;state.passenger=false;state.passengerRiding=false;document.body.classList.remove('transit-active','transit-riding');show('transitHUD',false)}
+function resetPassenger(){lastTransitEvent='';passengerController.reset();passengerState=null;passengerService=null;state.passenger=false;state.passengerRiding=false;document.body.classList.remove('transit-active','transit-riding');show('transitHUD',false)}
 function openTimetable(station){
  timetableReturn=state.mode;if(state.mode==='play'){state.mode='paused';clearControls();simAccumulator=0}
  const select=$('stationSelect'),prior=station||select.value||CORRIDOR_STOPS[0].id;
@@ -630,7 +657,7 @@ function clearScheduled(){for(let o of scheduledMeshes.values()){scene.remove(o.
 function roadLimit(d){const k=Math.max(Math.abs(curvature(d)),Math.abs(curvature(d+22)));return k>.025?20:k>.014?30:k>.006?40:55;}
 let camPosition=new V(),camTarget=new V(),frameDelta=1/60,fallbackYaw=null;
 function setBusPose(q,instant=false){
- if(state.walking){walkPose(q,instant);return}
+ if(state.walking){walkPose(q,instant);return}if(walker)walker.group.visible=false;
  if(fallback){show('cockpit',state.camera===1&&Math.abs(ptzValues().pan)<.9&&Math.abs(ptzValues().tilt)<.42);if(instant)fallbackYaw=q.yaw+ptzValues().pan;return}
  const vehicle=VEHICLES[state.vehicle],vc=vehicleCamera(state.vehicle),bounce=Math.sin(state.elapsed*18)*state.bump*.11;const pos=new V(q.x+q.nx*state.lat,q.y+.11+bounce,q.z+q.nz*state.lat);bus.position.copy(pos);busModel.visible=state.vehicle==='bus';autoModel.visible=state.vehicle==='auto';carModel.visible=state.vehicle==='car';truckModel.visible=state.vehicle==='truck';
  bus.rotation.set(0,q.yaw+clamp(state.latV*.05,-.19,.19),0);bus.rotation.x=-Math.atan(q.slope)*.6;bus.rotation.z=-clamp(state.steer*.04,-.04,.04);
@@ -803,7 +830,7 @@ function menu(){
  const s=meta.scenarios.find(s=>s.id===selected)||meta.scenarios[0];state.scenario=s;state.d=s.start+(['photo','town','anamooly'].includes(s.id)?16:100);state.lat=laneCenterAt(state.d);if(elephant)elephant.visible=false;wildlife.done=true;refreshRoad(state.d,true);refreshLand(sample(state.d),true);setBusPose(playerSample(state.d),true);resetTraffic();routeCanvas($('overview'),true)
 }
 function releaseWheel(){const wheel=$('steeringWheel'),id=wheelPointer;wheelPointer=null;wheelPos=null;wheelRaw=0;wheelTarget=0;wheel.classList.remove('grabbed');if(id!==null&&wheel.hasPointerCapture(id))wheel.releasePointerCapture(id)}
-function clearControls(){ptz?.clear();for(let k in controls)controls[k]=false;pointerMap.clear();releaseWheel();document.querySelectorAll('.drive.active').forEach(b=>b.classList.remove('active'))}
+function clearControls(){ptz?.clear();walkJoystick?.reset();for(let k in controls)controls[k]=false;pointerMap.clear();releaseWheel();document.querySelectorAll('.drive.active').forEach(b=>b.classList.remove('active'))}
 function drawWheel(){let angle=wheelAngle(state.steer);$('wheelRotor').style.transform='rotate('+angle.toFixed(2)+'deg)';let value=Math.abs(state.steer)<.025?0:Math.round(-state.steer*100),label=value===0?'CENTER':value<0?'LEFT '+Math.abs(value)+'%':'RIGHT '+value+'%';if(label!==lastWheelReading){lastWheelReading=label;$('wheelReading').textContent=tr(label);$('steeringWheel').setAttribute('aria-valuenow',String(value));$('steeringWheel').setAttribute('aria-valuetext',tr(label))}}
 function bindWheel(){
  const el=$('steeringWheel');
@@ -826,13 +853,15 @@ function bind(){bindWheel();document.body.dataset.layout=$('controlLayout').valu
  document.querySelectorAll('[data-action]').forEach(b=>b.onclick=()=>setMode(selection.mode,b.dataset.action));
  $('walkStation').onchange=renderNearbyMenu;$('customFrom').onchange=$('customTo').onchange=refreshCustom;
  $('transitFrom').onchange=$('transitTo').onchange=renderTransitPreview;
- $('transitStart').onclick=startPassenger;$('transitBoard').onclick=boardPassenger;$('transitAlight').onclick=alightPassenger;$('transitCancel').onclick=menu;
+ $('transitStart').onclick=startPassenger;$('transitBoard').onclick=boardPassenger;$('autoBoardGame').onchange=()=>{$('autoBoardMenu').checked=$('autoBoardGame').checked;if(state.passenger)updatePassenger(true)};$('transitAlight').onclick=alightPassenger;$('transitCancel').onclick=menu;
  $('menuMapOpen').onclick=()=>openExploreMap(true);$('gameMapOpen').onclick=()=>openExploreMap(false);$('hudInfoOpen').onclick=openHudInfo;$('hudInfoClose').onclick=closeHudInfo;$('hudInfoMap').onclick=()=>{closeHudInfo();openExploreMap(false)};
  const fullscreen=$('fullscreenToggle'),fullscreenSupported=typeof document.documentElement.requestFullscreen==='function';show('fullscreenToggle',fullscreenSupported);
  fullscreen.onclick=async()=>{try{if(document.fullscreenElement)await document.exitFullscreen();else await document.documentElement.requestFullscreen()}catch{notify(tWorld('Fullscreen is unavailable in this browser.','ഈ ബ്രൗസറിൽ ഫുൾസ്ക്രീൻ ലഭ്യമല്ല.'),2)}};
  document.addEventListener('fullscreenchange',()=>{const on=!!document.fullscreenElement;fullscreen.textContent=on?'⤡':'⛶';fullscreen.setAttribute('aria-label',tWorld(on?'Exit fullscreen':'Fullscreen',on?'ഫുൾസ്ക്രീൻ അവസാനിപ്പിക്കുക':'ഫുൾസ്ക്രീൻ'));resize()});$('closeExploreMap').onclick=closeExploreMap;$('mapLocal').onclick=()=>{mapFull=false;mapZoomed=false;renderExploreMap()};$('mapZoom').onclick=()=>{mapFull=false;mapZoomed=!mapZoomed;renderExploreMap()};$('mapFull').onclick=()=>{mapFull=true;renderExploreMap()};
  $('gameTimingsOpen').onclick=()=>openTimetable(CORRIDOR_STOPS.reduce((a,b)=>Math.abs(a.d-state.d)<Math.abs(b.d-state.d)?a:b).id);
  $('startWalk').onclick=()=>startStationWalk();$('walkToggle').onclick=()=>state.walking?stopWalk():startWalk();
+ walkJoystick=bindWalkingJoystick($('walkingJoystick'),$('walkingKnob'),()=>state.mode==='play'&&state.walking&&!state.passengerRiding);
+ $('walkViewToggle').onclick=()=>{if(!state.walking||state.passengerRiding)return;walkThird=!walkThird;walkPose(sample(state.d),true);$('walkViewToggle').classList.toggle('first-person',!walkThird);$('walkViewToggle').setAttribute('aria-label',tWorld(walkThird?'Switch to first-person view':'Switch to person view',walkThird?'ഫസ്റ്റ് പേഴ്സൺ കാഴ്ച':'പേഴ്സൺ കാഴ്ച'))};
  ptz=makePTZ({canvas,active:()=>state.mode==='play',isWalking:()=>!!state.walking,onWalkPan:n=>{walkAngle+=n;return walkAngle},resetWalk:()=>{walkAngle=0},readout:$('ptzReadout'),toggle:$('ptzToggle'),panel:$('ptzPanel')});
  $('menuTimetable').onclick=()=>openTimetable();$('stopTimetable').onclick=()=>openTimetable(state.stops[state.next]?.id||resolveStop(state.stops[state.next]?.name)?.id);$('stationSelect').onchange=renderTimetable;$('closeTimetable').onclick=closeTimetable;
  $('start').addEventListener('click',startScenario);$('resume').onclick=setPause;$('pause').onclick=setPause;$('restart').onclick=startScenario;$('backMenu').onclick=menu;$('again').onclick=startScenario;$('otherRoute').onclick=menu;
@@ -857,7 +886,7 @@ function bind(){bindWheel();document.body.dataset.layout=$('controlLayout').valu
 function resize(){const w=canvas.clientWidth||innerWidth,h=canvas.clientHeight||innerHeight;if(fallback){const p=Math.min(devicePixelRatio,1.0)*renderScale;canvas.width=Math.max(2,Math.round(w*p));canvas.height=Math.max(2,Math.round(h*p));return}renderer.setPixelRatio(Math.min(devicePixelRatio,innerWidth<750?1.20:1.45)*renderScale);renderer.setSize(w,h,false);camera.aspect=w/h;camera.fov=w<h?67:61;camera.updateProjectionMatrix()}
 function loop(now){
  requestAnimationFrame(loop);const elapsed=lastFrame?clamp((now-lastFrame)/1000,0,.18):1/60;lastFrame=now;frameDelta=elapsed;
- if(state.mode==='loading'||state.mode==='error')return;sharedDrive?.frame();
+ if(state.mode==='loading'||state.mode==='error')return;sharedDrive?.frame();if(state.mode==='paused'&&state.passenger)updatePassenger(false,false);
  // A fixed simulation timestep prevents speed/steering from depending on refresh rate.
  // Bound catch-up after tab inactivity; visibilitychange pauses the game outright.
  if(state.mode==='play'){
@@ -880,9 +909,9 @@ function drawFallback(){
  const c=canvasCtx,W=canvas.width,H=canvas.height;
  if(!state.scenario||!W||!H)return;
  const w=state.weather,night=w==='night',rain=w==='rain',mist=w==='mist',dawn=w==='dawn',wx=WEATHER[w]||WEATHER.day,isAuto=state.vehicle==='auto',expanded=hasExpandedVehicle(state.vehicle),vc=vehicleCamera(state.vehicle);
- const walking=state.walking,driver=!walking&&state.camera===1,scenic=!walking&&state.camera===2,overhead=!walking&&state.camera===3,portrait=W<H,q=playerSample(state.d+state.v*(state.dir||1)*simAccumulator),pv=ptzValues(),pan=walking?walkAngle:pv.pan,back=walking?0:expanded?(overhead?vc.overBack:driver?-vc.driverZ:scenic?vc.scenicBack:portrait?vc.portraitBack:vc.back):overhead?(isAuto?8:15):driver?-.5:scenic?22:isAuto?(portrait?12:10):portrait?22:19,orbitYaw=q.yaw+(driver?0:pan),cx=q.x+q.nx*state.lat-Math.sin(orbitYaw)*back,cz=q.z+q.nz*state.lat-Math.cos(orbitYaw)*back;
- const cy=walking?walkGround(q,state.lat)+(state.passengerRiding?2.65:1.73):q.y+(expanded?(overhead?vc.overUp:driver?vc.driverY:scenic?vc.scenicUp:portrait?vc.portraitUp:vc.up):overhead?(isAuto?16:27):driver?(isAuto?1.6:2.5):scenic?21:isAuto?7.5:portrait?13.2:12)+Math.sin(state.elapsed*16)*state.bump*.16;
- const focal=Math.min(W*.94,H*.93)*(scenic?.92:1)*pv.zoom,horizon=clamp(H*(walking?.47:overhead?.18:driver?.39:scenic?.31:.30)+Math.tan(pv.tilt)*focal,-H*.8,H*1.6);
+ const walking=state.walking,walkAvatar=walking&&walkThird&&!state.passengerRiding,driver=!walking&&state.camera===1,scenic=!walking&&state.camera===2,overhead=!walking&&state.camera===3,portrait=W<H,q=playerSample(state.d+state.v*(state.dir||1)*simAccumulator),pv=ptzValues(),pan=walking?walkAngle:pv.pan,back=walking?(walkAvatar?5.2:0):expanded?(overhead?vc.overBack:driver?-vc.driverZ:scenic?vc.scenicBack:portrait?vc.portraitBack:vc.back):overhead?(isAuto?8:15):driver?-.5:scenic?22:isAuto?(portrait?12:10):portrait?22:19,orbitYaw=q.yaw+(driver?0:pan),cx=q.x+q.nx*state.lat-Math.sin(orbitYaw)*back,cz=q.z+q.nz*state.lat-Math.cos(orbitYaw)*back;
+ const cy=walking?walkGround(q,state.lat)+(walkAvatar?2.85:state.passengerRiding?2.65:1.73):q.y+(expanded?(overhead?vc.overUp:driver?vc.driverY:scenic?vc.scenicUp:portrait?vc.portraitUp:vc.up):overhead?(isAuto?16:27):driver?(isAuto?1.6:2.5):scenic?21:isAuto?7.5:portrait?13.2:12)+Math.sin(state.elapsed*16)*state.bump*.16;
+ const focal=Math.min(W*.94,H*.93)*(scenic?.92:1)*pv.zoom,horizon=clamp(H*(walking?(walkAvatar?.37:.47):overhead?.18:driver?.39:scenic?.31:.30)+Math.tan(pv.tilt)*focal,-H*.8,H*1.6);
  const intendedYaw=q.yaw+pan+(walking?0:clamp(state.latV*.016,-.06,.06));if(fallbackYaw===null)fallbackYaw=intendedYaw;fallbackYaw+=Math.atan2(Math.sin(intendedYaw-fallbackYaw),Math.cos(intendedYaw-fallbackYaw))*(1-Math.exp(-frameDelta*7));const camYaw=fallbackYaw,tx=Math.sin(camYaw),tz=Math.cos(camYaw),nx=tz,nz=-tx;
  function pr(x,y,z){
   const dx=x-cx,dz=z-cz,depth=dx*tx+dz*tz;
@@ -1121,6 +1150,7 @@ function drawFallback(){
   }
  }}
  else if(driver&&Math.abs(pan)<.9&&Math.abs(pv.tilt)<.42){const g=c.createLinearGradient(0,H*.82,0,H);g.addColorStop(0,'#2e3d38');g.addColorStop(1,'#101c18');c.fillStyle=g;c.beginPath();c.moveTo(0,H*.92);c.lineTo(W*.16,H*.80);c.lineTo(W*.84,H*.80);c.lineTo(W,H*.92);c.lineTo(W,H);c.lineTo(0,H);c.fill();}
+ if(walkAvatar){const posX=q.x+q.nx*state.lat,posZ=q.z+q.nz*state.lat,y=walkGround(q,state.lat);drawWalker(c,pr(posX,y,posZ),pr(posX,y+1.72,posZ),walkPhase,walkSpeed,walkFacing-walkAngle)}
  if(mist||rain){let haze=c.createLinearGradient(0,H*.26,0,H*.84);haze.addColorStop(0,mist?'#e0ebe265':'#b7cbd720');haze.addColorStop(.45,mist?'#dce9df65':'#b7cbd744');haze.addColorStop(1,'#dce9df00');c.fillStyle=haze;c.fillRect(0,0,W,H)}
  if(rain){const rnd=seedRand(870);c.strokeStyle='#e3effe55';c.lineWidth=1.2;for(let i=0;i<(renderScale<.72?55:90);i++){let x=(rnd()*W+state.elapsed*24)%W,y=(rnd()*H+state.elapsed*H*.86)%H;c.beginPath();c.moveTo(x,y);c.lineTo(x+5,y+20+rnd()*15);c.stroke()}}
  if(night){let light=c.createRadialGradient(W*.5,H*.69,0,W*.5,H*.69,H*.46);light.addColorStop(0,'#fff8bf15');light.addColorStop(1,'#00000075');c.fillStyle=light;c.fillRect(0,0,W,H)}
@@ -1153,12 +1183,12 @@ async function init(){
    renderer.outputColorSpace=THREE.SRGBColorSpace;renderer.toneMapping=THREE.ACESFilmicToneMapping;renderer.toneMappingExposure=1.05;renderer.setClearColor('#9fc7d5');
    scene=new THREE.Scene();scene.fog=new THREE.Fog('#c8d9cc',150,3300);camera=new THREE.PerspectiveCamera(60,1,.2,7000);
    worldLight=new THREE.HemisphereLight('#deeff7','#506442',1.1);scene.add(worldLight);sun=new THREE.DirectionalLight('#fff0ce',1.55);scene.add(sun);scene.add(sun.target);
-   makeMaterials();nativeMaterials(mats,renderer);sky=createSky();bus=new THREE.Group();busModel=batchStaticModel(makeBus());autoModel=batchStaticModel(makeAuto());autoModel.visible=false;carModel=makeExpandedVehicle(THREE,'car');truckModel=makeExpandedVehicle(THREE,'truck');carModel.visible=truckModel.visible=false;bus.add(busModel,autoModel,carModel,truckModel);scene.add(bus);
+   makeMaterials();nativeMaterials(mats,renderer);sky=createSky();walker=makeWalker(THREE);walker.group.visible=false;scene.add(walker.group);bus=new THREE.Group();busModel=batchStaticModel(makeBus());autoModel=batchStaticModel(makeAuto());autoModel.visible=false;carModel=makeExpandedVehicle(THREE,'car');truckModel=makeExpandedVehicle(THREE,'truck');carModel.visible=truckModel.visible=false;bus.add(busModel,autoModel,carModel,truckModel);scene.add(bus);
    for(let i=0;i<2;i++){let light=new THREE.SpotLight('#ffefc0',170,82,.34,.65,1.1);light.visible=false;scene.add(light,light.target);headlights.push(light)}
    busShadow=new THREE.Mesh(new THREE.PlaneGeometry(3.1,11.4),mats.shadow);busShadow.rotation.x=-PI/2;scene.add(busShadow);
    meta.stops.forEach((s,i)=>{stopMeshes.push(makeShelter(s,i))});
    makeRain();elephant=batchStaticModel(makeElephant());scene.add(elephant);
-  }else{document.querySelector('.version').textContent='COMPATIBLE · V14';document.querySelector('.game-credit').classList.add('compatible');}
+  }else{document.querySelector('.version').textContent='COMPATIBLE · V15';document.querySelector('.game-credit').classList.add('compatible');}
   makeTraffic();setWeather('day');renderScale=fallback?.78:1;resize();bind();menu();
   sharedDrive=installGamePresence({THREE,scene,sample,getState:()=>state,getDistance:()=>meta.distance,getHeading:()=>state.walking?walkAngle:(state.dir<0?PI:0),isFallback:()=>fallback,tr,onOpen:()=>{socialReturn=state.mode;if(state.mode==='play'){state.mode='paused';clearControls();simAccumulator=0}show('worldSocial',true)},onClose:()=>{show('worldSocial',false);if(socialReturn==='play'){state.mode='play';simAccumulator=0}}});
   const requestedMap=selection.action==='map';if(requestedMap)selection.action=modeDefaults(selection.mode);syncModeUI();show('load',false);if(requestedMap)openExploreMap(true);requestAnimationFrame(loop);fetchTimetable();setInterval(fetchTimetable,120000);document.fonts?.ready?.then(()=>{resetStationBoards();refreshWorldBoards(0,true)});
