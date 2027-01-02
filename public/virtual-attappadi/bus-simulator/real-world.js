@@ -6,7 +6,7 @@ export function makeRealWorld({THREE,meta,cover,real,sample,heightAt,curvature,s
  const PHOTO_ZONES=[{d:15440,r:84,side:1,height:11,name:'Churam · forest and rock bend',unmarked:true},{d:17272,r:68,side:-1,height:3.1,name:'Churam · retaining-wall bend',unmarked:true}];
  function photoZone(d){return PHOTO_ZONES.find(z=>Math.abs(z.d-d)<=z.r)}
  function isGhat(d){return d>=meta.scenarios[0].start-150&&d<=meta.scenarios[0].end}
- function marksAt(d){return !photoZone(d)?.unmarked}
+ function marksAt(d){return false}
  const CHUNK=360,colors={10:'#4b6239',20:'#7c824c',30:'#829253',40:'#8b985a',50:'#a59c82',60:'#9b8065',80:'#466e77',90:'#5f7b57'};
  const photoIndex=makeFacadeIndex(photos);const facadeImage=new Image();facadeImage.src='./assets/mapillary-facades.webp';
  const treesCache=new Map(),buckets=new Map(),buildingCells=new Map(),nearCache=new Map();
@@ -24,7 +24,7 @@ export function makeRealWorld({THREE,meta,cover,real,sample,heightAt,curvature,s
  function halfWidth(d){let k=Math.abs(curvature(d)),zone=photoZone(d);
   // Width is visually estimated, not a survey; narrower at the old photographed bends.
   let t=zone?Math.min(1,(zone.r-Math.abs(d-zone.d))/24):0;
-  return mix(3.38+clamp((k-.008)*22,0,1.05),2.95+clamp(k*12,0,.48),t)
+  return mix(4.45+clamp((k-.008)*22,0,1.05),4.10+clamp(k*12,0,.48),t)
  }
  function edge(d,side){const p=sample(d),w=halfWidth(d),x=p.x+p.nx*side*(w+6),z=p.z+p.nz*side*(w+6),y=heightAt(x,z),slope=y-p.y,zone=photoZone(d);
   // Recorded cut/retaining wall at two local landmarks; approximate height and extent.
@@ -38,7 +38,7 @@ export function makeRealWorld({THREE,meta,cover,real,sample,heightAt,curvature,s
   if(start>=meta.distance||end<0)return res;
   for(let d=Math.max(0,start+3);d<end;d+=12){let p=sample(d);
    for(let side of [-1,1])for(let row=0;row<3;row++){
-    let off=side*(row===0?(isGhat(d)?8.2:8)+rnd()*15:row===1?22+rnd()*24:50+rnd()*50),along= p.tx*(rnd()-.5)*9,x=p.x+p.nx*off+along,z=p.z+p.nz*off+p.tz*(rnd()-.5)*9;
+    let off=side*(row===0?(isGhat(d)?9.5:9.2)+rnd()*15:row===1?22+rnd()*24:50+rnd()*50),along= p.tx*(rnd()-.5)*9,x=p.x+p.nx*off+along,z=p.z+p.nz*off+p.tz*(rnd()-.5)*9;
     let land=coverAt(x,z),chance=land===10?(row===0?.93:row===1?.85:.62):land===20?.30:land===40?.17:land===30?.13:land===50?.08:.02;
     if(rnd()>Math.min(.99,chance*(isGhat(d)?1.18:1))||nearHouse(x,z))continue;
     // Do not place vegetation into the roadway of the next switchback.

@@ -141,3 +141,15 @@
 }
 
 body[data-layout="right"] .drive-ui .left-controls{order:2}body[data-layout="right"] .drive-ui .right-controls{order:1}
+
+html[lang="ml"] .hud-title strong{font-size:clamp(12px,1.4vw,17px);letter-spacing:0}
+html[lang="ml"] .dashboard .dashboard-stats span,html[lang="ml"] .trip-metrics span{letter-spacing:0;font-size:10px}
+html[lang="ml"] .trip-metrics>div{min-width:0}
+html[lang="ml"] .mission strong{font-size:20px;line-height:1.12}
+html[lang="ml"] .pedals .drive span{font-size:10px}
+html[lang="ml"] .wheel-caption{letter-spacing:0}
+@media(max-width:360px){html[lang="ml"] .dashboard .dashboard-stats span{font-size:8px}html[lang="ml"] .trip-metrics span{font-size:9px}}
+@media(max-height:560px) and (orientation:landscape){html[lang="ml"] .dashboard .dashboard-stats span{font-size:8px}html[lang="ml"] .trip-metrics span{font-size:8px}}
+
+html[lang="ml"] .intro h1{font-size:clamp(30px,5.4vw,52px);line-height:1.12;letter-spacing:0;overflow-wrap:anywhere}html[lang="ml"] .eyebrow{letter-spacing:0}html[lang="ml"] .menu-panel{overflow-x:hidden}
+@media(max-width:720px){html[lang="ml"] .intro h1{font-size:clamp(27px,7.6vw,36px)}}
