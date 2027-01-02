@@ -1,3 +1,4 @@
+import {EXTRA_VEHICLES} from './vehicle-expansion.js?v=13';
 // Original scenario embellishments. Road defects are simulated, not surveyed.
 export const WEATHER={
  day:{top:'#76b5e2',bottom:'#e0e7cb',fog:'#bdcfbf',sun:'#fff2cf',sunPower:2.05,ambient:1.25,far:3400,near:170,rough:.86},
@@ -8,7 +9,8 @@ export const WEATHER={
 };
 export const VEHICLES={
  bus:{capacity:46,startPassengers:6,width:2.6,length:10.5,accel:1.72,max:23,brake:4.5,steer:.22},
- auto:{capacity:3,startPassengers:1,width:1.45,length:3.0,accel:2.35,max:17,brake:5.2,steer:.30}
+ auto:{capacity:3,startPassengers:1,width:1.45,length:3.0,accel:2.35,max:17,brake:5.2,steer:.30},
+ ...EXTRA_VEHICLES
 };
 export function defectsIn(start,end,isGhat){
  const output=[];

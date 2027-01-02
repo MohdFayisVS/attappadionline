@@ -1,3 +1,4 @@
+import { installVirtualPresence } from "./presence-server.mjs";
 import { isColumnSection, columnSection } from "../src/utils/columnSection.js";
 import { normalizeTownTnstcClass } from "../src/utils/busService.js";
 import { editorialLanguageGuidance, exactMediaTerm } from "../src/utils/editorialLanguage.js";
@@ -82,6 +83,8 @@ async function ensureDbInitialized() {
   return dbInitPromise;
 }
 
+// Virtual Attappadi uses an opt-in ephemeral public room, with its own small body limit and origin checks.
+installVirtualPresence(app);
 app.post("/api/opinions/submit", express.json({ limit: "36kb" }));
 app.post("/api/news/:id/comments", (req,res,next)=> {
   res.set("Cache-Control","private, no-store");

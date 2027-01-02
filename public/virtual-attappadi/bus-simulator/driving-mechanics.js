@@ -1,6 +1,7 @@
+import {EXTRA_GEARS} from './vehicle-expansion.js?v=13';
 // Game mechanics only. Fares and target times are fictional, not transit schedules.
 const clamp=(x,a,b)=>Math.max(a,Math.min(b,x));
-export const gearLimits={bus:[0,15,29,43,58,72,83],auto:[0,16,30,45,61]};
+export const gearLimits={bus:[0,15,29,43,58,72,83],auto:[0,16,30,45,61],...EXTRA_GEARS};
 export function nextGear(current,delta,vehicle,speed,clutch){
  if(!clutch)return {gear:current,reason:'Hold clutch to change gear'};
  const max=gearLimits[vehicle].length-1,g=clamp(current+delta,-1,max);
@@ -15,9 +16,9 @@ export function driveForce(vehicle,stage,speed,throttle,clutch){
  const top=gearLimits[vehicle][stage]||gearLimits[vehicle].at(-1),prev=gearLimits[vehicle][stage-1]||0,low=stage===1?0:Math.max(0,prev-13);
  const ratio=clamp((top-Math.abs(speed))/Math.max(8,top-low),0,1);
  const lug=stage===1?1:clamp((Math.abs(speed)+4)/Math.max(6,low),.09,1);
- return (vehicle==='auto'?2.65:2.2)*(.35+.65*ratio)*lug*throttle*(Math.abs(speed)>top+2?0:1);
+ return (vehicle==='car'?3.45:vehicle==='truck'?1.75:vehicle==='auto'?2.65:2.2)*(.35+.65*ratio)*lug*throttle*(Math.abs(speed)>top+2?0:1);
 }
-export function gameFare(vehicle,boarded){return Math.max(0,boarded)*(vehicle==='bus'?12:20)}
+export function gameFare(vehicle,boarded){return Math.max(0,boarded)*(vehicle==='bus'?12:vehicle==='auto'?20:0)}
 export function targetSeconds(start,d,stopIndex=0){return Math.max(20,(d-start)/7.1+14+stopIndex*12)}
 export function jerkComfort(comfort,accel,steer,speed,dt){
  const penalty=Math.max(0,Math.abs(accel)-2.55)*.8+Math.max(0,Math.abs(steer)*speed-20)*.026;
