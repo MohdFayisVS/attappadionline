@@ -98,3 +98,8 @@
  .drive-ui{bottom:calc(16px + env(safe-area-inset-bottom))}
  #notification{top:calc(68px + env(safe-area-inset-top));font-size:12px;padding:6px 9px}
 }
+
+/* V7 driving experience: compact 2 x 2 settings and tactile pedal controls. */
+.settings-row{grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}.settings-row select{width:100%;min-width:0}.drive.accel,.drive.brake{position:relative;overflow:hidden}.drive.accel::before,.drive.brake::before{content:"";position:absolute;inset:7px 10px 24px;border-radius:6px;background:repeating-linear-gradient(0deg,transparent 0 5px,#0004 5px 8px);pointer-events:none;opacity:.6}.drive strong,.drive span{position:relative;z-index:1}.drive.active{transform:translateY(2px) scale(.98)}
+.settings-row{display:grid;grid-template-columns:repeat(2,minmax(0,1fr))}
+@media(min-width:1100px){.settings-row{grid-template-columns:repeat(4,minmax(0,1fr))}}
