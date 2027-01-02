@@ -1,4 +1,5 @@
 import {makeFacadeIndex,facadeFor,facadeQuad,atlasUV} from './photo-landmarks.js?v=5';
+import {roadsideSites,nativeDressing} from './graphics-polish.js?v=12';
 export function makeRealWorld({THREE,meta,cover,real,sample,heightAt,curvature,seedRand,instanced,photos=[]}){
  const clamp=(x,a,b)=>Math.max(a,Math.min(x,b)),mix=(a,b,t)=>a+(b-a)*t;
  // Local appearance is based on dated, geolocated, independently licensed photographs.
@@ -91,9 +92,19 @@ export function makeRealWorld({THREE,meta,cover,real,sample,heightAt,curvature,s
     let len=Math.hypot(v[0]-a[0],v[1]-a[1]);b.quad([a[0],ay,a[1]],[v[0],vy,v[1]],[v[0],top,v[1]],[a[0],top,a[1]],wc);
     // Painted lower plinth and windows on longer facade edges. Heights/styles are approximations.
     const normalX=(v[1]-a[1])/(len||1)*.032,normalZ=-(v[0]-a[0])/(len||1)*.032;
+    if(!(photo&&photo.edge===i)){
+     const nx=normalX*1.6,nz=normalZ*1.6;let q=(u,y)=>[mix(a[0],v[0],u)+nx,y,mix(a[1],v[1],u)+nz];
+     b.quad(q(0,ay+.04),q(1,vy+.04),q(1,Math.min(vy+.48,top-.3)),q(0,Math.min(ay+.48,top-.3)),'#7f8476');
+     b.quad(q(0,top-.22),q(1,top-.22),q(1,top+.035),q(0,top+.035),'#84745e');
+    }
     if(len>3.2&&!(photo&&photo.edge===i)){let n=clamp(Math.floor(len/2.6),1,8);let rows=clamp(Math.floor(h/3.3),1,6);for(let f=0;f<rows;f++)for(let j=0;j<n;j++){
      let t=(j+.5)/n,half=Math.min(.16,.65/len),a0=t-half,a1=t+half,xx0=mix(a[0],v[0],a0)+normalX,zz0=mix(a[1],v[1],a0)+normalZ,xx1=mix(a[0],v[0],a1)+normalX,zz1=mix(a[1],v[1],a1)+normalZ,yy=bottom+1.05+f*2.9;
-     if(yy+.90>top-.08)continue;b.quad([xx0,yy,zz0],[xx1,yy,zz1],[xx1,yy+.96,zz1],[xx0,yy+.96,zz0],'#314945')
+     if(yy+.90>top-.08)continue;
+     let q=(a,y,offset)=>[mix(xx0,xx1,a)+normalX*offset,y,mix(zz0,zz1,a)+normalZ*offset];
+     b.quad(q(-.10,yy-.06,.2),q(1.10,yy-.06,.2),q(1.10,yy+1.01,.2),q(-.10,yy+1.01,.2),'#dfd3b6');
+     b.quad(q(0,yy,.7),q(1,yy,.7),q(1,yy+.96,.7),q(0,yy+.96,.7),'#314945');
+     b.quad(q(.08,yy+.50,.9),q(.92,yy+.50,.9),q(.92,yy+.86,.9),q(.08,yy+.86,.9),'#708e88');
+     b.quad(q(.47,yy,.95),q(.53,yy,.95),q(.53,yy+.96,.95),q(.47,yy+.96,.95),'#c0cdbd')
     }}
    }
    // Mapped footprints, with a softly pitched roof only where the simplified footprint is small.
@@ -136,6 +147,7 @@ export function makeRealWorld({THREE,meta,cover,real,sample,heightAt,curvature,s
   if(sp.length){let geo=new THREE.BufferGeometry();geo.setAttribute('position',new THREE.Float32BufferAttribute(sp,3));geo.setAttribute('color',new THREE.Float32BufferAttribute(sc,3));g.add(new THREE.Mesh(geo,mats.treeShade))}
 
   const rr=seedRand(92371+idx*103);
+  nativeDressing(THREE,roadsideSites(start,end,{halfWidth,isBridge,coverAt,edge,nearestRoad},sample,heightAt,meta.stops,.72),g,instanced);
   // Visible mountain cut and vegetated shoulder geometry, aligned to the mapped grade.
   // Photos establish the visual character, but not exact individual plant locations.
   if(isGhat((start+end)/2)){
@@ -188,5 +200,5 @@ export function makeRealWorld({THREE,meta,cover,real,sample,heightAt,curvature,s
   if(d<meta.stops[3].d)return 'Mukkali · Agali road';
   return 'Agali · Anaikkatti road';
  }
- return {facadeFor:f=>facadeFor(photoIndex,f),facadeImage,coverAt,landHex,landColor,isBridge,isGhat,photoZone,marksAt,halfWidth,edge,trees,treeImages,photoTrees,surfaceImages,near,materials,renderChunk,descriptor,surfaceY,lineWidth};
+ return {facadeFor:f=>facadeFor(photoIndex,f),facadeImage,nearestRoad,coverAt,landHex,landColor,isBridge,isGhat,photoZone,marksAt,halfWidth,edge,trees,treeImages,photoTrees,surfaceImages,near,materials,renderChunk,descriptor,surfaceY,lineWidth};
 }

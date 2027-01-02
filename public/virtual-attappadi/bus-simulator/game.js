@@ -1,9 +1,11 @@
 import * as THREE from './assets/three.module.min.js';
-import {makeRealWorld} from './real-world.js?v=9';
+import {makeRealWorld} from './real-world.js?v=12';
+import {groundTexture,detailedFacade,roofFinish,cachedRoadside,drawRoadsideSprite,nativeMaterials,canvasGrade} from './graphics-polish.js?v=12';
 import {facadeQuad,drawFacade} from './photo-landmarks.js?v=5';
-import {t as tr,setLanguage,restoreLanguage,getLanguage,captureStatic,applyStatic} from './game-i18n.js?v=11'
+import {t as tr,setLanguage,restoreLanguage,getLanguage,captureStatic,applyStatic} from './game-i18n.js?v=12'
 import {CORRIDOR_STOPS,compileTimetable,departuresAt,positionsAt,minutesIST,clockIST,resolveStop} from './timetable-drive.js?v=11';
 import {stationBoard,resetStationBoards} from './world-stops.js?v=11';
+import {makePTZ} from './camera-ptz.js?v=12';
 import {nextGear,driveForce,gameFare,targetSeconds,jerkComfort,formatClock,roughPatches} from './driving-mechanics.js?v=8';
 import {WEATHER,VEHICLES,defectsIn,hitDefect} from './drive-enhancements.js?v=7';
 import {wheelGesture,wheelInput,wheelAngle,ease,chooseQuality} from './steering-input.js';
@@ -12,7 +14,7 @@ const $=id=>document.getElementById(id), clamp=(v,a,b)=>Math.min(b,Math.max(a,v)
 const V=THREE.Vector3, M=THREE.Matrix4; const PI=Math.PI;
 let canvas=$('view'),fallback=false,canvasCtx=null;
 const state={mode:'loading',scenario:null,d:0,v:0,lat:1.75,steer:0,latV:0,gear:1,manual:false,stage:0,fare:0,comfort:100,bumps:0,elapsed:0,condition:100,score:0,pax:6,served:0,missed:0,next:0,boarding:0,collision:0,camera:0,weather:'day',vehicle:'bus',bump:0,lastDefect:null,assist:true,cruise:false,sound:true,stops:[],overspeed:0};
-let parked=null,walkAngle=0,walkLook=null,walkButtons=new Map(),lastWorldBoard=0;const worldSigns=[];
+let parked=null,walkAngle=0,ptz=null,lastWorldBoard=0;const worldSigns=[];
 let meta,route,terrain,renderer,scene,camera,clock,bus,busShadow,sky,worldLight,sun,roadChunks=new Map(),landChunks=new Map(),traffic=[],stopMeshes=[],lastEnv=0,lastHUD=0,selected='ghat',eventTimer=0,lastFrame=0,ctx;
 const controls={clutch:false,accel:false,brake:false,left:false,right:false,strafeLeft:false,strafeRight:false};
 const keyMap={shift:'clutch',w:'accel',arrowup:'accel',s:'brake',arrowdown:'brake',a:'left',arrowleft:'left',d:'right',arrowright:'right'};
@@ -419,12 +421,22 @@ function fillWalkStations(){
  select.replaceChildren(...CORRIDOR_STOPS.map(st=>{let opt=document.createElement('option');opt.value=st.id;opt.textContent=stationLabel(st);return opt}));select.value=before||'MANNARKKAD';
 }
 function walkGround(q,lat){const raw=heightAt(q.x+q.nx*lat,q.z+q.nz*lat),w=realWorld.halfWidth(state.d);return Math.abs(lat)<=w+.7?q.y:lerp(q.y,raw,clamp((Math.abs(lat)-w-.7)/6,0,1))}
+function ptzValues(){return ptz?.p||{pan:0,tilt:0,zoom:1}}
+function applyZoom(){if(fallback||!camera)return;const z=ptzValues().zoom;if(Math.abs(camera.zoom-z)>.001){camera.zoom=z;camera.updateProjectionMatrix()}}
+function tiltTarget(desired,target,tilt){
+ if(Math.abs(tilt)<.00001)return;const v=target.clone().sub(desired),flat=Math.hypot(v.x,v.z);if(flat<.0001)return;
+ const pitch=clamp(Math.atan2(v.y,flat)+tilt,-1.35,1.35);target.y=desired.y+flat*Math.tan(pitch);
+}
+function orbitCamera(desired,target,center,pan){
+ if(Math.abs(pan)<.00001)return;const yAxis=new V(0,1,0);
+ for(const v of [desired,target]){v.sub(center);v.applyAxisAngle(yAxis,pan);v.add(center)}
+}
 function walkPose(q,instant=false){
  if(fallback){if(instant)fallbackYaw=q.yaw+walkAngle;show('cockpit',false);return}
  const p=parked,qb=sample(p.d),bp=new V(qb.x+qb.nx*p.lat,qb.y+.11,qb.z+qb.nz*p.lat);bus.visible=true;bus.position.copy(bp);bus.rotation.set(-Math.atan(qb.slope)*.6,qb.yaw,0);busShadow.position.set(bp.x,qb.y+.145,bp.z);busShadow.rotation.y=qb.yaw;busShadow.scale.set(state.vehicle==='auto'?.54:1,state.vehicle==='auto'?.35:1,1);
- const angle=q.yaw+walkAngle,desired=new V(q.x+q.nx*state.lat,walkGround(q,state.lat)+1.73,q.z+q.nz*state.lat),target=desired.clone().add(new V(Math.sin(angle)*28,-.6,Math.cos(angle)*28));
+ const angle=q.yaw+walkAngle,desired=new V(q.x+q.nx*state.lat,walkGround(q,state.lat)+1.73,q.z+q.nz*state.lat),target=desired.clone().add(new V(Math.sin(angle)*28,-.6,Math.cos(angle)*28));tiltTarget(desired,target,ptzValues().tilt);
  if(instant){camPosition.copy(desired);camTarget.copy(target)}else{camPosition.lerp(desired,1-Math.exp(-frameDelta*12));camTarget.lerp(target,1-Math.exp(-frameDelta*12))}
- camera.position.copy(camPosition);camera.lookAt(camTarget);sky.position.copy(camera.position);sun.position.set(q.x-100,q.y+140,q.z-60);sun.target.position.set(q.x,q.y,q.z);show('cockpit',false)
+ camera.position.copy(camPosition);camera.lookAt(camTarget);applyZoom();sky.position.copy(camera.position);sun.position.set(q.x-100,q.y+140,q.z-60);sun.target.position.set(q.x,q.y,q.z);show('cockpit',false)
 }
 function setWalkUI(on){
  document.body.classList.toggle('walking',on);show('walkControls',on);show('walkInfo',on);
@@ -437,12 +449,12 @@ function startWalk(st=null){
  state.v=state.latV=state.steer=0;state.cruise=false;clearControls();
  if(st){state.d=clamp(st.d-10,0,meta.distance);state.lat=laneCenterAt(state.d);state.next=Math.max(0,state.stops.findIndex(x=>x.d>=st.d));}
  parked={d:state.d,lat:state.lat,camera:state.camera};
- state.walking=true;state.lat=st?6.1:realWorld.halfWidth(state.d)+1.2;walkAngle=0;state.camera=0;
+ ptz?.reset();ptz?.clear();state.walking=true;state.lat=st?6.1:realWorld.halfWidth(state.d)+1.2;walkAngle=0;state.camera=0;
  if(st){state.d=clamp(st.d-.5,0,meta.distance);walkAngle=.12}
  setWalkUI(true);if(fallback&&qualityMode!=='performance'){renderScale=Math.max(.86,renderScale);resize()}show('stopPrompt',false);refreshRoad(state.d,true);refreshLand(sample(state.d),true);walkPose(sample(state.d),true);updateWalkHUD();eventTimer=0;$('notification').classList.remove('show');
 }
 function stopWalk(){
- if(!state.walking||!parked)return;clearControls();Object.assign(state,{d:parked.d,lat:parked.lat,camera:parked.camera,v:0,latV:0,steer:0,walking:false});parked=null;setWalkUI(false);refreshRoad(state.d,true);refreshLand(sample(state.d),true);setBusPose(sample(state.d),true);updateHUD();notify(tr('Back in vehicle'),1.6);
+ if(!state.walking||!parked)return;clearControls();Object.assign(state,{d:parked.d,lat:parked.lat,camera:parked.camera,v:0,latV:0,steer:0,walking:false});parked=null;ptz?.reset();ptz?.clear();setWalkUI(false);refreshRoad(state.d,true);refreshLand(sample(state.d),true);setBusPose(sample(state.d),true);updateHUD();notify(tr('Back in vehicle'),1.6);
 }
 function startStationWalk(){
  const st=CORRIDOR_STOPS.find(x=>x.id===$('walkStation').value)||CORRIDOR_STOPS[0];selected='full';startScenario();startWalk(st);
@@ -508,7 +520,7 @@ function roadLimit(d){const k=Math.max(Math.abs(curvature(d)),Math.abs(curvature
 let camPosition=new V(),camTarget=new V(),frameDelta=1/60,fallbackYaw=null;
 function setBusPose(q,instant=false){
  if(state.walking){walkPose(q,instant);return}
- if(fallback){show('cockpit',state.camera===1);if(instant)fallbackYaw=q.yaw;return}
+ if(fallback){show('cockpit',state.camera===1&&Math.abs(ptzValues().pan)<.9&&Math.abs(ptzValues().tilt)<.42);if(instant)fallbackYaw=q.yaw+ptzValues().pan;return}
  const vehicle=VEHICLES[state.vehicle],bounce=Math.sin(state.elapsed*18)*state.bump*.11;const pos=new V(q.x+q.nx*state.lat,q.y+.11+bounce,q.z+q.nz*state.lat);bus.position.copy(pos);busModel.visible=state.vehicle==='bus';autoModel.visible=state.vehicle==='auto';
  bus.rotation.set(0,q.yaw+clamp(state.latV*.05,-.19,.19),0);bus.rotation.x=-Math.atan(q.slope)*.6;bus.rotation.z=-clamp(state.steer*.04,-.04,.04);
  busShadow.position.set(pos.x,q.y+.145,pos.z);busShadow.rotation.y=q.yaw;busShadow.scale.set(state.vehicle==='auto'?.54:1,state.vehicle==='auto'?.35:1,1);
@@ -524,9 +536,13 @@ function setBusPose(q,instant=false){
   desired=pos.clone().addScaledVector(front,-back).addScaledVector(side,portrait?-.6:-1.2).add(new V(0,up,0));
   target=pos.clone().addScaledVector(front,look).add(new V(0,1.4,0));bus.visible=true;show('cockpit',false)
  }
+ const pv=ptzValues();
+ if(state.camera===1){const direction=target.clone().sub(desired);direction.applyAxisAngle(new V(0,1,0),pv.pan);target.copy(desired).add(direction);show('cockpit',Math.abs(pv.pan)<.9&&Math.abs(pv.tilt)<.42)}
+ else orbitCamera(desired,target,pos,pv.pan);
+ tiltTarget(desired,target,pv.tilt);
  if(instant||!camPosition.length()){camPosition.copy(desired);camTarget.copy(target)}
  else{camPosition.lerp(desired,1-Math.exp(-frameDelta*5.5));camTarget.lerp(target,1-Math.exp(-frameDelta*6.5))}
- camera.position.copy(camPosition);camera.lookAt(camTarget);
+ camera.position.copy(camPosition);camera.lookAt(camTarget);applyZoom();
  sky.position.copy(camera.position);sun.position.set(pos.x-100,pos.y+(state.weather==='dawn'?42:140),pos.z-60);for(let i=0;i<headlights.length;i++){let l=headlights[i],offset=(i===0?-1:1)*(vehicle.width*.34);l.position.copy(pos).addScaledVector(front,vehicle.length*.49).addScaledVector(side,offset);l.position.y+=1.2;l.target.position.copy(l.position).addScaledVector(front,31);l.target.position.y-=1.05;}sun.target.position.copy(pos);
 }
 function boardable(){
@@ -640,7 +656,7 @@ function saveBest(){
  try{const records=JSON.parse(localStorage.getItem('attappadi.bus.records.v1')||'{}'),s=state.scenario.id;
  const prev=records[s]||0;records[s]=Math.max(prev,Math.floor(state.score));localStorage.setItem('attappadi.bus.records.v1',JSON.stringify(records));return records[s]}catch{return Math.floor(state.score)}
 }
-function startScenario(){clearScheduled();
+function startScenario(){clearScheduled();ptz?.reset();ptz?.clear();
  state.walking=false;parked=null;setWalkUI(false);state.scenario=meta.scenarios.find(s=>s.id===selected)||meta.scenarios[0];state.vehicle=$('vehicle').value;state.manual=$('transmission').value==='manual';
  Object.assign(state,{d:state.scenario.start,v:0,lat:laneCenterAt(state.scenario.start),latV:0,steer:0,gear:state.manual?0:1,stage:0,fare:0,comfort:100,bumps:0,elapsed:0,score:0,condition:100,pax:VEHICLES[state.vehicle].startPassengers,bump:0,lastDefect:null,served:0,missed:0,next:0,boarding:0,collision:0,overspeed:0,camera:0,cruise:false,assist:$('assist').value==='on',mode:'play'});
  simAccumulator=0;lastMapTime=-1;avgFrame=1/60;frameSamples=0;state.stops=meta.stops.filter(s=>s.d>state.scenario.start+60&&s.d<=state.scenario.end+30);
@@ -651,7 +667,7 @@ function startScenario(){clearScheduled();
 }
 function setPause(){if(state.mode==='play'){$('resume').textContent=state.walking?tr('Resume exploring')+' ▶':tr('Resume driving')+' ▶';state.mode='paused';simAccumulator=0;clearControls();const p=sample(state.d),lat=11.08-p.z/111195,lon=76.60+p.x/(111195*Math.cos(11.08*Math.PI/180)),heading=(Math.atan2(p.tx,-p.tz)*180/Math.PI+360)%360;$('streetLink').href='https://www.google.com/maps/@?api=1&map_action=pano&viewpoint='+lat.toFixed(6)+','+lon.toFixed(6)+'&heading='+Math.round(heading);$('pauseLocation').textContent=tr(realWorld.descriptor(state.d));show('paused',true)}else if(state.mode==='paused'){state.mode='play';simAccumulator=0;show('paused',false)}}
 const cameraNames=['Chase camera','Driver view','Scenic camera','Overhead camera'];
-function changeCamera(){if(state.walking)return;state.camera=(state.camera+1)%cameraNames.length;setBusPose(sample(state.d),true);updateCameraLabel();notify(cameraNames[state.camera],1.3)}
+function changeCamera(){if(state.walking)return;ptz?.reset();state.camera=(state.camera+1)%cameraNames.length;setBusPose(sample(state.d),true);updateCameraLabel();notify(cameraNames[state.camera],1.3)}
 function updateCameraLabel(){const name=cameraNames[state.camera];$('camera').setAttribute('aria-label',tr('Change camera · '+name));$('camera').title=tr('Change camera · '+name)}
 function recover(){if(state.mode!=='play')return;state.lat=laneCenterAt(state.d);state.v=0;state.latV=0;state.steer=0;state.cruise=false;clearControls();$('cruise').textContent=tr('CRUISE OFF');$('cruise').classList.remove('active');state.condition=Math.max(10,state.condition-1);state.score=Math.max(0,state.score-15);setBusPose(sample(state.d),true);notify('Vehicle recovered · −15 score',2)}
 function shiftGear(delta){
@@ -669,11 +685,11 @@ function finish(){
  $('resultStats').innerHTML=res.map(([key,value])=>'<div class="result"><span>'+tr(key)+'</span><b>'+value+'</b></div>').join('');show('finished',true);show('stopPrompt',false);playBeep(520,.3)
 }
 function menu(){
- state.walking=false;parked=null;setWalkUI(false);clearScheduled();simAccumulator=0;state.mode='menu';state.steer=0;clearControls();show('hud',false);show('paused',false);show('finished',false);show('menu',true);state.v=0;state.camera=0;
+ ptz?.reset();ptz?.clear();state.walking=false;parked=null;setWalkUI(false);clearScheduled();simAccumulator=0;state.mode='menu';state.steer=0;clearControls();show('hud',false);show('paused',false);show('finished',false);show('menu',true);state.v=0;state.camera=0;
  const s=meta.scenarios.find(s=>s.id===selected);state.scenario=s;state.d=s.start+(['photo','town','anamooly'].includes(s.id)?16:100);state.lat=laneCenterAt(state.d);if(elephant)elephant.visible=false;wildlife.done=true;refreshRoad(state.d,true);refreshLand(sample(state.d),true);setBusPose(sample(state.d),true);resetTraffic();routeCanvas($('overview'),true)
 }
 function releaseWheel(){const wheel=$('steeringWheel'),id=wheelPointer;wheelPointer=null;wheelPos=null;wheelRaw=0;wheelTarget=0;wheel.classList.remove('grabbed');if(id!==null&&wheel.hasPointerCapture(id))wheel.releasePointerCapture(id)}
-function clearControls(){for(let k in controls)controls[k]=false;pointerMap.clear();releaseWheel();document.querySelectorAll('.drive.active').forEach(b=>b.classList.remove('active'))}
+function clearControls(){ptz?.clear();for(let k in controls)controls[k]=false;pointerMap.clear();releaseWheel();document.querySelectorAll('.drive.active').forEach(b=>b.classList.remove('active'))}
 function drawWheel(){let angle=wheelAngle(state.steer);$('wheelRotor').style.transform='rotate('+angle.toFixed(2)+'deg)';let value=Math.abs(state.steer)<.025?0:Math.round(-state.steer*100),label=value===0?'CENTER':value<0?'LEFT '+Math.abs(value)+'%':'RIGHT '+value+'%';if(label!==lastWheelReading){lastWheelReading=label;$('wheelReading').textContent=tr(label);$('steeringWheel').setAttribute('aria-valuenow',String(value));$('steeringWheel').setAttribute('aria-valuetext',tr(label))}}
 function bindWheel(){
  const el=$('steeringWheel');
@@ -692,9 +708,7 @@ function bind(){bindWheel();document.body.dataset.layout=$('controlLayout').valu
  $('language').value=getLanguage();$('language').addEventListener('change',()=>{setLanguage($('language').value);applyStatic();buildRouteOptions();updateScheduleStatus();fillWalkStations();resetStationBoards();refreshWorldBoards(0,true);lastWheelReading=null;routeCanvas($('overview'),true);});buildRouteOptions();
  fillWalkStations();
  $('startWalk').onclick=startStationWalk;$('walkToggle').onclick=()=>state.walking?stopWalk():startWalk();
- canvas.addEventListener('pointerdown',e=>{if(!state.walking||state.mode!=='play')return;walkLook={id:e.pointerId,x:e.clientX};canvas.setPointerCapture(e.pointerId)});
- canvas.addEventListener('pointermove',e=>{if(!walkLook||e.pointerId!==walkLook.id||!state.walking)return;walkAngle-=(e.clientX-walkLook.x)*.007;walkLook.x=e.clientX});
- for(const n of ['pointerup','pointercancel','lostpointercapture'])canvas.addEventListener(n,e=>{if(walkLook?.id===e.pointerId)walkLook=null});
+ ptz=makePTZ({canvas,active:()=>state.mode==='play',isWalking:()=>!!state.walking,onWalkPan:n=>{walkAngle+=n;return walkAngle},resetWalk:()=>{walkAngle=0},readout:$('ptzReadout'),toggle:$('ptzToggle'),panel:$('ptzPanel')});
  $('menuTimetable').onclick=()=>openTimetable();$('stopTimetable').onclick=()=>openTimetable(state.stops[state.next]?.id||resolveStop(state.stops[state.next]?.name)?.id);$('stationSelect').onchange=renderTimetable;$('closeTimetable').onclick=closeTimetable;
  $('start').addEventListener('click',startScenario);$('resume').onclick=setPause;$('pause').onclick=setPause;$('restart').onclick=startScenario;$('backMenu').onclick=menu;$('again').onclick=startScenario;$('otherRoute').onclick=menu;
  $('camera').onclick=changeCamera;$('horn').onclick=horn;$('reset').onclick=recover;$('board').onclick=startBoard;$('gear').onclick=cycleGear;$('gearUp').onclick=()=>shiftGear(1);$('gearDown').onclick=()=>shiftGear(-1);$('reload').onclick=()=>location.reload();
@@ -722,13 +736,13 @@ function loop(now){
  // A fixed simulation timestep prevents speed/steering from depending on refresh rate.
  // Bound catch-up after tab inactivity; visibilitychange pauses the game outright.
  if(state.mode==='play'){
-  avgFrame=ease(avgFrame,elapsed,Math.min(elapsed,.1),3);frameSamples++;
+  ptz?.update(elapsed);avgFrame=ease(avgFrame,elapsed,Math.min(elapsed,.1),3);frameSamples++;
   if(qualityMode==='auto'&&now-lastQualityCheck>2100&&frameSamples>35){let next=chooseQuality(renderScale,avgFrame,'auto',fallback?(state.walking?.82:.56):.64);if(Math.abs(next-renderScale)>.035){renderScale=next;resize()}lastQualityCheck=now;frameSamples=0}
   simAccumulator=Math.min(.18,simAccumulator+elapsed);const step=1/60;let n=0;
   while(simAccumulator>=step&&n<11){physics(step);updateTraffic(step);if(!state.walking)wildlifeUpdate(step);simAccumulator-=step;n++}
   const q=sample(state.d+state.v*simAccumulator);setBusPose(q);
   if(now-lastEnv>380){refreshLand(q);refreshRoad(state.d);lastEnv=now}rainUpdate();
-  updateScheduled(now);refreshWorldBoards(now);if(!state.walking)drawWheel();if(now-lastHUD>(state.walking?500:145)){if(state.walking)updateWalkHUD();else updateHUD();lastHUD=now}
+  updateScheduled(now);refreshWorldBoards(now);if(!state.walking)drawWheel();if(now-lastHUD>(state.walking?500:145)){if(state.walking)updateWalkHUD();else updateHUD();if(!$('ptzPanel').classList.contains('hidden'))ptz?.refresh();lastHUD=now}
  }else if(state.mode==='menu'){const q=sample(state.d);setBusPose(q);updateTraffic(elapsed*.5)}
  if(now-lastScheduleSample>1000&&!$('timetable').classList.contains('hidden')){renderTimetable();lastScheduleSample=now}
  if(eventTimer>0){eventTimer-=elapsed;if(eventTimer<=0)$('notification').classList.remove('show')}
@@ -741,10 +755,10 @@ function drawFallback(){
  const c=canvasCtx,W=canvas.width,H=canvas.height;
  if(!state.scenario||!W||!H)return;
  const w=state.weather,night=w==='night',rain=w==='rain',mist=w==='mist',dawn=w==='dawn',wx=WEATHER[w]||WEATHER.day,isAuto=state.vehicle==='auto';
- const walking=state.walking,driver=!walking&&state.camera===1,scenic=!walking&&state.camera===2,overhead=!walking&&state.camera===3,portrait=W<H,q=sample(state.d+state.v*simAccumulator),back=walking?0:overhead?(isAuto?8:15):driver?-.5:scenic?22:isAuto?(portrait?12:10):portrait?22:19,cx=q.x+q.nx*state.lat-q.tx*back,cz=q.z+q.nz*state.lat-q.tz*back;
+ const walking=state.walking,driver=!walking&&state.camera===1,scenic=!walking&&state.camera===2,overhead=!walking&&state.camera===3,portrait=W<H,q=sample(state.d+state.v*simAccumulator),pv=ptzValues(),pan=walking?walkAngle:pv.pan,back=walking?0:overhead?(isAuto?8:15):driver?-.5:scenic?22:isAuto?(portrait?12:10):portrait?22:19,orbitYaw=q.yaw+(driver?0:pan),cx=q.x+q.nx*state.lat-Math.sin(orbitYaw)*back,cz=q.z+q.nz*state.lat-Math.cos(orbitYaw)*back;
  const cy=walking?walkGround(q,state.lat)+1.73:q.y+(overhead?(isAuto?16:27):driver?(isAuto?1.6:2.5):scenic?21:isAuto?7.5:portrait?13.2:12)+Math.sin(state.elapsed*16)*state.bump*.16;
- const focal=Math.min(W*.94,H*.93)*(scenic?.92:1),horizon=H*(walking?.47:overhead?.18:driver?.39:scenic?.31:.30);
- const intendedYaw=q.yaw+(walking?walkAngle:clamp(state.latV*.016,-.06,.06));if(fallbackYaw===null)fallbackYaw=intendedYaw;fallbackYaw+=Math.atan2(Math.sin(intendedYaw-fallbackYaw),Math.cos(intendedYaw-fallbackYaw))*(1-Math.exp(-frameDelta*7));const camYaw=fallbackYaw,tx=Math.sin(camYaw),tz=Math.cos(camYaw),nx=tz,nz=-tx;
+ const focal=Math.min(W*.94,H*.93)*(scenic?.92:1)*pv.zoom,horizon=clamp(H*(walking?.47:overhead?.18:driver?.39:scenic?.31:.30)+Math.tan(pv.tilt)*focal,-H*.8,H*1.6);
+ const intendedYaw=q.yaw+pan+(walking?0:clamp(state.latV*.016,-.06,.06));if(fallbackYaw===null)fallbackYaw=intendedYaw;fallbackYaw+=Math.atan2(Math.sin(intendedYaw-fallbackYaw),Math.cos(intendedYaw-fallbackYaw))*(1-Math.exp(-frameDelta*7));const camYaw=fallbackYaw,tx=Math.sin(camYaw),tz=Math.cos(camYaw),nx=tz,nz=-tx;
  function pr(x,y,z){
   const dx=x-cx,dz=z-cz,depth=dx*tx+dz*tz;
   if(depth<.8)return null;
@@ -752,7 +766,7 @@ function drawFallback(){
  }
  function pathPoly(points,col){if(points.some(p=>!p))return;c.beginPath();c.moveTo(points[0].x,points[0].y);for(let j=1;j<points.length;j++)c.lineTo(points[j].x,points[j].y);c.closePath();c.fillStyle=col;c.fill()}
  const forestPattern=realWorld.surfaceImages.foliage.naturalWidth?c.createPattern(realWorld.surfaceImages.foliage,'repeat'):null;
- const sky=c.createLinearGradient(0,0,0,horizon+H*.15);sky.addColorStop(0,wx.top);sky.addColorStop(1,wx.bottom);c.fillStyle=sky;c.fillRect(0,0,W,H);
+ const sky=c.createLinearGradient(0,0,0,Math.max(1,horizon+H*.15));sky.addColorStop(0,wx.top);sky.addColorStop(1,wx.bottom);c.fillStyle=sky;c.fillRect(0,0,W,H);
  if(!night&&clouds.complete&&clouds.naturalWidth){c.save();c.globalAlpha=rain?.42:mist?.25:dawn?.33:.77;c.drawImage(clouds,0,0,W,H*.48);c.restore()}
  if(!rain&&!night&&!mist){let sy=dawn?H*.31:H*.16;let sun=c.createRadialGradient(W*.76,sy,1,W*.76,sy,H*.24);sun.addColorStop(0,'#fff9d5e0');sun.addColorStop(.26,'#fff7d16b');sun.addColorStop(1,'#fff7d100');c.fillStyle=sun;c.fillRect(0,0,W,horizon+H*.17)}
  // Hills are projected from real elevation across increasing distance bands, with atmospheric perspective.
@@ -777,7 +791,7 @@ function drawFallback(){
   }
  }
  // Project nearest-to-farthest actual route samples in world coordinates.
- let drawStart=Math.max(0,state.d-(walking?650:driver?6:back+26)),drawEnd=Math.min(meta.distance,state.d+850);
+ let drawStart=Math.max(0,state.d-((walking||Math.abs(pan)>.55)?650:driver?6:back+26)),drawEnd=Math.min(meta.distance,state.d+850);
  let samples=[];for(let d=drawStart;d<drawEnd;){samples.push(d);let delta=d-state.d;d+=delta<70?4:delta<180?8:delta<400?14:23}samples.push(drawEnd);
  function point(p,off,mode){const x=p.x+p.nx*off,z=p.z+p.nz*off;let y=mode==='road'?p.y:mode==='edge'?p.y-.18:heightAt(x,z);
   // the corridor blends into the open terrain and is not a navigation reference.
@@ -807,12 +821,26 @@ function drawFallback(){
   const stripe=Math.floor(d/12)%2,soil=night?pal.soil[stripe]:rain?'#696955':realWorld.isGhat(d)?'#746e51':'#91775b'; const terrainShade=side=>night?'#203d30':rain?'#526e4f':realWorld.landHex(a.x+a.nx*side*22,a.z+a.nz*side*22);const hw=realWorld.halfWidth(d);
   const q=(o1,o2,mode,col)=>pathPoly([point(a,o1,mode),point(a,o2,mode),point(b,o2,mode),point(b,o1,mode)],col);
   q(-100,-9,'ground',terrainShade(-1));q(9,100,'ground',terrainShade(1));
+  // Roadside apron blends the measured height map into the roadbed. Fine material detail is
+  // restricted to nearby visible quads; no new terrain or road coordinates are introduced.
+  for(const sd of [-1,1]){
+   const o1=sd*(hw+1.25),o2=sd*9,pts=[point(a,o1,'ground'),point(a,o2,'ground'),point(b,o2,'ground'),point(b,o1,'ground')];
+   pathPoly(pts,terrainShade(sd));
+   const far=[point(a,sd*9,'ground'),point(a,sd*100,'ground'),point(b,sd*100,'ground'),point(b,sd*9,'ground')];
+   const cls=realWorld.coverAt(a.x+a.nx*sd*18,a.z+a.nz*sd*18),type=cls===50||cls===60?'soil':'grass';
+   groundTexture(c,pts,type,depth,d+sd*9,w,renderScale);groundTexture(c,far,type,depth,d+sd*45,w,renderScale)
+  }
  }
  mappedLines('waters');mappedLines('roads');
  for(let {a,b,d,d2,depth} of segments){const stripe=Math.floor(d/12)%2,soil=night?pal.soil[stripe]:rain?'#696955':realWorld.isGhat(d)?'#746e51':'#91775b',hw=realWorld.halfWidth(d);const q=(o1,o2,mode,col)=>pathPoly([point(a,o1,mode),point(a,o2,mode),point(b,o2,mode),point(b,o1,mode)],col);
   q(-hw-1.25,-hw-.05,'edge',soil);q(hw+.05,hw+1.25,'edge',soil);q(-hw-.2,hw+.2,'edge',soil);
   if(realWorld.isGhat(d)){q(-hw-1.55,-hw-1.04,'edge','#486340');q(hw+1.04,hw+1.55,'edge','#486340')}
   q(-hw,hw,'road',night?pal.road[stripe]:rain?pal.road[stripe]:stripe===0?'#626666':'#686967');
+  const roadPoints=[point(a,-hw,'road'),point(a,hw,'road'),point(b,hw,'road'),point(b,-hw,'road')];
+  groundTexture(c,roadPoints,'asphalt',depth,d,w,renderScale);
+  for(let sd of [-1,1]){const lip=[point(a,sd*hw,'edge'),point(a,sd*(hw+.48),'edge'),point(b,sd*(hw+.48),'edge'),point(b,sd*hw,'edge')];pathPoly(lip,night?'#17241f66':'#4843315b')}
+  if(!night&&rain&&depth<60){c.save();c.globalAlpha=.12;pathPoly(roadPoints,'#bac9c7');c.restore()}
+
   if(realWorld.isGhat(d)&&depth<210){const sc=clamp(28/depth,.14,1.4);texturePoly([point(a,-hw,'road'),point(a,hw,'road'),point(b,hw,'road'),point(b,-hw,'road')],'asphalt',sc,((d%512)*sc)%512,.68)}
 
  }
@@ -837,7 +865,7 @@ function drawFallback(){
  const sprites=[];
  const roadOccluders=segments.filter(s=>s.depth<(renderScale<.72?190:320)).map(s=>{const w=realWorld.halfWidth(s.d);return {depth:s.depth,p:[point(s.a,-w,'road'),point(s.a,w,'road'),point(s.b,w,'road'),point(s.b,-w,'road')]}}).filter(s=>s.p.every(Boolean));
  function roadCovers(p){for(let s of roadOccluders){if(s.depth>p.depth-5)continue;let inside=false;for(let i=0,j=s.p.length-1;i<s.p.length;j=i++){let a=s.p[i],b=s.p[j];if((a.y>p.y)!=(b.y>p.y)&&p.x<(b.x-a.x)*(p.y-a.y)/(b.y-a.y)+a.x)inside=!inside}if(inside)return true}return false}
- let start=Math.max(0,Math.floor((state.d-(walking?500:24))/9)*9),end=Math.min(meta.distance,state.d+620);
+ let start=Math.max(0,Math.floor((state.d-((walking||Math.abs(pan)>.55)?500:24))/9)*9),end=Math.min(meta.distance,state.d+620);
  for(let t of realWorld.trees(state.d,renderScale<.72?520:730)){let o=pr(t.x,t.y,t.z);if(o&&o.depth>3&&o.depth<780&&Math.abs(o.x-W*.5)<W*1.3&&!roadCovers(o))sprites.push({type:'tree',p:o,h:t.h,kind:t.kind,scale:t.scale})}
  for(let d=start;d<end;d+=9){let p=sample(d),w=realWorld.halfWidth(d);for(let side of [-1,1]){
   if(realWorld.isGhat(d)&&Math.abs(d-state.d)<150){const rnd=seedRand(Math.floor(d)*39+side+154),off=side*(w+1.7+rnd()*1.2),x=p.x+p.nx*off,z=p.z+p.nz*off,j=pr(x,p.y-.15,z);
@@ -851,6 +879,9 @@ function drawFallback(){
       if(r0&&r1)sprites.push({type:'cliff',p:{...p4,depth:p4.depth+.01},vertices:[e,c1,r1,r0],shade:false,ghat:true});
      }sprites.push({type:'cliff',p:p4,vertices:[a,b,c1,e],shade,ghat})}}
  }}
+ for(let v of cachedRoadside(realWorld,sample,heightAt,meta.stops,state.d,meta.distance,160)){
+  let jp=pr(v.x,v.y,v.z);if(jp&&jp.depth>1.2&&jp.depth<160&&!roadCovers(jp))sprites.push({type:'roadsideDetail',p:jp,detail:v});
+ }
  for(let f of realWorld.near('buildings',state.d,670)){
   if(Math.abs(f[0]-state.d)>900)continue;let p=pr(f[1],heightAt(f[1],f[2]),f[2]);if(p&&p.depth>4&&p.depth<820&&p.x>-W*.55&&p.x<W*1.55)sprites.push({type:'mappedBuilding',p,f})
  }
@@ -875,6 +906,7 @@ function drawFallback(){
  for(let o of sprites){let p=o.p;if(p.x<-W*.6||p.x>W*1.6||p.y<-H*.5||p.y>H*1.6)continue;let k=clamp(p.k,.02,W/10);
   if(o.type==='tree'){let h=o.h*k,tw=h*.68*o.scale;if(h<3)continue;ellipse(p.x+h*.08,p.y,tw*.43,h*.055,'#182d2244');let img=(realWorld.isGhat(state.d)&&o.kind<2?realWorld.photoTrees[o.kind]:realWorld.treeImages[o.kind]);if(img.complete&&img.naturalWidth){c.save();c.globalAlpha=night?.61:rain?.89:1;c.drawImage(img,p.x-tw*.5,p.y-h,tw,h);c.restore()}else{rr(p.x-tw*.045,p.y-h*.5,tw*.09,h*.5,1,'#695a3e');ellipse(p.x,p.y-h*.70,tw*.5,h*.29,'#405f34')}
   }else if(o.type==='bush'){let hh=o.h*k,ww=hh*1.35,img=realWorld.photoTrees[0];if(hh>2&&img.complete&&img.naturalWidth){c.save();c.globalAlpha=night?.62:1;c.drawImage(img,0,0,img.naturalWidth,img.naturalHeight*.64,p.x-ww*.5,p.y-hh*.85,ww,hh*.88);c.restore()}}
+  else if(o.type==='roadsideDetail'){drawRoadsideSprite(c,p,o.detail,w)}
   else if(o.type==='rail'){let h=clamp(k*.85,1,H*.16),a=o.p,b=o.other;if(b){c.strokeStyle=o.bridge?'#c6c6bd':'#a9aca0';c.lineWidth=clamp(Math.min(a.k,b.k)*.17,1,12);c.beginPath();c.moveTo(a.x,a.y-h*.86);c.lineTo(b.x,b.y-b.k*.72);c.stroke()}rr(p.x-h*.09,p.y-h,h*.18,h,1,night?'#8b8c7a':'#b9b8a4')
   }else if(o.type==='cliff'){pathPoly(o.vertices,o.ghat?'#acb2a0':o.shade?'#796b56':'#88765c');if(o.ghat)texturePoly(o.vertices,o.shade?'rock':'foliage',clamp(k*.065,.09,.65),Math.floor(p.depth*2)%512,night?.64:.82);}
   else if(o.type==='mappedBuilding'){
@@ -884,15 +916,15 @@ function drawFallback(){
     for(let {j,n} of faces){let col=(night?['#747c73','#818275','#777e6b','#878773']:['#c8bea7','#d5ccb3','#bfc7b4','#cdb6a8'])[(variant+j%2)%4];pathPoly([base[j],base[n],roof[n],roof[j]],col);
      if(photo&&photo.edge===j){const mx=(ring[j][0]+ring[n][0])/2,mz=(ring[j][1]+ring[n][1])/2;if((cx-mx)*(mx-f[1])+(cz-mz)*(mz-f[2])>0){let quad=facadeQuad(f,photo,heightAt);if(quad)drawFacade(c,realWorld.facadeImage,photo.tile,quad.map(v=>pr(v[0],v[1],v[2])),night?.60:rain?.86:1)}}
      let a=base[j],b=base[n],r=roof[j],t=roof[n];let width=Math.hypot(a.x-b.x,a.y-b.y),nwin=Math.min(6,Math.max(1,Math.floor(width/18)));
-     if(!(photo&&photo.edge===j)&&width>12&&Math.abs(r.y-a.y)>12)for(let v=0;v<nwin;v++){let u=(v+.5)/nwin,w=Math.min(.11,.32/nwin),x1=lerp(a.x,b.x,u-w),x2=lerp(a.x,b.x,u+w),y1=lerp(a.y,b.y,u-w),y2=lerp(a.y,b.y,u+w),r1=lerp(r.y,t.y,u-w),r2=lerp(r.y,t.y,u+w);pathPoly([{x:x1,y:lerp(y1,r1,.36)},{x:x2,y:lerp(y2,r2,.36)},{x:x2,y:lerp(y2,r2,.69)},{x:x1,y:lerp(y1,r1,.69)}],'#394c48')}
+     if(!(photo&&photo.edge===j)){const edgeLen=Math.hypot(ring[n][0]-ring[j][0],ring[n][1]-ring[j][1]);detailedFacade(c,a,b,r,t,w,variant,height,edgeLen)}
     }
-    pathPoly(roof,['#955c48','#865e4a','#95877a','#a8a69a'][variant]);
+    pathPoly(roof,['#955c48','#865e4a','#95877a','#a8a69a'][variant]);roofFinish(c,roof,w,variant);
    }
   }
   else if(o.type==='poi'){let font=clamp(k*.75,10,14);c.font='600 '+font+'px Arial';c.textAlign='center';let name=o.name.length>34?o.name.slice(0,32)+'…':o.name,ww=Math.min(W*.30,c.measureText(name).width+16);rr(p.x-ww*.5,p.y-font*1.3,ww,font*1.75,4,'#1b332be6');c.fillStyle='#e8f2cd';c.fillText(name,p.x,p.y,ww-9);}
   else if(o.type==='stop'){let ww=clamp(k*3.6,2,W*.35),h=k*2.8;rr(p.x-ww*.5,p.y-h,ww,hhSafe(h*.1),ww*.03,'#90523c');rr(p.x-ww*.44,p.y-h*.9,ww*.05,h*.90,0,'#9cabb0');rr(p.x+ww*.39,p.y-h*.9,ww*.05,h*.90,0,'#9cabb0');rr(p.x-ww*.49,p.y-h*1.20,ww,h*.20,ww*.04,'#173d2b');if(ww>34){c.fillStyle='#fff6d7';c.font='bold '+Math.max(9,ww*.105)+'px Anek';c.textAlign='center';c.fillText(getLanguage()==='ml'?o.name:o.name.toUpperCase(),p.x,p.y-h*1.06,ww*.92)}}
   else if(o.type==='stationSign'){
-     const ww=Math.min(p.k*3.45,W*.88),hh=ww*585/900;if(ww>6){
+     const ww=Math.min(p.k*3.45,W*Math.max(.88,pv.zoom*.88)),hh=ww*585/900;if(ww>6){
       const canvas=stationBoard(o.st,timetableDb,getLanguage(),timetableError),stem=Math.min(k*1.25,H*.4);
       rr(p.x-ww*.38,p.y+hh*.45,Math.max(1,ww*.035),stem,1,'#263a2d');rr(p.x+ww*.34,p.y+hh*.45,Math.max(1,ww*.035),stem,1,'#263a2d');
       rr(p.x-ww*.5-2,p.y-hh*.5-2,ww+4,hh+4,3,'#25372e');c.drawImage(canvas,p.x-ww*.5,p.y-hh*.5,ww,hh);
@@ -913,8 +945,8 @@ function drawFallback(){
  function hhSafe(v){return Math.max(1,v)}
  // Detailed rear bus sprite in chase/scenic views; draw at world-projected position.
  if(!driver&&!walking){const center=pr(q.x+q.nx*state.lat,q.y,q.z+q.nz*state.lat);if(center){
-  const maxWidth=Math.min(W*(portrait?.26:.23),H*.29),minWidth=Math.min(maxWidth,W*(portrait?.20:.10));
-  const bw=clamp(center.k*(isAuto?1.62:3.05),minWidth*(isAuto?.74:1),maxWidth*(isAuto?.83:1)),bh=bw*(isAuto?1.49:1.25),px=center.x,py=clamp(center.y,portrait?H*.58:H*.43,portrait?H*.69:H*.76);
+  const maxWidth=Math.min(W*(portrait?.26:.23),H*.29)*clamp(pv.zoom,.65,2.6),minWidth=Math.min(maxWidth,W*(portrait?.20:.10)*clamp(pv.zoom,.65,2.6));
+  const bw=clamp(center.k*(isAuto?1.62:3.05),minWidth*(isAuto?.74:1),maxWidth*(isAuto?.83:1)),bh=bw*(isAuto?1.49:1.25),px=center.x,py=clamp(center.y-Math.tan(pv.tilt)*focal,portrait?H*.58:H*.43,portrait?H*.69:H*.76)+Math.tan(pv.tilt)*focal;
   ellipse(px,py+bh*.04,bw*.68,bh*.12,'#11201990');
   if(isAuto){
    rr(px-bw*.5,py-bh,bw,bh*.76,bw*.12,'#252b28');
@@ -925,6 +957,19 @@ function drawFallback(){
    rr(px-bw*.45,py-bh*.13,bw*.90,bh*.075,2,'#6e7873');
    for(let side of [-1,1]){rr(px+side*bw*.34-bw*.10,py-bh*.03,bw*.20,bh*.12,3,'#171e1d');rr(px+side*bw*.34-bw*.06,py-bh*.29,bw*.12,bh*.07,2,'#e54032')}
    c.fillStyle='#263329';c.textAlign='center';c.font='bold '+Math.max(8,bw*.10)+'px Arial';c.fillText('AUTO',px,py-bh*.34,bw*.83);
+  }else if(Math.abs(pan)>.40){
+    // Orbit-camera front and side depiction in the compatibility renderer, aligned with the bus.
+    const ang=Math.abs(pan),front=ang>PI/2,sign=pan>0?1:-1,fw=bw*Math.max(.24,Math.abs(Math.cos(pan))),sw=bw*1.85*Math.abs(Math.sin(pan)),x=px-sign*sw*.28,y=py,top=y-bh*1.10;
+    const edge=x+sign*fw*.5,far=edge+sign*sw,farY=y-bh*.11;
+    pathPoly([{x:edge,y:top},{x:far,y:top-bh*.20},{x:far,y:farY},{x:edge,y:y}],night?'#993a34':'#b7382e');
+    pathPoly([{x:edge,y:top+bh*.13},{x:far,y:top-bh*.03},{x:far,y:farY-bh*.32},{x:edge,y:y-bh*.35}],'#ece0c5');
+    for(let j=0;j<7;j++){let a=(j+.09)/7,b=(j+.87)/7;pathPoly([{x:lerp(edge,far,a),y:lerp(top+bh*.20,top+bh*.01,a)},{x:lerp(edge,far,b),y:lerp(top+bh*.20,top+bh*.01,b)},{x:lerp(edge,far,b),y:lerp(y-bh*.59,farY-bh*.55,b)},{x:lerp(edge,far,a),y:lerp(y-bh*.59,farY-bh*.55,a)}],'#274c55')}
+    pathPoly([{x:x-fw*.5,y:top},{x:x+fw*.5,y:top},{x:far,y:top-bh*.20},{x:far-sign*fw*.68,y:top-bh*.20}],'#e5decd');
+    for(let j of [.19,.76]){let wx=lerp(edge,far,j),wy=lerp(y,farY,j);ellipse(wx,wy-bh*.015,bw*.115,bh*.13,'#18231f');ellipse(wx,wy-bh*.015,bw*.067,bh*.072,'#84918a')}
+    rr(x-fw*.5,top,fw,bh*1.10,Math.min(8,fw*.06),'#bd4034');rr(x-fw*.46,top+bh*.08,fw*.92,bh*.57,2,'#e4d8bc');rr(x-fw*.40,top+bh*.17,fw*.80,bh*.37,2,'#213e49');rr(x-fw*.012,top+bh*.17,fw*.024,bh*.37,0,'#a8b8b1');rr(x-fw*.46,y-bh*.29,fw*.92,bh*.05,1,'#3b8b50');
+    for(let a of [-1,1]){rr(x+a*fw*.34-fw*.08,y-bh*.20,fw*.16,bh*.10,2,front?'#fff5cc':'#f14c36');rr(x+a*fw*.37-fw*.08,y-bh*.035,fw*.16,bh*.10,2,'#1b2520')}
+    rr(x-fw*.45,y-bh*.045,fw*.90,bh*.045,1,'#899692');
+    if(fw>25){c.fillStyle='#fff7db';c.font='bold '+Math.max(8,fw*.12)+'px Anek';c.textAlign='center';c.fillText('ATTAPPADI',x,y-bh*.32,fw*.88)}
   }else{
   // slight perspective body side, bus roof, rear windows and original red/cream livery
   const lip=clamp(state.latV*.033,-.19,.19)*bw;
@@ -948,10 +993,11 @@ function drawFallback(){
   for(let i=0;i<5;i++){let yy=py-bh*(.99-.02*i);rr(px-bw*.36,yy,bw*.72,bh*.007,1,'#9aa6a3')}
   }
  }}
- else if(driver){const g=c.createLinearGradient(0,H*.82,0,H);g.addColorStop(0,'#2e3d38');g.addColorStop(1,'#101c18');c.fillStyle=g;c.beginPath();c.moveTo(0,H*.92);c.lineTo(W*.16,H*.80);c.lineTo(W*.84,H*.80);c.lineTo(W,H*.92);c.lineTo(W,H);c.lineTo(0,H);c.fill();}
+ else if(driver&&Math.abs(pan)<.9&&Math.abs(pv.tilt)<.42){const g=c.createLinearGradient(0,H*.82,0,H);g.addColorStop(0,'#2e3d38');g.addColorStop(1,'#101c18');c.fillStyle=g;c.beginPath();c.moveTo(0,H*.92);c.lineTo(W*.16,H*.80);c.lineTo(W*.84,H*.80);c.lineTo(W,H*.92);c.lineTo(W,H);c.lineTo(0,H);c.fill();}
  if(mist||rain){let haze=c.createLinearGradient(0,H*.26,0,H*.84);haze.addColorStop(0,mist?'#e0ebe265':'#b7cbd720');haze.addColorStop(.45,mist?'#dce9df65':'#b7cbd744');haze.addColorStop(1,'#dce9df00');c.fillStyle=haze;c.fillRect(0,0,W,H)}
  if(rain){const rnd=seedRand(870);c.strokeStyle='#e3effe55';c.lineWidth=1.2;for(let i=0;i<(renderScale<.72?55:90);i++){let x=(rnd()*W+state.elapsed*24)%W,y=(rnd()*H+state.elapsed*H*.86)%H;c.beginPath();c.moveTo(x,y);c.lineTo(x+5,y+20+rnd()*15);c.stroke()}}
  if(night){let light=c.createRadialGradient(W*.5,H*.69,0,W*.5,H*.69,H*.46);light.addColorStop(0,'#fff8bf15');light.addColorStop(1,'#00000075');c.fillStyle=light;c.fillRect(0,0,W,H)}
+ canvasGrade(c,W,H,w);
 }
 
 async function loadPacked(names){
@@ -978,12 +1024,12 @@ async function init(){
    renderer.outputColorSpace=THREE.SRGBColorSpace;renderer.toneMapping=THREE.ACESFilmicToneMapping;renderer.toneMappingExposure=1.05;renderer.setClearColor('#9fc7d5');
    scene=new THREE.Scene();scene.fog=new THREE.Fog('#c8d9cc',150,3300);camera=new THREE.PerspectiveCamera(60,1,.2,7000);
    worldLight=new THREE.HemisphereLight('#deeff7','#506442',1.1);scene.add(worldLight);sun=new THREE.DirectionalLight('#fff0ce',1.55);scene.add(sun);scene.add(sun.target);
-   makeMaterials();sky=createSky();bus=new THREE.Group();busModel=batchStaticModel(makeBus());autoModel=batchStaticModel(makeAuto());autoModel.visible=false;bus.add(busModel,autoModel);scene.add(bus);
+   makeMaterials();nativeMaterials(mats,renderer);sky=createSky();bus=new THREE.Group();busModel=batchStaticModel(makeBus());autoModel=batchStaticModel(makeAuto());autoModel.visible=false;bus.add(busModel,autoModel);scene.add(bus);
    for(let i=0;i<2;i++){let light=new THREE.SpotLight('#ffefc0',170,82,.34,.65,1.1);light.visible=false;scene.add(light,light.target);headlights.push(light)}
    busShadow=new THREE.Mesh(new THREE.PlaneGeometry(3.1,11.4),mats.shadow);busShadow.rotation.x=-PI/2;scene.add(busShadow);
    meta.stops.forEach((s,i)=>{stopMeshes.push(makeShelter(s,i))});
    makeRain();elephant=batchStaticModel(makeElephant());scene.add(elephant);
-  }else{document.querySelector('.version').textContent='COMPATIBLE · V11';document.querySelector('.game-credit').classList.add('compatible');}
+  }else{document.querySelector('.version').textContent='COMPATIBLE · V12';document.querySelector('.game-credit').classList.add('compatible');}
   makeTraffic();setWeather('day');renderScale=fallback?.78:1;resize();bind();menu();show('load',false);requestAnimationFrame(loop);fetchTimetable();setInterval(fetchTimetable,120000);document.fonts?.ready?.then(()=>{resetStationBoards();refreshWorldBoards(0,true)});
   window.addEventListener('webglcontextlost',e=>{e.preventDefault();state.mode='error';show('error',true);$('errorText').textContent=tr('The 3D graphics context was lost. Reload to continue.')})
  }catch(e){console.error(e);state.mode='error';show('load',false);show('error',true);$('errorText').textContent='This browser needs WebGL and access to the game assets. '+e.message}
