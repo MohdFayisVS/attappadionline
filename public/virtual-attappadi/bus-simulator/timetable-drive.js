@@ -51,12 +51,19 @@ export function compileTimetable(records){
 export function departuresAt(database,stationId,now,limit=8){
  return (database?.departures.get(stationId)||[]).map(x=>({...x,wait:((x.departure-now)%1440+1440)%1440})).sort((a,b)=>a.wait-b.wait).slice(0,limit);
 }
+// Hold at the station briefly before the published time, then ease back into traffic.
 export function positionsAt(database,now){
  let result=[];for(const trip of database?.trips||[]){
   for(let offset of [0,1440,-1440]){
    let time=now+offset,seg=trip.segs.find(s=>time>=s.m0&&time<s.m1);
-   if(!seg)continue;
-   const f=(time-seg.m0)/(seg.m1-seg.m0);result.push({...trip,d:seg.d0+(seg.d1-seg.d0)*f,direction:Math.sign(seg.d1-seg.d0),from:seg.from,to:seg.to});break
+   if(!seg){const first=trip.segs.find(s=>time>=s.m0-.33&&time<s.m0);if(first){result.push({...trip,d:first.d0,direction:Math.sign(first.d1-first.d0),from:first.from,to:first.to,stopped:true,pull:1,atStop:first.from});break}continue}
+   const travel=seg.m1-seg.m0,dwell=Math.min(.33,travel*.2),start=Math.min(.23,travel*.12);
+   let f=Math.min(1,Math.max(0,(time-seg.m0)/(travel-dwell)));
+   // Ease within the short station approach/departure windows without changing the listed times.
+   const edge=Math.min(.16,start/(travel-dwell)),tail=Math.min(.16,dwell/(travel-dwell));
+   if(f<edge)f=f*f*(2*edge-f)/(edge*edge);else if(f>1-tail){let x=1-f;f=1-x*x*(2*tail-x)/(tail*tail)}
+   const stopped=time>=seg.m1-dwell,pull=stopped?1:Math.max(0,1-(time-seg.m0)/start,1-(seg.m1-dwell-time)/Math.max(.08,dwell));
+   result.push({...trip,d:seg.d0+(seg.d1-seg.d0)*f,direction:Math.sign(seg.d1-seg.d0),from:seg.from,to:seg.to,stopped,pull:Math.min(1,pull),atStop:stopped?seg.to:null});break
   }
  }
  return result;
