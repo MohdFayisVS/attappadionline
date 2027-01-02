@@ -103,3 +103,41 @@
 .settings-row{grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}.settings-row select{width:100%;min-width:0}.drive.accel,.drive.brake{position:relative;overflow:hidden}.drive.accel::before,.drive.brake::before{content:"";position:absolute;inset:7px 10px 24px;border-radius:6px;background:repeating-linear-gradient(0deg,transparent 0 5px,#0004 5px 8px);pointer-events:none;opacity:.6}.drive strong,.drive span{position:relative;z-index:1}.drive.active{transform:translateY(2px) scale(.98)}
 .settings-row{display:grid;grid-template-columns:repeat(2,minmax(0,1fr))}
 @media(min-width:1100px){.settings-row{grid-template-columns:repeat(4,minmax(0,1fr))}}
+
+/* V8: separate fare and comfort strip, quick shifter and clutch; keep the upper dashboard. */
+.settings-row{grid-template-columns:repeat(2,minmax(0,1fr))}
+@media(min-width:1100px){.settings-row{grid-template-columns:repeat(3,minmax(0,1fr))}}
+.trip-metrics{position:absolute;top:calc(87px + env(safe-area-inset-top));left:50%;transform:translateX(-50%);z-index:6;display:flex;justify-content:center;gap:1px;background:#102a23db;border:1px solid #aac38d44;border-radius:10px;width:350px;padding:5px 0;pointer-events:none;color:#f6f8ef;box-shadow:0 4px 10px #081f1640}
+.trip-metrics>div{flex:1;display:flex;flex-direction:column;text-align:center;gap:1px;border-right:1px solid #a7c19033}
+.trip-metrics>div:last-child{border-right:0}
+.trip-metrics span{font-size:9px;font-weight:750;letter-spacing:.05em;color:#c6dbba}
+.trip-metrics b{font-size:17px;line-height:1;color:#e4eecc}
+.stop-target{font-size:11px;line-height:1.25;margin-top:6px;letter-spacing:0;font-weight:750;color:#f4d978}
+.stop-target.late{color:#ffac87}
+.manual-shifter{display:flex;align-items:center;justify-content:center;gap:7px;margin-top:5px;padding:4px;background:#0f291fe8;border:1px solid #a9c99555;border-radius:10px;pointer-events:auto}
+.manual-shifter button{border:1px solid #b6cba752;background:#244b39;color:#e6f1da;border-radius:7px;min-width:48px;height:38px;font-size:25px;font-weight:800;touch-action:manipulation}
+.manual-shifter b{min-width:25px;text-align:center;color:#f6d968;font-size:23px}
+.drive.clutch{background:linear-gradient(#28475a,#162e3d);border:2px solid #608cb4;position:relative;overflow:hidden}
+.drive.clutch::before{content:"";position:absolute;inset:7px 10px 24px;border-radius:6px;background:repeating-linear-gradient(0deg,transparent 0 5px,#0005 5px 8px);pointer-events:none;opacity:.6}
+.drive.clutch.active{background:#426b88;transform:translateY(2px) scale(.98)}
+#hud .hidden{display:none!important}
+@media(max-width:1000px) and (min-width:721px) and (min-height:561px){.trip-metrics{top:calc(151px + env(safe-area-inset-top));width:300px}}
+@media(max-width:720px) and (orientation:portrait){
+ .trip-metrics{top:calc(163px + env(safe-area-inset-top));width:calc(100% - 16px);max-width:430px;padding:4px 0}
+ .trip-metrics b{font-size:14px}.trip-metrics span{font-size:8px}
+ .mission,.map-card{top:calc(208px + env(safe-area-inset-top))}
+ .mission{max-width:165px;padding:6px 8px}.mission strong{font-size:17px}.stop-target{font-size:10px}
+ #notification{top:calc(324px + env(safe-area-inset-top))}
+ .pedals{gap:4px}.pedals .drive{width:clamp(41px,12vw,54px);height:clamp(65px,18vw,83px)}
+ .pedals .drive span{font-size:9px}.manual-shifter{gap:5px}.manual-shifter button{min-width:42px;height:34px}
+ .dashboard .dashboard-stats b{font-size:12px}
+ .stop-prompt{bottom:31%}
+}
+@media(max-height:560px) and (orientation:landscape){
+ .trip-metrics{top:calc(67px + env(safe-area-inset-top));width:292px;padding:3px 0}
+ .trip-metrics span{font-size:7px}.trip-metrics b{font-size:12px}
+ .manual-shifter button{height:29px;min-width:40px;font-size:20px}.manual-shifter b{font-size:18px}
+ #notification{top:calc(111px + env(safe-area-inset-top))}
+}
+
+body[data-layout="right"] .drive-ui .left-controls{order:2}body[data-layout="right"] .drive-ui .right-controls{order:1}

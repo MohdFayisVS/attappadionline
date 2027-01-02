@@ -127,6 +127,14 @@ export function makeRealWorld({THREE,meta,cover,real,sample,heightAt,curvature,s
    add(instanced(new THREE.PlaneGeometry(1,1).translate(0,.5,0),(isGhat(idx*CHUNK+CHUNK*.5)&&k<2?photoTreeMats[k]:treeMats[k]),items))
   }
   let rails=[],posts=[],cuts=builder(),photoRock=builder(true),photoLeaf=builder(true),shrubs=[],trunks=[],start=idx*CHUNK,end=Math.min(meta.distance,start+CHUNK);
+  // One batched terrain-conforming shadow mesh per chunk; soft, approximate ambient occlusion.
+  const sp=[],sc=[];for(const tree of veg){
+   if(tree.h<5)continue;const r=tree.h*.23,cx=tree.x+tree.h*.15,cz=tree.z+tree.h*.08;
+   const center=[cx,heightAt(cx,cz)+.095,cz];
+   for(let i=0;i<8;i++){let a=i*Math.PI/4,b=(i+1)*Math.PI/4;const q=(t)=>{const x=cx+Math.cos(t)*r,z=cz+Math.sin(t)*r*.62;return [x,heightAt(x,z)+.095,z]};sp.push(...center,...q(a),...q(b));sc.push(.17,.23,.14,.17,.23,.14,.17,.23,.14)}
+  }
+  if(sp.length){let geo=new THREE.BufferGeometry();geo.setAttribute('position',new THREE.Float32BufferAttribute(sp,3));geo.setAttribute('color',new THREE.Float32BufferAttribute(sc,3));g.add(new THREE.Mesh(geo,mats.treeShade))}
+
   const rr=seedRand(92371+idx*103);
   // Visible mountain cut and vegetated shoulder geometry, aligned to the mapped grade.
   // Photos establish the visual character, but not exact individual plant locations.
